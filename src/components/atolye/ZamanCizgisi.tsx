@@ -231,7 +231,7 @@ export const ZamanCizgisi: React.FC<Props> = ({ items, onUpdateItem, onAddItem, 
           <div className={`absolute inset-0 ${IZGARA} pointer-events-none`} aria-hidden="true">
             <div className="hidden sm:block" />
             <div className="relative">
-              {isaret.map(({ yil, dar }) => <span key={yil} className={`absolute inset-y-0 border-l border-[#E4DCCD] dark:border-[#1C2A55] hidden sm:block`} style={{ left: yuzde(yil) }} />)}
+              {isaret.map(({ yil }) => <span key={yil} className={`absolute inset-y-0 border-l border-[#E4DCCD] dark:border-[#1C2A55] hidden sm:block`} style={{ left: yuzde(yil) }} />)}
               {donemler.map((d, n) => (
                 <span key={d.id} className={`absolute inset-y-0 border-x ${BANT[n % BANT.length].zemin} ${BANT[n % BANT.length].cizgi}`}
                   style={{ left: yuzde(d.bas), width: `calc(${d.bit === undefined ? '100%' : yuzde(d.bit)} - ${yuzde(d.bas)})` }} />
