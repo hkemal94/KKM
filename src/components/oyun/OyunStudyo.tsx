@@ -13,7 +13,7 @@ import {
 } from './OyunSureci';
 import NpcSihirbazi from './NpcSihirbazi';
 import { OyunVitrini } from './OyunVitrini';
-import { OyunIkonlari } from './OyunIkonlari';
+import { OyunIkonlari, oyunIkonuBul, KLASOR as IKON_KLASORU } from './OyunIkonlari';
 import { GddBolumu } from './GddBolumu';
 import { DepoBelgesi } from './DepoBelgesi';
 import { OyunAyarlari } from './OyunAyarlari';
@@ -194,7 +194,7 @@ export const OyunStudyo: React.FC<OyunStudyoProps> = (p) => {
           <button type="button" onClick={() => setYeniAd(null)} aria-label="Vazgeç" className={`w-11 h-11 flex items-center justify-center ${IKINCIL} cursor-pointer`}><X className="w-4 h-4" /></button>
         </form>
       )}
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="grid gap-3 grid-cols-1 lg:grid-cols-2 min-w-0">
         {liste.map(o => {
           const ad = oyunAdi(o.kayit);
           const asama = projeAsamasi(items, o.id);
@@ -204,22 +204,29 @@ export const OyunStudyo: React.FC<OyunStudyoProps> = (p) => {
           const kapakDeposu = String((o.kayit?.metadata as any)?.depo || '').trim() || undefined;
           const yedekKapak = yasayanGorseller(o.kayit?.images)[0];
           const ozet = String((o.kayit?.metadata as any)?.ozet || '').trim();
+          // Onaylı uygulama ikonu (30 Kasım): depodan ya da addan bulunur; yoksa eski kapak
+          const ikon = oyunIkonuBul(kapakDeposu, ad);
+          // Ad Kemal'in künyede yazdığı; boşsa yalnız ekranda ikon listesindeki ad görünür (kayda yazılmaz)
+          const gorunenAd = ad || ikon?.ad || '';
           return (
             <button key={o.id} type="button" onClick={() => { setOyunId(o.id); window.scrollTo({ top: 0 }); }}
-              className={`${KART} p-4 flex gap-4 text-left cursor-pointer hover:ring-2 hover:ring-[#F26B6F]/40`}>
-              <OyunKapagi depo={kapakDeposu} yedek={kapakDeposu ? undefined : yedekKapak} className="w-24 h-24 rounded-xl shrink-0" />
-              <span className="flex-1 min-w-0 space-y-1.5">
+              className={`${KART} w-full min-w-0 p-4 flex flex-col sm:flex-row gap-3 sm:gap-4 text-left cursor-pointer hover:ring-2 hover:ring-[#F26B6F]/40`}>
+              {ikon
+                ? <img src={`${IKON_KLASORU}/${ikon.dosya}-kucuk.webp`} alt="" width={192} height={192} loading="lazy" className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover shrink-0 shadow-sm" />
+                : <OyunKapagi depo={kapakDeposu} yedek={kapakDeposu ? undefined : yedekKapak} className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl shrink-0" />}
+              <span className="flex-1 min-w-0 w-full space-y-1.5 break-words [overflow-wrap:anywhere]">
                 <span className="flex flex-wrap gap-1.5">
                   {asama ? <Rozet renk="dikkat">{asama.ad}</Rozet> : <Rozet renk="bekliyor">başlamadı</Rozet>}
                 </span>
-                <span className={`block text-[18px] font-bold leading-tight ${ad ? YAZI : IKINCIL}`}>{ad || 'Adsız oyun · adı künyede yazılır'}</span>
-                <span className={`block text-[13px] line-clamp-2 ${IKINCIL}`}>{ozet || 'Özet boş'}</span>
-                <span className="flex items-center gap-2">
-                  <span className="flex-1 h-1.5 rounded-full bg-[#E4DCCD] dark:bg-[#2C3C72] overflow-hidden"><span className="block h-full bg-[#336659]" style={{ width: `${(dolu / ADIM_SIRASI.length) * 100}%` }} /></span>
-                  <span className={`text-[12px] tabular-nums ${IKINCIL}`}>{dolu}/{ADIM_SIRASI.length} adım</span>
+                <span className={`block text-[18px] font-bold leading-tight ${gorunenAd ? YAZI : IKINCIL}`}>{gorunenAd || 'Adsız oyun · adı künyede yazılır'}</span>
+                {!ad && ikon && <span className={`block text-[12px] ${IKINCIL}`}>Künyede ad boş; ikonun adı gösteriliyor</span>}
+                <span className={`block text-[13px] line-clamp-3 sm:line-clamp-2 ${IKINCIL}`}>{ozet || 'Özet boş'}</span>
+                <span className="flex items-center gap-2 min-w-0">
+                  <span className="flex-1 min-w-0 h-1.5 rounded-full bg-[#E4DCCD] dark:bg-[#2C3C72] overflow-hidden"><span className="block h-full bg-[#336659]" style={{ width: `${(dolu / ADIM_SIRASI.length) * 100}%` }} /></span>
+                  <span className={`text-[12px] tabular-nums shrink-0 whitespace-nowrap ${IKINCIL}`}>{dolu}/{ADIM_SIRASI.length} adım</span>
                 </span>
               </span>
-              <ArrowRight className={`w-5 h-5 self-center shrink-0 ${IKINCIL}`} />
+              <ArrowRight className={`hidden sm:block w-5 h-5 self-center shrink-0 ${IKINCIL}`} />
             </button>
           );
         })}

@@ -73,7 +73,7 @@ export const DirlikStadiBolumu: React.FC<{
   baslik: string;
   /** Vikide madde varsa açar; yoksa düğme pasif */
   onVikideAc?: () => void;
-  /** Oyunlar → Mini Golf Duzada → Planlar ve çizimler; oyun yoksa verilmez */
+  /** Oyunlar → Düzada Minigolf Club → Planlar ve çizimler; oyun yoksa verilmez */
   onMinigolfPlanlari?: () => void;
   /** Modelin karar düğmeleri (bina kütüphanesinin öbür kartlarındaki gibi) */
   karar?: React.ReactNode;
@@ -128,7 +128,7 @@ export const DirlikStadiBolumu: React.FC<{
           Minigolfün ilk turu bu statta. Delik planları minigolfün galerisinde.
         </p>
         <button type="button" onClick={onMinigolfPlanlari} disabled={!onMinigolfPlanlari} className={DUGME_LAC}
-          title={onMinigolfPlanlari ? 'Oyunlar → Mini Golf Duzada → Planlar ve çizimler' : 'Oyunlar listesinde minigolf oyunu yok'}>
+          title={onMinigolfPlanlari ? 'Oyunlar → Düzada Minigolf Club → Planlar ve çizimler' : 'Oyunlar listesinde minigolf oyunu yok'}>
           Planlar ve çizimler
         </button>
         <a href={depoSayfasi(MINIGOLF_DEPOSU, GALERI_YOLU)} target="_blank" rel="noreferrer" className={DUGME_BOS}><ExternalLink className="w-3.5 h-3.5" /> Depoda aç</a>

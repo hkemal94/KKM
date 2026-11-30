@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { BolumBasligi } from '../kabuk/Parcalar';
 import { IKINCIL, KART, YAZI } from '../anasayfa/stil';
+import { depoAdi } from '../../lib/depoBelgesi';
 
 /**
  * Oyunların uygulama ikonları (30 Kasım, Kemal: "Hepsi uygun, Cards Club'ı
@@ -9,22 +10,39 @@ import { IKINCIL, KART, YAZI } from '../anasayfa/stil';
  * her ikonun büyük (en çok 512) ve küçük (192) hâli. Kayda bir şey yazılmaz.
  * Cards Club ile Imperial'in ikonu toplu sayfadan kırpıldı; büyütülmedi.
  */
-interface OyunIkonu {
+export interface OyunIkonu {
   ad: string;
   dosya: string;
+  /** Oyunun GitHub deposunun kısa adları (küçük harf); oyun kartı ikonu bununla bulur */
+  depolar: string[];
   /** İkonun altındaki kısa notlar */
   notlar?: string[];
 }
 
-const KLASOR = '/oyun/ikonlar';
+export const KLASOR = '/oyun/ikonlar';
 
 const IKONLAR: OyunIkonu[] = [
-  { ad: 'Düzada Minigolf Club', dosya: 'minigolf-club' },
-  { ad: 'Düzada Cards Club', dosya: 'cards-club', notlar: ['İleride yenilenecek (Kemal, 30 Kasım)', 'Tam boy sonra'] },
-  { ad: 'Dondurmacı Kızlar', dosya: 'dondurmaci-kizlar' },
-  { ad: 'DK Lite', dosya: 'dk-lite' },
-  { ad: 'The Imperial Kemskoy', dosya: 'imperial-kemskoy', notlar: ['Tam boy sonra'] }
+  { ad: 'Düzada Minigolf Club', dosya: 'minigolf-club', depolar: ['minigolf'] },
+  { ad: 'Düzada Cards Club', dosya: 'cards-club', depolar: ['kart-oyunu'], notlar: ['İleride yenilenecek (Kemal, 30 Kasım)', 'Tam boy sonra'] },
+  { ad: 'Dondurmacı Kızlar', dosya: 'dondurmaci-kizlar', depolar: ['dondurmacikizlar', 'dondumacikizlar'] },
+  { ad: 'DK Lite', dosya: 'dk-lite', depolar: ['dk-lite'] },
+  { ad: 'The Imperial Kemskoy', dosya: 'imperial-kemskoy', depolar: ['theimperialkemskoy'], notlar: ['Tam boy sonra'] }
 ];
+
+/**
+ * Oyun kartının ikonu (30 Kasım, Kemal): önce kartın deposundan ("hkemal94/minigolf" ya da
+ * GitHub adresi), depo yoksa adın bu listedeki adla birebir tutmasından bulunur. Bulunmazsa
+ * null; kart eski kapağını gösterir. Kayda bir şey yazılmaz.
+ */
+export function oyunIkonuBul(depo?: string, ad?: string): OyunIkonu | null {
+  const kisa = (depoAdi(depo || '') || '').split('/')[1]?.toLowerCase() || '';
+  if (kisa) {
+    const bulunan = IKONLAR.find(ik => ik.depolar.includes(kisa));
+    if (bulunan) return bulunan;
+  }
+  const temiz = (ad || '').trim().toLocaleLowerCase('tr');
+  return temiz ? IKONLAR.find(ik => ik.ad.toLocaleLowerCase('tr') === temiz) || null : null;
+}
 
 export const OyunIkonlari: React.FC = () => {
   const [buyuk, setBuyuk] = useState<OyunIkonu | null>(null);
