@@ -549,6 +549,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Oyunlar: listenin altında "Oyun ikonları (onaylı, 30 Kasım)" bölümü; beş oyunun uygulama ikonu adıyla yan yana, tıklayınca büyük görünüm; Cards Club\'ın altında "İleride yenilenecek" notu, Cards Club ve Imperial için "Tam boy sonra"', not: 'Dosyalar public/oyun/ikonlar/ (büyük ve küçük hâli); kayda bir şey yazılmaz. Cards Club ve Imperial ikonu toplu sayfadan kırpıldı, düşük çözünürlüklü.' },
   { id: 'oyun-kartlari-telefon', paket: 'K', kimde: 'claude', nereden: '30 Kasım · Kemal (telefonda Oyunlar)', bitti: true,
     ad: 'Oyunlar: kartlar telefonda sığıyor (görsel üstte, yazı altta, uzun satırlar sarılıyor); kartta her oyunun onaylı ikonu; Dirlik Stadı düğmesinde ad "Düzada Minigolf Club"', not: 'İkon oyunun deposundan bulunur (ikonlar listesiyle tek yerden); bulunmazsa eski kapak. Kayda bir şey yazılmaz; minigolfün künyedeki adını Kemal değiştirir.' },
+  { id: 'imperial-ikon-tam-boy', paket: 'K', kimde: 'claude', nereden: '1 Aralık · Kemal', bitti: true,
+    ad: 'Oyunlar: The Imperial Kemskoy ikonu tam boy (1024\'lükten 512 ve 192); ikon bölümünde ve oyun kartında kesik küçük hâlin yerine, "Tam boy sonra" notu kalktı', not: 'Cards Club\'ın "İleride yenilenecek" notu kalır. Kayda bir şey yazılmaz.' },
   { id: 'yardimci', paket: 'K', ad: 'Yardımcı erişimi: düzenler ama silemez', nereden: 'yapisal-2, 26', kimde: 'claude', not: 'İhtiyaç olunca.' },
   { id: 'buffer', uzak: true, paket: 'M', ad: 'Sosyal medyada Buffer bağlantısı (ücretli plan)', nereden: '1 Ekim', kimde: 'kemal', not: 'Kemal planı alınca bağlantı kurulur.' },
   { id: 'site-ingilizce', paket: 'K', ad: 'Sitenin İngilizcesi', nereden: 'yapisal-4, 19', kimde: 'claude', not: 'Yayından sonra.' },
