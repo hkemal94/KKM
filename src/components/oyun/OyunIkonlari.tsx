@@ -26,7 +26,7 @@ const IKONLAR: OyunIkonu[] = [
   { ad: 'Düzada Cards Club', dosya: 'cards-club', depolar: ['kart-oyunu'], notlar: ['İleride yenilenecek (Kemal, 30 Kasım)', 'Tam boy sonra'] },
   { ad: 'Dondurmacı Kızlar', dosya: 'dondurmaci-kizlar', depolar: ['dondurmacikizlar', 'dondumacikizlar'] },
   { ad: 'DK Lite', dosya: 'dk-lite', depolar: ['dk-lite'] },
-  { ad: 'The Imperial Kemskoy', dosya: 'imperial-kemskoy', depolar: ['theimperialkemskoy'], notlar: ['Tam boy sonra'] }
+  { ad: 'The Imperial Kemskoy', dosya: 'imperial-kemskoy', depolar: ['theimperialkemskoy'] }
 ];
 
 /**
