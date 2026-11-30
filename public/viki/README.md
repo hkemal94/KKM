@@ -155,3 +155,11 @@ Ercan, Özdemir ve Demir ailelerinin 12 portresi (yukarıda) ilk tarzda; Kemal "
 
 26 Kasım öğleden sonra: ilk tarzdaki 12 portre (Ercan, Özdemir, Demir) sade tarzda yenilendi (Kemal: "ilk yaptıklarını da
 böyle güncellersen süper olur"). Dosya adları aynı; maddeler değişmeden yeni resmi gösterir. Artık 24 portrenin hepsi sade tarzda.
+
+## 30 Kasım 2026 (altı sade portre)
+
+Kemal'in onayladığı sade tarzdaki altı portre (Kol, Antigravity'de çizdi; 900×1200, JPG): `portre-kubra-yilmaz.jpg`,
+`portre-hasan-ercan.jpg`, `portre-goksel-yilmaz.jpg`, `portre-eylul-alimyeri.jpg`, `portre-ada-alimyeri.jpg` eskilerin
+yerine (dosya adları aynı; maddeler değişmeden yeni resmi gösterir) ve Mehmet Yılmaz'ın ilk portresi
+`portre-mehmet-yilmaz.jpg` (maddeye ajansın `gorselEkle` kararıyla girer; künyede ilk görsel olur, `mehmet-yilmaz.png` kalır).
+Kalan 11 eski tarz portre Kemal'in kararıyla olduğu gibi kalır. Yapay zekâ taslağı, kanon değil.
