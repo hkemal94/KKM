@@ -12,6 +12,7 @@ import {
   type DriveBaglami, type DriveYedegi
 } from '../lib/driveYedek';
 import { driveBaglami, driveHataMetni } from '../lib/driveOturumu';
+import { AcilirBolum } from './kabuk/AcilirBolum';
 
 /**
  * Harita yedeği kartı (18 Kasım, kompakt ada A adımı). Durum → Eksikler.
@@ -33,6 +34,10 @@ import { driveBaglami, driveHataMetni } from '../lib/driveOturumu';
  * Sayfa açılınca yedek listesi ve kaydın var olup olmadığı okunur (Drive'ınki
  * yalnız izin bu oturumda verilmişse; pencere kendiliğinden açılmaz); kayda
  * hiçbir şey yazılmaz.
+ *
+ * Uzamasın diye (1 Aralık, Kemal: "genel olarak bunu açılır kapanır yap"): iki
+ * listede de yalnız en son yedek görünür, öbürleri "Tüm yedekler (n)" ile açılır;
+ * uzun açıklama "Ayrıntılar"da. Açık / kapalı kayda yazılmaz.
  */
 
 interface Props {
@@ -48,6 +53,9 @@ const hataYaz = (e: unknown) => kuralHatasiMi(e)
 const dugme = 'shrink-0 min-h-9 px-3 rounded-lg text-[12px] font-semibold disabled:opacity-40 cursor-pointer';
 const koyu = `${dugme} bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8]`;
 const bos = `${dugme} border border-[#CFC5B4] dark:border-[#2C3C72] text-[#0E1C4F] dark:text-[#F3EFE8]`;
+const altBaslik = 'flex-1 min-w-0 text-[12px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8]';
+const ayrac = 'border-t border-[#CFC5B4]/50 dark:border-[#2C3C72]/60';
+const not = 'text-[12px] leading-snug text-[#6A5E4C] dark:text-[#A6B0C9]';
 
 export const HaritaYedegiKarti: React.FC<Props> = ({ items }) => {
   const [liste, setListe] = useState<YedekBasi[] | null>(null);
@@ -215,6 +223,37 @@ export const HaritaYedegiKarti: React.FC<Props> = ({ items }) => {
 
   if (!uid) return null;
 
+  /** Buluttaki bir yedeğin satırı: tarih, özet; İndir · Drive'a yükle */
+  const bulutSatiri = (b: YedekBasi) => (
+    <li key={b.id} className="py-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+      <span className="text-[12px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8]">{tarihYaz(b.olusturma)}</span>
+      <span className="text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9] flex-1 min-w-0">
+        {b.ozet.yapi} yapı · {b.ozet.yol} yol · {b.ozet.bag} bağ · {b.ozet.oturanEv} evde oturan · {b.ozet.vikiMadde} viki maddesi
+      </span>
+      <button type="button" disabled={!!calisiyor} onClick={() => void buluttanIndir(b)} className={bos}>
+        {calisiyor === b.id ? 'İniyor…' : 'İndir'}
+      </button>
+      <button type="button" disabled={!!calisiyor} onClick={() => void drivea(b)} className={bos}>
+        {calisiyor === `yukle-${b.id}` ? 'Yükleniyor…' : "Drive'a yükle"}
+      </button>
+    </li>
+  );
+  /** Drive'daki bir yedeğin satırı: tarih, dosya adı; Drive'da aç · İndir */
+  const driveSatiri = (d: DriveYedegi) => (
+    <li key={d.id} className="py-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+      <span className="flex-1 min-w-0">
+        <span className="block text-[12px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8]">{tarihYaz(d.olusturma)}</span>
+        <span className="block truncate text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9]">{d.ad}</span>
+      </span>
+      <a href={d.adres} target="_blank" rel="noreferrer" className="text-[12px] underline text-[#0E1C4F] dark:text-[#F3EFE8]">Drive'da aç</a>
+      <button type="button" disabled={!!calisiyor} onClick={() => void drivedanIndir(d)} className={bos}>
+        {calisiyor === `drive-${d.id}` ? 'İniyor…' : 'İndir'}
+      </button>
+    </li>
+  );
+  const [bulutEnSon, ...bulutOnceki] = liste ?? [];
+  const [driveEnSon, ...driveOnceki] = driveListe ?? [];
+
   return (
     <div className="mb-2.5 px-4 py-3 rounded-xl border border-[#CFC5B4] dark:border-[#2C3C72] bg-[#FAF8F5] dark:bg-[#13204A]">
       <div className="flex items-start gap-3">
@@ -222,12 +261,7 @@ export const HaritaYedegiKarti: React.FC<Props> = ({ items }) => {
         <div className="flex-1 min-w-0">
           <p className="text-[13px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8]">Harita yedeği</p>
           <p className="mt-0.5 text-[12px] text-[#6A5E4C] dark:text-[#A6B0C9]">
-            Eski haritanın bütün kaydı (Kurucu'da konan yapılar, yollar, bağlar, evde oturanlar) ve haritaya bağlı viki alanları
-            (rakım, harita konumu, işaretler). "Yedeği al" Drive'ında "{DRIVE_KLASORU}" klasörüne yazar, bilgisayarına bir şey
-            inmez; istersen listeden tek tek indirirsin. Drive için ilk basışta Google izin sorar (yalnız KKM'nin açtığı dosyalar).
-            {kayitVar === false
-              ? ' Eski harita kaydı silindi: yeni yedek alınmaz, geri yükleme yok (kodu git geçmişinde).'
-              : ` Bulutta en çok ${EN_COK_YEDEK} yedek durur. Geri yükleme yok: eski harita silindi (kodu git geçmişinde).`}
+            Eski haritanın kaydı ve haritaya bağlı viki alanları; "Yedeği al" Drive'a yazar.
           </p>
         </div>
         <button type="button" disabled={!!calisiyor || kayitVar === false} onClick={() => void yedekAl()} className={koyu}>
@@ -258,28 +292,21 @@ export const HaritaYedegiKarti: React.FC<Props> = ({ items }) => {
       )}
 
       {liste && (
-        <ul className="mt-2.5 ml-7 divide-y divide-[#CFC5B4]/50 dark:divide-[#2C3C72]/60 border-t border-[#CFC5B4]/50 dark:border-[#2C3C72]/60">
-          {liste.length === 0 && <li className="py-2 text-[12px] text-[#6A5E4C] dark:text-[#A6B0C9]">Bulutta henüz harita yedeği yok.</li>}
-          {liste.map(b => (
-            <li key={b.id} className="py-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="text-[12px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8]">{tarihYaz(b.olusturma)}</span>
-              <span className="text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9] flex-1 min-w-0">
-                {b.ozet.yapi} yapı · {b.ozet.yol} yol · {b.ozet.bag} bağ · {b.ozet.oturanEv} evde oturan · {b.ozet.vikiMadde} viki maddesi
-              </span>
-              <button type="button" disabled={!!calisiyor} onClick={() => void buluttanIndir(b)} className={bos}>
-                {calisiyor === b.id ? 'İniyor…' : 'İndir'}
-              </button>
-              <button type="button" disabled={!!calisiyor} onClick={() => void drivea(b)} className={bos}>
-                {calisiyor === `yukle-${b.id}` ? 'Yükleniyor…' : "Drive'a yükle"}
-              </button>
-            </li>
-          ))}
-        </ul>
+        <div className={`mt-2.5 ml-7 ${ayrac} pt-2`}>
+          <p className={altBaslik}>Buluttaki yedekler</p>
+          {liste.length === 0 && <p className="mt-1 text-[12px] text-[#6A5E4C] dark:text-[#A6B0C9]">Bulutta henüz harita yedeği yok.</p>}
+          {bulutEnSon && <ul>{bulutSatiri(bulutEnSon)}</ul>}
+          {bulutOnceki.length > 0 && (
+            <AcilirBolum baslik={`Tüm yedekler (${liste.length})`} className={`${ayrac} pt-1`}>
+              <ul className="divide-y divide-[#CFC5B4]/50 dark:divide-[#2C3C72]/60">{bulutOnceki.map(bulutSatiri)}</ul>
+            </AcilirBolum>
+          )}
+        </div>
       )}
 
-      <div className="mt-2.5 ml-7 border-t border-[#CFC5B4]/50 dark:border-[#2C3C72]/60 pt-2">
+      <div className={`mt-2.5 ml-7 ${ayrac} pt-2`}>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="flex-1 min-w-0 text-[12px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8]">Drive'daki yedekler</span>
+          <span className={altBaslik}>Drive'daki yedekler</span>
           {driveKlasor && (
             <a href={klasorAdresi(driveKlasor)} target="_blank" rel="noreferrer" className="text-[12px] underline text-[#0E1C4F] dark:text-[#F3EFE8]">Klasörü aç</a>
           )}
@@ -291,32 +318,32 @@ export const HaritaYedegiKarti: React.FC<Props> = ({ items }) => {
         </div>
         {driveListeHatasi && <p className="mt-1 text-[12px] text-[#D6484C] dark:text-[#F26B6F]">{driveListeHatasi}</p>}
         {driveListe && driveListe.length === 0 && <p className="mt-1 text-[12px] text-[#6A5E4C] dark:text-[#A6B0C9]">Drive'da henüz harita yedeği yok.</p>}
-        {driveListe && driveListe.length > EN_COK_YEDEK && (
-          <p className="mt-1 text-[12px] text-[#0E1C4F] dark:text-[#F3EFE8]">
-            Drive'da {driveListe.length} yedek var, eskileri sen silebilirsin ("Klasörü aç"). KKM Drive'da hiçbir yedeği silmez.
-          </p>
-        )}
-        {driveListe && driveListe.length > 0 && (
-          <ul className="mt-1 divide-y divide-[#CFC5B4]/50 dark:divide-[#2C3C72]/60">
-            {driveListe.slice(0, EN_COK_YEDEK).map(d => (
-              <li key={d.id} className="py-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span className="flex-1 min-w-0">
-                  <span className="block text-[12px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8]">{tarihYaz(d.olusturma)}</span>
-                  <span className="block truncate text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9]">{d.ad}</span>
-                </span>
-                <a href={d.adres} target="_blank" rel="noreferrer" className="text-[12px] underline text-[#0E1C4F] dark:text-[#F3EFE8]">Drive'da aç</a>
-                <button type="button" disabled={!!calisiyor} onClick={() => void drivedanIndir(d)} className={bos}>
-                  {calisiyor === `drive-${d.id}` ? 'İniyor…' : 'İndir'}
-                </button>
-              </li>
-            ))}
-          </ul>
+        {driveEnSon && <ul>{driveSatiri(driveEnSon)}</ul>}
+        {driveOnceki.length > 0 && (
+          <AcilirBolum baslik={`Tüm yedekler (${driveListe!.length})`} className={`${ayrac} pt-1`}>
+            <ul className="divide-y divide-[#CFC5B4]/50 dark:divide-[#2C3C72]/60">{driveOnceki.map(driveSatiri)}</ul>
+          </AcilirBolum>
         )}
       </div>
 
       {rapor && (
         <p className={`mt-2 ml-7 text-[12px] ${rapor.hata ? 'text-[#D6484C] dark:text-[#F26B6F] font-semibold' : 'text-[#336659] dark:text-[#8FC4A8]'}`}>{rapor.metin}</p>
       )}
+
+      {/* Uzun açıklama: kapalı gelir (1 Aralık) */}
+      <AcilirBolum baslik="Ayrıntılar" className="mt-1.5 ml-7" icSinifi="space-y-1.5">
+        <p className={not}>
+          Eski haritanın bütün kaydı (Kurucu'da konan yapılar, yollar, bağlar, evde oturanlar) ve haritaya bağlı viki alanları
+          (rakım, harita konumu, işaretler). "Yedeği al" Drive'ında "{DRIVE_KLASORU}" klasörüne yazar, bilgisayarına bir şey
+          inmez; istersen listeden tek tek indirirsin. Drive için ilk basışta Google izin sorar (yalnız KKM'nin açtığı dosyalar).
+        </p>
+        <p className={not}>
+          {kayitVar === false
+            ? 'Eski harita kaydı silindi: yeni yedek alınmaz, geri yükleme yok (kodu git geçmişinde).'
+            : `Bulutta en çok ${EN_COK_YEDEK} yedek durur. Geri yükleme yok: eski harita silindi (kodu git geçmişinde).`}
+        </p>
+        <p className={not}>KKM Drive'da hiçbir yedeği silmez; eskileri sen silebilirsin ("Klasörü aç").</p>
+      </AcilirBolum>
     </div>
   );
 };
