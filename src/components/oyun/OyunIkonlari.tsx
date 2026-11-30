@@ -5,10 +5,10 @@ import { IKINCIL, KART, YAZI } from '../anasayfa/stil';
 import { depoAdi } from '../../lib/depoBelgesi';
 
 /**
- * Oyunların uygulama ikonları (30 Kasım, Kemal: "Hepsi uygun, Cards Club'ı
- * ileride değiştiririz"). Veri sabit: dosyalar `public/oyun/ikonlar/` altında,
+ * Oyunların uygulama ikonları (30 Kasım, Kemal: "Hepsi uygun"; Cards Club'ın yenisi
+ * 1 Aralık'ta onaylandı: "uygun görünüyor, kullanabiliriz"). Veri sabit: dosyalar `public/oyun/ikonlar/` altında,
  * her ikonun büyük (en çok 512) ve küçük (192) hâli. Kayda bir şey yazılmaz.
- * Cards Club ile Imperial'in ikonu toplu sayfadan kırpıldı; büyütülmedi.
+ * Cards Club ile Imperial'in ikonu 1024'lük tam boydan küçültüldü.
  */
 export interface OyunIkonu {
   ad: string;
@@ -23,7 +23,7 @@ export const KLASOR = '/oyun/ikonlar';
 
 const IKONLAR: OyunIkonu[] = [
   { ad: 'Düzada Minigolf Club', dosya: 'minigolf-club', depolar: ['minigolf'] },
-  { ad: 'Düzada Cards Club', dosya: 'cards-club', depolar: ['kart-oyunu'], notlar: ['İleride yenilenecek (Kemal, 30 Kasım)', 'Tam boy sonra'] },
+  { ad: 'Düzada Cards Club', dosya: 'cards-club', depolar: ['kart-oyunu'] },
   { ad: 'Dondurmacı Kızlar', dosya: 'dondurmaci-kizlar', depolar: ['dondurmacikizlar', 'dondumacikizlar'] },
   { ad: 'DK Lite', dosya: 'dk-lite', depolar: ['dk-lite'] },
   { ad: 'The Imperial Kemskoy', dosya: 'imperial-kemskoy', depolar: ['theimperialkemskoy'] }
