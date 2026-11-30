@@ -163,3 +163,10 @@ Kemal'in onayladığı sade tarzdaki altı portre (Kol, Antigravity'de çizdi; 9
 yerine (dosya adları aynı; maddeler değişmeden yeni resmi gösterir) ve Mehmet Yılmaz'ın ilk portresi
 `portre-mehmet-yilmaz.jpg` (maddeye ajansın `gorselEkle` kararıyla girer; künyede ilk görsel olur, `mehmet-yilmaz.png` kalır).
 Kalan 11 eski tarz portre Kemal'in kararıyla olduğu gibi kalır. Yapay zekâ taslağı, kanon değil.
+
+## 30 Kasım 2026 (The Imperial Kemsköy dış görünüşü)
+
+`cizim-the-imperial-kemskoy.jpg` yenilendi: eski kuleli, şato gibi çizimin yerine Kemal'in 30 Kasım'da onayladığı 5 katlı
+dış görünüş (giriş katı + 4 oda katı, iki köşe kulesi, kiremit çatı, kayalık yamaç; kalem-suluboya, yapay zekâ taslağı).
+Kaynak: Kems Ajans `gece-turu-gorseller` dalı, `gorseller/2026-11-29/imperial-dis-5-kat.jpg` (1920×960'tan 1200×600'e).
+Dosya adı aynı; madde değişmeden yeni resmi gösterir. Eski çizim git geçmişinde.
