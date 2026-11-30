@@ -11,8 +11,10 @@ import {
 import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/stil';
 
 /**
- * Ürünler → Pullar (15 Kasım, Kemal). Bütün oyunların pul koleksiyonu,
- * oyunlardaki düzenle: yıl bölümü; her çeyrek bir satırda üç aylık pul ve
+ * Ürünler → Pullar (15 Kasım, Kemal). Bütün oyunların pul koleksiyonu tek
+ * sayfada, oyun oyun (30 Kasım, Kemal: "ortak pul koleksiyonu"; 16 Kasım
+ * kararı): her oyunun bölümünde yıl, her yılda dört çeyrek (Canva masasındaki
+ * "Pul tasarımları" gibi); kayıtta olmayan pul "tasarlanmadı" görünür. Düzen: her çeyrek bir satırda üç aylık pul ve
  * yanında büyük 4. pul, altında çeyrek ve yıl. Pula dokununca ayrıntı
  * paneli açılır: durum, küçük resim, ayın görevi, Canva bağlantısı. Kemal
  * durumu ve Canva bağlantısını değiştirip "Kaydet"e basınca KKM ajansın
@@ -124,13 +126,15 @@ const PulDugmesi: React.FC<{
   );
 };
 
+/** Seçili pul: hangi oyunun hangi pulu (bütün oyunlar tek sayfada, 30 Kasım) */
+interface Secim { oyunId: string; pul: string }
+
 export default function Pullar({ onAjans, onOnay }: { onAjans: () => void; onOnay: () => void }) {
   const anahtar = anahtariOku();
   const [veri, setVeri] = useState<PullarDosyasi | null | undefined>(undefined);
   const [okumaHatasi, setOkumaHatasi] = useState<string | null>(null);
-  const [oyunId, setOyunId] = useState<string | null>(null);
-  const [secili, setSecili] = useState<string | null>(null);
-  const [buyukPul, setBuyukPul] = useState<string | null>(null);
+  const [secili, setSecili] = useState<Secim | null>(null);
+  const [buyukPul, setBuyukPul] = useState<Secim | null>(null);
 
   useEffect(() => {
     if (!anahtar) return;
@@ -139,9 +143,15 @@ export default function Pullar({ onAjans, onOnay }: { onAjans: () => void; onOna
     return () => { iptal = true; };
   }, [anahtar]);
 
-  const oyun = veri?.oyunlar.find(o => o.id === oyunId) || veri?.oyunlar[0] || null;
-  const oyunPullari = oyun ? veri?.pullar[oyun.id] : undefined;
-  const seri = useMemo(() => (oyun ? pulSerisi(oyun.baslangic, new Date(), oyunPullari) : []), [oyun, oyunPullari]);
+  // Her oyunun yılları ve çeyrekleri (saf hesap, kayda dokunmaz)
+  const seriler = useMemo(() => {
+    const s: Record<string, SeriYili[]> = {};
+    for (const o of veri?.oyunlar || []) s[o.id] = pulSerisi(o.baslangic, new Date(), veri?.pullar[o.id]);
+    return s;
+  }, [veri]);
+
+  const seciliOyun = secili ? veri?.oyunlar.find(o => o.id === secili.oyunId) || null : null;
+  const buyukOyun = buyukPul ? veri?.oyunlar.find(o => o.id === buyukPul.oyunId) || null : null;
 
   let govde: React.ReactNode;
   if (!anahtar) {
@@ -155,67 +165,37 @@ export default function Pullar({ onAjans, onOnay }: { onAjans: () => void; onOna
     govde = <p className={`${KART} p-4 text-[13px] ${YAZI}`}>Pul kaydı okunamadı: {okumaHatasi}. Bir şey yazılmadı; sayfayı yenileyip yeniden dene.</p>;
   } else if (veri === undefined) {
     govde = <p className={`text-[13px] ${IKINCIL}`}>Pul kaydı okunuyor…</p>;
-  } else if (veri === null || !oyun) {
+  } else if (veri === null || veri.oyunlar.length === 0) {
     govde = <p className={`${KART} p-4 text-[13px] ${YAZI}`}>Pul kaydı henüz yok. Ajans <code className="text-[12px]">kkm/pullar.json</code> dosyasını açınca pullar burada görünür.</p>;
   } else {
-    const kayitlar = veri.pullar[oyun.id] || {};
     govde = (
       <div className="space-y-3">
-        {/* Oyun düğmeleri ve özet: sayılar yalnız kayıttan */}
-        <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Oyunlar">
-          {veri.oyunlar.map(o => {
-            const s = pulOzeti(veri.pullar[o.id]);
-            return (
-              <button key={o.id} type="button" role="tab" aria-selected={o.id === oyun.id} onClick={() => { setOyunId(o.id); setSecili(null); }} className={cip(o.id === oyun.id)}>
-                {o.ad}
-                <span className="font-normal tabular-nums opacity-80">{s.tasarlandi}</span>
-              </button>
-            );
-          })}
-        </div>
-        <OzetSeridi oyun={oyun} kayitlar={kayitlar} onOnay={onOnay} />
-
-        {[...seri].reverse().map(y => (
-          <section key={y.yil} className="rounded-2xl bg-[#0E1C4F] dark:bg-[#0B132B] dark:border dark:border-[#2C3C72] px-3 py-3 sm:px-5 sm:py-4">
-            <h2 className="text-[13px] font-bold tracking-wide text-[#F3EFE8]/65 mb-2">{y.yil}</h2>
-            <div className="grid gap-x-6 gap-y-3 lg:grid-cols-2">
-              {y.ceyrekler.map(c => (
-                <figure key={c.anahtar} className="flex flex-col items-center">
-                  <div className="flex items-center gap-2 sm:gap-2.5">
-                    {c.aylar.map(a => (
-                      <PulDugmesi key={a.anahtar} anahtar={anahtar} pulAnahtari={a.anahtar} kayit={kayitlar[a.anahtar]}
-                        soluk={(a.once || a.gelecek) && !tasarli(kayitlar[a.anahtar])} secili={secili === a.anahtar} onSec={() => setSecili(a.anahtar)} />
-                    ))}
-                    <span className="w-1" />
-                    <PulDugmesi anahtar={anahtar} pulAnahtari={c.anahtar} kayit={kayitlar[c.anahtar]} buyuk
-                      soluk={(c.once || c.gelecek) && !tasarli(kayitlar[c.anahtar])} secili={secili === c.anahtar} onSec={() => setSecili(c.anahtar)} />
-                  </div>
-                  <figcaption className="mt-1 text-[12px] text-[#F3EFE8]/75">{AY_ADLARI[c.ceyrek * 3 - 3]}–{AY_ADLARI[c.ceyrek * 3 - 1]} {c.yil}</figcaption>
-                </figure>
-              ))}
-            </div>
-          </section>
+        <UstSerit veri={veri} />
+        {veri.oyunlar.map(o => (
+          <OyunBolumu key={o.id} anahtar={anahtar} oyun={o} kayitlar={veri.pullar[o.id] || {}} seri={seriler[o.id] || []}
+            secili={secili?.oyunId === o.id ? secili.pul : null} onSec={pul => setSecili({ oyunId: o.id, pul })} onOnay={onOnay} />
         ))}
 
-        {secili && (
-          <PulPaneli key={`${oyun.id}:${secili}`} anahtar={anahtar} oyun={oyun} pulAnahtari={secili} kayit={kayitlar[secili]}
+        {secili && seciliOyun && (
+          <PulPaneli key={`${secili.oyunId}:${secili.pul}`} anahtar={anahtar} oyun={seciliOyun} pulAnahtari={secili.pul}
+            kayit={veri.pullar[seciliOyun.id]?.[secili.pul]}
             onKapat={() => setSecili(null)} onOnay={onOnay} onBuyut={() => setBuyukPul(secili)}
             onKaydedildi={(durum, canva) => setVeri(v => {
               if (!v) return v;
-              const oyunPullari = { ...(v.pullar[oyun.id] || {}) };
-              const eski = oyunPullari[secili];
+              const oyunPullari = { ...(v.pullar[secili.oyunId] || {}) };
+              const eski = oyunPullari[secili.pul];
               const yeni: PulKaydi = { ...(eski || {}), durum };
               if (canva) yeni.canva = canva; else delete yeni.canva;
-              if (durum === 'tasarlanmadi' && !yeni.canva && !yeni.gorsel && !yeni.gorev) delete oyunPullari[secili];
-              else oyunPullari[secili] = yeni;
-              return { ...v, guncellendi: new Date().toISOString(), pullar: { ...v.pullar, [oyun.id]: oyunPullari } };
+              if (durum === 'tasarlanmadi' && !yeni.canva && !yeni.gorsel && !yeni.gorev && !yeni.not) delete oyunPullari[secili.pul];
+              else oyunPullari[secili.pul] = yeni;
+              return { ...v, guncellendi: new Date().toISOString(), pullar: { ...v.pullar, [secili.oyunId]: oyunPullari } };
             })} />
         )}
 
-        {buyukPul && (
-          <PulBuyukGorunum anahtar={anahtar} oyun={oyun} kayitlar={kayitlar}
-            siradakiler={ceyrekPullari(seri, buyukPul).filter(k => !!kayitlar[k]?.gorsel)}
-            ilk={buyukPul} onKapat={() => setBuyukPul(null)} />
+        {buyukPul && buyukOyun && (
+          <PulBuyukGorunum anahtar={anahtar} oyun={buyukOyun} kayitlar={veri.pullar[buyukOyun.id] || {}}
+            siradakiler={ceyrekPullari(seriler[buyukOyun.id] || [], buyukPul.pul).filter(k => !!veri.pullar[buyukOyun.id]?.[k]?.gorsel)}
+            ilk={buyukPul.pul} onKapat={() => setBuyukPul(null)} />
         )}
       </div>
     );
@@ -229,27 +209,93 @@ export default function Pullar({ onAjans, onOnay }: { onAjans: () => void; onOna
   );
 }
 
-/** Seçili oyunun özeti ve renklerin anlamı */
-const OzetSeridi: React.FC<{ oyun: PulOyunu; kayitlar: Record<string, PulKaydi>; onOnay: () => void }> = ({ oyun, kayitlar, onOnay }) => {
+const bolumKimligi = (oyunId: string) => `pul-oyun-${oyunId}`;
+
+/** Üstte: oyunlara atlama düğmeleri (sayı = tasarlanan pul) ve renklerin anlamı */
+const UstSerit: React.FC<{ veri: PullarDosyasi }> = ({ veri }) => (
+  <div className={`${KART} p-2.5 space-y-2`}>
+    <nav className="flex flex-wrap gap-1.5" aria-label="Oyuna git">
+      {veri.oyunlar.map(o => (
+        <button key={o.id} type="button" className={cip(false)}
+          onClick={() => document.getElementById(bolumKimligi(o.id))?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+          {o.ad}
+          <span className="font-normal tabular-nums opacity-80">{pulOzeti(veri.pullar[o.id]).tasarlandi}</span>
+        </button>
+      ))}
+    </nav>
+    <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] ${IKINCIL}`}>
+      {PUL_DURUMLARI.map(d => (
+        <span key={d.id} className="inline-flex items-center gap-1.5">
+          <span className="w-2.5 h-2.5 rounded-full ring-1 ring-[#CFC5B4]" style={{ background: d.id === 'tasarlanmadi' ? '#4A5478' : DURUM_RENGI[d.id] }} />{d.ad}
+        </span>
+      ))}
+      <span>· Her oyunda yılın dört çeyreği: üç aylık pul ve büyük 4. pul. Pula dokun: ayrıntı.</span>
+    </div>
+  </div>
+);
+
+/** Bir oyunun bölümü: başlık, koşul, özet; altında yıllar ve dört çeyrek */
+const OyunBolumu: React.FC<{
+  anahtar: string; oyun: PulOyunu; kayitlar: Record<string, PulKaydi>; seri: SeriYili[];
+  secili: string | null; onSec: (pul: string) => void; onOnay: () => void;
+}> = ({ anahtar, oyun, kayitlar, seri, secili, onSec, onOnay }) => {
   const s = pulOzeti(kayitlar);
-  const kutu = (sayi: number, ad: string, renk: string) => (
-    <span className="rounded-lg bg-[#F3EFE8] dark:bg-[#0B132B] px-2.5 py-1.5 text-center min-w-[88px]">
-      <b className={`flex items-center justify-center gap-1.5 text-[15px] tabular-nums ${YAZI}`}><span className="w-2 h-2 rounded-full" style={{ background: renk }} />{sayi}</b>
-      <span className={`block text-[10.5px] ${IKINCIL}`}>{ad}</span>
+  const sayi = (n: number, ad: string, renk: string) => (
+    <span className="inline-flex items-center gap-1 rounded-full bg-[#F3EFE8]/10 px-2 py-0.5 text-[11px] text-[#F3EFE8]/85">
+      <span className="w-2 h-2 rounded-full" style={{ background: renk }} /><b className="tabular-nums">{n}</b> {ad}
     </span>
   );
   return (
-    <div className={`${KART} p-2.5 flex flex-wrap items-center gap-2`}>
-      <span className={`${ETIKET} w-full sm:w-auto sm:mr-1`}>{oyun.ad}</span>
-      {kutu(s.tasarlandi, 'tasarlandı', '#0E1C4F')}
-      {kutu(s.onayli, 'onaylı', '#CFC5B4')}
-      {kutu(s.bekliyor, 'bekliyor (taslak)', '#F26B6F')}
-      {s.bekliyor > 0 && (
-        <button type="button" onClick={onOnay} className={`ml-auto inline-flex items-center gap-1 text-[11px] font-semibold ${IKINCIL} hover:text-[#F26B6F] cursor-pointer`}>
-          <Inbox className="w-3.5 h-3.5" /> Taslaklar Onay bekleyenler'de
-        </button>
-      )}
-    </div>
+    <section id={bolumKimligi(oyun.id)} aria-label={`${oyun.ad} pulları`}
+      className="scroll-mt-16 rounded-2xl bg-[#0E1C4F] dark:bg-[#0B132B] dark:border dark:border-[#2C3C72] px-3 py-3 sm:px-5 sm:py-4 space-y-2.5">
+      <header className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <h2 className="text-[15px] font-bold text-[#F3EFE8]">{oyun.ad}</h2>
+        <span className="text-[11.5px] text-[#F3EFE8]/60">Ayın pulu: {oyun.kosul || '[Kemal]'}</span>
+        <div className="w-full sm:w-auto sm:ml-auto flex flex-wrap items-center gap-1.5">
+          {s.tasarlandi === 0 ? (
+            <span className="text-[11px] text-[#F3EFE8]/60">Henüz tasarlanan pul yok</span>
+          ) : (
+            <>
+              {sayi(s.onayli, 'onaylı', DURUM_RENGI.onayli)}
+              {sayi(s.bekliyor, 'taslak', DURUM_RENGI.taslak)}
+              {s.bekliyor > 0 && (
+                <button type="button" onClick={onOnay} className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#F3EFE8]/70 hover:text-[#F26B6F] cursor-pointer">
+                  <Inbox className="w-3.5 h-3.5" /> Onay bekleyenler
+                </button>
+              )}
+            </>
+          )}
+        </div>
+      </header>
+
+      {[...seri].reverse().map(y => (
+        <div key={y.yil}>
+          <h3 className="text-[12px] font-bold tracking-wide text-[#F3EFE8]/55 mb-1.5">{y.yil}</h3>
+          <div className="grid gap-x-6 gap-y-3 lg:grid-cols-2 2xl:grid-cols-4">
+            {y.ceyrekler.map(c => {
+              const tasarlanan = [...c.aylar.map(a => a.anahtar), c.anahtar].filter(k => tasarli(kayitlar[k])).length;
+              return (
+                <figure key={c.anahtar} className="flex flex-col items-center">
+                  <div className="flex items-center gap-2 sm:gap-2.5">
+                    {c.aylar.map(a => (
+                      <PulDugmesi key={a.anahtar} anahtar={anahtar} pulAnahtari={a.anahtar} kayit={kayitlar[a.anahtar]}
+                        soluk={(a.once || a.gelecek) && !tasarli(kayitlar[a.anahtar])} secili={secili === a.anahtar} onSec={() => onSec(a.anahtar)} />
+                    ))}
+                    <span className="w-1" />
+                    <PulDugmesi anahtar={anahtar} pulAnahtari={c.anahtar} kayit={kayitlar[c.anahtar]} buyuk
+                      soluk={(c.once || c.gelecek) && !tasarli(kayitlar[c.anahtar])} secili={secili === c.anahtar} onSec={() => onSec(c.anahtar)} />
+                  </div>
+                  <figcaption className="mt-1 text-[12px] text-[#F3EFE8]/75">
+                    {AY_ADLARI[c.ceyrek * 3 - 3]}–{AY_ADLARI[c.ceyrek * 3 - 1]} {c.yil}
+                    <span className="text-[#F3EFE8]/50"> · {tasarlanan === 0 ? 'tasarlanmadı' : `${tasarlanan}/4 tasarlandı`}</span>
+                  </figcaption>
+                </figure>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </section>
   );
 };
 
@@ -308,7 +354,8 @@ const PulPaneli: React.FC<{
                 <Inbox className="w-3.5 h-3.5" /> Onay bekleyenler'de
               </button>
             )}
-            {!kayit?.gorsel && <p className={`text-[11px] ${IKINCIL}`}>Küçük resim yok.</p>}
+            {!kayit?.gorsel && <p className={`text-[11px] ${IKINCIL}`}>{kayit ? 'Küçük resim yok.' : 'Kayıtta yok: bu pul henüz tasarlanmadı.'}</p>}
+            {kayit?.not && <p className={`text-[11px] leading-snug ${IKINCIL}`}>{kayit.not}</p>}
           </div>
           <button type="button" onClick={onKapat} aria-label="Kapat" className={`p-1.5 rounded-lg ${IKINCIL} hover:text-[#F26B6F] cursor-pointer`}><X className="w-4 h-4" /></button>
         </div>

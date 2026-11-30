@@ -560,6 +560,8 @@ export const YOL_HARITASI: YolIsi[] = [
   { id: 'acilir-listeler', paket: 'K', kimde: 'claude', nereden: '1 Aralık · Kemal (Yedekleme penceresi)', bitti: true,
     ad: 'Yedek listeleri açılır kapanır: Yedekleme penceresinde ve Durum → Eksikler\'deki Harita yedeği kartında yalnız en son yedek görünür, öbürleri "Tüm yedekler (n)" ile açılır; uzun açıklama ve geri yükleme notları "Ayrıntılar"da', not: 'Asıl düğmeler hep görünür. Açık / kapalı yalnız ekranda durur, kayda yazılmaz.' },
   { id: 'yardimci', paket: 'K', ad: 'Yardımcı erişimi: düzenler ama silemez', nereden: 'yapisal-2, 26', kimde: 'claude', not: 'İhtiyaç olunca.' },
+  { id: 'ortak-pul-koleksiyonu', paket: 'M', kimde: 'claude', nereden: '30 Kasım · Kemal', bitti: true,
+    ad: 'Ortak pul koleksiyonu: Ürünler → Pullar bütün oyunları tek sayfada, oyun oyun gösterir (kart oyunu, Dondurmacı Kızlar, DK Lite, minigolf, The Imperial Kemskoy); her oyunda yılın dört çeyreği, üç aylık pul ve büyük 4. pul; kayıtta olmayan pul "tasarlanmadı" görünür; üstte oyuna atlama düğmeleri ve renklerin anlamı; pul panelinde ajansın notu', not: 'Yalnız ekran; KKM kayıtlarına ve pul dosyasına kendiliğinden bir şey yazılmaz. Oyunlara taşıma (DK Lite ve Dondurmacı Kızlar) oyun depolarında ayrı iş.' },
   { id: 'buffer', uzak: true, paket: 'M', ad: 'Sosyal medyada Buffer bağlantısı (ücretli plan)', nereden: '1 Ekim', kimde: 'kemal', not: 'Kemal planı alınca bağlantı kurulur.' },
   { id: 'site-ingilizce', paket: 'K', ad: 'Sitenin İngilizcesi', nereden: 'yapisal-4, 19', kimde: 'claude', not: 'Yayından sonra.' },
   { id: 'magaza', uzak: true, paket: 'M', ad: 'Mağaza: Shopify (sitedeki Dükkân bağlanır)', nereden: '1 Ekim', kimde: 'claude', not: 'Mağaza henüz yok; Kemal ileriye attı (21 Ekim).' },
