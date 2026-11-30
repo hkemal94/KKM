@@ -9,6 +9,7 @@ import {
 } from '../lib/driveYedek';
 import { driveBaglami, driveHataMetni, driveIzinHatasiMi, driveIzniniYenidenIste } from '../lib/driveOturumu';
 import { driveSonYedegi, gecenGun, sonYedekYazisi, useSonYedek } from '../lib/sonYedek';
+import { AcilirBolum } from './kabuk/AcilirBolum';
 
 /**
  * Yedekleme (K2; 26 Kasım, Kemal: "Yedek işinin direkt indirilmesi beni rahatsız
@@ -26,14 +27,16 @@ import { driveSonYedegi, gecenGun, sonYedekYazisi, useSonYedek } from '../lib/so
  * bir dosya seçmek veriyi silmez. Drive listesinden ("Bundan geri yükle") ya da
  * bilgisayardaki dosyadan yapılır; ikisinde de önce onay sorulur.
  *
+ * Uzamasın diye (1 Aralık, Kemal: "genel olarak bunu açılır kapanır yap"):
+ * listede yalnız en son yedek görünür, öbürleri "Tüm yedekler (n)" başlığıyla
+ * açılır; açıklama notları "Ayrıntılar"da. Açık / kapalı kayda yazılmaz.
+ *
  * Pencere açılınca Drive listesi yalnız izin bu oturumda verilmişse okunur;
  * Google penceresi kendiliğinden açılmaz. Kayda yalnız geri yüklemede, Kemal
  * onaylayınca yazılır.
  */
 
 const SURUM = 1;
-/** Listede ilk görünen yedek sayısı; gerisi "Hepsini göster" ile */
-const ILK_GORUNEN = 8;
 
 export interface YedeklemeProps {
   items: Item[];
@@ -76,7 +79,6 @@ export const Yedekleme: React.FC<YedeklemeProps> = ({ items, settings, onKayit, 
   /** Drive'daki yedekler (bu oturumda okunduysa) */
   const [liste, setListe] = useState<DriveYedegi[] | null>(null);
   const [klasor, setKlasor] = useState<string | null>(null);
-  const [hepsi, setHepsi] = useState(false);
   const sonYedek = useSonYedek();
   const dosyaGirdisi = useRef<HTMLInputElement | null>(null);
 
@@ -271,7 +273,31 @@ export const Yedekleme: React.FC<YedeklemeProps> = ({ items, settings, onKayit, 
   const gun = gecenGun(sonYedek.zaman);
   const eski = gun === null || gun >= 30;
   const sonYazi = sonYedekYazisi(sonYedek);
-  const gorunen = liste ? (hepsi ? liste : liste.slice(0, ILK_GORUNEN)) : [];
+  const [enSon, ...oncekiler] = liste ?? [];
+  const notSinifi = 'text-[11px] leading-snug text-[#6A5E4C] dark:text-[#A6B0C9]';
+
+  /** Bir yedeğin satırı: tarih, tür, boyut; İndir · Bundan geri yükle · Drive'da aç */
+  const satir = (y: DriveYedegi) => (
+    <li key={y.id} className="py-2">
+      <div className="flex items-baseline gap-2">
+        <span className="text-[12px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8]">{tarihYaz(y.olusturma)}</span>
+        <span className="flex-1 min-w-0 truncate text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9]">
+          {YEDEK_TURU_ADI[y.tur]}{y.islem ? ` · ${y.islem}` : ''}{y.boyut !== undefined ? ` · ${boyutYaz(y.boyut)}` : ''}
+        </span>
+      </div>
+      <div className="mt-1 flex flex-wrap items-center gap-2">
+        <button type="button" disabled={!!calisiyor} onClick={() => void indir(y)} className={kucukDugme}>
+          {calisiyor === `indir-${y.id}` ? 'İniyor…' : 'İndir'}
+        </button>
+        {y.tur !== 'harita-yedegi' && (
+          <button type="button" disabled={!!calisiyor} onClick={() => void drivedanGeriYukle(y)} className={kucukDugme}>
+            {calisiyor === `geri-${y.id}` ? 'Yükleniyor…' : 'Bundan geri yükle'}
+          </button>
+        )}
+        <a href={y.adres} target="_blank" rel="noreferrer" className={baglanti}>Drive'da aç</a>
+      </div>
+    </li>
+  );
 
   return (
     <>
@@ -328,13 +354,6 @@ export const Yedekleme: React.FC<YedeklemeProps> = ({ items, settings, onKayit, 
               </button>
             </div>
 
-            <p className="mt-3 text-xs leading-relaxed text-[#6A5E4C]
-                          dark:text-[#A6B0C9]">
-              Bütün maddeler, ayarlar ve galeri görselleri Drive'ındaki "{DRIVE_KLASORU}" klasörüne tek dosya olarak
-              kaydedilir; bilgisayarına bir şey inmez. İstersen aşağıdaki listeden tek tek indirirsin. İlk seferde
-              Google, Drive izni sorar (KKM yalnız kendi açtığı dosyaları görür).
-            </p>
-
             <div className="mt-4 flex flex-col gap-2">
               <button
                 onClick={() => void driveaYedekle()}
@@ -353,7 +372,7 @@ export const Yedekleme: React.FC<YedeklemeProps> = ({ items, settings, onKayit, 
             <div className="mt-4 border-t border-[#CFC5B4]/60 dark:border-[#2C3C72]/60 pt-3">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="flex-1 min-w-0 text-[12px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8]">
-                  Drive'daki yedekler{liste ? ` · ${liste.length}` : ''}
+                  Drive'daki yedekler
                 </span>
                 {klasor && <a href={klasorAdresi(klasor)} target="_blank" rel="noreferrer" className={baglanti}>Klasörü aç</a>}
                 {!liste && (
@@ -365,40 +384,14 @@ export const Yedekleme: React.FC<YedeklemeProps> = ({ items, settings, onKayit, 
               {liste && liste.length === 0 && (
                 <p className="mt-1.5 text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9]">"{DRIVE_KLASORU}" klasöründe henüz yedek yok.</p>
               )}
-              {gorunen.length > 0 && (
-                <ul className="mt-1.5 divide-y divide-[#CFC5B4]/50 dark:divide-[#2C3C72]/60">
-                  {gorunen.map(y => (
-                    <li key={y.id} className="py-2">
-                      <div className="flex items-baseline gap-2">
-                        <span className="text-[12px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8]">{tarihYaz(y.olusturma)}</span>
-                        <span className="flex-1 min-w-0 truncate text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9]">
-                          {YEDEK_TURU_ADI[y.tur]}{y.islem ? ` · ${y.islem}` : ''}{y.boyut !== undefined ? ` · ${boyutYaz(y.boyut)}` : ''}
-                        </span>
-                      </div>
-                      <div className="mt-1 flex flex-wrap items-center gap-2">
-                        <button type="button" disabled={!!calisiyor} onClick={() => void indir(y)} className={kucukDugme}>
-                          {calisiyor === `indir-${y.id}` ? 'İniyor…' : 'İndir'}
-                        </button>
-                        {y.tur !== 'harita-yedegi' && (
-                          <button type="button" disabled={!!calisiyor} onClick={() => void drivedanGeriYukle(y)} className={kucukDugme}>
-                            {calisiyor === `geri-${y.id}` ? 'Yükleniyor…' : 'Bundan geri yükle'}
-                          </button>
-                        )}
-                        <a href={y.adres} target="_blank" rel="noreferrer" className={baglanti}>Drive'da aç</a>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
+              {enSon && (
+                <ul className="mt-1.5">{satir(enSon)}</ul>
               )}
-              {liste && liste.length > ILK_GORUNEN && (
-                <button type="button" onClick={() => setHepsi(h => !h)} className={`mt-1 ${baglanti} cursor-pointer`}>
-                  {hepsi ? 'Kısalt' : `Hepsini göster (${liste.length})`}
-                </button>
+              {oncekiler.length > 0 && (
+                <AcilirBolum baslik={`Tüm yedekler (${liste!.length})`} className="border-t border-[#CFC5B4]/50 dark:border-[#2C3C72]/60 pt-1">
+                  <ul className="divide-y divide-[#CFC5B4]/50 dark:divide-[#2C3C72]/60">{oncekiler.map(satir)}</ul>
+                </AcilirBolum>
               )}
-              <p className="mt-1.5 text-[11px] leading-snug text-[#6A5E4C] dark:text-[#A6B0C9]">
-                KKM Drive'da hiçbir yedeği silmez; eskileri sen silebilirsin ("Klasörü aç"). 26 Kasım'dan önce Drive'a
-                kaydedilen yedekler eski "KKM yedekleri" klasöründe durur.
-              </p>
             </div>
 
             <div className="mt-3 flex flex-col gap-2">
@@ -426,11 +419,6 @@ export const Yedekleme: React.FC<YedeklemeProps> = ({ items, settings, onKayit, 
               />
             </div>
 
-            <p className="mt-3 text-[11px] leading-snug text-[#6A5E4C] dark:text-[#A6B0C9]">
-              Geri yükleme eksiltmez: yedekteki kayıtlar eklenir ya da üstüne
-              yazılır, yedekte olmayanlara dokunulmaz.
-            </p>
-
             {durum && (
               <p className={`mt-3 px-3 py-2 rounded-lg bg-[#F3EFE8] dark:bg-[#17345A] text-xs
                             ${durum.hata ? 'text-[#D6484C] dark:text-[#F26B6F] font-semibold' : 'text-[#6A5E4C] dark:text-[#A6B0C9]'}`}>
@@ -443,6 +431,23 @@ export const Yedekleme: React.FC<YedeklemeProps> = ({ items, settings, onKayit, 
                 {calisiyor === 'yenile' ? 'İzin soruluyor…' : 'Drive iznini yenile'}
               </button>
             )}
+
+            {/* Uzun açıklamalar: kapalı gelir (1 Aralık) */}
+            <AcilirBolum baslik="Ayrıntılar" className="mt-3" icSinifi="space-y-1.5">
+              <p className={notSinifi}>
+                Bütün maddeler, ayarlar ve galeri görselleri Drive'ındaki "{DRIVE_KLASORU}" klasörüne tek dosya olarak
+                kaydedilir; bilgisayarına bir şey inmez. İstersen listeden tek tek indirirsin. İlk seferde
+                Google, Drive izni sorar (KKM yalnız kendi açtığı dosyaları görür).
+              </p>
+              <p className={notSinifi}>
+                Geri yükleme eksiltmez: yedekteki kayıtlar eklenir ya da üstüne
+                yazılır, yedekte olmayanlara dokunulmaz.
+              </p>
+              <p className={notSinifi}>
+                KKM Drive'da hiçbir yedeği silmez; eskileri sen silebilirsin ("Klasörü aç"). 26 Kasım'dan önce Drive'a
+                kaydedilen yedekler eski "KKM yedekleri" klasöründe durur.
+              </p>
+            </AcilirBolum>
 
             {/* Üstteki çarpı kırpılsa bile buradan çıkılır */}
             <button
