@@ -33,6 +33,9 @@ export const DEFAULT_QUESTIONS_BY_CAT: Record<string, KunyeSorusu[]> = {
     // Ad ve soyadı (21 Ekim): evli kadında iki soyadı yan yana, "Zeynep Kaya Yılmaz"
     { id: 'adi', label: 'Adı', question: 'Kişinin adı (soyadsız).', fieldPath: 'metadata.profile.adi' },
     { id: 'soyadi', label: 'Soyadı', question: 'Kişinin soyadı. Evli kadında şimdi kullandığı soyadı.', fieldPath: 'metadata.profile.soyadi' },
+    // Cinsiyet (1 Aralık, Kemal): "Erkek" / "Kadın" ya da boş. Erkekte Doğumdaki soyadı ve Doğduğu aile görünmez
+    // (`lib/kisiKunyeKurallari.ts`). İsteğe bağlı: seçilmemiş kişi eksik sayılmaz, bugünkü doluluk değişmez.
+    { id: 'cinsiyet', label: 'Cinsiyet', question: 'Erkek mi, kadın mı?', fieldPath: 'metadata.profile.cinsiyet', istegeBagli: true },
     { id: 'dogumSoyadi', label: 'Doğumdaki soyadı', question: 'Evlenip soyadı değiştiyse doğumdaki (kızlık) soyadı. Değişmediyse boş kalır.', fieldPath: 'metadata.profile.dogumSoyadi', istegeBagli: true },
     { id: 'profession', label: 'Rol', question: 'Adada ne iş yapar?', fieldPath: 'metadata.profile.profession', esAdlar: ['Meslek', 'Görev'] },
     { id: 'region', label: 'Mahalle', question: 'Hangi mahallede yaşar?', fieldPath: 'metadata.region' },

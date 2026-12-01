@@ -13,7 +13,7 @@ import { depoAdi } from './depoBelgesi';
 import { GDD_BOLUMLERI, gddBolumleri } from '../components/oyun/OyunSureci';
 import { donemKaydi, donemleriOku } from './zamanCizgisi';
 import { donemPlani, type DonemYillari } from './donemKarari';
-import { alaniBosaltPlani, bolumSilPlani, bolumYazPlani, gercekYerPlani, kunyeSatiriCikar } from './vikiKarari';
+import { alaniBosaltPlani, alaniDegistirDegeri, bolumSilPlani, bolumYazPlani, gercekYerPlani, kunyeSatiriCikar } from './vikiKarari';
 import { basliklarEslesir } from '../components/wiki/wikiSchema';
 import { baslikDegistirPlani } from './baslikKarari';
 
@@ -41,7 +41,8 @@ import { baslikDegistirPlani } from './baslikKarari';
  *     ada kaydındaki paragraf): `takmaAdSil`, `alaniDegistir` (dolu künye
  *     alanı yenisiyle değişir; `eski` verilirse yalnız alan hâlâ o değerdeyse)
  *     ve `metindenSil` (metinden ya da bölümden bir paragraf / cümle çıkar;
- *     boşalan bölüm kalkar).
+ *     boşalan bölüm kalkar). 1 Aralık: kişinin "Cinsiyet" alanı da bununla dolar
+ *     (`{ alan: "Cinsiyet", eski: "", deger: "Erkek" | "Kadın" }`); başka değer atlanır.
  *   - 2 Kasım (Kemal: "Uygula marka kartını da işlesin"): `markaKarti` (marka
  *     kartının, yani markanın bible'ının bir alanı: renk paleti, yazı, ton, örnek
  *     işler, kullanım kuralları, slogan). Logo ve moodboard görselleri bununla
@@ -527,6 +528,11 @@ export function gecerliIslemler(items: Item[], islemler: KararIslemi[]): KararIs
       const m = maddeBul(items, i.madde), al = m && kunyeAlani(m, i.alan);
       if (al && kucuk(al.deger) !== kucuk(i.eski) && kucuk(al.deger) !== kucuk(i.deger)) return false;
     }
+    // Geçersiz cinsiyet değeri ("Erkek" / "Kadın" dışı) listede durmaz (1 Aralık)
+    if (i.tur === 'alaniDegistir') {
+      const m = maddeBul(items, i.madde), al = m && kunyeAlani(m, i.alan);
+      if (al && alaniDegistirDegeri(al.yol, i.deger) === null) return false;
+    }
     // Kart alanı beklenen eski değerde değilse (ya da eski verilmeden doluysa değil) karar eskimiştir
     if (i.tur === 'markaKarti' && i.eski !== undefined) {
       const m = maddeBul(items, i.marka), v = m ? kartAlani(m, i.alan) : undefined;
@@ -756,7 +762,9 @@ export async function kararlariUygula(
           const a = kunyeAlani(m, islem.alan);
           if (!a) { sonuc.atlanan.push({ islem, neden: `"${islem.alan}" bu türün künyesinde yok` }); continue; }
           if (islem.eski !== undefined && kucuk(a.deger) !== kucuk(islem.eski)) { sonuc.atlanan.push({ islem, neden: `alan bu arada değişmiş (şimdi: ${a.deger || 'boş'})` }); continue; }
-          yeni = alanaYaz(m, a.yol, islem.deger.trim());
+          const d = alaniDegistirDegeri(a.yol, islem.deger);
+          if (d === null) { sonuc.atlanan.push({ islem, neden: 'Cinsiyet yalnız "Erkek" ya da "Kadın" olur' }); continue; }
+          yeni = alanaYaz(m, a.yol, d);
         } else {
           if (!islem.eski?.trim() || !metindeVar(m, islem.eski)) { sonuc.atlanan.push({ islem, neden: 'silinecek parça metinde yok' }); continue; }
           if ((m.notes || '').includes(islem.eski)) yeni = { ...m, notes: parcaCikar(m.notes || '', islem.eski) };

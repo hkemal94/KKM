@@ -4,6 +4,7 @@ import { ESKI_ALAN_ADLARI } from './kunyeSorulari';
 import { semaAlanlari, takmaAdlar } from '../../lib/alanSablonu';
 import { parseKunye } from './kunyeParser';
 import { tamAd } from '../../lib/kisiAdi';
+import { kisiAlaniGizli, kisiAlaniEksikSayilmaz } from '../../lib/kisiKunyeKurallari';
 
 /**
  * ItemType değerleri ile künye şemasının anahtarları birebir aynı değil
@@ -199,8 +200,11 @@ function kunyeyiCoz(item: Item, includeSecrets: boolean): KunyeCozumu | null {
     return parsed.fields[i].value;
   };
 
+  // Erkekte Doğumdaki soyadı ve Doğduğu aile, anakarada yaşayanda Mahalle künyede yok (1 Aralık, Kemal);
+  // kayıttaki değer silinmez
+  const kisi = key === 'kisi' ? { cinsiyet: kisiCinsiyeti(item), koken: kisiKokeni(item) } : {};
   const alanlar = schema
-    .filter(f => f.fieldPath !== 'title' && f.fieldPath !== 'notes')
+    .filter(f => f.fieldPath !== 'title' && f.fieldPath !== 'notes' && !kisiAlaniGizli(kisi, f.id))
     .map(f => {
       const raw = readPath(item, f.fieldPath);
       let value =
@@ -262,6 +266,30 @@ function kunyeyiCoz(item: Item, includeSecrets: boolean): KunyeCozumu | null {
   return { alanlar, ekler };
 }
 
+/** Künye satırındaki değer ("* Cinsiyet: Kadın"), kayıtta alan boşsa */
+function satirDegeri(item: Item, adlar: string[]): string {
+  return parseKunye(item).fields.find(f => adlar.some(ad => basliklarEslesir(f.label, ad)))?.value || '';
+}
+
+/** Kişinin cinsiyeti: kayıttaki alan, yoksa metindeki künye satırı (ham yazı; `cinsiyetOku` çevirir) */
+export function kisiCinsiyeti(item: Item): string {
+  const v = readPath(item, 'metadata.profile.cinsiyet');
+  return typeof v === 'string' && v.trim() ? v.trim() : satirDegeri(item, ['Cinsiyet']);
+}
+
+/** Kişinin kökeni ("Anakarada yaşar" gibi): kayıttaki alan, yoksa künye satırı */
+export function kisiKokeni(item: Item): string {
+  const v = readPath(item, 'metadata.profile.origin');
+  return typeof v === 'string' && v.trim() ? v.trim() : satirDegeri(item, ['Köken', 'Nereli', 'Uyruk']);
+}
+
+/** Kişinin rolü (yalnız eksik sayımı için): kayıttaki alan, yoksa künye satırı ya da başlığı */
+function kisiRolu(item: Item): string {
+  const v = readPath(item, 'metadata.profile.profession');
+  if (typeof v === 'string' && v.trim()) return v.trim();
+  return satirDegeri(item, ['Rol', 'Meslek', 'Görev']) || parseKunye(item).rol || '';
+}
+
 /**
  * Bir maddenin kısa künyesi (yalnız şema alanları).
  * `title` ve `notes` künyeye girmez — onlar sayfanın başlığı ve gövdesidir.
@@ -294,8 +322,17 @@ export const kunyeDolu = (v: string): boolean => !!v.trim() && !/^\s*bilinmiyor\
 /**
  * Boş kalınca eksik sayılmayan alan (24 Kasım, Kemal): gerçek dünya yerinin
  * (Küçükkuyu, Assos…) Düzada'da mahallesi yoktur; Mahalle alanı boş kalır.
+ * 1 Aralık: kişide cinsiyete, role ve kökene ("Anakarada yaşar") göre (`lib/kisiKunyeKurallari.ts`).
  */
-export const eksikSayilmaz = (item: Item, alanId: string): boolean => alanId === 'region' && gercekYerMi(item);
+export function eksikSayilmaz(item: Item, alanId: string): boolean {
+  if (alanId === 'region' && gercekYerMi(item)) return true;
+  // Kişi (1 Aralık, Kemal): erkekte Doğumdaki soyadı ve Doğduğu aile; Emekli ve Ev hanımında Çalıştığı yer;
+  // anakarada yaşayanda Mahalle
+  if (schemaKeyFor(item.type) !== 'kisi') return false;
+  if (alanId === 'workplace') return kisiAlaniEksikSayilmaz({ rol: kisiRolu(item) }, alanId);
+  if (alanId === 'region') return kisiAlaniEksikSayilmaz({ koken: kisiKokeni(item) }, alanId);
+  return kisiAlaniEksikSayilmaz({ cinsiyet: kisiCinsiyeti(item) }, alanId);
+}
 
 /**
  * Künyenin ne kadarının dolu olduğu — yönetim yüzündeki olgunluk göstergesi.
