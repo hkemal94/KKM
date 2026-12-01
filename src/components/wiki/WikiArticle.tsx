@@ -7,9 +7,8 @@ import { Item, WikiSection } from '../../types';
 import { MaddeDuzenleyici } from './MaddeDuzenleyici';
 import { AileAgaci, AILE_OLCU, KisiAdi } from './AileAgaci';
 import { AileBandi, AileYanKartlari } from './AileAlbumu';
-import { AileMonogrami } from './AileMonogrami';
 import { soyDegeri } from './soyDegeri';
-import { aileAgaci, aileGorseliVar, hayattaDegil, kusakSayisi } from '../../lib/aileAgaci';
+import { AILE_IKONU, aileAgaci, aileFotografi, hayattaDegil, kusakSayisi } from '../../lib/aileAgaci';
 import { maddeyiAnanNotlar } from '../../lib/notBaglari';
 import { esleri } from '../../lib/aileUyeligi';
 import { resolveAllRelations, getRelationLabels, isEntityUnlinked } from '../../utils/relations';
@@ -228,7 +227,12 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
    * künyede büyük görselin altında küçükleri sıralanır; basılan büyükte açılır.
    * Yalnız ekranda; kayda yazılmaz.
    */
-  const gorseller = useMemo(() => maddeGorselleri(item, allItems), [item, allItems, gorselSurumu]);
+  /**
+   * 1 Aralık, Kemal ("ikisi birlikte"): ailenin fotoğrafı sayfanın üstünde öne çıkar;
+   * künyede tekrar edilmez (öbür görselleri künyede kalır).
+   */
+  const aileFoto = useMemo(() => (item.type === 'aile' ? aileFotografi(item, allItems) : undefined), [item, allItems, gorselSurumu]);
+  const gorseller = useMemo(() => maddeGorselleri(item, allItems).filter(g => g !== aileFoto), [item, allItems, gorselSurumu, aileFoto]);
   const [secilenGorsel, setSecilenGorsel] = useState(0);
   useEffect(() => { setSecilenGorsel(0); }, [item.id]);
   const gorsel = gorseller[Math.min(secilenGorsel, gorseller.length - 1)] || gorseller[0];
@@ -242,8 +246,6 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
    */
   const eskiFotograf = useMemo(() => (item.type === 'kisi' || item.type === 'karakter')
     && hayattaDegil(soyDegeri(item, 'dogumYili'), soyDegeri(item, 'yasam')) ? gorseller[0] : undefined, [item, gorseller]);
-  /** 24 Kasım: aile monogramı yer tutucu; ailenin görseli gelince gizlenir */
-  const monogram = item.type === 'aile' && !aileGorseliVar(item, allItems);
   /** 24 Kasım, B1 "Albüm": aile maddesinin bandı, kuşak ağacı ve yan kartları aynı hesaptan */
   const aileAgacVerisi = useMemo(() => (item.type === 'aile' ? aileAgaci(item, allItems, soyDegeri, AILE_OLCU) : null), [item, allItems]);
   const anaGorsel = gorsel ? (
@@ -411,6 +413,15 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
 
   return (
     <article className={`max-w-none ${duzenle ? 'lg:pr-[500px]' : ''}`}>
+      {/* --- Aile fotoğrafı (1 Aralık): varsa en üstte; yoksa hiçbir şey çıkmaz.
+           Zemin aile çizimlerinin kâğıt rengi: masaüstünde resmin yanları boş görünmez --- */}
+      {aileFoto && (
+        <figure className="m-0 mb-3 rounded-3xl border border-[#E2D9CA] dark:border-[#2C3C72] bg-[#F7E8D1] overflow-hidden">
+          <img src={aileFoto} alt={`${item.title}, aile fotoğrafı`}
+            className="block mx-auto w-full max-h-[240px] sm:max-h-[300px] object-contain" />
+          <figcaption className="sr-only">{item.title}: aile fotoğrafı</figcaption>
+        </figure>
+      )}
       {/* --- Aile: kuşak kuşak aile bandı (24 Kasım, B1 "Albüm") --- */}
       {aileAgacVerisi && <AileBandi agac={aileAgacVerisi} allItems={allItems} onNavigate={onNavigate} />}
 
@@ -483,7 +494,11 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
           </nav>
         )}
         <h1 className="font-sans text-3xl sm:text-4xl text-lacivert dark:text-krem leading-tight tracking-tight flex items-center gap-2.5">
-          {monogram && <AileMonogrami ad={item.title} className="shrink-0 w-11 h-11 sm:w-14 sm:h-14" />}
+          {/* 1 Aralık, Kemal: harf dairesinin yerine her ailede jenerik üç kişilik ikon (arma yok) */}
+          {item.type === 'aile' && (
+            <img src={AILE_IKONU} alt="" aria-hidden title="Aile"
+              className="shrink-0 w-11 h-11 sm:w-14 sm:h-14 rounded-full border-[1.5px] border-[#0E1C4F] dark:border-[#F3EFE8]/80 bg-[#F3EFE8] object-cover" />
+          )}
           {/* Adı konmamış kişi: "[ad: Kemal]" görünmez, soluk "—" ve soyadı (24 Kasım) */}
           <KisiAdi ad={item.title} className="min-w-0" />
         </h1>
