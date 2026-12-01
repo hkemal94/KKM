@@ -1,12 +1,13 @@
 import type { Item } from '../types';
 import { aileUyeleri } from './aileUyeligi';
-import { maddeGorselleri, siluetMi } from './maddeGorseli';
+import { maddeGorselleri, portreMi, siluetMi } from './maddeGorseli';
 import { agacDiz, anaAileId, soyVerisi, yasamOku, type AgacKenari, type AgacOlcu, type SoyKisi } from './soyAgaci';
 
 /**
  * Aile sayfası (24 Kasım, Kemal'in kararları):
- *  - Aile monogramı yer tutucudur: ailenin görseli yokken görünür, görsel gelince
- *    gizlenir (5 Kasım silüeti gibi). Yalnız ekranda kodla çizilir; dosya ve kayıt yok.
+ *  - (1 Aralık, Kemal: "ikisi birlikte"; harf monogramı kalktı, arma yok) Başlıkta her
+ *    ailede jenerik üç kişilik ikon (`AILE_IKONU`); ailenin fotoğrafı varsa sayfanın
+ *    üstünde (`aileFotografi`).
  *  - Üyeler portreli kuşak ağacı olarak dizilir: en eski kuşak üstte, eşler yan
  *    yana, çocuklar altta. Hesap soy ağacınınki (`soyAgaci.ts` → `diz`).
  *  - Hayatta olmayan kişinin künyesinde portrenin yanında siyah-beyaz "eski
@@ -14,17 +15,15 @@ import { agacDiz, anaAileId, soyVerisi, yasamOku, type AgacKenari, type AgacOlcu
  * Hiçbir şey kayda yazılmaz.
  */
 
-/** Monogramın harfi: soyadının baş harfi ("Ercan Ailesi" → "E", "Öztürk Ailesi" → "Ö") */
-export function aileBasHarfi(ad: string): string {
-  // Köşeli ve normal ayraç içi atlanır ("[ad: Kemal]" gibi yer tutucu harf vermez)
-  const soyadi = ad.replace(/\[[^\]]*\]/g, ' ').replace(/\([^)]*\)/g, ' ').replace(/\s+ailesi\s*$/i, '').trim();
-  const harf = soyadi.match(/\p{L}/u)?.[0] || '';
-  return harf.toLocaleUpperCase('tr');
-}
+/** Ailenin jenerik ikonu (1 Aralık, Kemal: "ikisi birlikte"; 5 Kasım'da seçilen üç kişilik silüet). Başlıkta yuvarlak görünür. */
+export const AILE_IKONU = '/viki/siluet-aile.png';
 
-/** Ailenin gerçek görseli var mı (silüet sayılmaz). Varsa monogram gösterilmez. */
-export function aileGorseliVar(aile: Item, items: Item[] = []): boolean {
-  return maddeGorselleri(aile, items).some(g => !siluetMi(g));
+/**
+ * Ailenin fotoğrafı (1 Aralık): aile maddesinin görsellerinden silüet, portre (`/viki/portre-…`)
+ * ve tam boy (`/viki/tamboy-…`) olmayan ilki (ör. `/viki/cizim-yilmaz-ailesi.jpg`). Yoksa boş.
+ */
+export function aileFotografi(aile: Item, items: Item[] = []): string | undefined {
+  return maddeGorselleri(aile, items).find(g => !siluetMi(g) && !portreMi(g) && !g.startsWith('/viki/tamboy-'));
 }
 
 /**

@@ -9,6 +9,16 @@
 Bu belge sık değişir. Brief "bu proje nedir"i anlatır ve aylarca durur;
 burası "şu an neredeyiz"i söyler. Kısa tutulur.
 
+## 1 Aralık: aile sayfalarında aile ikonu ve aile fotoğrafı (W, `aile-ikonu`)
+
+Kemal (1 Aralık): "ikisi birlikte"; "aile arması istemedim". Yalnız ekran; kayda bir şey yazılmaz.
+- **İkon:** her aile başlığında harf dairesinin (monogram) yerine jenerik üç kişilik ikon (`public/viki/siluet-aile.png`,
+  5 Kasım'da seçilen), yuvarlak. Harf monogramı (`AileMonogrami.tsx`, `aileBasHarfi`) silindi. Arma yok.
+- **Aile fotoğrafı:** aile maddesinin görsellerinden silüet, portre (`portre-…`) ve tam boy (`tamboy-…`) olmayan ilki
+  (`lib/aileAgaci.ts` → `aileFotografi`; ör. `cizim-yilmaz-ailesi.jpg`). Varsa sayfanın en üstünde, aile bandının
+  üstünde; künyede tekrar edilmez. Yoksa yer de açılmaz; ikon ve aile bandı kalır.
+- Önce / sonra resimleri: `docs/gorseller/aile-ikonu/` (gerçek viki dökümüyle deneme sayfasında çizildi; KKM'de girişle denenmedi).
+
 ## 26 Kasım: yedekler doğrudan Drive'a (K, `yedek-drive`)
 
 Kemal (26 Kasım): "Yedek işinin direkt indirilmesi beni rahatsız ediyor; direkt Drive'a kaydolmalı, gerekirse ben

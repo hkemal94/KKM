@@ -1,12 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { aileBasHarfi, hayattaDegil } from './aileAgaci';
+import { aileFotografi, hayattaDegil } from './aileAgaci';
 
-test('monogram harfi soyadının baş harfi', () => {
-  assert.equal(aileBasHarfi('Ercan Ailesi'), 'E');
-  assert.equal(aileBasHarfi('Öztürk Ailesi'), 'Ö');
-  assert.equal(aileBasHarfi('İnce ailesi'), 'İ');
-  assert.equal(aileBasHarfi(''), '');
+test('aile fotoğrafı: silüet, portre ve tam boy sayılmaz; yoksa boş', () => {
+  const aile = (images: string[]) => ({ id: 'a', type: 'aile', title: 'X Ailesi', images } as unknown as Item);
+  assert.equal(aileFotografi(aile(['/viki/cizim-yilmaz-ailesi.jpg'])), '/viki/cizim-yilmaz-ailesi.jpg');
+  assert.equal(aileFotografi(aile(['/viki/siluet-aile.png', '/viki/portre-x.jpg', '/viki/tamboy-x.jpg', '/viki/cizim-x-ailesi.jpg'])), '/viki/cizim-x-ailesi.jpg');
+  assert.equal(aileFotografi(aile(['/viki/siluet-aile.png'])), undefined);
+  assert.equal(aileFotografi(aile([])), undefined);
 });
 
 test('hayatta olmayan: Yaşam\'da ölüm yılı ya da aralığı yazılı', () => {
@@ -29,7 +30,6 @@ test('adsız kişi: köşeli ayraç görünmez, yalnız soyadı kalır', () => {
   assert.deepEqual(adParcalari('Hasan Ercan'), { ad: 'Hasan Ercan', adsiz: false });
   assert.equal(kisiHarfi('[ad: Kemal] Özdemir'), 'Ö');
   assert.equal(kisiHarfi('Feriha (Ercan)'), 'F');
-  assert.equal(aileBasHarfi('[ad: Kemal] Ailesi'), '');
 });
 
 test('yerleşim: eşler yan yana, çocuk eşlerin ortasında, kutular binmez', () => {
