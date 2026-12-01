@@ -1,4 +1,5 @@
 import type { Item } from '../types';
+import { cinsiyetOku } from './kisiKunyeKurallari';
 
 /**
  * Kişinin adı ve soyadı (21 Ekim, Kemal: "insanları isim ve soyisim diye
@@ -42,7 +43,9 @@ function soyadsizBaslik(baslik: string, soyadlari: string[]): string {
  * bulunur.
  */
 export function tamAd(i: Item): string {
-  const { adi, soyadi, dogumSoyadi } = kisiAdiAlanlari(i);
+  const { adi, soyadi, dogumSoyadi: yazili } = kisiAdiAlanlari(i);
+  // Erkekte doğumdaki soyadı yok (1 Aralık, Kemal): kayıtta yazılı kalsa da tam ada girmez
+  const dogumSoyadi = cinsiyetOku(profil(i, 'cinsiyet')) === 'Erkek' ? '' : yazili;
   if (!adi && !soyadi && !dogumSoyadi) return '';
   const ad = adi || soyadsizBaslik(i.title, [soyadi, dogumSoyadi]);
   const parcalar = [ad, dogumSoyadi, soyadi].filter(Boolean);
