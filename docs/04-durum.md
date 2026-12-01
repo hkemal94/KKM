@@ -926,6 +926,14 @@ bağlantısı. Kemal durumu ve bağlantıyı değiştirip "Kaydet"e basınca KKM
 yalnız o pulu yazar (dosyanın güncel hâlinin üstüne). Dosya yoksa yazmaz. KKM kayıtlarına bir şey yazılmaz.
 Standart ajansın `docs/pul-koleksiyonu.md`'sinde. Taslaklar Onay bekleyenler'e ajansın öneri listesiyle düşer.
 
+**Ortak pul koleksiyonu** (30 Kasım, Kemal; 16 Kasım kararları): oyun düğmeleri sekme değil artık; bütün oyunlar
+tek sayfada alt alta, oyun oyun (kayıttaki sırayla). Her oyunun bölümünde başlık, ayın pulunun koşulu, onaylı /
+taslak sayısı; altında yıllar ve her yılda dört çeyrek (üç aylık pul + büyük 4. pul; Canva masasındaki "Pul
+tasarımları" gibi). Çeyrek yazısının yanında "tasarlanmadı" ya da "2/4 tasarlandı". Kayıtta olmayan pul boş,
+koyu yer tutucu olarak durur. Üstteki düğmeler o oyunun bölümüne kaydırır; altında renklerin anlamı. Pul panelinde
+kayıttaki not (`not`) görünür (yalnız okunur). Oyunlarda yalnız o oyunun pulları olur; oyunlara taşıma (önce DK
+Lite ve Dondurmacı Kızlar birlikte) oyun depolarında ayrı iş.
+
 **Büyük görünüm** (24 Kasım, Kemal): pul kartındaki "Büyüt" (ya da kartın küçük resmi) pulu ekranı kaplayan
 görünümde açar; resim kendi dosyasının tam boyutuyla gelir. Yakınlaştırma: tekerlek, çift tıklama, iki parmak,
 +/−. Aynı çeyreğin resmi olan öbür pulları ←/→, ekrandaki oklar ya da telefonda yana kaydırmayla. Kapatma:

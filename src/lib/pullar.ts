@@ -33,6 +33,8 @@ export interface PulKaydi {
   canva?: string;
   /** Ayın görevi (yoksa oyunun kazanma koşulu geçer) */
   gorev?: string;
+  /** Ajansın ya da Kemal'in notu (yalnız gösterilir; KKM bu alanı yazmaz) */
+  not?: string;
 }
 
 export interface PulOyunu {
@@ -58,10 +60,10 @@ const metin = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : un
 function pulCoz(v: unknown): PulKaydi | null {
   if (!v || typeof v !== 'object') return null;
   const o = v as Record<string, unknown>;
-  const gorsel = metin(o.gorsel), canva = metin(o.canva), gorev = metin(o.gorev);
+  const gorsel = metin(o.gorsel), canva = metin(o.canva), gorev = metin(o.gorev), not = metin(o.not);
   return {
     durum: durumMu(o.durum) ? o.durum : 'tasarlanmadi',
-    ...(gorsel ? { gorsel } : {}), ...(canva ? { canva } : {}), ...(gorev ? { gorev } : {}),
+    ...(gorsel ? { gorsel } : {}), ...(canva ? { canva } : {}), ...(gorev ? { gorev } : {}), ...(not ? { not } : {}),
   };
 }
 
