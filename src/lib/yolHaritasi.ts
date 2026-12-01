@@ -557,6 +557,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Viki: The Imperial Kemsköy maddesinde eski kuleli çizimin yerine onaylı 5 katlı dış görünüş', not: 'Dosya adı aynı, kayda bir şey yazılmaz; birleşince madde yeni resmi gösterir.' },
   { id: 'sade-portreler-6', paket: 'W', kimde: 'claude', nereden: '30 Kasım · Kemal', bitti: true,
     ad: 'Viki: Kübra, Hasan, Göksel, Eylül ve Ada\'nın portresi sade tarzda yenilendi; Mehmet Yılmaz\'a ilk portre', not: 'Beş dosya aynı adla değişti, kayda bir şey yazılmaz. Mehmet\'in portresi maddeye ajansın gorselEkle kararıyla girer (Onay bekleyenler → Uygula; bu PR birleştikten sonra).' },
+  { id: 'kunye-mubadele-1950', paket: 'W', kimde: 'claude', nereden: '1 Aralık · Kemal', bitti: true,
+    ad: 'Künye: Rumların adadan ayrılışı 1923–1950 arasında tamamlandı (Kanon Denetçisi sorusu, Kemal onayladı)', not: 'Yalnız belge (docs/03); uygulamada değişen yok.' },
   { id: 'acilir-listeler', paket: 'K', kimde: 'claude', nereden: '1 Aralık · Kemal (Yedekleme penceresi)', bitti: true,
     ad: 'Yedek listeleri açılır kapanır: Yedekleme penceresinde ve Durum → Eksikler\'deki Harita yedeği kartında yalnız en son yedek görünür, öbürleri "Tüm yedekler (n)" ile açılır; uzun açıklama ve geri yükleme notları "Ayrıntılar"da', not: 'Asıl düğmeler hep görünür. Açık / kapalı yalnız ekranda durur, kayda yazılmaz.' },
   { id: 'yardimci', paket: 'K', ad: 'Yardımcı erişimi: düzenler ama silemez', nereden: 'yapisal-2, 26', kimde: 'claude', not: 'İhtiyaç olunca.' },

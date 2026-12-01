@@ -203,7 +203,7 @@ Aralıklar kanon; kesin yıl yoksa uydurulmaz. Ayrıntı `docs/soru-cevap/w3.md`
   beri küçük bir yerleşim; stat (1980'ler) onu büyüttü.
 - **Mübadele** — kilisenin Rum cemaati 1923 mübadelesinin dışında kaldı;
   yıllar içinde, kendi istekleriyle yavaş yavaş adadan ayrıldı (Kemal,
-  16 Kasım). 1923'te mübadeleyle gelen aileler İskele'ye yerleşti; Rum
+  16 Kasım); ayrılış 1923–1950 arasında tamamlandı (Kemal, 1 Aralık). 1923'te mübadeleyle gelen aileler İskele'ye yerleşti; Rum
   evleri zamanla boşaldı. Kilise, cemaat ayrıldıktan sonra boş kaldı.
 - **Merkez** — belediye 1980 sonrası yeni bir binada; adanın tek okulu
   Merkez'de, çocuklar dolmuşla gelir.
@@ -289,7 +289,8 @@ Ayrıntı ve bölüm iskeletleri: `docs/soru-cevap/metin-1.md`.
 
 - **Mübadele ve Merkez** — Merkez'deki Rum aileler de 1923 mübadelesinin
   dışında kaldı; yıllar içinde, kendi istekleriyle yavaş yavaş adadan
-  ayrıldılar (yalnız İskele değil; Kemal, 16 Kasım).
+  ayrıldılar, 1923–1950 arasında (yalnız İskele değil; Kemal, 16 Kasım ve
+  1 Aralık).
 - **Merkez çarşısı** — kahvehane, bakkal, fırın, eczanenin yanında terzi,
   kasap, berber (adsız, tarihsiz).
 - **Taş çeşme** — sözlü anlatı: antik bir kaynağın üstüne yapıldığı
