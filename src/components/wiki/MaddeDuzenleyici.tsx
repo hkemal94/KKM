@@ -6,9 +6,13 @@ import { parseKunye, kendiMetniYaz, ekSatirlariYaz, ekAdiGecerli } from './kunye
 import { useKaydedilmemis } from '../../lib/kaydedilmemis';
 import { BAG_GRUPLARI, BAG_GRUP_SIRASI, bagAdaylari, etkinSablon, ozelAlanKimligi, semaAlanlari, takmaAdlar, type BagGrubu, type SablonAlani, type SemaAlani, type VikiSablonu } from '../../lib/alanSablonu';
 import { TYPE_LABELS, WIKI_TYPES, schemaKeyFor, getKunyeFields, getEkBilgiler } from './wikiSchema';
+import { CINSIYETLER, cinsiyetOku, cinsiyeteGoreGizli } from '../../lib/kisiKunyeKurallari';
 import { BAG_TURLERI, getRelationLabels, resolveAllRelations, type BagTuru } from '../../utils/relations';
 import { bagUygun, kaynakTurleri, uygunTurler } from '../../lib/bagKurallari';
 import { GERCEK_YER, gercekYerMi, kaynakAdi as kaynakAdiOku, vikipedidenGetir, type VikipediSonucu } from '../../lib/vikipediKaynagi';
+
+/** Kişinin cinsiyet alanının kayıttaki yolu (`kunyeSorulari.ts`) */
+const CINSIYET_YOLU = 'metadata.profile.cinsiyet';
 
 /**
  * Madde düzenleyici (yapisal-4, 25–28). Vikinin yönetim yüzünde "düzenle"ye
@@ -90,6 +94,9 @@ export const MaddeDuzenleyici: React.FC<Props> = ({ item, allItems, onKaydet, on
   };
   /** Alan boşsa metindeki künye satırından okunan değer — kutuda soluk görünür */
   const metindeki = useMemo(() => new Map(getKunyeFields(item).map(f => [f.id, f.value])), [item]);
+  /** Seçili cinsiyet (1 Aralık): erkekte Doğumdaki soyadı ve Doğduğu aile kutusu görünmez; değeri kayıtta kalır */
+  const cinsiyet = sablonAnahtari === 'kisi' ? cinsiyetOku(alanlar[CINSIYET_YOLU] || metindeki.get('cinsiyet') || '') : '';
+  const gorunenSema = sema.filter(f => !cinsiyeteGoreGizli(cinsiyet, f.id));
   const ipucu = (id: string, soru: string) => (metindeki.get(id) ? `metinde: ${metindeki.get(id)}` : soru);
   /** Maddenin adı (2 Ekim, Kemal: "isimleri değiştirmek mümkün değil") */
   const [ad, setAd] = useState<string>(item.title);
@@ -263,7 +270,25 @@ export const MaddeDuzenleyici: React.FC<Props> = ({ item, allItems, onKaydet, on
         <div>
           <div className="postmark-label text-gri dark:text-bej/85 mb-2">Künye</div>
           <div className="grid gap-2 sm:grid-cols-2">
-            {sema.map(f => (
+            {gorunenSema.map(f => f.id === 'cinsiyet' ? (
+              <div key={f.id} className="block" role="radiogroup" aria-label={f.label}>
+                <span className="block text-[11px] text-gri dark:text-bej/85 mb-0.5">{f.label}</span>
+                <div className="flex gap-1.5">
+                  {CINSIYETLER.map(c => {
+                    const secili = cinsiyet === c;
+                    return (
+                      <button key={c} type="button" role="radio" aria-checked={secili}
+                        // Seçiliye yeniden basınca seçim kalkar (boş = seçilmemiş)
+                        onClick={() => setAlanlar(a => ({ ...a, [f.fieldPath]: secili ? '' : c }))}
+                        className={`flex-1 text-[13px] px-2.5 py-1.5 rounded border ${secili ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] text-krem border-[#0E1C4F] dark:border-[#2C3C72] font-semibold' : 'bg-white dark:bg-lacivert-800/60 border-bej/70 dark:border-lacivert-600/60 hover:border-kiremit'}`}>
+                        {c}
+                      </button>
+                    );
+                  })}
+                </div>
+                {!cinsiyet && <span className="block mt-0.5 text-[10px] text-gri dark:text-bej/70">seçilmedi</span>}
+              </div>
+            ) : (
               <label key={f.id} className="block">
                 <span className="block text-[11px] text-gri dark:text-bej/85 mb-0.5">{f.label}</span>
                 {f.bag?.length ? (

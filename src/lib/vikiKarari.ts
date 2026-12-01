@@ -1,5 +1,6 @@
 import type { Item, WikiSection } from '../types';
 import { GERCEK_YER, gercekYerMi, kaynakAdi, kaynakAdresi } from './vikipediKaynagi';
+import { cinsiyetOku } from './kisiKunyeKurallari';
 
 /**
  * Viki madde standardının karar türleri (24 Kasım, Kemal standardı onayladı;
@@ -133,4 +134,15 @@ export function kunyeSatiriCikar(notes: string, eslesir: (etiket: string) => boo
   });
   if (n < 0) return null;
   return satirlar.filter((_, j) => j !== n).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+/**
+ * `alaniDegistir`in yazacağı değer. Cinsiyet (1 Aralık; ajans mevcut kişilere
+ * `{ alan: "Cinsiyet", eski: "", deger: "Erkek" | "Kadın" }` önerir) yalnız
+ * "Erkek" / "Kadın" olur, yazım düzeltilir; başka değer null (karar atlanır).
+ */
+export function alaniDegistirDegeri(yol: string, deger: string): string | null {
+  const d = String(deger ?? '').trim();
+  if (yol !== 'metadata.profile.cinsiyet' || !d) return d;
+  return cinsiyetOku(d) || null;
 }
