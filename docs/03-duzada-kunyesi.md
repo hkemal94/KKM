@@ -46,7 +46,9 @@ düşük nüfusluyken köyün dışında kalan Kemsköy. Küçük bir liman cadd
 liman var. Bu caddeye bağlı sokaklarda ekonomik olarak üst seviyedeki
 sakinler oturuyor. Adanın eğlence mekânları ve ilk oteli burada.
 
-**Stadyum Mahallesi** — Dirlik Spor Kulübü ve Dirlik Stadı. Mahallenin
+**Stadyum Mahallesi** (kısaca "Stadyum"; bu ad mahallenin adıdır, bir yapı
+değil; stat Dirlik Stadı'dır, Kemal 1 Aralık 2026) — Dirlik Spor Kulübü ve
+Dirlik Stadı. Mahallenin
 kıyısında, Kuzey Plajı'nın arkasında küçük bir yerleşim var; Taraftar
 Birahanesi burada (adı yok; Kemal, 23 Kasım 2026).
 
