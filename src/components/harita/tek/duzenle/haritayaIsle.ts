@@ -19,7 +19,8 @@ const ACIKLAMA = {
   yeniYollar: 'Yeni yol → { kademe, tur, ad, n, grup?, bolundu? (bölünen yolun kimliği) }.',
   kareler: 'Kare (duzada-kareler.json kimliği) → park | bahce | meydancik | agac | bos.',
   gruplar: 'Konan hazır grup → { sablon (çeşit kimliği), kirp { sol, sag, arka }, o [boylam, enlem], aci (U yönü, radyan; sahne x doğu, z güney), yan (N = yan · (−U.z, U.x)), yer, dayanak, arsalar }. Öğeleri yeniYapilar / yeniYollar\'da grup etiketiyle.',
-  zemin: "Zemin aracı (8. adım) → { parca: 64, p: { 'i_j': base64 }, kiyi: [...], hucre, vurus }. Izgara (duzada-zemin.bin) 64 × 64 hücrelik parçalara bölünür; i sütun, j satır (güneyden kuzeye). Her parça deflate-raw ile sıkıştırılmış 4096 int16 (küçük uçlu): rakım × 10, değişmeyen hücre −32768. kiyi: kıyı çizgisinin değişebildiği parçalar (Kıyıyı çek ya da kıyı koruması kapalı); öbür parçalarda kıyı ve kumsal değişmemiş olmalı."
+  zemin: "Zemin aracı (8. adım) → { parca: 64, p: { 'i_j': base64 }, kiyi: [...], hucre, vurus }. Izgara (duzada-zemin.bin) 64 × 64 hücrelik parçalara bölünür; i sütun, j satır (güneyden kuzeye). Her parça deflate-raw ile sıkıştırılmış 4096 int16 (küçük uçlu): rakım × 10, değişmeyen hücre −32768. kiyi: kıyı çizgisinin değişebildiği parçalar (Kıyıyı çek ya da kıyı koruması kapalı); öbür parçalarda kıyı ve kumsal değişmemiş olmalı.",
+  noktalar: "Nokta bekleyenler (2 Aralık, not 11): haritada karşılığı olmayan ev ya da yer → { m [boylam, enlem], baslik (okunur satır), kisiler (kişi madde kimlikleri) }. Anahtar 'ev:…' (aynı evde oturanlar, ev başına tek nokta) ya da 'yer:…' (künyede düz yazı yer, ör. bakkal). Ajans noktaya yapı koyar ve kişilerin ev bağını öneri olarak hazırlar; ad konmaz."
 };
 
 export function taslakDosyasi(t: TekTaslak, zaman = new Date()) {

@@ -3,6 +3,7 @@ import { Compass } from 'lucide-react';
 import type { Item } from '../../types';
 import { VIKI_YAPILARI, type VikiYapisi } from '../../data/vikiYapilari';
 import { MAHALLE_ADI } from '../../lib/haritaMaddesi';
+import { EK_YAPI_ESLEMESI } from '../../data/yerHaritaEslemeleri';
 
 /**
  * Maddenin harita karşılığı (W3).
@@ -48,14 +49,17 @@ function bilgiKur(yapi: VikiYapisi, hepsi: VikiYapisi[]): HaritaBilgisi {
 
 /**
  * Maddenin tek haritadaki yapısı: yapının maddesi bu madde, ya da madde
- * yapıya bağlı (`haritaBinaId`, Eksikler'deki "Kayda bağla" ile `haritaWikiId`).
+ * yapıya bağlı (`haritaBinaId`, Eksikler'deki "Kayda bağla" ile `haritaWikiId`), ya da ek eşlemede
+ * (`data/yerHaritaEslemeleri.ts`).
  */
 function haritaBilgisi(item: Item): HaritaBilgisi | null {
   const binaId = item.metadata?.haritaBinaId;
   const bagli = item.metadata?.haritaWikiId;
   const yapi = VIKI_YAPILARI.find(y => y.vikiId === item.id)
     || (binaId ? VIKI_YAPILARI.find(y => y.id === binaId) : undefined)
-    || (bagli ? VIKI_YAPILARI.find(y => y.vikiId === bagli) : undefined);
+    || (bagli ? VIKI_YAPILARI.find(y => y.vikiId === bagli) : undefined)
+    // Ek eşleme (2 Aralık, not 11): ör. Küçükçetmi Çiftliği → kulüp evi
+    || (EK_YAPI_ESLEMESI[item.id] ? VIKI_YAPILARI.find(y => y.id === EK_YAPI_ESLEMESI[item.id]) : undefined);
   return yapi ? bilgiKur(yapi, VIKI_YAPILARI) : null;
 }
 

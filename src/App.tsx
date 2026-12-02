@@ -204,7 +204,7 @@ export default function App() {
   /** Paket 4: alt sekmeye doğrudan gitme istekleri (telefonda Harita, Kitap) */
   const [duzadaIstek, setDuzadaIstek] = useState<{ sekme: DuzadaSekmesi; n: number } | null>(() =>
     ilkEkran?.tab === 'duzada' && (ilkEkran.duzada === 'wiki' || ilkEkran.duzada === 'rapor') ? { sekme: ilkEkran.duzada, n: Date.now() } : null);
-  const [atolyeIstek, setAtolyeIstek] = useState<{ sekme: AtolyeSekmesi; n: number; aile?: string } | null>(null);
+  const [atolyeIstek, setAtolyeIstek] = useState<{ sekme: AtolyeSekmesi; n: number; aile?: string; yapi?: string } | null>(null);
   /** Marka ve merch ile İçerik'in sekmesi (2 Kasım, yol haritası 6. adım) */
   const [markaSekme, setMarkaSekme] = useState<MarkaSekmesi>(() => markaSekmesi(ilkEkran?.marka));
   const [icerikSekme, setIcerikSekme] = useState<IcerikSekmesi>(() => icerikSekmesi(ilkEkran?.icerik));
@@ -673,7 +673,8 @@ export default function App() {
     const n = Date.now();
     switch (hedef) {
       // 2 Kasım (yol haritası 6. adım): Atölye ikiye ayrıldı: Harita · Görünümler (eski 'kurucu' adresi de Harita'ya)
-      case 'harita': case 'kurucu': case 'atolye': setAtolyeIstek({ sekme: 'harita', n }); setActiveTab('harita'); break;
+      // Vikiden "Haritada göster" (2 Aralık, not 11): ayrıntı yapının kimliği; harita o yapıya odaklı açılır
+      case 'harita': case 'kurucu': case 'atolye': setAtolyeIstek({ sekme: 'harita', n, ...(ayrinti ? { yapi: ayrinti } : {}) }); setActiveTab('harita'); break;
       // 20 Kasım (Kemal): Görünümler soy ağacıyla açılır; eski "bağ ağı" adresi yine bağ ağına gider
       case 'gorunumler': setAtolyeIstek({ sekme: 'soy', n }); setActiveTab('gorunumler'); break;
       case 'bagagi': setAtolyeIstek({ sekme: 'ag', n }); setActiveTab('gorunumler'); break;
@@ -1217,7 +1218,7 @@ export default function App() {
                 onDeleteItem={handleDeleteItem}
                 onAddItem={handleAddItem}
                 istek={duzadaIstek}
-                onAtolye={() => git('harita')}
+                onAtolye={yapi => git('harita', yapi)}
                 onSoyAgaci={aileId => git('soyagaci', aileId)}
               />
             )}

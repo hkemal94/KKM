@@ -30,8 +30,8 @@ interface DuzadaProps {
   onAddItem: (itemData: Omit<Item, 'id' | 'createdAt' | 'updatedAt' | 'userId'> & { id?: string }) => Promise<void>;
   /** Menüden doğrudan bir sekmeye gelmek için */
   istek?: { sekme: DuzadaSekmesi; n: number } | null;
-  /** "Haritada gör": Atölye'deki Harita */
-  onAtolye: () => void;
+  /** "Haritada gör": Harita; yapı verilirse o yapıya odaklı açılır (2 Aralık, not 11) */
+  onAtolye: (yapi?: string) => void;
   /** Aile maddesinden "Soy ağacında aç" (6. gece) */
   onSoyAgaci?: (aileId: string) => void;
 }
@@ -93,7 +93,7 @@ export default function Duzada({
           <DuzadaRaporu
             items={items}
             onMaddeSec={haritaMaddesi.ac}
-            onHaritayaGit={onAtolye}
+            onHaritayaGit={() => onAtolye()}
           />
         </Suspense>
       )}
