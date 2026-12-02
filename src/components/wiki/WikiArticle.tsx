@@ -5,7 +5,7 @@ import { AlertCircle, Bot, ChevronRight, ExternalLink, Link2, PencilLine, Pin, U
 import { gercekYerMi, kaynakAdi, kaynakAdresi } from '../../lib/vikipediKaynagi';
 import { Item, WikiSection } from '../../types';
 import { MaddeDuzenleyici } from './MaddeDuzenleyici';
-import { AileAgaci, AILE_OLCU, KisiAdi } from './AileAgaci';
+import { AileAgaci, AILE_OLCU, KisiAdi, SEPYA } from './AileAgaci';
 import { AileBandi, AileYanKartlari } from './AileAlbumu';
 import { soyDegeri } from './soyDegeri';
 import { AILE_IKONU, aileAgaci, aileFotografi, hayattaDegil, kusakSayisi } from '../../lib/aileAgaci';
@@ -239,36 +239,24 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
   /** 3B modeli olan bina (`lib/maddeModelleri.ts`, 19 Kasım) */
   const model = maddeModeli(item.id);
   /**
-   * 24 Kasım, Kemal: "hayatta olmayanlar için künyede ekstra siyah-beyaz görsel
-   * (eski fotoğraf gibi)". Yaşam'da ölüm yılı ya da aralığı yazılı kişide ilk
-   * görselin (portre) yanında aynı görsel gri tonlu, eski fotoğraf çerçevesinde.
-   * Yalnız ekranda; dosya üretilmez, kayda yazılmaz.
+   * Hayatta olmayan kişi (2 Aralık, Kemal 15. not; 24 Kasım'daki yan yana ikinci
+   * siyah-beyaz görselin yerine): künyede tek görsel, yalnız sepya ve hafif soluk;
+   * küçük görseller de öyle. Yalnız ekranda; dosya üretilmez, kayda yazılmaz.
    */
-  const eskiFotograf = useMemo(() => (item.type === 'kisi' || item.type === 'karakter')
-    && hayattaDegil(soyDegeri(item, 'dogumYili'), soyDegeri(item, 'yasam')) ? gorseller[0] : undefined, [item, gorseller]);
+  const olmusKisi = useMemo(() => (item.type === 'kisi' || item.type === 'karakter')
+    && hayattaDegil(soyDegeri(item, 'dogumYili'), soyDegeri(item, 'yasam')), [item]);
   /** 24 Kasım, B1 "Albüm": aile maddesinin bandı, kuşak ağacı ve yan kartları aynı hesaptan */
   const aileAgacVerisi = useMemo(() => (item.type === 'aile' ? aileAgaci(item, allItems, soyDegeri, AILE_OLCU) : null), [item, allItems]);
   const anaGorsel = gorsel ? (
     <img
       src={gorsel}
       alt={item.title}
-      className="block mx-auto w-full max-h-64 object-contain"
+      className={`block mx-auto w-full max-h-64 object-contain ${olmusKisi ? SEPYA : ''}`}
     />
   ) : null;
   const gorselAlani = gorsel ? (
     <>
-      {eskiFotograf ? (
-        <div className="flex items-center gap-3">
-          <div className="flex-1 min-w-0">{anaGorsel}</div>
-          <figure className="w-[42%] shrink-0 m-0">
-            <div className="bg-[#FBF8F1] p-1.5 pb-4 rotate-[2deg] shadow-[0_4px_12px_-4px_rgba(14,28,79,0.45)] border border-[#E4DCCB]">
-              <img src={eskiFotograf} alt={`${item.title}, siyah-beyaz eski fotoğraf hâli`}
-                className="block w-full aspect-[3/4] object-cover object-top [filter:grayscale(1)_sepia(0.28)_contrast(1.08)_brightness(1.03)]" />
-            </div>
-            <figcaption className="mt-2 text-center text-[10px] font-mono text-gri dark:text-bej/85">eski fotoğraf</figcaption>
-          </figure>
-        </div>
-      ) : anaGorsel}
+      {anaGorsel}
       {gorseller.length > 1 && (
         <div className="mt-2 flex flex-wrap justify-center gap-1.5">
           {gorseller.map((g, n) => (
@@ -279,7 +267,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
               aria-label={`${item.title}, ${n + 1}. görsel`}
               className={`w-12 h-12 rounded-md overflow-hidden border cursor-pointer ${g === gorsel ? 'border-[#0E1C4F] dark:border-[#F26B6F]' : 'border-bej/60 opacity-70 hover:opacity-100'}`}
             >
-              <img src={g} alt="" className="w-full h-full object-cover" />
+              <img src={g} alt="" className={`w-full h-full object-cover ${olmusKisi ? SEPYA : ''}`} />
             </button>
           ))}
         </div>

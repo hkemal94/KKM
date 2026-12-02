@@ -4,14 +4,15 @@ import type { AileAgaci as AileAgaciVerisi, AileAgaciKisisi } from '../../lib/ai
 import { adiCoz } from '../../lib/alanSablonu';
 import { maddeGorseli, siluetMi } from '../../lib/maddeGorseli';
 import { useGorselSurumu } from '../../lib/gorselOnbellek';
-import { AileOku, KisiAdi, KisiPortresi, onyil, portreBul, yilYazisi } from './AileAgaci';
+import { AileOku, EvlilikYuzugu, KisiAdi, KisiPortresi, onyil, portreBul, SEPYA, yilYazisi } from './AileAgaci';
 import { soyDegeri } from './soyDegeri';
 
 /**
  * Aile maddesi "Albüm" (24 Kasım, Kemal B1'i seçti):
  *  - üstte kuşak kuşak tam boy aile bandı (en eski solda; görseli olmayan
  *    silüet, hayatta olmayan eski fotoğraf çerçevesinde sepya)
- *  - sağda kartlar: Yaşadığı yer, Aile evi, Evlilikle gelenler, Bu aileden
+ *  - sağda kartlar: Yaşadığı yer, Aile evi, Evlilikle gelenler (yüzük simgesiyle;
+ *    eski soyadı yazılmaz, 2 Aralık), Bu aileden
  *    doğanlar (başka soyadıyla), Üyelerin bağlı yerleri.
  * Hepsi künyelerden ve bağlardan ekranda hesaplanır; metin yazılmaz, kayda
  * bir şey yazılmaz. Bilgi yoksa kart çıkmaz.
@@ -57,7 +58,7 @@ export const AileBandi: React.FC<{ agac: AileAgaciVerisi; allItems: Item[]; onNa
                   style={k.olmus ? { transform: `rotate(${n % 2 ? 1.6 : -1.6}deg)` } : undefined}>
                   <div className={`h-full w-full flex items-end justify-center ${k.olmus ? 'bg-[#E9DFCB]' : ''}`}>
                     {g ? (
-                      <img src={g} alt="" className={`h-full w-full object-contain object-bottom ${k.olmus ? '[filter:grayscale(1)_sepia(0.5)_contrast(1.05)]' : ''}`} />
+                      <img src={g} alt="" className={`h-full w-full object-contain object-bottom ${k.olmus ? SEPYA : ''}`} />
                     ) : <Siluet olmus={k.olmus} />}
                   </div>
                 </div>
@@ -160,7 +161,10 @@ export const AileYanKartlari: React.FC<{ aile: Item; agac: AileAgaciVerisi; allI
         <button type="button" onClick={() => onNavigate(k.id)} className="block text-left text-[14px] font-medium leading-snug text-[#0E1C4F] dark:text-[#F3EFE8] hover:text-[#B4474B] cursor-pointer">
           <KisiAdi ad={k.ad} />
         </button>
-        <div className="text-[12px] text-[#6A5E4C] dark:text-[#A6B0C9] leading-snug">{alt}</div>
+        <div className="flex items-center gap-1.5 text-[12px] text-[#6A5E4C] dark:text-[#A6B0C9] leading-snug">
+          {k.yer === 'gelen' && <EvlilikYuzugu aile={k.geldigiAile} />}
+          {alt && <span>{alt}</span>}
+        </div>
         {k.baglar.length > 0 && <div className="mt-0.5 flex flex-wrap gap-1">{k.baglar.map(b => <AileOku key={b.aileId} ad={b.ad} onClick={() => onNavigate(b.aileId)} />)}</div>}
       </div>
     </li>
@@ -201,7 +205,7 @@ export const AileYanKartlari: React.FC<{ aile: Item; agac: AileAgaciVerisi; allI
         <div className={`${KART} px-4 py-3`}>
           <div className={`${BASLIK} mb-2`}>Evlilikle gelenler</div>
           <ul className="divide-y divide-[#EFE8DC] dark:divide-[#2C3C72]">
-            {gelenler.map(k => kisiSatiri(k, [k.dogumSoyadi ? `doğumda ${k.dogumSoyadi}` : '', yilYazisi(k)].filter(Boolean).join(' · ')))}
+            {gelenler.map(k => kisiSatiri(k, yilYazisi(k)))}
           </ul>
         </div>
       )}

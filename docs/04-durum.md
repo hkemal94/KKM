@@ -326,14 +326,15 @@ Yalnız ekran; kayda bir şey yazılmaz, görsel dosyası üretilmez.
   çocuklar ortalı altta. Sütuna sığmayan ağaç biraz küçülür; telefonda kuşak kuşak girintili liste, eşler tek kutuda.
   Yerleşim ve çizgiler `lib/soyAgaci.ts` → `agacDiz`, `agacCizgileri` (Görünümler → Soy ağacı da kullanacak).
 - **Başka aileler:** uzun çizgi yok; kartta kısa ok ("↗ Demir Ailesi"), basınca o aile açılır. Evlilikle gelen
-  "evlilikle geldi · doğumda X", buradan doğup soyadı değişen "doğumda Ercan"; onun çocuğu (torun) da ağaçta,
+  yazısız, küçük çift yüzük simgesiyle (2 Aralık, Kemal 13. not; üzerine gelince "Ercan Ailesi'nden evlilikle"),
+  eski soyadı yazılmaz, doğduğu aileye ok kalır; buradan doğup soyadı değişen "doğumda Ercan"; onun çocuğu (torun) da ağaçta,
   eşi girmez.
 - **Adsız kişi:** "[ad: Kemal]" hiç görünmez; yalnız soyadı, önünde soluk "—".
 - **Sağdaki kartlar:** Yaşadığı yer (ailenin Mahalle'si, yoksa üyelerin künyesinde en çok geçen; görseliyle),
   Aile evi (üyelerin "Evi" alanından, en çok iki), Evlilikle gelenler, Bu aileden doğanlar (başka soyadıyla),
   Üyelerin bağlı yerleri (kişilerin mekân, kulüp, marka bağları ve "Çalıştığı yer"). Bilgi yoksa kart çıkmaz.
-- **Eski fotoğraf:** Yaşam'da ölüm yılı ya da aralığı yazılı kişinin künyesinde portrenin yanında aynı görsel
-  siyah-beyaz, eski fotoğraf çerçevesinde. "1951–", "1950'ler başı–" gibi açık uçlu yaşam hayatta sayılır.
+- **Eski fotoğraf:** Yaşam'da ölüm yılı ya da aralığı yazılı kişinin görseli künyede, aile şeridinde, kuşak
+  kartlarında ve soy ağacında yalnız sepya, hafif soluk (2 Aralık, Kemal 15. not; yan yana ikinci siyah-beyaz görsel kalktı). "1951–", "1950'ler başı–" gibi açık uçlu yaşam hayatta sayılır.
 - Rol: metinden yanlış ayrılmış, harfle başlamayan rol ("), Stadyum…") kartlarda gösterilmez.
 ## 24 Kasım: künyede bozuk Rol satırı düzeldi
 

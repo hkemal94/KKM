@@ -38,12 +38,46 @@ export const KisiAdi: React.FC<{ ad: string; className?: string }> = ({ ad, clas
   );
 };
 
-/** Portre dairesi: görsel, yoksa yüzsüz silüet; hayatta olmayanda eski fotoğraf tonu */
+/**
+ * Hayatta olmayanın görseli (2 Aralık, Kemal 15. not: "oradan bakıyoruz"): yalnız
+ * sepya, hafif soluk. Künye, aile şeridi, kuşak kartları ve soy ağacı aynısını kullanır.
+ */
+export const SEPYA_FILTRE = 'grayscale(1) sepia(0.6) contrast(0.92) brightness(1.04)';
+export const SEPYA = '[filter:grayscale(1)_sepia(0.6)_contrast(0.92)_brightness(1.04)] opacity-90';
+
+/** Ayrılma eki: "Ercan Ailesi" → "Ercan Ailesi'nden", "Kaya" → "Kaya'dan", "Demir" → "Demir'den" */
+export const dan = (ad: string) => {
+  const s = ad.trim();
+  if (!s) return '';
+  const son = s.toLocaleLowerCase('tr');
+  if (/ailesi$/.test(son)) return `${s}'nden`;
+  const unlu = [...son].reverse().find(h => 'aıoueiöü'.includes(h));
+  const ince = !!unlu && 'eiöü'.includes(unlu);
+  const sert = /[fstkçşhp]$/.test(son);
+  return `${s}'${sert ? 't' : 'd'}${ince ? 'en' : 'an'}`;
+};
+
+/** Çift yüzük: evlilikle gelen; üzerine gelince doğduğu aile ("Ercan Ailesi'nden evlilikle") */
+export const EvlilikYuzugu: React.FC<{ aile?: string; className?: string }> = ({ aile, className = '' }) => {
+  const yazi = aile ? `${dan(aile)} evlilikle` : 'Evlilikle';
+  return (
+    <span title={yazi} aria-label={yazi} role="img"
+      className={`inline-flex items-center justify-center shrink-0 w-5 h-5 rounded-full bg-[#0E1C4F]/8 text-[#0E1C4F] dark:bg-[#F3EFE8]/10 dark:text-[#F3EFE8] ${className}`}>
+      <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
+        <circle cx={9} cy={13} r={5.5} />
+        <circle cx={15} cy={13} r={5.5} />
+        <path d="M7.5 5.2 9 3.5l1.5 1.7" strokeWidth={1.6} strokeLinejoin="round" />
+      </svg>
+    </span>
+  );
+};
+
+/** Portre dairesi: görsel, yoksa yüzsüz silüet; hayatta olmayanda yalnız sepya */
 export const KisiPortresi: React.FC<{ gorsel?: string; ad: string; olmus?: boolean; boyut?: number; harf?: boolean }> = ({ gorsel, ad, olmus, boyut = 52, harf }) => (
   <span className={`relative shrink-0 rounded-full overflow-hidden grid place-items-center border-2 ${olmus ? 'border-[#B9A27E] bg-[#EFE6D4]' : 'border-[#0E1C4F]/85 dark:border-[#A6B0C9] bg-[#F3EFE8] dark:bg-[#2C3C72]'}`}
     style={{ width: boyut, height: boyut }}>
     {gorsel ? (
-      <img src={gorsel} alt="" className={`w-full h-full object-cover object-top ${olmus ? '[filter:grayscale(1)_sepia(0.45)_contrast(1.05)]' : ''}`} />
+      <img src={gorsel} alt="" className={`w-full h-full object-cover object-top ${olmus ? SEPYA : ''}`} />
     ) : harf ? (
       <span className="font-semibold text-[#0E1C4F] dark:text-[#F3EFE8]" style={{ fontSize: boyut * 0.38 }}>{kisiHarfi(ad)}</span>
     ) : (
@@ -63,9 +97,12 @@ export const portreBul = (i: Item | undefined, items: Item[]) => {
   return g && !siluetMi(g) ? g : undefined;
 };
 
-/** Kartın altındaki etiket: nereden geldi, nereye geçti */
+/**
+ * Kartın altındaki etiket: nereden geldi, nereye geçti. Evlilikle gelende yazı yok,
+ * yerine yüzük simgesi (`EvlilikYuzugu`; 2 Aralık, Kemal 13. not).
+ */
 export const yerEtiketi = (k: AileAgaciKisisi): string => {
-  if (k.yer === 'gelen') return k.dogumSoyadi ? `evlilikle geldi · doğumda ${k.dogumSoyadi}` : 'evlilikle geldi';
+  if (k.yer === 'gelen') return '';
   if (k.yer === 'dogan') return k.dogumSoyadi ? `doğumda ${k.dogumSoyadi}` : 'bu aileden doğdu';
   return '';
 };
@@ -93,9 +130,10 @@ const Kart: React.FC<{ k: AileAgaciKisisi; portre?: string; onNavigate: (id: str
         <div className="text-[15px] font-semibold leading-snug text-[#0E1C4F] dark:text-[#F3EFE8] line-clamp-2"><KisiAdi ad={k.ad} /></div>
         {yil && <div className="text-[13px] text-[#4F4636] dark:text-[#C9D0E0] leading-snug">{yil}</div>}
         {k.rol && <div className="text-[12px] text-[#6A5E4C] dark:text-[#A6B0C9] leading-snug truncate">{k.rol.split(/[;(]/)[0].trim()}</div>}
-        {(etiket || k.baglar.length > 0) && (
-          <div className="mt-1 flex flex-wrap gap-1">
-            {etiket && <span className={`px-1.5 py-0.5 rounded-full text-[11px] leading-tight ${k.yer === 'gelen' ? 'bg-[#0E1C4F]/8 text-[#0E1C4F] dark:bg-[#F3EFE8]/10 dark:text-[#F3EFE8]' : 'bg-[#C99A2E]/15 text-[#6B5320] dark:text-[#E9CF8E]'}`}>{etiket}</span>}
+        {(etiket || k.yer === 'gelen' || k.baglar.length > 0) && (
+          <div className="mt-1 flex flex-wrap items-center gap-1">
+            {k.yer === 'gelen' && <EvlilikYuzugu aile={k.geldigiAile} />}
+            {etiket && <span className="px-1.5 py-0.5 rounded-full text-[11px] leading-tight bg-[#C99A2E]/15 text-[#6B5320] dark:text-[#E9CF8E]">{etiket}</span>}
             {k.baglar.map(b => <AileOku key={b.aileId} ad={b.ad} onClick={() => onNavigate(b.aileId)} />)}
           </div>
         )}
@@ -212,7 +250,7 @@ export const AileAgaci: React.FC<{ aile: Item; allItems: Item[]; onNavigate: (id
         </div>
       )}
       <p className="mt-2 text-[11px] text-gri dark:text-bej/80 leading-relaxed">
-        En eski kuşak üstte. Çift çizgi evli, dik çizgi çocuğu; sepya portreli soluk kart hayatta olmayan.
+        En eski kuşak üstte. Çift çizgi evli, dik çizgi çocuğu; yüzük evlilikle geleni gösterir (üzerine gelince doğduğu aile); sepya portreli soluk kart hayatta olmayan.
         ↗ başka bir aileye geçişi gösterir, basınca o aile açılır. Adı henüz konmamış kişi "— Soyadı" diye yazılır.
       </p>
     </section>
