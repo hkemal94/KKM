@@ -72,7 +72,7 @@ yazılır ("Faaliyette: 1988"); "–" ve "beri" yazılmaz (Kemal, 2 Aralık 2026
 - **Küçükçetmi Sürek Kulübü** — sürek avı köyde eski gelenek; kulüp sonra.
   Av 1990–2000'lerde bırakıldı; gelenek kulüpte sürer.
 - **Liman Mahallesi** — 1980–1990'lar; öncesinde fener ve koyun çevresi
-  zeytinlik. Feribot İskele'den yeni limana taşındı; İskele otel, eğlence
+  zeytinlik. 1995'te feribot ve balık hali İskele'den yeni limana taşındı (Kemal, 2 Aralık); İskele otel, eğlence
   ve küçük teknelerin yeri olarak kaldı.
 - **Otelin etkisi** — 1954'te misafirhaneyle adada yaz turizmi başladı; İskele'ye
   otelciler ve varlıklı yazlıkçılar yerleşti. Otel yıl boyu açık; kışın az
@@ -85,9 +85,9 @@ yazılır ("Faaliyette: 1988"); "–" ve "beri" yazılmaz (Kemal, 2 Aralık 2026
 - **Stadyum Mahallesi** — statın çevresinde büyüdü; kulüp çevresi ve adaya
   sonradan yerleşen aileler.
 - **Zeytinyağı** — eski fabrika İskele tarafında (19. yy sonu – 1920'ler
-  kuruldu, 1950–1970'lerde kapandı); taş binası bugün Sade Meyhane. 1950–
-  1970 arasında Tariş benzeri bir kooperatif Çiftlik'e modern, küçük bir fabrika
-  kurdu (adsız). İki ayrı fabrika (Kemal, 22 Ekim).
+  kuruldu, 1950–1970'lerde kapandı); taş binası bugün Sade Meyhane. 1950'de
+  Tariş benzeri bir kooperatif Çiftlik'e modern, küçük bir fabrika
+  kurdu (adsız; faaliyette, Kemal 2 Aralık). İki ayrı fabrika (Kemal, 22 Ekim).
 - **Çiftlik Mahallesi** — hep dağınık küçük çiftliklerin bölgesi.
 - **Fener bekçiliği** — bekçi fenerin yanındaki evde yaşardı; 1970'lerde fener
   otomatiğe geçti (W3 64. tur; eskiden "1980–1990'lar" yazıyordu).
@@ -282,7 +282,7 @@ yazılır ("Faaliyette: 1988"); "–" ve "beri" yazılmaz (Kemal, 2 Aralık 2026
   tepeye yakın, kıyıdan uzak.
 - **Dirlik'in rakibi** — Küçükkuyu Gençlerbirliği (gerçek kulüp, easter egg); rekabet
   sevgi–nefret ilişkisi.
-- **Kooperatifin fabrikası** — zeytinyağı. Kuruluş 1950–1970 arası (Kemal, 22 Ekim; 5 Kasım).
+- **Kooperatifin fabrikası** — zeytinyağı. Kuruluş 1950 (Kemal, 2 Aralık); faaliyette.
 - **Fener** — eskiden bekçili, 1970'lerde otomatiğe geçti; bekçiye kişi
   kaydı açılmaz.
 - **Yangın gözetleme kulesi** — belediyede çalışan orman memurları nöbet
