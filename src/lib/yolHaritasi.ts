@@ -621,6 +621,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Drop künyesi kartında kanca sırası düzeltildi: kart bir dropta künye yokken boş, varken dolu açıldığında sayfa artık hata vermez', not: 'Yalnız kod; ekranda görünüş ve kayıtlar değişmez.' },
   { id: 'yasam-dogum-olum', paket: 'W', kimde: 'claude', nereden: '2 Aralık · Kemal', bitti: true,
     ad: 'Kişi künyesinde "Yaşam" alanı kalktı; yerine ayrı "Doğum" ve "Ölüm" (yalnız yıl, tire yok; Ölüm boşsa görünmez), bütün kişilerde; aile ağacı, soy ağacı ve zaman çizgisi de bunları okur', not: 'Eski Yaşam değeri göç bitene kadar boş Doğum / Ölüm\'e okunur. Göç ajansın kararlarıyla Onay bekleyenler\'e gelir; kayda kendiliğinden yazılmaz.' },
+  { id: 'tepsi-arac-haklari', paket: 'K', kimde: 'claude', nereden: '2 Aralık · Kemal (KKM gezisi, 4. not)', bitti: true,
+    ad: 'Sabah tepsisinde "Araç hakları" kutusu; limit uyarısının satırları alt alta' },
   { id: 'oyun-kartlari-logo', paket: 'K', kimde: 'claude', nereden: '2 Aralık · Kemal', bitti: true,
     ad: 'Ana sayfa → Projeler: oyun kartlarında oyunun logosu (Dondurmacı Kızlar ve DK Lite külahlı logo, The Imperial Kemskoy otel çizimi, minigolf DMC monogramı); logosu olmayan kart oyununda kapak bugünkü gibi', not: 'Yalnız onaylı, var olan logolar; yeni logo çizilmedi. Kayda yazılmaz.' },
   { id: 'yardimci', paket: 'K', ad: 'Yardımcı erişimi: düzenler ama silemez', nereden: 'yapisal-2, 26', kimde: 'claude', not: 'İhtiyaç olunca.' },

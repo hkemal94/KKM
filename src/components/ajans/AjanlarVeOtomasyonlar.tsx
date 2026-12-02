@@ -14,6 +14,7 @@ import { AjansSayfasi } from '../anasayfa/AjansSayfasi';
 import type { AkisOdagi } from './IsAkisi';
 import { IsAkisiSayfasi } from './IsAkisiSayfasi';
 import type { Bildirim } from '../../lib/bildirimler';
+import { LimitUyarisiKutusu } from './AracHaklari';
 import { ajaninAdimlari, cizimOku, type Cizim } from '../../lib/isAkisi';
 import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI, neZaman } from '../anasayfa/stil';
 
@@ -317,10 +318,7 @@ export const AjanlarVeOtomasyonlar: React.FC<Props> = ({ items, sekme, onSekme, 
           {isler?.limit && !limitGoster && <span>· bir uyarı var, gizli</span>}
         </div>
         {isler?.limit && limitGoster && (
-          <p className={`${KART} p-3 flex items-start gap-2 text-[12px] ${YAZI} border-[#F26B6F]`}>
-            <AlertTriangle className="w-4 h-4 shrink-0 text-[#F26B6F]" />
-            <span><b>Limit:</b> {isler.limit.uyari}{isler.limit.tarih ? ` · ${neZaman(Date.parse(isler.limit.tarih))}` : ''}</span>
-          </p>
+          <LimitUyarisiKutusu uyari={isler.limit.uyari} zaman={isler.limit.tarih ? neZaman(Date.parse(isler.limit.tarih)) : undefined} />
         )}
         {mesaj && <p className={`px-3 py-2 rounded-lg bg-[#F3EFE8] dark:bg-[#17345A] text-[12px] ${YAZI}`}>{mesaj} <button type="button" onClick={() => setMesaj(null)} className="underline cursor-pointer">tamam</button></p>}
         {kaydetCubugu}
