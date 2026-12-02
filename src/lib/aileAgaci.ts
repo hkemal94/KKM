@@ -39,7 +39,7 @@ export function hayattaDegil(dogumHam: string, yasamHam: string): boolean {
 /**
  * Kişinin bu ailedeki yeri (24 Kasım, B1 "Albüm"):
  *  - 'uye': ailenin soyadını taşıyan, burada doğan
- *  - 'gelen': evlilikle gelen (doğduğu soyadı ya da aile başka)
+ *  - 'gelen': evlilikle gelen ya da buradan ayrılanın eşi (gelin, damat)
  *  - 'dogan': burada doğup başka soyadına geçen
  *  - 'soy': burada doğup ayrılanın çocuğu (başka soyadıyla)
  */
@@ -68,6 +68,9 @@ export interface AileAgaci {
 /**
  * Ailenin kuşak ağacı: üyeler `aileUyeleri`'nden (üye, doğduğu aile, evlilikle),
  * bu aileden doğup başka soyadına geçenlerin çocukları da (bir kuşak) girer.
+ * Burada doğup evlenerek ayrılanın eşi de ağaçtadır, eşinin yanında 'gelen' olarak
+ * (1 Aralık, Kemal: "gelin de damat da iki ailede görünür"; Ercan'da doğup Özdemir'e
+ * gelin gidenin kocası Ercan ağacında damat).
  * Yerleşim soy ağacının `agacDiz`'i: eşler yan yana, çocuklar ortalı altta.
  */
 export function aileAgaci(aile: Item, items: Item[], degerOku: (i: Item, alanId: string) => string, o: AgacOlcu): AileAgaci {
@@ -91,13 +94,6 @@ export function aileAgaci(aile: Item, items: Item[], degerOku: (i: Item, alanId:
       : u.yol === 'evlilik' || (k.dogumAileId && k.dogumAileId !== aile.id) || (dogumda && dogumda !== aileSoyadi) ? 'gelen'
       : u.yol === 'dogum' ? 'dogan' : 'uye';
     ic.set(k.id, yer);
-  }
-  // Buradan ayrılanın eşi bu ailede görünmez (Ercan'da doğup Özdemir'e gelin gidenin eşi)
-  for (const u of uyeler) {
-    if (u.yol !== 'evlilik' || !ic.has(u.kisi.id)) continue;
-    const buradakiEsler = veri.baglar.filter(b => b.tur === 'eşi' && (b.a === u.kisi.id || b.b === u.kisi.id))
-      .map(b => (b.a === u.kisi.id ? b.b : b.a)).filter(id => ic.has(id) && id !== u.kisi.id);
-    if (buradakiEsler.length && buradakiEsler.every(id => ic.get(id) === 'dogan')) ic.delete(u.kisi.id);
   }
   // Burada doğup ayrılanın çocukları (ör. kızının kızı)
   for (const b of veri.baglar) {
