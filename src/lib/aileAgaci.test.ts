@@ -10,15 +10,13 @@ test('aile fotoğrafı: silüet, portre ve tam boy sayılmaz; yoksa boş', () =>
   assert.equal(aileFotografi(aile([])), undefined);
 });
 
-test('hayatta olmayan: Yaşam\'da ölüm yılı ya da aralığı yazılı', () => {
-  assert.equal(hayattaDegil('', "1890'lar–1950'ler/1960'lar"), true);
-  assert.equal(hayattaDegil('', "1920'ler–1990'lar"), true);
-  assert.equal(hayattaDegil('1980', '1980–2020'), true);
-  assert.equal(hayattaDegil('', '1951–'), false);
-  assert.equal(hayattaDegil('', "1950'ler başı–"), false);
-  assert.equal(hayattaDegil('', "1920'ler–"), false);
-  assert.equal(hayattaDegil('', 'Bilinmiyor'), false);
-  assert.equal(hayattaDegil('', ''), false);
+test('hayatta olmayan: Ölüm alanında yıl ya da onyıl yazılı; boşsa hayatta (2 Aralık)', () => {
+  assert.equal(hayattaDegil("1950'ler/1960'lar"), true);
+  assert.equal(hayattaDegil("1990'lar"), true);
+  assert.equal(hayattaDegil('2020'), true);
+  assert.equal(hayattaDegil(''), false);
+  assert.equal(hayattaDegil('Bilinmiyor'), false);
+  assert.equal(hayattaDegil('  '), false);
 });
 
 import { adParcalari, agacDiz, kisiHarfi } from './soyAgaci';

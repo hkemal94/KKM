@@ -1,6 +1,7 @@
 import { gercekYerMi } from '../../lib/vikipediKaynagi';
 import { Item, ItemType } from '../../types';
-import { ESKI_ALAN_ADLARI } from './kunyeSorulari';
+import { ESKI_ALAN_ADLARI, YASAM_ALANI } from './kunyeSorulari';
+import { yalnizYil, yasamAyir } from '../../lib/kisiYillari';
 import { semaAlanlari, takmaAdlar } from '../../lib/alanSablonu';
 import { parseKunye } from './kunyeParser';
 import { tamAd } from '../../lib/kisiAdi';
@@ -183,7 +184,7 @@ interface KunyeCozumu {
   ekler: KunyeField[];
 }
 
-function kunyeyiCoz(item: Item, includeSecrets: boolean): KunyeCozumu | null {
+function kunyeyiCoz(item: Item, includeSecrets: boolean, yasamsiz = false): KunyeCozumu | null {
   const key = schemaKeyFor(item.type);
   if (!key) return null;
 
@@ -226,6 +227,26 @@ function kunyeyiCoz(item: Item, includeSecrets: boolean): KunyeCozumu | null {
       return { id: f.id, label: f.label, value };
     })
     .filter(f => (includeSecrets ? true : !GIZLI_ALANLAR.has(f.id)));
+
+  /**
+   * Doğum ve Ölüm (2 Aralık, Kemal): "Yaşam" alanı kalktı. Künyede yalnız yıl ("1940–" → "1940").
+   * Eski "Yaşam" değeri (kayıtta ya da metindeki "* Yaşam: …" satırı) hiçbir yerde "Yaşam" diye
+   * görünmez; göç bitene kadar boş Doğum ve Ölüm'e okunur. `yasamsiz` (ajansın kararları) yalnız
+   * alanların kendisini ister. Kayda bir şey yazılmaz.
+   */
+  if (key === 'kisi') {
+    // Metindeki "* Yaşam: …" satırı her durumda kullanılmış sayılır ("Bilgiler"e inmez); başlık birebir
+    // ("Yaş" satırı karışmasın)
+    const n = parsed.fields.findIndex((f, k) => !kullanilan.has(k) && f.label.trim().toLocaleLowerCase('tr') === 'yaşam');
+    if (n >= 0) kullanilan.add(n);
+    const yasamHam = readPath(item, YASAM_ALANI.fieldPath);
+    const yasam = (typeof yasamHam === 'string' && yasamHam.trim()) || (n >= 0 ? parsed.fields[n].value : '');
+    const ayrik = yasamsiz ? { dogum: '', olum: '' } : yasamAyir(yasam);
+    for (const f of alanlar) {
+      if (f.id === 'dogumYili') f.value = f.value ? (yasamsiz ? f.value : yalnizYil(f.value)) : ayrik.dogum;
+      if (f.id === 'olumYili' && !f.value) f.value = ayrik.olum;
+    }
+  }
 
   /**
    * Künyeye girmeyen satırlar kaybolmaz — sayfada "Bilgiler" bölümünde
@@ -296,9 +317,9 @@ function kisiRolu(item: Item): string {
  */
 export function getKunyeFields(
   item: Item,
-  opts: { includeEmpty?: boolean; includeSecrets?: boolean } = {}
+  opts: { includeEmpty?: boolean; includeSecrets?: boolean; yasamsiz?: boolean } = {}
 ): KunyeField[] {
-  const c = kunyeyiCoz(item, !!opts.includeSecrets);
+  const c = kunyeyiCoz(item, !!opts.includeSecrets, !!opts.yasamsiz);
   if (!c) return [];
   return opts.includeEmpty ? c.alanlar : c.alanlar.filter(f => f.value.length > 0);
 }

@@ -1,7 +1,7 @@
 import type { Item } from '../types';
 import { aileUyeleri } from './aileUyeligi';
 import { maddeGorselleri, portreMi, siluetMi } from './maddeGorseli';
-import { agacDiz, anaAileId, soyVerisi, yasamOku, type AgacKenari, type AgacOlcu, type SoyKisi } from './soyAgaci';
+import { agacDiz, anaAileId, soyVerisi, type AgacKenari, type AgacOlcu, type SoyKisi } from './soyAgaci';
 
 /**
  * Aile sayfası (24 Kasım, Kemal'in kararları):
@@ -27,13 +27,13 @@ export function aileFotografi(aile: Item, items: Item[] = []): string | undefine
 }
 
 /**
- * Kişi hayatta değil mi: Yaşam'da ölüm yılı ya da aralığı yazılı
- * ("1890'lar–1950'ler/1960'lar", "1920'ler–1990'lar", "1980–2020").
- * Çizginin arkası boşsa ("1951–", "1950'ler başı–") ya da yalnız doğum yazılıysa hayatta sayılır.
+ * Kişi hayatta değil mi (2 Aralık, Kemal: künyede ayrı "Ölüm" alanı; boşsa hayatta): Ölüm'de yıl
+ * ya da onyıl yazılı ("1987", "1950'ler/1960'lar"). Eski "Yaşam" değeri ("1920–1987") künyede boş
+ * Ölüm'e okunur (`wikiSchema.ts`). Boş, "Bilinmiyor" ya da yılsız yazı hayatta sayılır.
  */
-export function hayattaDegil(dogumHam: string, yasamHam: string): boolean {
-  const { yasam, yasamMetni } = yasamOku(dogumHam, yasamHam);
-  return !!yasam && typeof yasam.bit === 'number' && !!yasamMetni && /[–—-]\s*\d/.test(yasamMetni);
+export function hayattaDegil(olumHam: string): boolean {
+  const o = (olumHam || '').trim();
+  return !!o && !/^\s*bilinmiyor\W*$/i.test(o) && /\d/.test(o);
 }
 
 /**
@@ -121,7 +121,7 @@ export function aileAgaci(aile: Item, items: Item[], degerOku: (i: Item, alanId:
       ...k, yer, baglar,
       ...(dogumSoyadi ? { dogumSoyadi } : {}),
       ...(geldigiAile ? { geldigiAile } : {}),
-      olmus: hayattaDegil(degerOku(i, 'dogumYili'), degerOku(i, 'yasam'))
+      olmus: hayattaDegil(degerOku(i, 'olumYili'))
     };
   });
   const kenarlar: AgacKenari[] = veri.baglar

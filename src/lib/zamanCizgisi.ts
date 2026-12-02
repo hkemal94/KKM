@@ -167,19 +167,18 @@ export function zamanSatirlari(items: Item[]): { satirlar: ZamanSatiri[]; tarihs
       const f = bul('gelis', ['Adaya geliş', 'Geliş']);
       if (f) { degerler = [[f.label, f.value.trim()]]; aralik = tarihiOku(f.value, { sonrakiParcalar: true }); }
     } else {
-      const d = bul('dogumYili', ['Doğum yılı', 'Doğum', 'Doğum tarihi']);
-      const y = bul('yasam', ['Yaşam']);
-      degerler = [d, y].filter((f): f is NonNullable<typeof f> => !!f).map(f => [f.label, f.value.trim()]);
-      const td = d && !bilinmiyor(d.value) ? tarihiOku(d.value) : null;
-      const ty = y && !bilinmiyor(y.value) ? tarihiOku(y.value) : null;
+      // 2 Aralık (Kemal): künyede ayrı "Doğum" ve "Ölüm" alanı; eski "Yaşam" değeri künyede boş
+      // Doğum / Ölüm'e okunur (`wikiSchema.ts`). Ölüm boşsa yaşam açık uçlu.
+      const d = bul('dogumYili', ['Doğum', 'Doğum yılı', 'Doğum tarihi']);
+      const o = bul('olumYili', ['Ölüm', 'Ölüm yılı', 'Ölüm tarihi']);
+      degerler = [d, o].filter((f): f is NonNullable<typeof f> => !!f).map(f => [f.label, f.value.trim()]);
+      const td = d && !bilinmiyor(d.value) ? tarihiOku(d.value.replace(/\s*[–—-]\s*$/, '')) : null;
+      const to = o && !bilinmiyor(o.value) ? tarihiOku(o.value) : null;
       if (td) {
-        // Doğum yılı önce (soy ağacındaki gibi); Yaşam'da ölüm yılı yazılıysa o da
-        const olum = ty && typeof ty.bit === 'number' && ty.bit >= td.bas && /\d\s*[–—-]\s*\d/.test(y?.value || '') ? ty.bit : null;
+        const olumYili = to ? (typeof to.bit === 'number' ? to.bit : to.bas) : null;
+        const olum = olumYili !== null && olumYili >= td.bas ? olumYili : null;
         const son = td.bit ?? td.basSon ?? td.bas;
         aralik = { bas: td.bas, bit: olum, ...(son > td.bas ? { basSon: son } : {}), yaklasik: td.yaklasik };
-      } else if (ty) {
-        // Tek yıl doğum sayılır: o yıldan sonrası açık uçlu
-        aralik = ty.bit === undefined ? { ...ty, bit: null } : ty;
       }
     }
     if (!degerler.length) { tarihsiz[grup]++; continue; }

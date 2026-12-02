@@ -9,6 +9,17 @@
 Bu belge sık değişir. Brief "bu proje nedir"i anlatır ve aylarca durur;
 burası "şu an neredeyiz"i söyler. Kısa tutulur.
 
+## 2 Aralık: kişide Yaşam alanı kalktı, ayrı Doğum ve Ölüm (W, `yasam-dogum-olum`)
+
+Kemal (2 Aralık): kişi künyesinde "Yaşam" alanı yok; yerine "Doğum" (`dogumYili`) ve "Ölüm" (`olumYili`), yalnız yıl
+("1940", tire yok). Ölüm isteğe bağlı: boşsa kişi hayatta, künyede görünmez, eksik sayılmaz. Bütün kişilerde.
+- Künye, Profil, düzenleyici, Boşluklar, madde tablosu, aile ağacı, soy ağacı, zaman çizgisi ve sepya portre Doğum /
+  Ölüm'ü okur. Aile ve soy ağacında yaşayan kişide yalnız doğum yılı ("1940"), ölmüş kişide "1920 – 1987".
+- Eski `yasam` değeri (kayıtta ya da metindeki "* Yaşam:" satırı) göç bitene kadar boş Doğum / Ölüm'e okunur, hiçbir
+  yerde "Yaşam" diye görünmez. Kayıttaki şablonda Yaşam varsa düşer; eski "Doğum yılı" adı "Doğum" görünür.
+- Göç kayda kendiliğinden yazılmaz: ajansın kararları (`alaniDegistir` → `olumYili`, `alaniBosalt` → `yasam`) Onay
+  bekleyenler'e gelir, Kemal "Uygula"ya basınca girer.
+
 ## 2 Aralık: kişi sayfası Profil düzeni, bütün kişilerde (W, `kisi-profil-pilot`, `kisi-profil-herkese`)
 
 Kemal (2 Aralık, KKM gezisi 10. not): iki düzen denendi (#319, Yazı / Profil); Profil kalır, Yazı düzeni ve "Düzen"
@@ -25,7 +36,7 @@ ve öbür maddeler sağdaki Künye kutusuyla eskisi gibi. Yalnız ekran; kayda b
 ## 2 Aralık: süren şeyde yalnız yıl (W, `tarih-yalniz-yil`)
 
 Kemal (2 Aralık, KKM gezisi 17. not): süren şeyde yalnız başlangıç yılı yazılır ("Faaliyette: 1988"); "–" ve "beri"
-yazılmaz. Kişinin doğum / ölüm gösterimi bunun dışında. On yıllar yerine yıllar: otelin şirkete geçişi 1966, Sade
+yazılmaz. Kişilerde de yalnız yıl (ayrı Doğum ve Ölüm; aşağıdaki not). On yıllar yerine yıllar: otelin şirkete geçişi 1966, Sade
 Meyhane 1988, Dirlik Stadı 1981, Taraftar Birahanesi 1982, Liman Balık Lokantası, Liman Balık Hali ve Liman İdare
 Binası 1995, Merkez Postanesi 1950, Merkez Kahvehanesi 1952, Düzada İlkokulu 1938, feribot (kamu hattı) 1985.
 - Künye ve `CLAUDE.md` yeni kurala göre. Zaman çizgisi "Faaliyette"deki tek yılı o yıldan sonrası açık uçlu çizer.

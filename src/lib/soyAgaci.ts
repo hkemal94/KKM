@@ -27,7 +27,7 @@ export interface SoyKisi {
   aileId?: string;
   /** Evlenip başka aileye geçtiyse doğduğu aile (21 Ekim) */
   dogumAileId?: string;
-  /** Yaşam yılları; bit null → yaşıyor/açık uçlu, yoksa bilinmiyor */
+  /** Doğum ve ölüm yılları; bit null → yaşıyor/açık uçlu, yoksa bilinmiyor */
   yasam?: { bas: number; bit: number | null };
   yasamMetni?: string;
   /** Künyedeki rol (10 Kasım, kutuda ve yan panelde) */
@@ -49,26 +49,22 @@ const KISI = new Set(['kisi', 'karakter']);
 const bilinen = (s: string) => (/^\s*bilinmiyor\W*$/i.test(s) ? '' : s.trim());
 
 /**
- * Kutudaki yıllar (20 Kasım, Kemal): önce künyedeki "Doğum yılı" ("1990" → "1990–");
- * Yaşam'da ölüm yılı yazılıysa ("1990–2050") o da eklenir. Doğum yılı boşsa ya da
- * yıl okunamıyorsa eskisi gibi Yaşam. Yalnız okunur, kayda yazılmaz.
+ * Kutudaki yıllar (20 Kasım; 2 Aralık, Kemal: künyede ayrı "Doğum" ve "Ölüm" alanı, "Yaşam" kalktı).
+ * Doğum okunamıyorsa yıl yok. Yaşayan kişide yalnız doğum yılı ("1940"; tire yok), ölmüş kişide
+ * "1920–1987". Eski "Yaşam" değeri künyede boş Doğum / Ölüm'e okunur (`wikiSchema.ts`). Yalnız okunur.
  */
-export function yasamOku(dogumHam: string, yasamHam: string): { yasam?: { bas: number; bit: number | null }; yasamMetni?: string } {
-  const dogum = bilinen(dogumHam);
-  const yasamMetni = bilinen(yasamHam);
-  const ty = yasamMetni ? tarihiOku(yasamMetni) : null;
+export function yasamOku(dogumHam: string, olumHam: string): { yasam?: { bas: number; bit: number | null }; yasamMetni?: string } {
+  const dogum = bilinen(dogumHam).replace(/\s*[–—-]\s*$/, '');
+  const olumYazi = bilinen(olumHam).replace(/\s*[–—-]\s*$/, '');
   const td = dogum ? tarihiOku(dogum) : null;
-  if (td) {
-    const olum = ty && typeof ty.bit === 'number' && ty.bit >= td.bas && /\d\s*[–—-]\s*\d/.test(yasamMetni) ? ty.bit : null;
-    // Onyıl ("1990'lar") yazıldıysa o yazı kalır; tek yıl yalnız yıl olarak
-    const bas = td.yaklasik ? dogum.replace(/\s*[–—-]\s*$/, '') : String(td.bas);
-    return { yasam: { bas: td.bas, bit: olum }, yasamMetni: `${bas}–${olum ?? ''}` };
-  }
-  // Tek yıl doğum sayılır: o yıldan sonrası açık uçlu
-  return {
-    ...(ty ? { yasam: { bas: ty.bas, bit: ty.bit === undefined ? null : ty.bit } } : {}),
-    ...(yasamMetni ? { yasamMetni } : {})
-  };
+  if (!td) return {};
+  const to = olumYazi ? tarihiOku(olumYazi) : null;
+  const olum = to ? (typeof to.bit === 'number' ? to.bit : to.bas) : null;
+  const olumGecerli = olum !== null && olum >= td.bas;
+  // Onyıl ("1990'lar") yazıldıysa o yazı kalır; tek yıl yalnız yıl olarak
+  const bas = td.yaklasik ? dogum : String(td.bas);
+  const son = olumGecerli ? (to!.yaklasik ? olumYazi : String(olum)) : '';
+  return { yasam: { bas: td.bas, bit: olumGecerli ? olum : null }, yasamMetni: son ? `${bas}–${son}` : bas };
 }
 
 /**
@@ -95,7 +91,7 @@ export function soyVerisi(items: Item[], degerOku: (i: Item, alanId: string) => 
     const soyadiAile = soyadi ? adiCoz(soyadi, aileKayitlari) : null;
     const dogumAdi = degerOku(i, 'dogumAilesi') || degerOku(i, 'dogumSoyadi');
     const dogumAile = dogumAdi ? adiCoz(dogumAdi, aileKayitlari) : null;
-    const { yasam, yasamMetni } = yasamOku(degerOku(i, 'dogumYili'), degerOku(i, 'yasam'));
+    const { yasam, yasamMetni } = yasamOku(degerOku(i, 'dogumYili'), degerOku(i, 'olumYili'));
     return {
       id: i.id, ad: i.title.trim(),
       ...(aile ? { aileId: aile.id } : {}),
