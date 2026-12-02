@@ -110,7 +110,8 @@ terimsiz olur. Kodu değil, **ekranda ne değiştiğini** anlat.
 
 **Kanon**
 - Vikinin bir "şimdi"si yoktur. "Hâlâ", "şu anda", "günümüzde" yazılmaz;
-  tarihler aralık olarak yazılır ("Faaliyette: 1954–").
+  süren şeyde yalnız başlangıç yılı yazılır ("Faaliyette: 1954"); "–" ve "beri"
+  yazılmaz (Kemal, 2 Aralık). Kişinin doğum / ölüm gösterimi bunun dışında.
 - **Oyun verisi vikiye girmez.** İstisna (Kemal, 21 Ekim): Dondurmacı Kızlar
   deposundaki kanon bilgisi ve taslak görseller **yalnız öneri olarak** öneri
   tepsisine gelebilir; oyunun ayarları (fiyat, süre) hiç gelmez. Oyun ayrı bir depoda:

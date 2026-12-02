@@ -21,19 +21,19 @@ type Cevaplar = Record<string, string>;
 const CEVAPLAR: Array<[RegExp, Cevaplar]> = [
   // ---- mekânlar
   [/imperial/i, {
-    shopType: 'Otel', region: 'iskele', faaliyet: '1954–',
+    shopType: 'Otel', region: 'iskele', faaliyet: '1954',
     manager: 'İstanbul merkezli bir şirket (adı yok)', season: 'Yıl boyu açık'
   }],
   [/^sade meze/i, {
-    shopType: 'Meyhane', region: 'iskele', faaliyet: "1980'ler–",
+    shopType: 'Meyhane', region: 'iskele', faaliyet: '1988',
     manager: 'Eylül Hanım', season: 'Yıl boyu açık'
   }],
   [/dondurmacı kızlar/i, {
-    shopType: 'Dondurmacı; kışın tatlıcı / kafe', region: 'liman', faaliyet: '2000–',
+    shopType: 'Dondurmacı; kışın tatlıcı / kafe', region: 'liman', faaliyet: '2020 sonrası',
     manager: 'Eylül Hanım', season: 'Yıl boyu (kışın tatlıcı / kafe)'
   }],
   [/deniz feneri/i, {
-    shopType: 'Deniz feneri (otomatik)', region: 'liman', faaliyet: '19. yüzyıl–',
+    shopType: 'Deniz feneri (otomatik)', region: 'liman', faaliyet: '19. yüzyıl',
     manager: 'Devlet (kıyı emniyeti)', season: 'Yıl boyu'
   }],
   [/liman idare/i, {
@@ -41,7 +41,7 @@ const CEVAPLAR: Array<[RegExp, Cevaplar]> = [
     region: 'liman', manager: 'Devlet', season: 'Yıl boyu'
   }],
   [/belediye/i, {
-    shopType: 'Belediye binası', region: 'merkez', faaliyet: '1980–',
+    shopType: 'Belediye binası', region: 'merkez', faaliyet: '1980 sonrası',
     manager: 'Belediye', season: 'Yıl boyu'
   }],
   [/ilkokul/i, {

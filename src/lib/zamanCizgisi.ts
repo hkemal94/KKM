@@ -10,7 +10,9 @@ import { getArticleBody, getKunyeFields, getEkBilgiler, WIKI_TYPES } from '../co
  * Dönemler Kemal'in: adı ve yılları o verir, `kkm_ayar` → `donemler`'e
  * "Ekle"ye basınca yazılır. Adaylar yazılarda geçen "… dönemi" sözlerinden
  * çıkar; aday yalnız öneridir. Vikinin bir "şimdi"si yoktur: bitişi olmayan
- * aralık açık uçlu çizilir.
+ * aralık açık uçlu çizilir. Süren şeyde yalnız başlangıç yılı yazılır
+ * (2 Aralık, Kemal: "Faaliyette: 1988"; "–" ve "beri" yok): "Faaliyette"
+ * satırındaki tek yıl ya da on yıl, o yıldan sonrası açık uçlu okunur.
  */
 
 const ACILIS_ALANI = /açılış|acilis/i;
@@ -73,7 +75,7 @@ const tarihGibi = (s: string) => /\d|yüzyıl|dönem|[–—-]/i.test(s);
  * Kemal). Parantezin dışında tarihe benzer hiçbir şey yoksa ("Devlet
  * misafirhanesi (1954)") parantezdeki yıl okunur.
  */
-function parcayiOku(parca: string): TarihAraligi | null {
+function parcayiOku(parca: string, suren = false): TarihAraligi | null {
   const disi = parca.replace(/\([^)]*\)/g, ' ').trim();
   const s = tarihGibi(disi) ? disi : parca.trim();
   const t = tarihParcalari(s);
@@ -86,10 +88,14 @@ function parcayiOku(parca: string): TarihAraligi | null {
   if (ikinci && /^\s*[–—-]\s*$/.test(s.slice(ilk.bitis, ikinci.konum))) {
     // "1920–1940'lar–", "1950–1970 arası–": başlangıç bu aralıkta, sonu açık
     if (/^\s*(?:arası\s*)?[–—-]/i.test(s.slice(ikinci.bitis))) return acikUc(ilk.bas, ikinci.son, true);
+    // Süren şeyde "1950–1970 arası": başlangıç bu aralıkta, sonu açık (2 Aralık)
+    if (suren && /^\s*arası/i.test(s.slice(ikinci.bitis))) return acikUc(ilk.bas, ikinci.son, true);
     return { bas: ilk.bas, bit: ikinci.son, yaklasik: ilk.yaklasik || ikinci.yaklasik };
   }
   // "1954–", "18. yüzyıl–", "2024 ve sonrası": açık uçlu
   if (/^\s*[–—-]/.test(sonra) || /^\s*(ve\s+)?sonras/i.test(sonra)) return acikUc(ilk.bas, ilk.son, ilk.yaklasik);
+  // Süren şey (Faaliyette): "1988", "1980'ler", "19. yüzyıl" o yıldan sonrası açık uçlu (2 Aralık)
+  if (suren) return acikUc(ilk.bas, ilk.son, ilk.yaklasik);
   if (ilk.son > ilk.bas) return { bas: ilk.bas, bit: ilk.son, yaklasik: true };
   return { bas: ilk.bas, yaklasik: false };
 }
@@ -99,10 +105,10 @@ function parcayiOku(parca: string): TarihAraligi | null {
  * parça (";"dan önce) okunur; `sonrakiParcalar` ile ilk parçada tarihe benzer
  * bir şey yoksa sonrakilere bakılır ("Eski yazlıkçı; 2000 sonrası yerleşti").
  */
-export function tarihiOku(deger: string, secenek: { sonrakiParcalar?: boolean } = {}): TarihAraligi | null {
+export function tarihiOku(deger: string, secenek: { sonrakiParcalar?: boolean; suren?: boolean } = {}): TarihAraligi | null {
   const parcalar = deger.split(';');
   for (const p of secenek.sonrakiParcalar ? parcalar : parcalar.slice(0, 1)) {
-    const t = parcayiOku(p);
+    const t = parcayiOku(p, !!secenek.suren);
     if (t) return t;
     if (tarihGibi(p)) return null;
   }
@@ -156,7 +162,7 @@ export function zamanSatirlari(items: Item[]): { satirlar: ZamanSatiri[]; tarihs
     let aralik: TarihAraligi | null = null;
     if (grup === 'mekan') {
       const f = alanlar.find(x => ACILIS_ALANI.test(x.label)) || alanlar.find(x => FAALIYET_ALANI.test(x.label)) || alanlar.find(x => KURULUS_ALANI.test(x.label));
-      if (f) { degerler = [[f.label, f.value.trim()]]; aralik = tarihiOku(f.value); }
+      if (f) { degerler = [[f.label, f.value.trim()]]; aralik = tarihiOku(f.value, { suren: FAALIYET_ALANI.test(f.label) }); }
     } else if (grup === 'aile') {
       const f = bul('gelis', ['Adaya geliş', 'Geliş']);
       if (f) { degerler = [[f.label, f.value.trim()]]; aralik = tarihiOku(f.value, { sonrakiParcalar: true }); }

@@ -68,7 +68,7 @@ export const DEFAULT_QUESTIONS_BY_CAT: Record<string, KunyeSorusu[]> = {
     { id: 'notes', label: 'Tarihçe', question: 'Mekânın tarihçesi (sayfa metni).', fieldPath: 'notes' },
     { id: 'shopType', label: 'Tür', question: 'Ne tür bir yer? (meyhane, dükkân, fener…)', fieldPath: 'metadata.profile.shopType' },
     { id: 'region', label: 'Mahalle', question: 'Hangi mahallede?', fieldPath: 'metadata.region' },
-    { id: 'faaliyet', label: 'Faaliyette', question: 'Hangi yıllardan beri? (aralık olarak: 1954–)', fieldPath: 'metadata.faaliyet' },
+    { id: 'faaliyet', label: 'Faaliyette', question: 'Hangi yıl açıldı? (yalnız yıl: 1954)', fieldPath: 'metadata.faaliyet' },
     { id: 'manager', label: 'Sahibi', question: 'Kim işletiyor ya da kimin?', fieldPath: 'metadata.profile.manager', esAdlar: ['İşleten', 'Sorumlu'] },
     { id: 'season', label: 'Sezon', question: 'Yıl boyu mu açık, yalnız yazın mı?', fieldPath: 'metadata.profile.season' }
   ],

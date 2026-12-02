@@ -248,9 +248,9 @@ function kunyeyiCoz(item: Item, includeSecrets: boolean): KunyeCozumu | null {
   }
 
   /**
-   * Geniş zaman kuralı: wiki'nin "şimdi"si yoktur. Zamana bağlı olgular
-   * ancak aralık olarak yazılır — "Faaliyette: 1954–". Aralığın kendisi
-   * kalıcı bir olgudur, "şu anda açık" değildir.
+   * Geniş zaman kuralı: wiki'nin "şimdi"si yoktur. Süren şeyde yalnız
+   * başlangıç yılı yazılır — "Faaliyette: 1954"; "–" ve "beri" yazılmaz
+   * (Kemal, 2 Aralık). Değer yazıldığı gibi gösterilir, ekran bir şey eklemez.
    */
   const faaliyet = item.metadata?.faaliyet;
   if (typeof faaliyet === 'string' && faaliyet.trim() && !semaYollari.has('metadata.faaliyet')) {

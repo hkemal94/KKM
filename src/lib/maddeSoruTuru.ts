@@ -32,19 +32,19 @@ const MEKAN = (ad: string, bolge: string, shopType: string, ek: Record<string, s
 /** Açılacak maddeler; adlar yer tarifiyle (Kemal: "ad koyunca değişir") */
 export const TOHUMLAR: Tohum[] = [
   // Merkez
-  MEKAN('Merkez Camii', 'merkez', 'Cami', { manager: 'Devlet (Diyanet)', season: 'Yıl boyu' }, 'Köy döneminden– (1980 sonrası yenilendi)'),
-  MEKAN('Merkez Kahvehanesi', 'merkez', 'Kahvehane', { manager: 'Aile işletmesi', season: 'Yıl boyu' }, "1950–1970'ler–"),
+  MEKAN('Merkez Camii', 'merkez', 'Cami', { manager: 'Devlet (Diyanet)', season: 'Yıl boyu' }, 'Köy döneminden (1980 sonrası yenilendi)'),
+  MEKAN('Merkez Kahvehanesi', 'merkez', 'Kahvehane', { manager: 'Aile işletmesi', season: 'Yıl boyu' }, '1952'),
   { ad: 'Merkez Meydanı', tur: 'meydan', bolge: 'merkez', profil: { cevresi: 'Merkez Kahvehanesi, Merkez Pazarı, bakkal, fırın, taş çeşme, çınar' } },
-  MEKAN('Jandarma Karakolu', 'merkez', 'Jandarma karakolu', { manager: 'Devlet', season: 'Yıl boyu' }, 'Köy döneminden–'),
-  MEKAN('Merkez Postanesi', 'merkez', 'Postane', { manager: 'Devlet', season: 'Yıl boyu' }, "1950–1970'ler–"),
-  MEKAN('Merkez Sağlık Ocağı', 'merkez', 'Sağlık ocağı', { manager: 'Devlet', season: 'Yıl boyu' }, '1980 sonrası–'),
-  MEKAN('Merkez Eczanesi', 'merkez', 'Eczane', { manager: 'Aile işletmesi', season: 'Yıl boyu' }, '1980 sonrası–'),
+  MEKAN('Jandarma Karakolu', 'merkez', 'Jandarma karakolu', { manager: 'Devlet', season: 'Yıl boyu' }, 'Köy döneminden'),
+  MEKAN('Merkez Postanesi', 'merkez', 'Postane', { manager: 'Devlet', season: 'Yıl boyu' }, '1950'),
+  MEKAN('Merkez Sağlık Ocağı', 'merkez', 'Sağlık ocağı', { manager: 'Devlet', season: 'Yıl boyu' }, '1980 sonrası'),
+  MEKAN('Merkez Eczanesi', 'merkez', 'Eczane', { manager: 'Aile işletmesi', season: 'Yıl boyu' }, '1980 sonrası'),
   // İskele, Liman, Stadyum
-  MEKAN('Eski Kilise', 'iskele', 'Kilise (küçük şapel), boş', { manager: 'Belediye (kapalı)' }, '18. yüzyıl–'),
+  MEKAN('Eski Kilise', 'iskele', 'Kilise (küçük şapel), boş', { manager: 'Belediye (kapalı)' }, '18. yüzyıl'),
   MEKAN('Rum Mezarlığı', 'iskele', 'Mezarlık (Eski Kilise\'nin yanında)'),
-  MEKAN('Liman Balık Hali', 'liman', 'Balık hali', { manager: 'Balıkçı kooperatifi', season: 'Yıl boyu' }, "1980–1990'lar– (önce İskele'deydi)"),
-  MEKAN('Liman Balık Lokantası', 'liman', 'Balık lokantası', { manager: 'Aile işletmesi', season: 'Yıl boyu' }, "1980–1990'lar–"),
-  MEKAN('Taraftar Birahanesi', 'stadyum', 'Birahane (plaja bakan kıyıda)', { manager: 'Aile işletmesi', season: 'Yıl boyu; maç günleri dolu' }, "1980'ler–"),
+  MEKAN('Liman Balık Hali', 'liman', 'Balık hali', { manager: 'Balıkçı kooperatifi', season: 'Yıl boyu' }, "1995 (önce İskele'deydi)"),
+  MEKAN('Liman Balık Lokantası', 'liman', 'Balık lokantası', { manager: 'Aile işletmesi', season: 'Yıl boyu' }, '1995'),
+  MEKAN('Taraftar Birahanesi', 'stadyum', 'Birahane (plaja bakan kıyıda)', { manager: 'Aile işletmesi', season: 'Yıl boyu; maç günleri dolu' }, '1982'),
   // Yer adları
   // Zirvelerin mahallesi haritadaki sınıra göre (2. soru turu)
   { ad: 'Ada Tepesi', tur: 'yer_adi', bolge: 'merkez', profil: { yerTuru: 'Tepe · 742 m (adanın en yüksek noktası)', adinKokeni: 'Adanın en yüksek tepesi' } },
@@ -63,7 +63,7 @@ export const TOHUMLAR: Tohum[] = [
   { ad: 'Sahil Yolu', tur: 'cadde', bolge: 'Merkez Mahallesi, Liman Mahallesi, İskele Mahallesi, Stadyum Mahallesi, Çiftlik Mahallesi', profil: { uzerindekiler: 'Deniz Feneri, Liman İdare Binası, Taraftar Birahanesi, Kuzey Plajı' } },
   // Aile ve çiftlik
   { ad: 'Eskibey Ailesi', tur: 'aile', bolge: 'ciftlik', profil: { ugras: 'Zeytincilik', mekanlar: 'Küçükçetmi Çiftliği', gelis: "20. yüzyıl başı, Küçükkuyu'nun Küçükçetmi köyünden" } },
-  MEKAN('Küçükçetmi Çiftliği', 'ciftlik', 'Çiftlik (Küçükçetmi Sürek Kulübü\'nün evi)', { manager: 'Eskibey Ailesi', season: 'Yıl boyu' }, '20. yüzyıl başı–')
+  MEKAN('Küçükçetmi Çiftliği', 'ciftlik', 'Çiftlik (Küçükçetmi Sürek Kulübü\'nün evi)', { manager: 'Eskibey Ailesi', season: 'Yıl boyu' }, '20. yüzyıl başı')
 ];
 
 const canli = (items: Item[]) => items.filter(i => !i.archived);
@@ -158,9 +158,9 @@ export function duzeltmeler(items: Item[]): Array<{ item: Item; neler: string[] 
     const f = String(i?.metadata?.faaliyet || '').trim();
     if (i && f !== deger && (!f || eski.test(f))) ekle(i, [`faaliyet: ${deger}`], x => ({ ...x, metadata: { ...x.metadata, faaliyet: deger } }));
   };
-  yil('Dirlik Stadı', "1980'ler–", /akfit|aktif|top sahası/i);
-  yil('Düzada İlkokulu', "1920–1940'lar–", /net olarak bilinmiyor/i);
-  yil('Merkez Pazarı', 'Köy döneminden–', /net olarak bilinmiyor/i);
+  yil('Dirlik Stadı', '1981', /akfit|aktif|top sahası/i);
+  yil('Düzada İlkokulu', '1938', /net olarak bilinmiyor/i);
+  yil('Merkez Pazarı', 'Köy döneminden', /net olarak bilinmiyor/i);
 
   // 2. soru turu (8 Ekim): "Sade Meze" → "Sade Meyhane" her yerde; eski ad
   // maddenin takma adı olur. Boş bölüm başlıkları silinir (Kemal: "silinsin").
