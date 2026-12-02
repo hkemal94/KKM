@@ -11,6 +11,8 @@ import { PinterestPanolari } from './galeri/PinterestPanolari';
 import { GorselImg } from './GorselImg';
 import { gorselYaz, gorselOku, gorselSil, useGorsel } from '../lib/gorselDeposu';
 import { izEkle } from '../lib/vikiGorselTemizligi';
+import { GaleriBagSecici, TopluBagCubugu } from './galeri/GaleriBagSecici';
+import { bagsizGorseller, bagHedefleri, bagliKaydi } from '../lib/galeriBaglari';
 
 /**
  * Galeri.
@@ -79,7 +81,9 @@ export const Galeri: React.FC<GaleriProps> = ({
   const [yukleniyor, setYukleniyor] = useState(false);
   const [rapor, setRapor] = useState<string | null>(null);
   const [yeniTur, setYeniTur] = useState<GorselTuru>('logo');
-  const [suzgec, setSuzgec] = useState<GorselTuru | 'hepsi'>('hepsi');
+  const [suzgec, setSuzgec] = useState<GorselTuru | 'hepsi' | 'bagsiz'>('hepsi');
+  /** Bağsız süzgecinde toplu bağlama için seçilenler (2 Aralık) */
+  const [secili, setSecili] = useState<string[]>([]);
   const [buyuk, setBuyuk] = useState<Item | null>(null);
   const [bagliyor, setBagliyor] = useState<string | null>(null);
   /** Büyük görünümdeki görselin gerçek boyutu */
@@ -102,11 +106,22 @@ export const Galeri: React.FC<GaleriProps> = ({
     [items]
   );
 
+  /** Hiçbir kayda bağlı olmayan görseller (2 Aralık, KKM gezisi not 20) */
+  const bagsizlar = useMemo(() => {
+    const kimlik = new Set(bagsizGorseller(items).map(g => g.id));
+    return gorseller.filter(g => kimlik.has(g.id));
+  }, [items, gorseller]);
+  const bagsizKimlik = useMemo(() => new Set(bagsizlar.map(g => g.id)), [bagsizlar]);
+  /** Markaya / drop'a bağlanabilecek kayıtlar: marka, kurum, drop, ürün */
+  const markaHedefleri = useMemo(() => bagHedefleri(items), [items]);
+
   const suzulmus = useMemo(
     () => suzgec === 'hepsi'
       ? gorseller
-      : gorseller.filter(g => ((g.metadata as any)?.gorselTuru || 'diger') === suzgec),
-    [gorseller, suzgec]
+      : suzgec === 'bagsiz'
+        ? bagsizlar
+        : gorseller.filter(g => ((g.metadata as any)?.gorselTuru || 'diger') === suzgec),
+    [gorseller, bagsizlar, suzgec]
   );
 
   /** Görselin bağlanabileceği kayıtlar — marka, kurum, drop, ürün, mekân, kişi */
@@ -227,6 +242,30 @@ export const Galeri: React.FC<GaleriProps> = ({
     setRapor(`"${gorsel.title}" → ${hedef.title} kaydına bağlandı.`);
   };
 
+  /**
+   * Markaya / drop'a bağla (2 Aralık): yalnız galeri kaydının bağı yazılır
+   * (tek kayıt). Marka sayfası grupları bu bağdan okur. Kemal basmadan çalışmaz.
+   */
+  const markayaBagla = async (gorselListesi: Item[], hedefId: string) => {
+    const hedef = items.find(i => i.id === hedefId);
+    if (!hedef) return;
+    let n = 0;
+    try {
+      for (const g of gorselListesi) {
+        const yeni = bagliKaydi(g, hedefId, Date.now());
+        if (!yeni) continue;
+        await onUpdateItem(yeni);
+        n++;
+      }
+      setSecili([]);
+      setRapor(n === 1 && gorselListesi.length === 1
+        ? `"${gorselListesi[0].title}" → ${hedef.title} kaydına bağlandı.`
+        : `${n} görsel → ${hedef.title} kaydına bağlandı.`);
+    } catch (e) {
+      setRapor(`Bağlanamadı: ${e instanceof Error ? e.message : 'bilinmeyen'}${n ? ` (${n} görsel bağlandı)` : ''}`);
+    }
+  };
+
   const arsivle = async (g: Item) => {
     await onUpdateItem({ ...g, archived: true, updatedAt: Date.now() });
     setBuyuk(null);
@@ -310,6 +349,15 @@ export const Galeri: React.FC<GaleriProps> = ({
           >
             Hepsi ({gorseller.length})
           </button>
+          <button
+            onClick={() => { setSuzgec('bagsiz'); setSecili([]); }}
+            title="Hiçbir markaya, kuruma, drop'a ya da kayda bağlı olmayan görseller"
+            className={`px-2.5 py-1 text-[11px] font-mono rounded-lg border cursor-pointer
+              ${suzgec === 'bagsiz' ? 'border-[#F26B6F] text-[#F26B6F]'
+                : 'border-[#CFC5B4] dark:border-[#2C3C72] text-[#6A5E4C] dark:text-[#A6B0C9]'}`}
+          >
+            Bağsız: {bagsizlar.length}
+          </button>
           {(Object.keys(TUR_ADI) as GorselTuru[]).map(t => {
             const n = gorseller.filter(
               g => ((g.metadata as any)?.gorselTuru || 'diger') === t
@@ -329,12 +377,24 @@ export const Galeri: React.FC<GaleriProps> = ({
           })}
         </div>
 
+        {suzgec === 'bagsiz' && suzulmus.length > 0 && (
+          <TopluBagCubugu
+            secili={secili.length}
+            toplam={suzulmus.length}
+            hedefler={markaHedefleri}
+            onHepsiniSec={() => setSecili(secili.length === suzulmus.length ? [] : suzulmus.map(g => g.id))}
+            onBagla={hedefId => void markayaBagla(suzulmus.filter(g => secili.includes(g.id)), hedefId)}
+          />
+        )}
+
         {suzulmus.length === 0 ? (
           <div className="flex items-center gap-2.5 px-4 py-6 rounded-xl border
                           border-[#CFC5B4] dark:border-[#2C3C72] bg-[#FAF8F5] dark:bg-[#13204A]">
             <ImageIcon className="w-4 h-4 text-[#CFC5B4] shrink-0" />
             <p className="text-[13px] text-[#6A5E4C] dark:text-[#A6B0C9]">
-              Galeri boş. Canva'dan indirdiğin logoları buraya yükleyebilirsin.
+              {suzgec === 'bagsiz'
+                ? 'Bağsız görsel yok: galerideki her görsel bir kayda bağlı.'
+                : 'Galeri boş. Canva\'dan indirdiğin logoları buraya yükleyebilirsin.'}
             </p>
           </div>
         ) : (
@@ -345,9 +405,21 @@ export const Galeri: React.FC<GaleriProps> = ({
               return (
                 <div
                   key={g.id}
-                  className="rounded-xl border border-[#CFC5B4] dark:border-[#2C3C72]
-                             bg-[#FAF8F5] dark:bg-[#13204A] overflow-hidden"
+                  className={`relative rounded-xl border bg-[#FAF8F5] dark:bg-[#13204A] overflow-hidden
+                    ${secili.includes(g.id) ? 'border-[#F26B6F]' : 'border-[#CFC5B4] dark:border-[#2C3C72]'}`}
                 >
+                  {suzgec === 'bagsiz' && (
+                    <label className="absolute top-1.5 left-1.5 z-10 flex items-center justify-center w-6 h-6 rounded-md
+                                      bg-white/90 dark:bg-[#13204A]/90 border border-[#CFC5B4] dark:border-[#2C3C72] cursor-pointer"
+                           title="Toplu bağlama için seç">
+                      <input
+                        type="checkbox"
+                        checked={secili.includes(g.id)}
+                        onChange={e => setSecili(s => e.target.checked ? [...s, g.id] : s.filter(x => x !== g.id))}
+                        className="accent-[#F26B6F] cursor-pointer"
+                      />
+                    </label>
+                  )}
                   <button
                     onClick={() => setBuyuk(g)}
                     aria-label="Görseli büyüt"
@@ -375,6 +447,14 @@ export const Galeri: React.FC<GaleriProps> = ({
                       {bagli ? ` · ${bagli.title}` : ''}
                     </p>
 
+                    {bagsizKimlik.has(g.id) && (
+                      <GaleriBagSecici
+                        gorsel={g}
+                        hedefler={markaHedefleri}
+                        onBagla={hedefId => void markayaBagla([g], hedefId)}
+                      />
+                    )}
+
                     {bagliyor === g.id ? (
                       <select
                         autoFocus
@@ -396,7 +476,7 @@ export const Galeri: React.FC<GaleriProps> = ({
                                    text-[#F26B6F] cursor-pointer"
                       >
                         {bagli ? <Check className="w-3 h-3" /> : <Link2 className="w-3 h-3" />}
-                        {bagli ? 'Başka kayda bağla' : 'Bir kayda bağla'}
+                        {bagli ? 'Başka kayda bağla' : 'Kişi / mekân… kaydına bağla'}
                       </button>
                     )}
                   </div>
