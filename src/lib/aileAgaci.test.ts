@@ -57,7 +57,7 @@ const kisi = (id: string, title: string, profile: Record<string, string>, relati
 const aile = (id: string, title: string): Item =>
   ({ id, title, type: 'aile', area: 'duzada', status: '', priority: 'orta', tags: [], links: [], notes: '', images: [], createdAt: 0, updatedAt: 0, archived: false, isProposal: false, userId: '' } as unknown as Item);
 
-test('aile ağacı: evlilikle gelen, buradan doğup giden ve torunu; gidenin eşi girmez', () => {
+test('aile ağacı: evlilikle gelen, buradan doğup giden ve torunu; gidenin eşi (damat) de girer (Kemal, 1 Aralık)', () => {
   const oku = (i: Item, id: string) => String((i.metadata?.profile as Record<string, string> | undefined)?.[id] || '');
   const items = [
     aile('ercan', 'Ercan Ailesi'), aile('demir', 'Demir Ailesi'), aile('ozdemir', 'Özdemir Ailesi'),
@@ -74,7 +74,7 @@ test('aile ağacı: evlilikle gelen, buradan doğup giden ve torunu; gidenin eş
   assert.equal(yer.get('saadet'), 'gelen');
   assert.equal(yer.get('aysel'), 'dogan');
   assert.equal(yer.get('derya'), 'soy');
-  assert.equal(yer.has('kadir'), false);
+  assert.equal(yer.get('kadir'), 'gelen');
   assert.deepEqual(a.kisiler.find(k => k.id === 'saadet')!.baglar.map(b => b.ad), ['Demir Ailesi']);
   assert.deepEqual(a.kisiler.find(k => k.id === 'aysel')!.baglar.map(b => b.ad), ['Özdemir Ailesi']);
 });
