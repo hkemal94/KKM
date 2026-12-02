@@ -36,6 +36,9 @@ interface MerchProps {
   onSelectArea?: (area: AreaType, itemId?: string) => void;
 }
 
+/** "Son eklenenler" satırındaki tür etiketi (2 Aralık: ham "[merch_urun]" yerine) */
+const MERCH_TUR_ADI: Partial<Record<string, string>> = { drop: 'Drop', merch_urun: 'Ürün' };
+
 export default function Merch({
   items: hamItems,
   activeItemId,
@@ -605,8 +608,8 @@ export default function Merch({
                     >
                       {i.title}
                     </span>
-                    <span className="text-[9px] font-mono capitalize opacity-70">
-                      [{i.type}]
+                    <span className="text-[9px] font-mono opacity-70">
+                      {MERCH_TUR_ADI[i.type] ?? 'Kayıt'}
                     </span>
                   </div>
                 ))}
@@ -818,7 +821,7 @@ export default function Merch({
                       onClick={() => { setShowCreateForm('merch_urun'); setSelectedParentId(drop.id); }}
                       className="text-xs font-mono text-[#F26B6F] hover:underline cursor-pointer"
                     >
-                      + Bu Droba Ürün Ekle
+                      + Bu Drop'a Ürün Ekle
                     </button>
                   </div>
                   
@@ -1129,9 +1132,9 @@ export default function Merch({
                   {/* Editorial Story Blockquote */}
                   <div className="bg-[#FAF8F5]/80 dark:bg-[#172554]/10 border-l-4 border-[#F26B6F] p-5 rounded-r-xl relative shadow-xs overflow-hidden">
                     <div className="absolute top-1 right-3 text-7xl font-serif text-[#CFC5B4]/15 pointer-events-none select-none">“</div>
-                    <h4 className="font-mono text-[10px] uppercase text-[#F26B6F] font-bold tracking-widest mb-2">KURGU VİZYON HİKAYESİ</h4>
+                    <h4 className="font-mono text-[10px] uppercase text-[#F26B6F] font-bold tracking-widest mb-2">KURGU VİZYON HİKÂYESİ</h4>
                     <p className="font-serif italic text-sm leading-relaxed text-[#0E1C4F] dark:text-[#F3EFE8] relative z-10">
-                      {localNotes || "Bu kreasyonun ardında yatan vizyoner hikaye henüz detaylandırılmadı. Gelişmiş Editör sekmesinden dilediğiniz zaman açıklama ekleyebilirsiniz."}
+                      {localNotes || "Bu kreasyonun ardında yatan vizyoner hikâye henüz detaylandırılmadı. Gelişmiş Editör sekmesinden dilediğiniz zaman açıklama ekleyebilirsiniz."}
                     </p>
                   </div>
 
@@ -1401,7 +1404,7 @@ export default function Merch({
                 {isAiOneriOpen && (
                   <>
                     <p className="text-xs text-[#6A5E4C] dark:text-[#A6B0C9] mt-0.5">
-                      Bu {activeItem.type === 'drop' ? 'drop koleksiyonu' : 'ürün tasarımı'} yapay zeka tarafından üretilmiştir. Resmileştirmek için kabul edin veya kaldırın.
+                      Bu {activeItem.type === 'drop' ? 'drop koleksiyonu' : 'ürün tasarımı'} yapay zekâ tarafından üretilmiştir. Resmileştirmek için kabul edin veya kaldırın.
                     </p>
                     <div className="flex gap-2 font-mono text-xs">
                       <button
