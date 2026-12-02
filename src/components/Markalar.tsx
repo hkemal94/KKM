@@ -34,6 +34,7 @@ import { ANA_MARKA_KIMLIKLERI } from '../lib/markaYapisi';
 import { maddeGorseli } from '../lib/maddeGorseli';
 import { useGorselSurumu } from '../lib/gorselOnbellek';
 import { BagliIlhamlar } from './urunler/BagliIlhamlar';
+import { GaleriGruplari } from './marka/GaleriGruplari';
 
 interface MarkalarProps {
   items: Item[];
@@ -1493,6 +1494,11 @@ export default function Markalar({
               {/* Kems Coffee Co. · ürün hattı (15 Kasım): yalnız veride olan */}
               {!isUnassignedSelected && ANA_MARKA_KIMLIKLERI.includes(activeBrand.id) && (
                 <KahveHatti items={items} marka={activeBrand} onAc={id => onSelectArea('merch', id)} />
+              )}
+
+              {/* Galerideki varlıklar (2 Aralık): bağlı galeri görselleri gruplu */}
+              {!isUnassignedSelected && (
+                <GaleriGruplari markaId={activeBrand.id} items={items} onGaleri={galeri ? () => onGaleri?.(true) : undefined} />
               )}
 
               {/* İLHAM (15 Kasım): moodboard, tasarım örnekleri, bağlı ilhamlar */}
