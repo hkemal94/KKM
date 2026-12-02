@@ -14,7 +14,8 @@ export const GECE_TURU_YOLU = 'kkm/gece-turu.json';
 
 export interface TurAjani { ajan: string; durum: 'uretti' | 'is-yok' | 'atlandi'; ozet?: string; oneri?: string }
 export interface TurGorseli { yol: string; baslik?: string; ajan?: string; oneri?: string }
-export interface GeceTuru { tarih: string; ajanlar: TurAjani[]; gorseller: TurGorseli[] }
+/** `aracHaklari` (2 Aralık): limit uyarısı varsa turun özetine düşen tek satır, satırlar " · " ile birleşik; eski turlarda yok */
+export interface GeceTuru { tarih: string; ajanlar: TurAjani[]; gorseller: TurGorseli[]; aracHaklari?: string }
 export interface GeceTuruDosyasi { turlar: GeceTuru[]; gorselDali: string; guncellendi?: string }
 
 /** Ajan dosyasının adından okunur ad (kadro, 2 Kasım) */
@@ -46,7 +47,7 @@ export async function geceTurunuOku(anahtar: string): Promise<GeceTuruDosyasi | 
     const j = JSON.parse(base64Coz(d.content)) as Partial<GeceTuruDosyasi>;
     const turlar = Array.isArray(j.turlar) ? j.turlar.filter(t => t && typeof t.tarih === 'string') : [];
     return {
-      turlar: turlar.map(t => ({ tarih: t.tarih, ajanlar: Array.isArray(t.ajanlar) ? t.ajanlar : [], gorseller: Array.isArray(t.gorseller) ? t.gorseller : [] }))
+      turlar: turlar.map(t => ({ tarih: t.tarih, ajanlar: Array.isArray(t.ajanlar) ? t.ajanlar : [], gorseller: Array.isArray(t.gorseller) ? t.gorseller : [], ...(typeof t.aracHaklari === 'string' && t.aracHaklari.trim() ? { aracHaklari: t.aracHaklari } : {}) }))
         .sort((a, b) => b.tarih.localeCompare(a.tarih)),
       gorselDali: typeof j.gorselDali === 'string' ? j.gorselDali : 'gece-turu-gorseller',
       guncellendi: j.guncellendi,

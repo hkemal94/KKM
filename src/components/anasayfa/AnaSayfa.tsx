@@ -10,6 +10,7 @@ import { ajanAdi, geceTurunuOku, gorselAdresi, turGunuYazi, type GeceTuruDosyasi
 import { durumOzetiniOku, type DurumOzeti } from '../../lib/oyunKimligi';
 import { OyunKapagi } from '../oyun/DurumOzeti';
 import { NotDefteri } from './NotDefteri';
+import { AracHaklariKutusu } from '../ajans/AracHaklari';
 import { SayfaBasi } from '../kabuk/SayfaBasi';
 import { ETIKET, IKINCIL, KART, YAZI } from './stil';
 
@@ -18,7 +19,8 @@ import { ETIKET, IKINCIL, KART, YAZI } from './stil';
  * gördüğüm böyle bir ekran istiyorum. Notlarım bir yerde olsun.").
  * Kompakt ve dolu (DK Lite kuralıyla aynı: boş delik yok, ekrana yayılmaz).
  *
- *   Sabah tepsisi      — gece turunun getirdikleri (`lib/geceTuru.ts`);
+ *   Sabah tepsisi      — gece turunun getirdikleri (`lib/geceTuru.ts`); araç
+ *                        hakları varsa üstte kiremit kutu (2 Aralık);
  *                        günün görsellerine basınca galeri o günde açılır
  *   Onaylar            — zildeki bekleyenler; Onay bekleyenler'e götürür
  *   Notlarım           — not defteri (Notlar sayfasının aynısı, kısa)
@@ -181,6 +183,7 @@ export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onIsAc, o
             : !sonTur ? <p className={`${satir} ${IKINCIL}`}>Gece turu henüz çalışmadı. İlk tur gece {turSaati}'de; sabah burada olur.</p>
             : (
               <div className="space-y-2">
+                <AracHaklariKutusu yazi={sonTur.aracHaklari} />
                 {uretenler.length ? (
                   <ul className="space-y-1">
                     {uretenler.map(a => (
