@@ -585,6 +585,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Profil düzeni bütün kişi sayfalarında (Kemal: "Beğendim, herkese uygulasın"): adın altında künyenin dolu alanları, Doğum ve Ölüm ayrı satır, sağda Künye kutusu yok, bağlantılar sağ sütunda. Portresi olmayan kişide büyük boş kutu yerine adın yanında küçük yer tutucu', not: 'Yalnız ekranda; kayda bir şey yazılmaz. Pilot listesi ve kişilerdeki eski Künye kutusu düzeni kalktı; yer, mekân ve öbür maddeler eskisi gibi.' },
   { id: 'aile-testi-damat', paket: 'W', kimde: 'claude', nereden: '2 Aralık · #316 sonrası', bitti: true,
     ad: 'Aile ağacı testi yeni kurala göre: buradan doğup gidenin eşi (damat) de ağaçta', not: 'Yalnız test; ekranda değişiklik yok.' },
+  { id: 'ziraat-1950', paket: 'W', kimde: 'claude', nereden: '2 Aralık · Kemal', bitti: true,
+    ad: 'Künye: Ziraat İşletmeleri Kurumu 1950\'de kuruldu (fabrikayla aynı yıl); Merkez yazısında okul 1938, kahvehane 1952' },
   { id: 'kanon-tarih-duzelt', paket: 'W', kimde: 'claude', nereden: '2 Aralık · Kemal', bitti: true,
     ad: 'Künye ve mahalle yazıları: kooperatifin yağ fabrikası 1950, 1995\'te feribot ve balık hali yeni limana; tarih uyarısında Dondurmacı Kızlar 2020 sonrası' },
   { id: 'otomatik-denetim', paket: 'K', kimde: 'claude', nereden: '2 Aralık · Kemal', bitti: true,

@@ -23,7 +23,7 @@ export const DERLEMELER: Array<{ id: string; ad: string; bolumler: Bolum[] }> = 
         title: 'Tarihçe',
         content: `Yerleşimin kökeni antik döneme uzanır; Ada Tepesi'nde antik yerleşim duvarları bulunur.
 
-Düzada Köyü döneminde yerleşim meydan, taş çeşme ve yaşlı çınar çevresinde şekillendi. Sözlü anlatıya göre taş çeşme antik bir kaynağın üstüne yapılmıştır. Jandarma karakolu köy döneminden kalmadır; okul 1920–1940'lar arasında açıldı. Merkez'deki Rum aileler 1923 mübadelesinin dışında kaldı; yıllar içinde, kendi istekleriyle yavaş yavaş adadan ayrıldılar. Kahvehane 1950–1970'ler arasında açıldı. Otelden (1954) sonra İskele'deki mübadele aileleri evlerini yazlıkçılara satıp Merkez'e geçti.
+Düzada Köyü döneminde yerleşim meydan, taş çeşme ve yaşlı çınar çevresinde şekillendi. Sözlü anlatıya göre taş çeşme antik bir kaynağın üstüne yapılmıştır. Jandarma karakolu köy döneminden kalmadır; okul 1938'de açıldı. Merkez'deki Rum aileler 1923 mübadelesinin dışında kaldı; yıllar içinde, kendi istekleriyle yavaş yavaş adadan ayrıldılar. Kahvehane 1952'de açıldı. Otelden (1954) sonra İskele'deki mübadele aileleri evlerini yazlıkçılara satıp Merkez'e geçti.
 
 1980 sonrasında belediye kuruldu ve köy Merkez Mahallesi adını aldı. Belediye yeni bir binaya geçti, cami yenilendi; belediye itfaiyesi ve sağlık ocağı bu dönemde kuruldu. Mahallede apartman yoktur; evler müstakildir.`
       },
