@@ -589,6 +589,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Droplar ve ürünler baştan: her drop bir kart (kayıttaki ad, kurum, Fikir → Teknik çizim → Fotoğraf → Numune aşama çubuğu, ürün sayısı, Canva bağlantısı); ürünler kartın içinde açılır; Genel bakış kalktı, açılış Droplar; arşivdeki droplar Arşiv sekmesinde aynı kartla; Düzenle\'ye Canva bağlantısı alanı; ekrandaki İngilizce ve ham yazılar Türkçe', not: 'Aşama kayıttaki durumdan okunur (Konsept = Fikir, Tasarım = Teknik çizim, Üretim = Fotoğraf, Satışta = Numune); kayda kendiliğinden bir şey yazılmaz. Canva bağlantısı yalnız Düzenle → Kaydet\'le yazılır.' },
   { id: 'aile-testi-damat', paket: 'W', kimde: 'claude', nereden: '2 Aralık · #316 sonrası', bitti: true,
     ad: 'Aile ağacı testi yeni kurala göre: buradan doğup gidenin eşi (damat) de ağaçta', not: 'Yalnız test; ekranda değişiklik yok.' },
+  { id: 'aile-seridi', paket: 'W', kimde: 'claude', nereden: '2 Aralık · Kemal (KKM gezisi, 12. not)', bitti: true,
+    ad: 'Aile sayfası: başlıktaki ikon kalktı; üstte tam genişlik şerit, üyeler aynı ölçekte tam boy, ayakları aynı çizgide, altlarında ad ve doğum yılı; çizimi olmayana ölçekli silüet; kişi künyesinde yeni "Boy (cm)" alanı', not: 'Yalnız ekran; kayda yazılmaz. Boyu boş olana varsayılan boy (yetişkin 170, çocuk 120; DENEME, Kemal onaylamadı). Boy değerlerini ajans önerir.' },
   { id: 'ziraat-1950', paket: 'W', kimde: 'claude', nereden: '2 Aralık · Kemal', bitti: true,
     ad: 'Künye: Ziraat İşletmeleri Kurumu 1950\'de kuruldu (fabrikayla aynı yıl); Merkez yazısında okul 1938, kahvehane 1952' },
   { id: 'dk-2020', paket: 'W', kimde: 'claude', nereden: '2 Aralık · Kemal', bitti: true,

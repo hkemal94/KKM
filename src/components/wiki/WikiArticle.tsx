@@ -8,7 +8,7 @@ import { MaddeDuzenleyici } from './MaddeDuzenleyici';
 import { AileAgaci, AILE_OLCU, KisiAdi, SEPYA } from './AileAgaci';
 import { AileBandi, AileYanKartlari } from './AileAlbumu';
 import { soyDegeri } from './soyDegeri';
-import { AILE_IKONU, aileAgaci, aileFotografi, hayattaDegil, kusakSayisi } from '../../lib/aileAgaci';
+import { aileAgaci, aileFotografi, hayattaDegil, kusakSayisi } from '../../lib/aileAgaci';
 import { maddeyiAnanNotlar } from '../../lib/notBaglari';
 import { cocuklari, esleri } from '../../lib/aileUyeligi';
 import { COCUK_HESAP, cocukSatiriEkle, profilKunyesi } from '../../lib/kisiSayfasi';
@@ -475,7 +475,9 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
 
   return (
     <article className={`max-w-none ${duzenle ? 'lg:pr-[500px]' : ''}`}>
-      {/* --- Aile fotoğrafı (1 Aralık): varsa en üstte; yoksa hiçbir şey çıkmaz.
+      {/* --- Aile şeridi (2 Aralık, Kemal 12. not): en üstte, üyeler aynı ölçekte tam boy --- */}
+      {aileAgacVerisi && <AileBandi agac={aileAgacVerisi} allItems={allItems} onNavigate={onNavigate} />}
+      {/* --- Aile fotoğrafı (1 Aralık): varsa şeridin altında; yoksa hiçbir şey çıkmaz.
            Zemin aile çizimlerinin kâğıt rengi: masaüstünde resmin yanları boş görünmez --- */}
       {aileFoto && (
         <figure className="m-0 mb-3 rounded-3xl border border-[#E2D9CA] dark:border-[#2C3C72] bg-[#F7E8D1] overflow-hidden">
@@ -484,8 +486,6 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
           <figcaption className="sr-only">{item.title}: aile fotoğrafı</figcaption>
         </figure>
       )}
-      {/* --- Aile: kuşak kuşak aile bandı (24 Kasım, B1 "Albüm") --- */}
-      {aileAgacVerisi && <AileBandi agac={aileAgacVerisi} allItems={allItems} onNavigate={onNavigate} />}
 
       {/* --- Başlık --- */}
       <header className="pb-4 mb-6 border-b-2 border-lacivert/15 dark:border-bej/20">
@@ -609,11 +609,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
           </div>
         ) : (
         <h1 className="font-sans text-3xl sm:text-4xl text-lacivert dark:text-krem leading-tight tracking-tight flex items-center gap-2.5">
-          {/* 1 Aralık, Kemal: harf dairesinin yerine her ailede jenerik üç kişilik ikon (arma yok) */}
-          {item.type === 'aile' && (
-            <img src={AILE_IKONU} alt="" aria-hidden title="Aile"
-              className="shrink-0 w-11 h-11 sm:w-14 sm:h-14 rounded-full border-[1.5px] border-[#0E1C4F] dark:border-[#F3EFE8]/80 bg-[#F3EFE8] object-cover" />
-          )}
+          {/* 2 Aralık, Kemal 12. not: aile başlığındaki ikon kalktı */}
           {/* Adı konmamış kişi: "[ad: Kemal]" görünmez, soluk "—" ve soyadı (24 Kasım) */}
           <KisiAdi ad={item.title} className="min-w-0" />
         </h1>

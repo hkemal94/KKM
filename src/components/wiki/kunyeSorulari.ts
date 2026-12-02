@@ -46,6 +46,9 @@ export const DEFAULT_QUESTIONS_BY_CAT: Record<string, KunyeSorusu[]> = {
     // boş Doğum ve Ölüm'e okunur (`wikiSchema.ts`, `lib/kisiYillari.ts`); kayda yazılmaz.
     { id: 'dogumYili', label: 'Doğum', question: 'Hangi yıl doğdu? (yalnız yıl)', fieldPath: 'metadata.profile.dogumYili', esAdlar: ['Doğum yılı', 'Doğum tarihi'] },
     { id: 'olumYili', label: 'Ölüm', question: 'Hangi yıl öldü? (boşsa hayatta)', fieldPath: 'metadata.profile.olumYili', istegeBagli: true, esAdlar: ['Ölüm yılı', 'Ölüm tarihi'] },
+    // Boy (2 Aralık, Kemal 12. not): aile sayfasının şeridinde üyeler bu boya göre aynı ölçekte durur.
+    // İsteğe bağlı: boşsa şeritte varsayılan boy (`lib/aileSeridi.ts`); doluluk yüzdesi değişmez.
+    { id: 'boyCm', label: 'Boy (cm)', question: 'Boyu kaç cm? (yalnız sayı)', fieldPath: 'metadata.profile.boyCm', istegeBagli: true, esAdlar: ['Boy', 'Boyu'] },
     // Kişi ↔ Aile (yapisal-4, 26): aile sayfasında üyeler buradan listelenir
     { id: 'aile', label: 'Aile', question: 'Hangi aileden?', fieldPath: 'metadata.profile.aile' },
     // Evlenip başka aileye geçen kişi iki ailenin sayfasında da görünür (21 Ekim)

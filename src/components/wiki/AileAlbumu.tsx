@@ -1,16 +1,19 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { Item } from '../../types';
 import type { AileAgaci as AileAgaciVerisi, AileAgaciKisisi } from '../../lib/aileAgaci';
 import { adiCoz } from '../../lib/alanSablonu';
 import { maddeGorseli, siluetMi } from '../../lib/maddeGorseli';
 import { useGorselSurumu } from '../../lib/gorselOnbellek';
-import { AileOku, EvlilikYuzugu, KisiAdi, KisiPortresi, onyil, portreBul, SEPYA, yilYazisi } from './AileAgaci';
+import { AileOku, EvlilikYuzugu, KisiAdi, KisiPortresi, portreBul, SEPYA, yilYazisi } from './AileAgaci';
+import { dogumOlum } from '../../lib/kisiSayfasi';
+import { figurSiniriBul, SILUET_ORANI, seritBoyu, seritOlcegi, tamBoyGorseli, VARSAYILAN_FIGUR, type FigurSiniri } from '../../lib/aileSeridi';
 import { soyDegeri } from './soyDegeri';
 
 /**
  * Aile maddesi "Albüm" (24 Kasım, Kemal B1'i seçti):
- *  - üstte kuşak kuşak tam boy aile bandı (en eski solda; görseli olmayan
- *    silüet, hayatta olmayan eski fotoğraf çerçevesinde sepya)
+ *  - üstte tam genişlik aile şeridi (2 Aralık, Kemal 12. not): üyeler aynı ölçekte,
+ *    tam boy, ayakları aynı çizgide; en eski solda, çizimi olmayana ölçekli silüet,
+ *    hayatta olmayan sepya
  *  - sağda kartlar: Yaşadığı yer, Aile evi, Evlilikle gelenler (yüzük simgesiyle;
  *    eski soyadı yazılmaz, 2 Aralık), Bu aileden
  *    doğanlar (başka soyadıyla), Üyelerin bağlı yerleri.
@@ -18,71 +21,143 @@ import { soyDegeri } from './soyDegeri';
  * bir şey yazılmaz. Bilgi yoksa kart çıkmaz.
  */
 
-/** Tam boy görsel (`/viki/tamboy-…`); yoksa silüet */
-const tamBoy = (i: Item | undefined) => (i?.images || []).find(g => typeof g === 'string' && g.startsWith('/viki/tamboy-'));
+/** Ölçülen çizimlerin figür sınırları (aynı adres bir kez ölçülür; yalnız bellekte) */
+const figurOnbellegi = new Map<string, FigurSiniri>();
 
-const Siluet: React.FC<{ olmus?: boolean }> = ({ olmus }) => (
-  <svg viewBox="0 0 60 150" className="h-full w-auto" aria-hidden>
-    <g className={olmus ? 'fill-[#9C8160]' : 'fill-[#0E1C4F] dark:fill-[#F3EFE8]'} fillOpacity={olmus ? 0.5 : 0.18}>
-      <circle cx={30} cy={17} r={12} />
-      <path d="M14 36 Q30 30 46 36 L50 86 L43 87 L41 148 L32 148 L30 96 L28 148 L19 148 L17 87 L10 86 Z" />
+/**
+ * Çizimdeki figürün sınırları: görsel yüklenince bir kez ölçülür (kâğıt zemin dışı);
+ * ölçülene ya da ölçülemezse ortalama çerçeve. Yalnız ekranda.
+ */
+function useFigurSiniri(src: string | undefined): FigurSiniri {
+  const [, yenile] = useState(0);
+  useEffect(() => {
+    if (!src || figurOnbellegi.has(src)) return;
+    let iptal = false;
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const en = 120, boy = Math.max(2, Math.round(en * img.naturalHeight / Math.max(1, img.naturalWidth)));
+        const c = document.createElement('canvas');
+        c.width = en; c.height = boy;
+        const ctx = c.getContext('2d');
+        if (!ctx) return;
+        ctx.drawImage(img, 0, 0, en, boy);
+        const s = figurSiniriBul(ctx.getImageData(0, 0, en, boy).data, en, boy, 1);
+        figurOnbellegi.set(src, s || VARSAYILAN_FIGUR);
+      } catch {
+        figurOnbellegi.set(src, VARSAYILAN_FIGUR);
+      }
+      if (!iptal) yenile(n => n + 1);
+    };
+    img.src = src;
+    return () => { iptal = true; };
+  }, [src]);
+  return (src && figurOnbellegi.get(src)) || VARSAYILAN_FIGUR;
+}
+
+/** Sade, kurgusuz insan silüeti (60×150; baş üstü ve ayak tabanı çerçevenin kenarında) */
+const Siluet: React.FC<{ olmus?: boolean; boy: number }> = ({ olmus, boy }) => (
+  <svg viewBox="0 0 60 150" style={{ height: boy, width: boy * SILUET_ORANI }} className="block" aria-hidden>
+    <g className={olmus ? 'fill-[#9C8160]' : 'fill-[#0E1C4F]'} fillOpacity={olmus ? 0.45 : 0.2}>
+      <circle cx={30} cy={13} r={12} />
+      <path d="M14 33 Q30 27 46 33 L50 86 L43 87 L41 150 L32 150 L30 96 L28 150 L19 150 L17 87 L10 86 Z" />
     </g>
   </svg>
 );
 
-/** Üstteki aile bandı */
+/** Tam boy çizim: figür kırpılıp `boy` piksel yüksekliğe getirilir, ayak tabanı kutunun altında */
+const TamBoyCizim: React.FC<{ src: string; boy: number; olmus: boolean }> = ({ src, boy, olmus }) => {
+  const f = useFigurSiniri(src);
+  const gorselBoyu = boy / Math.max(0.05, f.alt - f.ust);
+  // Tam boy çizimler 1:2 (600×1200); ölçü gelmeden de en bu orana göre
+  const gorselEni = gorselBoyu / 2;
+  const en = gorselEni * (f.sag - f.sol);
+  return (
+    <div className="relative overflow-hidden" style={{ height: boy, width: en }}>
+      <img src={src} alt="" draggable={false}
+        className={`absolute max-w-none ${olmus ? SEPYA : ''}`}
+        style={{ height: gorselBoyu, width: gorselEni, top: -f.ust * gorselBoyu, left: -f.sol * gorselEni }} />
+    </div>
+  );
+};
+
+const SUTUN_EN_AZ = 76;
+/** Figürün eni / boyu: tam boy çizimlerde figür boyunun en çok 0,375'i (ölçüldü: 0,3–0,37), silüette 0,4 */
+const oran = (gorsel: string | undefined) => (gorsel ? 0.375 : SILUET_ORANI);
+const ARALIK = 12;
+/** Tam boy çizimlerin kâğıt rengi: şerit aynı zeminde, çizimin kenarı görünmez (iki modda da) */
+const KAGIT = '#F5EFDF';
+/** Geniş ekranda en büyük ölçek (piksel / cm) ve telefonda sabit ölçek */
+const OLCEK_EN_COK = 1.35;
+const OLCEK_TELEFON = 1;
+const TELEFON_GENISLIGI = 640;
+
+/**
+ * Üstteki aile şeridi (2 Aralık, Kemal, 12. not): üyeler aynı ölçekte, tam boy,
+ * ayakları aynı çizgide, en eski solda. Boy künyedeki "Boy (cm)"dan; boşsa varsayılan
+ * (`lib/aileSeridi.ts`, DENEME). Çizimi olmayana ölçekli silüet. Altta ad ve doğum yılı.
+ * Telefonda yatay kaydırılır; geniş ekranda şerit sığacak kadar küçülür.
+ */
 export const AileBandi: React.FC<{ agac: AileAgaciVerisi; allItems: Item[]; onNavigate: (id: string) => void }> = ({ agac, allItems, onNavigate }) => {
   const gorselSurumu = useGorselSurumu();
   const madde = useMemo(() => new Map(allItems.map(i => [i.id, i])), [allItems]);
-  const sirali = useMemo(() => [...agac.kisiler].sort((a, b) => {
-    const da = a.yasam?.bas, db = b.yasam?.bas;
-    if (da !== undefined && db !== undefined && da !== db) return da - db;
-    if (da === undefined && db !== undefined) return 1;
-    if (db === undefined && da !== undefined) return -1;
-    return (agac.kusak.get(a.id) ?? 0) - (agac.kusak.get(b.id) ?? 0) || a.ad.localeCompare(b.ad, 'tr');
-  }), [agac]);
-  const gorseller = useMemo(() => new Map(sirali.map(k => [k.id, tamBoy(madde.get(k.id))] as const)), [sirali, madde, gorselSurumu]);
-  if (!sirali.length) return null;
-  let sonOnyil = '';
+  const kutu = useRef<HTMLDivElement>(null);
+  const [genislik, setGenislik] = useState(0);
+  useEffect(() => {
+    const el = kutu.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const g = new ResizeObserver(e => setGenislik(e[0]?.contentRect.width || 0));
+    g.observe(el);
+    return () => g.disconnect();
+  }, [agac.kisiler.length > 0]);
+  const figurler = useMemo(() => {
+    const yil = new Date().getFullYear();
+    return [...agac.kisiler].sort((a, b) => {
+      const da = a.yasam?.bas, db = b.yasam?.bas;
+      if (da !== undefined && db !== undefined && da !== db) return da - db;
+      if (da === undefined && db !== undefined) return 1;
+      if (db === undefined && da !== undefined) return -1;
+      return (agac.kusak.get(a.id) ?? 0) - (agac.kusak.get(b.id) ?? 0) || a.ad.localeCompare(b.ad, 'tr');
+    }).map(k => {
+      const i = madde.get(k.id);
+      const dogum = i ? dogumOlum(soyDegeri(i, 'dogumYili'), '').dogum : '';
+      return {
+        k,
+        gorsel: tamBoyGorseli(i?.images),
+        boy: seritBoyu(i ? soyDegeri(i, 'boyCm') : '', k.yasam?.bas, k.olmus, yil),
+        dogum
+      };
+    });
+  }, [agac, madde, gorselSurumu]);
+  if (!figurler.length) return null;
+  const telefon = !genislik || genislik < TELEFON_GENISLIGI;
+  const olcek = telefon ? OLCEK_TELEFON
+    : seritOlcegi(figurler.map(f => f.boy.cm), figurler.map(f => oran(f.gorsel)), genislik - 40 - ARALIK * figurler.length, 0, SUTUN_EN_AZ - ARALIK, OLCEK_EN_COK);
+  const enUzun = Math.max(...figurler.map(f => Math.round(f.boy.cm * olcek)));
   return (
-    <figure className="mb-6 rounded-3xl border border-[#E2D9CA] dark:border-[#2C3C72] bg-[#F3EFE8] dark:bg-[#13204A] overflow-hidden m-0">
-      <div className="overflow-x-auto">
-        <div className="flex items-end gap-2 sm:gap-3 px-3 sm:px-5 pt-4 min-w-max sm:min-w-0">
-          {sirali.map((k, n) => {
-            const g = gorseller.get(k.id);
+    <figure className="mb-6 rounded-3xl border border-[#E2D9CA] dark:border-[#2C3C72] overflow-hidden m-0" style={{ background: KAGIT }}>
+      <div ref={kutu} className="overflow-x-auto">
+        {/* Sığarsa ortada, sığmazsa baştan başlayıp yatay kayar */}
+        <div className="flex w-max mx-auto px-5 pt-5 pb-3">
+          {figurler.map(({ k, gorsel, boy, dogum }) => {
+            const px = Math.round(boy.cm * olcek);
             return (
-              <button key={k.id} type="button" onClick={() => onNavigate(k.id)} title={k.ad}
-                className="group flex-1 min-w-[92px] sm:min-w-[96px] max-w-[150px] flex flex-col items-center text-center cursor-pointer">
-                <div className={`h-[150px] sm:h-[210px] w-full flex items-end justify-center ${k.olmus
-                  ? 'bg-[#FBF8F1] p-1.5 pb-3 shadow-[0_4px_12px_-5px_rgba(14,28,79,0.45)] border border-[#E4DCCB]' : ''}`}
-                  style={k.olmus ? { transform: `rotate(${n % 2 ? 1.6 : -1.6}deg)` } : undefined}>
-                  <div className={`h-full w-full flex items-end justify-center ${k.olmus ? 'bg-[#E9DFCB]' : ''}`}>
-                    {g ? (
-                      <img src={g} alt="" className={`h-full w-full object-contain object-bottom ${k.olmus ? SEPYA : ''}`} />
-                    ) : <Siluet olmus={k.olmus} />}
-                  </div>
+              <button key={k.id} type="button" onClick={() => onNavigate(k.id)}
+                title={boy.kaynak === 'varsayilan' ? `${k.ad} · boyu künyede yazılı değil` : `${k.ad} · ${boy.cm} cm`}
+                className="group flex flex-col items-center text-center cursor-pointer"
+                style={{ width: Math.max(SUTUN_EN_AZ, Math.round(px * oran(gorsel)) + ARALIK) }}>
+                {/* Figür: ayak tabanı zemin çizgisinde (çizgi sütunlar boyunca kesintisiz) */}
+                <div className="flex items-end justify-center w-full border-b-2 border-[#CDBFA6]" style={{ height: enUzun, paddingLeft: ARALIK / 2, paddingRight: ARALIK / 2 }}>
+                  {gorsel ? <TamBoyCizim src={gorsel} boy={px} olmus={k.olmus} /> : <Siluet olmus={k.olmus} boy={px} />}
                 </div>
-                <span className="mt-2 text-[13px] sm:text-[14px] font-semibold leading-tight text-[#0E1C4F] dark:text-[#F3EFE8] group-hover:text-[#B4474B] line-clamp-2"><KisiAdi ad={k.ad} /></span>
-                <span className="text-[11.5px] sm:text-[12px] text-[#6A5E4C] dark:text-[#A6B0C9] leading-tight min-h-[1.2em]">{yilYazisi(k)}</span>
+                <span className="mt-2 px-1 text-[13px] sm:text-[14px] font-semibold leading-tight text-[#0E1C4F] group-hover:text-[#B4474B] line-clamp-2"><KisiAdi ad={k.ad} /></span>
+                <span className="text-[11.5px] sm:text-[12px] text-[#6A5E4C] leading-tight min-h-[1.2em]">{dogum}</span>
               </button>
             );
           })}
         </div>
-        {/* Onyıl şeridi: her onyıl ilk kişisinin altında */}
-        <div className="flex gap-2 sm:gap-3 px-3 sm:px-5 mt-2 py-1.5 bg-[#E6DCCB] dark:bg-[#0E1733] min-w-max sm:min-w-0">
-          {sirali.map(k => {
-            const o = k.yasam ? onyil(k.yasam.bas) : '';
-            const yaz = o && o !== sonOnyil;
-            if (o) sonOnyil = o;
-            return (
-              <span key={k.id} className="flex-1 min-w-[92px] sm:min-w-[96px] max-w-[150px] text-center text-[11px] font-semibold tracking-[0.14em] uppercase text-[#6B5320] dark:text-[#C9D0E0]">
-                {yaz ? o : ''}
-              </span>
-            );
-          })}
-        </div>
       </div>
-      <figcaption className="sr-only">Aile, kuşak kuşak; en eski solda</figcaption>
+      <figcaption className="sr-only">Aile, aynı ölçekte tam boy; en eski solda</figcaption>
     </figure>
   );
 };

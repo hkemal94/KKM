@@ -9,6 +9,18 @@
 Bu belge sık değişir. Brief "bu proje nedir"i anlatır ve aylarca durur;
 burası "şu an neredeyiz"i söyler. Kısa tutulur.
 
+## 2 Aralık: aile sayfasında tam boy şerit, ikon kalktı (W, `aile-seridi`)
+
+Kemal (2 Aralık, KKM gezisi 12. not). Yalnız ekran; kayda bir şey yazılmaz.
+- **İkon kalktı:** aile başlığındaki üç kişilik ikon (1 Aralık) yok; arma da yok.
+- **Şerit:** sayfanın en üstünde, tam genişlikte; üyeler aynı ölçekte tam boy, ayakları aynı çizgide, en eski solda.
+  Altlarında ad ve doğum yılı (yalnız yıl). Çizim: kişinin görsellerindeki `/viki/tamboy-…` (16 kişide var);
+  çizimi olmayana ölçekli, sade silüet. Hayatta olmayan sepya. Telefonda yatay kayar, geniş ekranda sığacak kadar küçülür.
+  Ailenin fotoğrafı (varsa) şeridin altında. Önceki onyıl şeridi kalktı.
+- **Boy (cm):** kişi künyesinde yeni, isteğe bağlı alan (`metadata.profile.boyCm`, "Boyu kaç cm? (yalnız sayı)"); doluluk
+  yüzdesi değişmez. Boş olana varsayılan boy: yetişkin 170, çocuk 120 (14 yaş altı, doğum yılından) — **DENEME**,
+  Kemal onaylamadı (`lib/aileSeridi.ts`). Boy değerlerini ajans önerir, kayda Kemal "Uygula"yla girer.
+
 ## 2 Aralık: kişide Yaşam alanı kalktı, ayrı Doğum ve Ölüm (W, `yasam-dogum-olum`)
 
 Kemal (2 Aralık): kişi künyesinde "Yaşam" alanı yok; yerine "Doğum" (`dogumYili`) ve "Ölüm" (`olumYili`), yalnız yıl
