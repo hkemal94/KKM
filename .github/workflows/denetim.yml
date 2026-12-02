@@ -1,0 +1,31 @@
+# Otomatik denetim (Kemal, 2 Aralık): her PR'da ve ana dala her girişte
+# tip denetimi (npm run lint), testler (npm test) ve derleme (vite build) çalışır.
+# Kırmızı çıkarsa PR sayfasında görünür; birleştirmeden önce bakılır.
+name: Denetim
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: denetim-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  denetim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Tip denetimi
+        run: npm run lint
+      - name: Testler
+        run: npm test
+      - name: Derleme
+        run: npx vite build
