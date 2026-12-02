@@ -617,6 +617,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Madde önerilerinde "aile evinde", "eşinin evinde" gibi genel ifadeler artık cadde / sokak diye önerilmez; listenin altında katlanır "Genel ifadeler (önerilmedi)" kutusunda görünür. Yıldız Ailesi aile, Küçükkuyu Belediyesi kurum, Karataş Tepesi yer adı olarak önerilir', not: 'Yalnız ekran; kayda kendiliğinden bir şey yazılmaz. Gerçek vikide öneri 16\'dan 7\'ye indi, 13 genel ifade kutuya geçti.' },
   { id: 'kanon-yanlis-alarm', paket: 'W', kimde: 'claude', nereden: '2 Aralık · Kemal', bitti: true,
     ad: 'Tarih uyarısında yanlış alarm: cümlede başka bir şeyin yılı (parantezdeki doğum yılı, ";" sonrası başka yerin yılı, yıla daha yakın kulübün kuruluşu) artık çelişki sayılmaz; gerçek çelişkiler yakalanmaya devam eder', not: 'Yalnız uyarı; kayda yazılmaz. Vikide uyarı 2\'den 0\'a indi.' },
+  { id: 'dropkunyesi-kanca', paket: 'K', kimde: 'claude', nereden: '2 Aralık · Kems', bitti: true,
+    ad: 'Drop künyesi kartında kanca sırası düzeltildi: kart bir dropta künye yokken boş, varken dolu açıldığında sayfa artık hata vermez', not: 'Yalnız kod; ekranda görünüş ve kayıtlar değişmez.' },
   { id: 'yasam-dogum-olum', paket: 'W', kimde: 'claude', nereden: '2 Aralık · Kemal', bitti: true,
     ad: 'Kişi künyesinde "Yaşam" alanı kalktı; yerine ayrı "Doğum" ve "Ölüm" (yalnız yıl, tire yok; Ölüm boşsa görünmez), bütün kişilerde; aile ağacı, soy ağacı ve zaman çizgisi de bunları okur', not: 'Eski Yaşam değeri göç bitene kadar boş Doğum / Ölüm\'e okunur. Göç ajansın kararlarıyla Onay bekleyenler\'e gelir; kayda kendiliğinden yazılmaz.' },
   { id: 'oyun-kartlari-logo', paket: 'K', kimde: 'claude', nereden: '2 Aralık · Kemal', bitti: true,
