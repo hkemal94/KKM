@@ -18,10 +18,10 @@ W3 60. tur).
 
 | Ölçü | Değer |
 |---|---|
-| Yüzölçümü | yaklaşık 79 km² |
-| Doğu–batı genişlik | yaklaşık 13,1 km |
-| Kuzey–güney uzunluk | yaklaşık 8,8 km |
-| Kıyı uzunluğu | yaklaşık 37 km |
+| Yüzölçümü | 79,4 km² |
+| Doğu–batı genişlik | 13,1 km |
+| Kuzey–güney uzunluk | 8,9 km |
+| Kıyı uzunluğu | 36,9 km |
 | En yüksek nokta | Ada Tepesi — 742 m |
 
 Mahalle alanları (yaklaşık): Merkez 16,1 km² · Liman 21,1 km² · İskele
@@ -29,6 +29,9 @@ Mahalle alanları (yaklaşık): Merkez 16,1 km² · Liman 21,1 km² · İskele
 
 Bu sayılar sabittir; ölçüyü harita verir (Kemal, 23 Kasım 2026: tek haritaya
 göre yenilendi; eski değerler 162,2 km², 18,7 × 12,7 km, kıyı 52,7 km idi).
+2 Aralık 2026'da (Kemal: "haritadan yeniden ölçülsün") `public/harita/duzada-sinirlar.geojson`'daki
+ada sınırından yeniden ölçüldü: 79,38 km², doğu–batı 13,09 km, kuzey–güney 8,88 km, kıyı 36,89 km
+(bir ondalığa yuvarlandı; 23 Kasım'daki yuvarlak değerler 79 km², 13,1 × 8,8 km, kıyı 37 km idi).
 
 ## Mahalleler
 
