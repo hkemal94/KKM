@@ -8,7 +8,7 @@ import { isleriOku, type IsDosyasi } from '../../lib/isler';
 import { bugunSirada, siradakiTurGunu, VARSAYILAN_TUR_SAATI, zamanlayiciOku, type AjanZamani, type Zamanlayici } from '../../lib/ajanlar';
 import { ajanAdi, geceTurunuOku, gorselAdresi, turGunuYazi, type GeceTuruDosyasi, type TurGorseli } from '../../lib/geceTuru';
 import { durumOzetiniOku, type DurumOzeti } from '../../lib/oyunKimligi';
-import { OyunKapagi } from '../oyun/DurumOzeti';
+import { OyunLogosu } from '../oyun/DurumOzeti';
 import { NotDefteri } from './NotDefteri';
 import { SayfaBasi } from '../kabuk/SayfaBasi';
 import { ETIKET, IKINCIL, KART, YAZI } from './stil';
@@ -24,7 +24,8 @@ import { ETIKET, IKINCIL, KART, YAZI } from './stil';
  *   Notlarım           — not defteri (Notlar sayfasının aynısı, kısa)
  *   Senden beklenenler — ajansın iş listesinde Kemal'in üzerindekiler
  *   Bu gece            — zamanlayıcıdan sıradaki turun ajanları
- *   Projeler           — oyunların durum özeti, ajansta çalışılan işler
+ *   Projeler           — oyunların logosu (yoksa kapağı) ve durum özeti,
+ *                        ajansta çalışılan işler
  *
  * Hepsi okunur; kayda ve depoya hiçbir şey yazılmaz.
  */
@@ -231,7 +232,7 @@ export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onIsAc, o
               const d = ozetler[o.depo];
               return (
                 <button key={o.depo} type="button" onClick={() => onGit('oyun')} className="flex gap-2.5 text-left min-w-0 cursor-pointer group">
-                  <OyunKapagi depo={o.depo} className="w-12 h-12 rounded-lg shrink-0" />
+                  <OyunLogosu depo={o.depo} className="w-12 h-12 rounded-lg shrink-0" />
                   <span className="min-w-0">
                     <span className={`block text-[13px] font-semibold ${YAZI} group-hover:text-[#F26B6F] truncate`}>{o.ad}</span>
                     {d?.guncelleme && <span className={`block text-[11px] ${IKINCIL}`}>{d.guncelleme}</span>}

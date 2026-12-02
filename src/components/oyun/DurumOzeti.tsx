@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ExternalLink, Gamepad2 } from 'lucide-react';
-import { durumOzetiniOku, oyunKimliginiOku, type DurumOzeti as Ozet, type OyunKimligi } from '../../lib/oyunKimligi';
+import { durumOzetiniOku, oyunKimliginiOku, oyunLogosunuOku, type DurumOzeti as Ozet, type OyunKimligi } from '../../lib/oyunKimligi';
 import { DUGME_LAC, IKINCIL, KART, YAZI } from '../anasayfa/stil';
 
 /**
@@ -23,6 +23,29 @@ export const OyunKapagi: React.FC<{ depo?: string; yedek?: string; className: st
   return kaynak
     ? <img src={kaynak} alt="" className={`${className} object-cover`} onError={() => setKirik(true)} />
     : <span className={`${className} bg-[#0E1C4F] dark:bg-[#2C3C72] flex items-center justify-center`}><Gamepad2 className="w-8 h-8 text-[#F26B6F]" /></span>;
+};
+
+/**
+ * Oyunun logosu (2 Aralık, Kemal: "oyun kartlarında oyunun logosu görünsün").
+ * Açık zeminde, sığdırılarak; logosu olmayan oyunda bugünkü kapak kalır.
+ */
+export const OyunLogosu: React.FC<{ depo: string; className: string }> = ({ depo, className }) => {
+  const [logo, setLogo] = useState<string | null | undefined>(undefined);
+  const [kirik, setKirik] = useState(false);
+  useEffect(() => {
+    let iptal = false;
+    setLogo(undefined);
+    setKirik(false);
+    void oyunLogosunuOku(depo).then(l => { if (!iptal) setLogo(l); });
+    return () => { iptal = true; };
+  }, [depo]);
+  if (logo === undefined) return <span className={`${className} bg-[#F3EFE8] dark:bg-[#0B132B] animate-pulse`} />;
+  if (!logo || kirik) return <OyunKapagi depo={depo} className={className} />;
+  return (
+    <span className={`${className} bg-[#FAF8F5] border border-[#CFC5B4] dark:border-[#2C3C72] p-1 flex items-center justify-center`}>
+      <img src={logo} alt="" className="max-w-full max-h-full object-contain" onError={() => setKirik(true)} />
+    </span>
+  );
 };
 
 const Liste: React.FC<{ baslik: string; maddeler: string[] }> = ({ baslik, maddeler }) => maddeler.length ? (
