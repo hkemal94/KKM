@@ -587,6 +587,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Aile ağacı testi yeni kurala göre: buradan doğup gidenin eşi (damat) de ağaçta', not: 'Yalnız test; ekranda değişiklik yok.' },
   { id: 'ziraat-1950', paket: 'W', kimde: 'claude', nereden: '2 Aralık · Kemal', bitti: true,
     ad: 'Künye: Ziraat İşletmeleri Kurumu 1950\'de kuruldu (fabrikayla aynı yıl); Merkez yazısında okul 1938, kahvehane 1952' },
+  { id: 'dk-2020', paket: 'W', kimde: 'claude', nereden: '2 Aralık · Kemal', bitti: true,
+    ad: 'Künye ve tarih uyarısı: Dondurmacı Kızlar 2020\'de açıldı ("2020 sonrası" yerine yalnız yıl)' },
   { id: 'kanon-tarih-duzelt', paket: 'W', kimde: 'claude', nereden: '2 Aralık · Kemal', bitti: true,
     ad: 'Künye ve mahalle yazıları: kooperatifin yağ fabrikası 1950, 1995\'te feribot ve balık hali yeni limana; tarih uyarısında Dondurmacı Kızlar 2020 sonrası' },
   { id: 'otomatik-denetim', paket: 'K', kimde: 'claude', nereden: '2 Aralık · Kemal', bitti: true,
