@@ -1,7 +1,7 @@
 // Kişi maddesinin Profil sayfası (2 Aralık): künyeden gösterilecek satırlar: `npm test`
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { dogumOlum, profilDuzeninde, profilKunyesi, yalnizYil } from './kisiSayfasi';
+import { dogumOlum, profilKunyesi, yalnizYil } from './kisiSayfasi';
 
 test('yalnız yıl: süren yılda tire düşer', () => {
   assert.equal(yalnizYil('1940–'), '1940');
@@ -46,9 +46,4 @@ test('profil künyesi: hayatta olmayanda ayrı Ölüm satırı', () => {
     { id: 'region', label: 'Mahalle', value: 'Liman' },
   ]);
   assert.deepEqual(l.map(s => `${s.label}: ${s.value}`), ['Doğum: 1920', 'Ölüm: 1987', 'Mahalle: Liman']);
-});
-
-test('pilot: Profil yalnız Ahmet Özdemir maddesinde', () => {
-  assert.equal(profilDuzeninde('madde_1795530051659_ze3ru'), true);
-  assert.equal(profilDuzeninde('baska_kisi'), false);
 });

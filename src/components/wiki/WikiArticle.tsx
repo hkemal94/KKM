@@ -11,7 +11,7 @@ import { soyDegeri } from './soyDegeri';
 import { AILE_IKONU, aileAgaci, aileFotografi, hayattaDegil, kusakSayisi } from '../../lib/aileAgaci';
 import { maddeyiAnanNotlar } from '../../lib/notBaglari';
 import { esleri } from '../../lib/aileUyeligi';
-import { profilDuzeninde, profilKunyesi } from '../../lib/kisiSayfasi';
+import { profilKunyesi } from '../../lib/kisiSayfasi';
 import { resolveAllRelations, getRelationLabels, isEntityUnlinked } from '../../utils/relations';
 import { AutoLinkedText, LinkIndexEntry } from './autoLink';
 import { WikiRooms } from './WikiRooms';
@@ -245,7 +245,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
   const model = maddeModeli(item.id);
   /**
    * Hayatta olmayan kişi (2 Aralık, Kemal 15. not; 24 Kasım'daki yan yana ikinci
-   * siyah-beyaz görselin yerine): künyede tek görsel, yalnız sepya ve hafif soluk;
+   * siyah-beyaz görselin yerine): profildeki portre yalnız sepya ve hafif soluk;
    * küçük görseller de öyle. Yalnız ekranda; dosya üretilmez, kayda yazılmaz.
    */
   const olmusKisi = useMemo(() => (item.type === 'kisi' || item.type === 'karakter')
@@ -256,7 +256,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
     <img
       src={gorsel}
       alt={item.title}
-      className={`block mx-auto w-full max-h-64 object-contain ${olmusKisi ? SEPYA : ''}`}
+      className="block mx-auto w-full max-h-64 object-contain"
     />
   ) : null;
   const gorselAlani = gorsel ? (
@@ -272,7 +272,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
               aria-label={`${item.title}, ${n + 1}. görsel`}
               className={`w-12 h-12 rounded-md overflow-hidden border cursor-pointer ${g === gorsel ? 'border-[#0E1C4F] dark:border-[#F26B6F]' : 'border-bej/60 opacity-70 hover:opacity-100'}`}
             >
-              <img src={g} alt="" className={`w-full h-full object-cover ${olmusKisi ? SEPYA : ''}`} />
+              <img src={g} alt="" className="w-full h-full object-cover" />
             </button>
           ))}
         </div>
@@ -314,13 +314,13 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
    */
   /**
    * Kişi maddesinin Profil sayfası (2 Aralık, Kemal: Yazı düzeni ve seçici kalktı, Profil kalır).
-   * Şimdilik yalnız pilot kişide (`PROFIL_PILOTU`, `lib/kisiSayfasi.ts`); öbür kişiler eskisi gibi.
-   * Büyük portre, büyük ad, altında künyenin bütün dolu alanları; sağdaki Künye kutusu çıkmaz.
+   * Ahmet Özdemir'de denendi; Kemal ("Beğendim, herkese uygulasın") bütün kişi sayfalarının tek
+   * düzeni yaptı. Büyük portre, büyük ad, altında künyenin bütün dolu alanları; sağda Künye kutusu
+   * yok. Öbür madde türleri (yer, mekân…) sağdaki Künye kutusuyla kalır.
    */
-  const profilde = isPerson && profilDuzeninde(item.id);
-  const profilBilgileri = useMemo(() => (profilde ? profilKunyesi(kunyeSatirlari) : []), [profilde, kunyeSatirlari]);
-  const gosterilenKunye = profilde ? [] : kunyeSatirlari;
-  const kunyeGorseli = profilde ? undefined : gorsel;
+  const profilBilgileri = useMemo(() => (isPerson ? profilKunyesi(kunyeSatirlari) : []), [isPerson, kunyeSatirlari]);
+  const gosterilenKunye = isPerson ? [] : kunye;
+  const kunyeGorseli = isPerson ? undefined : gorsel;
   const portre = gorseller[0];
 
   const { grouped, relatedPeople, peopleProposals, peopleLabel } = useMemo(() => {
@@ -416,7 +416,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
   };
 
   /** Profil sayfasında bağlantılar sağ sütuna geçer (yazının yanında, Künye kutusunun yerinde) */
-  const profilYanBaglar = profilde && grouped.length > 0;
+  const profilYanBaglar = isPerson && grouped.length > 0;
   const ikiSutun = govdeVar || !!aileAgacVerisi || profilYanBaglar;
 
   /**
@@ -543,16 +543,17 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
             ))}
           </nav>
         )}
-        {profilde ? (
-          <div className="mt-2 flex flex-col sm:flex-row sm:items-start gap-4 sm:gap-6">
+        {isPerson ? (
+          /* Portre yoksa (2 Aralık) büyük boş kutu yerine küçük yer tutucu, telefonda da adın yanında: boş delik kalmaz */
+          <div className={`mt-2 flex items-start ${portre ? 'flex-col sm:flex-row gap-4 sm:gap-6' : 'flex-row gap-4 sm:gap-5'}`}>
             <div className="shrink-0">
-              <div className="w-40 h-52 sm:w-48 sm:h-64 rounded-2xl overflow-hidden border border-[#E2D9CA] dark:border-[#2C3C72] bg-[#F3EFE8]">
+              <div className={`${portre ? 'w-40 h-52 sm:w-48 sm:h-64 rounded-2xl' : 'w-14 h-[72px] sm:w-20 sm:h-24 rounded-xl'} overflow-hidden border border-[#E2D9CA] dark:border-[#2C3C72] bg-[#F3EFE8]`}>
                 {portre ? (
                   <img src={portre} alt={item.title}
                     className={`block w-full h-full object-cover object-top ${olmusKisi ? SEPYA : ''}`} />
                 ) : (
                   <img src="/viki/siluet-kisi.png" alt="" aria-hidden title="Portre yok"
-                    className="block w-full h-full object-contain p-4 opacity-60" />
+                    className="block w-full h-full object-contain p-1.5 sm:p-2 opacity-60" />
                 )}
               </div>
               {gorseller.length > 1 && (
@@ -883,7 +884,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
                       {f.label}
                     </dt>
                     <dd className="text-[13px] text-lacivert dark:text-krem/90 leading-snug">
-                      <KunyeAlani value={f.value} alan={semaAlani.get(f.id) ?? (f.id === 'es_hesap' ? ES_ALANI : undefined)} allItems={allItems} selfId={item.id} admin={admin} onNavigate={onNavigate} linkIndex={linkIndex} />
+                      <KunyeAlani value={f.value} alan={semaAlani.get(f.id)} allItems={allItems} selfId={item.id} admin={admin} onNavigate={onNavigate} linkIndex={linkIndex} />
                     </dd>
                   </div>
                 ))}
