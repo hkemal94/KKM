@@ -39,7 +39,35 @@ export function esleri(kisi: Item, items: Item[]): Item[] {
   return items.filter(i => ids.has(i.id) && canli(i) && KISI.has(i.type));
 }
 
-const adaEslesir = (ad: string, aile: Item) => !!ad && adiCoz(ad, [aile])?.id === aile.id;
+/** Doğum yılı künyeden ("1940", "1950'ler", Yaşam "1925–1991"); yoksa boş */
+const dogumYiliSayi = (i: Item): number | undefined => {
+  const m = (profil(i, 'dogumYili') || profil(i, 'yasam')).match(/\d{4}/);
+  return m ? Number(m[0]) : undefined;
+};
+
+/**
+ * Çocukları (2 Aralık, Kemal: "Çocukları künyede de yazsın; aile verisinden dolsun"):
+ * "A → ebeveyni → B" bağı çocuğun (A) kaydında yazılır; ebeveynin (B) künyesinde burada
+ * tersten okunur, "eşi" gibi. Tekrar yok; doğum yılına göre, yılı olmayan sonda ada göre.
+ * Yalnız ekranda; kayda yazılmaz.
+ */
+export function cocuklari(kisi: Item, items: Item[]): Item[] {
+  const ids = new Set<string>();
+  for (const o of items) {
+    if (o.id === kisi.id) continue;
+    if (baglar(o).some(r => r?.type === 'ebeveyni' && r.targetId === kisi.id && !r.isProposal)) ids.add(o.id);
+  }
+  return items
+    .filter(i => ids.has(i.id) && canli(i) && KISI.has(i.type))
+    .sort((a, b) => {
+      const ya = dogumYiliSayi(a), yb = dogumYiliSayi(b);
+      if (ya !== undefined && yb !== undefined && ya !== yb) return ya - yb;
+      if ((ya === undefined) !== (yb === undefined)) return ya === undefined ? 1 : -1;
+      return a.title.localeCompare(b.title, 'tr');
+    });
+}
+
+const adaEslesir =(ad: string, aile: Item) => !!ad && adiCoz(ad, [aile])?.id === aile.id;
 
 /** Kişinin bu aileye künyeden/bağdan doğrudan bağı: üye, doğduğu aile ya da hiçbiri */
 export function dogrudanUyelik(kisi: Item, aile: Item): 'uye' | 'dogum' | null {

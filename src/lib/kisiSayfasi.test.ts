@@ -52,3 +52,45 @@ test('pilot: Profil yalnız Ahmet Özdemir maddesinde', () => {
   assert.equal(profilDuzeninde('madde_1795530051659_ze3ru'), true);
   assert.equal(profilDuzeninde('baska_kisi'), false);
 });
+
+import { cocukSatiriEkle } from './kisiSayfasi';
+import { cocuklari } from './aileUyeligi';
+import type { Item } from '../types';
+
+const kisi = (id: string, title: string, profile: Record<string, string> = {}, relations: unknown[] = [], ek: Partial<Item> = {}) =>
+  ({ id, type: 'kisi', title, metadata: { profile, relations }, ...ek } as unknown as Item);
+
+test('çocukları: ebeveyni bağından tersten okunur, doğum yılına göre, yılsız sonda ada göre', () => {
+  const baba = kisi('b', 'Baba');
+  const items = [
+    baba,
+    kisi('c1', 'Zeki', { dogumYili: '1960' }, [{ type: 'ebeveyni', targetId: 'b' }]),
+    kisi('c2', 'Ayşe', { yasam: '1955–2010' }, [{ type: 'ebeveyni', targetId: 'b' }, { type: 'ebeveyni', targetId: 'b' }]),
+    kisi('c3', 'Ceren', {}, [{ type: 'ebeveyni', targetId: 'b' }]),
+    kisi('c4', 'Bora', {}, [{ type: 'ebeveyni', targetId: 'b' }]),
+    kisi('c5', 'Öneri', {}, [{ type: 'ebeveyni', targetId: 'b', isProposal: true }]),
+    kisi('c6', 'Arşiv', {}, [{ type: 'ebeveyni', targetId: 'b' }], { archived: true }),
+    kisi('c7', 'Torun', {}, [{ type: 'ebeveyni', targetId: 'c1' }]),
+    kisi('c8', 'Eş', {}, [{ type: 'eşi', targetId: 'b' }])
+  ];
+  assert.deepEqual(cocuklari(baba, items).map(c => c.title), ['Ayşe', 'Zeki', 'Bora', 'Ceren']);
+  assert.deepEqual(cocuklari(items[1], items).map(c => c.title), ['Torun']);
+  assert.deepEqual(cocuklari(items[7], items), []);
+});
+
+test('çocukları satırı: yoksa eklenmez; elle yazılan aynıysa tek satır, farklıysa ikisi de', () => {
+  const temel = [{ id: 'cinsiyet', label: 'Cinsiyet', value: 'Erkek' }];
+  assert.deepEqual(cocukSatiriEkle(temel, []), temel);
+  assert.deepEqual(cocukSatiriEkle(temel, ['Ali', 'Veli']).map(s => [s.id, s.value]),
+    [['cinsiyet', 'Erkek'], ['cocuk_hesap', 'Ali, Veli']]);
+  const elle = [{ id: 'x', label: 'Çocukları', value: 'Veli ve Ali' }, ...temel];
+  assert.deepEqual(cocukSatiriEkle(elle, ['Ali', 'Veli']).map(s => [s.id, s.value]),
+    [['cocuk_hesap', 'Ali, Veli'], ['cinsiyet', 'Erkek']]);
+  const farkli = [{ id: 'x', label: 'Çocukları', value: 'Ali' }];
+  assert.deepEqual(cocukSatiriEkle(farkli, ['Ali', 'Veli']).map(s => s.id), ['x', 'cocuk_hesap']);
+});
+
+test('profil künyesi: hesaplanan Çocukları satırı görünür', () => {
+  const l = profilKunyesi(cocukSatiriEkle([{ id: 'cinsiyet', label: 'Cinsiyet', value: 'Erkek' }], ['Kadir Özdemir']));
+  assert.deepEqual(l.map(s => s.label), ['Cinsiyet', 'Çocukları']);
+});
