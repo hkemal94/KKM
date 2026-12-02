@@ -2,27 +2,15 @@ import { kunyeDolu } from '../components/wiki/wikiSchema';
 
 /**
  * Kişi maddesinin Profil sayfası (2 Aralık, Kemal: KKM gezisi 10. not). İki düzen denendi
- * (Yazı / Profil); Kemal Profil'i seçti, Yazı düzeni ve seçici kalktı. Profil şimdilik yalnız
- * pilot kişide (Ahmet Özdemir) görünür; öbür kişi sayfaları eskisi gibi. Hepsi yalnız ekranda
- * hesaplanır; kayda bir şey yazılmaz.
+ * (Yazı / Profil); Kemal Profil'i seçti, Yazı düzeni ve seçici kalktı. Ahmet Özdemir'de denendi;
+ * Kemal (2 Aralık: "Beğendim, herkese uygulasın") bütün kişi sayfalarının tek düzeni yaptı.
+ * Hepsi yalnız ekranda hesaplanır; kayda bir şey yazılmaz.
  *
  *  - Portrenin sağında, adın altında künyenin bütün dolu alanları ("Bilinmiyor" boş sayılır,
  *    `kunyeDolu`). Ad bir kez, başlıkta; Adı, Soyadı, Tam adı satırı tekrar etmez.
  *  - "Doğum yılı" ve "Yaşam" yerine ayrı "Doğum" ve "Ölüm" satırı; yalnız yıl ("1940", "1940–" değil).
  *    Ölüm boşsa satır yok.
  */
-
-/**
- * Profil düzeninin açık olduğu kişiler (madde kimliği). Kemal onaylayınca bütün kişilere
- * yaymak için bu satır `'herkes'` olur.
- */
-export const PROFIL_PILOTU: readonly string[] | 'herkes' = [
-  'madde_1795530051659_ze3ru', // Ahmet Özdemir
-];
-
-/** Bu kişi maddesi Profil düzeninde mi gösterilir */
-export const profilDuzeninde = (maddeId: string): boolean =>
-  typeof PROFIL_PILOTU === 'string' || PROFIL_PILOTU.includes(maddeId);
 
 export interface KunyeSatiri { id: string; label: string; value: string }
 
