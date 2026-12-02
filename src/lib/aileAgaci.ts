@@ -10,8 +10,8 @@ import { agacDiz, anaAileId, soyVerisi, yasamOku, type AgacKenari, type AgacOlcu
  *    üstünde (`aileFotografi`).
  *  - Üyeler portreli kuşak ağacı olarak dizilir: en eski kuşak üstte, eşler yan
  *    yana, çocuklar altta. Hesap soy ağacınınki (`soyAgaci.ts` → `diz`).
- *  - Hayatta olmayan kişinin künyesinde portrenin yanında siyah-beyaz "eski
- *    fotoğraf" hâli: aynı portre, ekranda gri tonlu.
+ *  - Hayatta olmayan kişinin görseli her yerde yalnız sepya, hafif soluk (2 Aralık,
+ *    Kemal 15. not; künyedeki yan yana ikinci görsel kalktı).
  * Hiçbir şey kayda yazılmaz.
  */
 
@@ -51,6 +51,12 @@ export interface AileAgaciKisisi extends SoyKisi {
   dogumSoyadi?: string;
   /** Kısa ok: başka bir aileye geçiş ("↗ Demir Ailesi"), basınca o aile açılır */
   baglar: Array<{ aileId: string; ad: string; neden: 'dogum' | 'ev' }>;
+  /**
+   * Evlilikle gelenin doğduğu aile (2 Aralık, Kemal 13. not): yüzük simgesinin
+   * üzerinde "Ercan Ailesi'nden evlilikle". Doğduğu aile maddesi yoksa
+   * doğumdaki soyadından "… Ailesi"; ikisi de yoksa boş.
+   */
+  geldigiAile?: string;
   /** Hayatta değil (Yaşam'da ölüm yılı ya da aralığı yazılı) */
   olmus: boolean;
 }
@@ -107,9 +113,14 @@ export function aileAgaci(aile: Item, items: Item[], degerOku: (i: Item, alanId:
     if (ana && ana !== aile.id) baglar.push({ aileId: ana, ad: aileAdi.get(ana) || '', neden: 'ev' });
     if (k.dogumAileId && k.dogumAileId !== aile.id && k.dogumAileId !== ana) baglar.push({ aileId: k.dogumAileId, ad: aileAdi.get(k.dogumAileId) || '', neden: 'dogum' });
     const dogumSoyadi = degerOku(i, 'dogumSoyadi').trim();
+    const geldigiAile = yer !== 'gelen' ? ''
+      : k.dogumAileId && k.dogumAileId !== aile.id && aileAdi.get(k.dogumAileId) ? aileAdi.get(k.dogumAileId)!
+      : dogumSoyadi && kucuk(dogumSoyadi) !== aileSoyadi ? `${dogumSoyadi} Ailesi`
+      : ana && ana !== aile.id && aileAdi.get(ana) ? aileAdi.get(ana)! : '';
     return {
       ...k, yer, baglar,
       ...(dogumSoyadi ? { dogumSoyadi } : {}),
+      ...(geldigiAile ? { geldigiAile } : {}),
       olmus: hayattaDegil(degerOku(i, 'dogumYili'), degerOku(i, 'yasam'))
     };
   });

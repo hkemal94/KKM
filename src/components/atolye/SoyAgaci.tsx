@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Maximize2, Minus, Plus, Search, X } from 'lucide-react';
 import type { Item } from '../../types';
 import { soyDegeri } from '../wiki/soyDegeri';
-import { KisiAdi, KisiPortresi, portreBul, yilYazisi } from '../wiki/AileAgaci';
+import { KisiAdi, KisiPortresi, portreBul, SEPYA_FILTRE, yilYazisi } from '../wiki/AileAgaci';
 import { hayattaDegil } from '../../lib/aileAgaci';
 import { donemleriOku } from '../../lib/zamanCizgisi';
 import { useGorselSurumu } from '../../lib/gorselOnbellek';
@@ -279,7 +279,7 @@ export const SoyAgaci: React.FC<Props> = ({ items, onMaddeAc, ilkAile = null }) 
           <circle r={PORTRE_R} className={oldu ? 'fill-[#EFE6D4]' : 'fill-[#F3EFE8] dark:fill-[#2C3C72]'} />
           {g ? (
             <image href={g} x={-PORTRE_R} y={-PORTRE_R} width={PORTRE_R * 2} height={PORTRE_R * 2} preserveAspectRatio="xMidYMin slice"
-              clipPath="url(#soy-portre)" style={oldu ? { filter: 'grayscale(1) sepia(0.45)' } : undefined} />
+              clipPath="url(#soy-portre)" style={oldu ? { filter: SEPYA_FILTRE, opacity: 0.9 } : undefined} />
           ) : (
             <text textAnchor="middle" dy={8} fontSize={23} fontWeight={600} className={oldu ? 'fill-[#8C7350]' : 'fill-[#0E1C4F] dark:fill-[#F3EFE8]'}>{kisiHarfi(k.ad)}</text>
           )}
