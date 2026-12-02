@@ -1137,6 +1137,7 @@ export default function App() {
                 onDeleteItem={handleDeleteItem}
                 onAddItem={handleAddItem}
                 onGit={hedef => git(hedef)}
+                bildirimler={bildirimler}
               />
             )}
 

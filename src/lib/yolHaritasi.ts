@@ -597,6 +597,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Kitap sayfası: ana kitap okuma masasında büyük (bölüm listesi, kayıttaki bölüm sayısı, sıra numarası tutmazsa uyarı), öbür kitaplar rafta küçük kapak (basınca masaya gelir); ajansın Onay bekleyenler\'deki öykü taslağı son sürümüyle listede, eski sürüm "önceki sürüm" bağlantısıyla; tek "Devam et" düğmesi (bu tarayıcıda en son açtığın bölüm)', not: 'Yalnız ekran; kayda bir şey yazılmaz. Son açılan bölüm yalnız tarayıcının belleğinde durur. Taslak kayda yalnız Kemal Onay bekleyenler\'de karar verince girer.' },
   { id: 'dk-2020', paket: 'W', kimde: 'claude', nereden: '2 Aralık · Kemal', bitti: true,
     ad: 'Künye ve tarih uyarısı: Dondurmacı Kızlar 2020\'de açıldı ("2020 sonrası" yerine yalnız yıl)' },
+  { id: 'is-akisi-sayfasi', paket: 'K', kimde: 'claude', nereden: '2 Aralık · Kemal (KKM gezisi, 6. not)', bitti: true,
+    ad: 'Ajanlar ve otomasyonlar → İş akışı baştan: tek bakışta üç kart. Kimde ne var (Kems, her ajan ve sen; çalışılan işler ve sıradaki ilk iş, boştaki ajanlar), Sırada ne var (Kems\'in ÖNCELİK satırı en üstte, saydığı notlar sırasıyla ve durumlarıyla; ardından ajansta bekleyenler), Senden beklenen (Onay bekleyenler sayısı, bağlantıyla; sendeki işler). Eski akış tuvali altta "Akış çizimi" olarak açılır', not: 'Yalnız okur (ajansın iş dosyası); kayda ve ajansın dosyalarına bir şey yazmaz.' },
   { id: 'kanon-tarih-duzelt', paket: 'W', kimde: 'claude', nereden: '2 Aralık · Kemal', bitti: true,
     ad: 'Künye ve mahalle yazıları: kooperatifin yağ fabrikası 1950, 1995\'te feribot ve balık hali yeni limana; tarih uyarısında Dondurmacı Kızlar 2020 sonrası' },
   { id: 'otomatik-denetim', paket: 'K', kimde: 'claude', nereden: '2 Aralık · Kemal', bitti: true,
