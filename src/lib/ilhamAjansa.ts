@@ -1,5 +1,6 @@
 import type { Item } from '../types';
 import { ilhamBilgisi, ilhamlar } from './ilhamlar';
+import { BOLUM_ADI, ilhamBolumu } from './ilhamBolumleri';
 import { ajansaDosyaYaz } from './tepsiAjansa';
 
 /**
@@ -22,6 +23,7 @@ export function ilhamDosyasi(items: Item[], zaman = new Date()) {
       id: i.id,
       baslik: i.title,
       tur: b.tur,
+      bolum: BOLUM_ADI[ilhamBolumu(i)],
       baglanti: b.baglanti || null,
       etiketler: i.tags || [],
       not: i.notes || '',
@@ -31,7 +33,7 @@ export function ilhamDosyasi(items: Item[], zaman = new Date()) {
     };
   });
   return {
-    _aciklama: "KKM → Ürünler → İlham ve kaynaklar. Kemal 'İlhamı ajansa gönder'e basınca yazılır; elle düzenlenmez. tur: ilham | kaynak. Görseller gitmez (gorselVar yalnız bilgi).",
+    _aciklama: "KKM → Ürünler → İlham ve kaynaklar. Kemal 'İlhamı ajansa gönder'e basınca yazılır; elle düzenlenmez. tur: ilham | kaynak. bolum: ilham ansiklopedisinin bölümü (Bölümsüz olabilir). Görseller yalnız referans, kopyalanmaz; gitmez (gorselVar yalnız bilgi).",
     olusturuldu: zaman.toISOString(),
     sayilar: { kayit: liste.length, baglantili: liste.filter(x => x.baglanti).length },
     ilhamlar: liste
