@@ -41,11 +41,11 @@ export const DEFAULT_QUESTIONS_BY_CAT: Record<string, KunyeSorusu[]> = {
     { id: 'region', label: 'Mahalle', question: 'Hangi mahallede yaşar?', fieldPath: 'metadata.region' },
     { id: 'workplace', label: 'Çalıştığı yer', question: 'Hangi mekânda ya da kurumda çalışır?', fieldPath: 'metadata.profile.workplace' },
     { id: 'origin', label: 'Köken', question: 'Adalı mı, sonradan mı geldi? Nereden?', fieldPath: 'metadata.profile.origin', esAdlar: ['Nereli', 'Uyruk'] },
-    // Doğum yılı (20 Kasım, Kemal): soy ağacı kartı önce bunu okur ("1990" → "1990–"), yoksa Yaşam'ı.
-    // İsteğe bağlı: Yaşam zaten yılları tutabilir, doluluk yüzdesi düşmesin.
-    { id: 'dogumYili', label: 'Doğum yılı', question: 'Hangi yıl doğdu? (yalnız yıl: 1990)', fieldPath: 'metadata.profile.dogumYili', istegeBagli: true, esAdlar: ['Doğum', 'Doğum tarihi'] },
-    // Soy ağacı (6. gece): o yılda yaşayanlar süzülür
-    { id: 'yasam', label: 'Yaşam', question: 'Hangi yıllar arasında yaşadı? (aralık olarak: 1920–1987)', fieldPath: 'metadata.profile.yasam' },
+    // Doğum ve Ölüm (2 Aralık, Kemal): "Yaşam" alanı kalktı, yerine iki ayrı alan; yalnız yıl ("1940", tire yok).
+    // Ölüm isteğe bağlı: boşsa kişi hayattadır, künyede görünmez. Eski "Yaşam" değeri göç bitene kadar
+    // boş Doğum ve Ölüm'e okunur (`wikiSchema.ts`, `lib/kisiYillari.ts`); kayda yazılmaz.
+    { id: 'dogumYili', label: 'Doğum', question: 'Hangi yıl doğdu? (yalnız yıl)', fieldPath: 'metadata.profile.dogumYili', esAdlar: ['Doğum yılı', 'Doğum tarihi'] },
+    { id: 'olumYili', label: 'Ölüm', question: 'Hangi yıl öldü? (boşsa hayatta)', fieldPath: 'metadata.profile.olumYili', istegeBagli: true, esAdlar: ['Ölüm yılı', 'Ölüm tarihi'] },
     // Kişi ↔ Aile (yapisal-4, 26): aile sayfasında üyeler buradan listelenir
     { id: 'aile', label: 'Aile', question: 'Hangi aileden?', fieldPath: 'metadata.profile.aile' },
     // Evlenip başka aileye geçen kişi iki ailenin sayfasında da görünür (21 Ekim)
@@ -167,3 +167,9 @@ export const ESKI_ALAN_ADLARI: Record<string, string> = {
   landmarks: 'Simgeler',
   sakinler: 'Sakinler'
 };
+
+/**
+ * Kalkan "Yaşam" alanı (2 Aralık): künyede, düzenleyicide ve Boşluklar'da yok. Yalnız okunur
+ * (boş Doğum / Ölüm'ün yerine) ve ajansın `alaniBosalt` kararıyla boşaltılır.
+ */
+export const YASAM_ALANI = { id: 'yasam', label: 'Yaşam', fieldPath: 'metadata.profile.yasam' } as const;

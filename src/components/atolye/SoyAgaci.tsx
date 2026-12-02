@@ -79,7 +79,7 @@ export const SoyAgaci: React.FC<Props> = ({ items, onMaddeAc, ilkAile = null }) 
     [veri, madde, items, gorselSurumu]); // gorselSurumu: galeri görselleri çözülünce yenilenir
   const olmus = useMemo(() => new Set(veri.kisiler.filter(k => {
     const i = madde.get(k.id);
-    return !!i && hayattaDegil(soyDegeri(i, 'dogumYili'), soyDegeri(i, 'yasam'));
+    return !!i && hayattaDegil(soyDegeri(i, 'olumYili'));
   }).map(k => k.id)), [veri, madde]);
 
   const [aileId, setAileId] = useState<string | null>(ilkAile);

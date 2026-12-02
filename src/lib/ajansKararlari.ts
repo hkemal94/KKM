@@ -6,6 +6,8 @@ import { ajansaYeniDosyaYaz } from './tepsiAjansa';
 import { bagEkle } from './bagAgi';
 import { semaAlanlari, takmaAdlar } from './alanSablonu';
 import { getKunyeFields, schemaKeyFor, TYPE_LABELS, WIKI_TYPES } from '../components/wiki/wikiSchema';
+import { parseKunye } from '../components/wiki/kunyeParser';
+import { YASAM_ALANI } from '../components/wiki/kunyeSorulari';
 import type { BagTuru } from '../utils/relations';
 import { bagUygun } from './bagKurallari';
 import { vikiGorseliMi } from './maddeGorseli';
@@ -104,6 +106,11 @@ import { baslikDegistirPlani } from './baslikKarari';
  *     künye alanı yalnız bugünkü değeri `eski` ise (ör. "Bilinmiyor") boşalır; alan boş
  *     yazıyla yazılır, metindeki "* Alan: Bilinmiyor" satırı da çıkar. Dördü de ikinci
  *     basışta bir şey yapmaz. Saf iş `vikiKarari.ts`.
+ *   - 2 Aralık (Kemal: kişide "Yaşam" alanı kalktı, ayrı "Doğum" ve "Ölüm"): göç kararlarla
+ *     yapılır. `alaniDegistir` `dogumYili` / `olumYili` alanına yazar (alan adı "Doğum",
+ *     "Ölüm" ya da eski "Doğum yılı" da olur); boş alan, eski "Yaşam"dan okunan değerle dolu
+ *     sayılmaz (`eski: ""` çalışır). Künyede olmayan `yasam` alanı yalnız `alaniBosalt` ve
+ *     `alaniDegistir` için bulunur (`kunyeSorulari.ts` → `YASAM_ALANI`).
  *   - 24 Kasım (Kemal: "Feriha (Ercan)" maddesinin başlığı "Feriha Yıldız" olsun):
  *     `baslikDegistir` (`madde` kimlik ya da başlık, `eski` bugünkü başlık birebir,
  *     `yeni` yeni başlık). Başlık zaten `yeni` ise uygulanmış sayılır; başlık `eski`
@@ -335,10 +342,19 @@ const kartAyni = (a: unknown, b: unknown) =>
 const kartAlani = (m: Item, alan: string): unknown => (m.metadata?.brandKit as unknown as Record<string, unknown> | undefined)?.[alan];
 const bosMu = (v: unknown) => (Array.isArray(v) ? v.length === 0 : !String(v ?? '').trim());
 
+/** Metindeki "* Yaşam: …" satırının değeri (başlık birebir) */
+const yasamSatiri = (m: Item): string =>
+  parseKunye(m).fields.find(x => kucuk(x.label) === kucuk(YASAM_ALANI.label))?.value.trim() || '';
+
 /** `alaniDegistir` için maddenin künye alanı (kimliği ya da adıyla); metin ve başlık değil */
 function kunyeAlani(m: Item, alan: string) {
   const a = kucuk(alan);
-  const f = semaAlanlari(schemaKeyFor(m.type) || '').find(x => (kucuk(x.id) === a || kucuk(x.label) === a) && x.fieldPath.startsWith('metadata.'));
+  const anahtar = schemaKeyFor(m.type) || '';
+  // Kişinin kalkan "Yaşam" alanı (2 Aralık): künyede yok ama göç için okunur ve boşaltılır
+  const yasam = anahtar === 'kisi' && (a === kucuk(YASAM_ALANI.id) || a === kucuk(YASAM_ALANI.label))
+    ? { id: YASAM_ALANI.id, label: YASAM_ALANI.label, fieldPath: YASAM_ALANI.fieldPath, esAdlar: [] as string[] } : null;
+  const f = yasam || semaAlanlari(anahtar).find(x => (kucuk(x.id) === a || kucuk(x.label) === a
+    || (x.esAdlar || []).some(e => kucuk(e) === a)) && x.fieldPath.startsWith('metadata.'));
   if (!f) return null;
   // 14 Kasım: ekrandaki değer değil kayıttaki ham değer (Mahalle ekranda "Çiftlik Mahallesi", kayıtta "çiftlik";
   // karşılaştırma ekrandakine bakınca karar uygulandıktan sonra da listede dönüp duruyordu)
@@ -346,7 +362,9 @@ function kunyeAlani(m: Item, alan: string) {
   // Kayıtta boşsa ekrandakine bakılır: değer metindeki "* Konum: …" satırından da gelebilir (14 Kasım: yoksa
   // metinden gelen eski kararlar "uygulanmamış" sanılıp listeye geri dönüyordu)
   const hamYazi = typeof ham === 'string' || typeof ham === 'number' ? String(ham).trim() : '';
-  const deger = hamYazi || getKunyeFields(m, { includeEmpty: true, includeSecrets: true }).find(x => x.id === f.id)?.value || '';
+  // `yasamsiz`: boş Doğum / Ölüm eski "Yaşam"dan doldurulmuş görünmesin (göç kararı "zaten yapılmış" sanılmasın)
+  const deger = hamYazi || (yasam ? yasamSatiri(m)
+    : getKunyeFields(m, { includeEmpty: true, includeSecrets: true, yasamsiz: true }).find(x => x.id === f.id)?.value || '');
   return { yol: f.fieldPath, deger, ham: hamYazi, adlar: [f.label, ...(f.esAdlar || [])] };
 }
 

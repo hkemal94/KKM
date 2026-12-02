@@ -252,7 +252,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
    * küçük görseller de öyle. Yalnız ekranda; dosya üretilmez, kayda yazılmaz.
    */
   const olmusKisi = useMemo(() => (item.type === 'kisi' || item.type === 'karakter')
-    && hayattaDegil(soyDegeri(item, 'dogumYili'), soyDegeri(item, 'yasam')), [item]);
+    && hayattaDegil(soyDegeri(item, 'olumYili')), [item]);
   /** 24 Kasım, B1 "Albüm": aile maddesinin bandı, kuşak ağacı ve yan kartları aynı hesaptan */
   const aileAgacVerisi = useMemo(() => (item.type === 'aile' ? aileAgaci(item, allItems, soyDegeri, AILE_OLCU) : null), [item, allItems]);
   const anaGorsel = gorsel ? (

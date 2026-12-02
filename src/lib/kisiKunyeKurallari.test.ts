@@ -69,7 +69,7 @@ test('eksik sayımı: erkekte iki alan, Emekli / Ev hanımında Çalıştığı 
 });
 
 test('doluluk: Emeklide boş Çalıştığı yer yüzdeyi düşürmez', () => {
-  const tam = { origin: 'Adalı', yasam: '1950–', aile: 'Kaya Ailesi', evi: 'Ev', adi: 'Ali', soyadi: 'Kaya' };
+  const tam = { origin: 'Adalı', dogumYili: '1950', aile: 'Kaya Ailesi', evi: 'Ev', adi: 'Ali', soyadi: 'Kaya' };
   const emekli = kunyeCompleteness(kisi({ ...tam, profession: 'Emekli' }, '', 'Liman'));
   const balikci = kunyeCompleteness(kisi({ ...tam, profession: 'Balıkçı' }, '', 'Liman'));
   assert.equal(emekli.total, balikci.total - 1);
@@ -98,6 +98,6 @@ test('Anakarada yaşar: Mahalle künyede görünmez, eksik sayılmaz', () => {
   assert.ok(alanlar(kisi({ origin: 'Adalı' })).includes('region'));
   // Künye satırında yazılıysa da
   assert.equal(eksikSayilmaz(kisi({}, '* Köken: Anakarada yaşar'), 'region'), true);
-  const tam = { profession: 'Balıkçı', workplace: 'Liman', yasam: '1950–', aile: 'Kaya Ailesi', evi: 'Ev', adi: 'Ali', soyadi: 'Kaya' };
+  const tam = { profession: 'Balıkçı', workplace: 'Liman', dogumYili: '1950', aile: 'Kaya Ailesi', evi: 'Ev', adi: 'Ali', soyadi: 'Kaya' };
   assert.equal(kunyeCompleteness(kisi({ ...tam, origin: 'Anakarada yaşar' })).pct, 100);
 });

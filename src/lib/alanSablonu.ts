@@ -82,7 +82,13 @@ export function baslangicSablonu(anahtar: string): SablonAlani[] {
 }
 
 /**
- * Kayıttaki şablonu okur. Kayıtta olmayan yeni hazır alanlar başlangıç şablonundaki yerine eklenir
+ * Hazır alanların eski adları: kayıttaki şablonda bu ad yazılıysa kodun yeni adı geçerli
+ * (2 Aralık, Kemal: "Doğum yılı" → "Doğum", yanında "Ölüm").
+ */
+const ESKI_HAZIR_ADLAR: Record<string, string[]> = { dogumYili: ['Doğum yılı'] };
+
+/**
+ * Kayıttaki şablonu okur. Kodda artık olmayan hazır alan (2 Aralık: kişinin "Yaşam"ı) düşer. Kayıtta olmayan yeni hazır alanlar başlangıç şablonundaki yerine eklenir
  * (kod sonradan alan eklerse kaybolmasın); bozuk girdiler atlanır.
  */
 export function sablonuOku(ham: unknown): VikiSablonu {
@@ -100,9 +106,13 @@ export function sablonuOku(ham: unknown): VikiSablonu {
       const hazir = bas.find(b => b.id === a.id);
       if (!hazir && !a.ozel) continue;          // kodda artık olmayan hazır alan
       const bag = Array.isArray(a.bag) ? a.bag.filter((g): g is BagGrubu => g in BAG_GRUPLARI) : [];
+      // Kayıttaki ad kodun eski hazır adıysa ("Doğum yılı") yeni hazır ad ("Doğum") görünür; Kemal'in
+      // kendi verdiği ad korunur. Yalnız okunur, şablon Kemal "Kaydet"e basınca yazılır (2 Aralık).
+      const kayitliAd = typeof a.label === 'string' ? a.label.trim() : '';
+      const eskiHazirAd = !!hazir && (ESKI_HAZIR_ADLAR[a.id] || []).includes(kayitliAd);
       temiz.push({
         id: a.id,
-        label: (typeof a.label === 'string' && a.label.trim()) || hazir?.label || a.id,
+        label: (!eskiHazirAd && kayitliAd) || hazir?.label || a.id,
         ...(bag.length ? { bag } : {}),
         ...(bag.length && a.coklu ? { coklu: true } : {}),
         ...(a.gizli ? { gizli: true } : {}),
@@ -110,7 +120,7 @@ export function sablonuOku(ham: unknown): VikiSablonu {
       });
     }
     // Kayıtta olmayan hazır alan, başlangıç şablonunda önündeki alanın arkasına girer
-    // (20 Kasım: "Doğum yılı" Yaşam'ın yanında görünsün); önünde alan yoksa başa
+    // (20 Kasım; 2 Aralık: "Ölüm" Doğum'un arkasına); önünde alan yoksa başa
     bas.forEach((b, n) => {
       if (temiz.some(t => t.id === b.id)) return;
       const onceki = bas.slice(0, n).reverse().find(o => temiz.some(t => t.id === o.id));

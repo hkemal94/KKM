@@ -111,7 +111,9 @@ terimsiz olur. Kodu değil, **ekranda ne değiştiğini** anlat.
 **Kanon**
 - Vikinin bir "şimdi"si yoktur. "Hâlâ", "şu anda", "günümüzde" yazılmaz;
   süren şeyde yalnız başlangıç yılı yazılır ("Faaliyette: 1954"); "–" ve "beri"
-  yazılmaz (Kemal, 2 Aralık). Kişinin doğum / ölüm gösterimi bunun dışında.
+  yazılmaz (Kemal, 2 Aralık). Kişilerde de yalnız yıl: künyede "Doğum" (`dogumYili`) ve
+  "Ölüm" (`olumYili`, boşsa hayatta, görünmez) ayrı alan; "Yaşam" alanı yok (Kemal, 2 Aralık).
+  Eski `yasam` değeri göç bitene kadar boş Doğum / Ölüm'e okunur; göç ajansın kararlarıyla.
 - **Oyun verisi vikiye girmez.** İstisna (Kemal, 21 Ekim): Dondurmacı Kızlar
   deposundaki kanon bilgisi ve taslak görseller **yalnız öneri olarak** öneri
   tepsisine gelebilir; oyunun ayarları (fiyat, süre) hiç gelmez. Oyun ayrı bir depoda:
