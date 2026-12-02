@@ -125,7 +125,7 @@ yazılır ("Faaliyette: 1988"); "–" ve "beri" yazılmaz (Kemal, 2 Aralık 2026
   (irili ufaklı).
 - **Dirlik** — ~~profesyonel alt lige birkaç kez inip çıktı~~ (W3 52. turda kalktı: kulüp hep amatör).
 - **Mekânlar** — Sade Meyhane: fabrika kapandıktan sonra bir süre boş kaldı,
-  1988'de meyhane oldu (Kemal, 2 Aralık). Dondurmacı Kızlar: 2020 sonrası; Liman'da, iskelenin
+  1988'de meyhane oldu (Kemal, 2 Aralık). Dondurmacı Kızlar: 2020 (Kemal, 2 Aralık); Liman'da, iskelenin
   yakınında; kışın tatlıcı / kafe olur. Liman'daki kafe ayrı bir yer: 2010
   sonrası açılmış yeni bir kafe (adsız; W3 60–61. tur).
 - **Kems Company** — Kemsköy Caddesi'nde bir dükkânı var (yeri cadde — Kemal, 29 Eylül; adı sonra;

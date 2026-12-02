@@ -30,7 +30,7 @@ export const TARIH_KURALLARI: TarihKurali[] = [
   { ad: 'Belediye', desen: /\bbelediye/i, baslangic: 1980, not: 'Belediye 1980 sonrası kuruldu; öncesinde Düzada Köyü muhtarlıktı.' },
   { ad: 'Sağlık ocağı', desen: /sağlık ocağ/i, baslangic: 1980, not: 'Sağlık ocağı 1980 sonrası açıldı.' },
   { ad: 'Sade Meyhane', desen: /Sade (Meyhane|Meze)/i, baslangic: 1988, not: "Eski fabrika binası 1988'de meyhane (Sade Meyhane) oldu." },
-  { ad: 'Dondurmacı Kızlar', desen: /Dondurmacı Kızlar/i, baslangic: 2020, not: 'Dondurmacı Kızlar 2020 sonrası açıldı.' },
+  { ad: 'Dondurmacı Kızlar', desen: /Dondurmacı Kızlar/i, baslangic: 2020, not: "Dondurmacı Kızlar 2020'de açıldı." },
   { ad: 'Butik şaraphaneler', desen: /şaraphane/i, baslangic: 2000, not: 'Çiftlik\'teki butik şaraphaneler 2000 sonrası.' },
   { ad: 'Kems Company dükkânı', desen: /Kems Company('nin)? dükkân/i, baslangic: 2024, not: 'Kemsköy Caddesi\'ndeki dükkân 2024 ve sonrası.' },
   { ad: 'Fener bekçisi', desen: /fener bekçi|bekçi(si)? fener/i, bitis: 1979, not: "Fener 1970'lerde otomatiğe geçti; sonrasında bekçi yok." },
