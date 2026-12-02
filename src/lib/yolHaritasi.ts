@@ -581,6 +581,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Kişi maddesi: okurken künyede ad tek satır (Adı, Soyadı, Doğumdaki soyadı yalnız düzenlerken), "Doğum yılı" ve "Yaşam" yerine "Doğum" ve "Ölüm" (ölüm boşsa satır yok); iki düzen denemesi, sağ üstte "Düzen: Yazı | Profil". Yazı: bugünkü sayfa ve künyeden kurulan kısa giriş paragrafı ("künyeden" etiketiyle). Profil: büyük portre (yoksa silüet), büyük ad, doğum, mahalle, meslek, aile satırları', not: 'Seçim yalnız bu tarayıcıda tutulur, kayda bir şey yazılmaz. Paragraf yalnız dolu künye alanlarından ve bağlardan kurulur, yeni bilgi eklemez. Kemal bir düzeni seçince öbürü ve seçici sonraki PR\'da kalkar.' },
   { id: 'aile-testi-damat', paket: 'W', kimde: 'claude', nereden: '2 Aralık · #316 sonrası', bitti: true,
     ad: 'Aile ağacı testi yeni kurala göre: buradan doğup gidenin eşi (damat) de ağaçta', not: 'Yalnız test; ekranda değişiklik yok.' },
+  { id: 'kanon-tarih-duzelt', paket: 'W', kimde: 'claude', nereden: '2 Aralık · Kemal', bitti: true,
+    ad: 'Künye ve mahalle yazıları: kooperatifin yağ fabrikası 1950, 1995\'te feribot ve balık hali yeni limana; tarih uyarısında Dondurmacı Kızlar 2020 sonrası' },
   { id: 'otomatik-denetim', paket: 'K', kimde: 'claude', nereden: '2 Aralık · Kemal', bitti: true,
     ad: 'Otomatik denetim: her PR\'da ve ana dalda tip denetimi, testler ve derleme kendiliğinden çalışır (GitHub, Denetim)' },
   { id: 'tarih-yalniz-yil', paket: 'W', kimde: 'claude', nereden: '2 Aralık · Kemal (KKM gezisi, 17. not)', bitti: true,
