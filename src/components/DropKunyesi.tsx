@@ -32,6 +32,10 @@ export const DropKunyesi: React.FC<DropKunyesiProps> = ({
   const kunye = useMemo(() => dropKunyesiBul(drop), [drop]);
   const [calisiyor, setCalisiyor] = useState(false);
   const [rapor, setRapor] = useState<string | null>(null);
+  // Kancalar erken return'den önce: künye yoksa boş liste
+  const farklar = useMemo(
+    () => (kunye ? renkFarklari(urunler, kunye) : []), [urunler, kunye]
+  );
 
   if (!kunye) return null;
 
@@ -43,9 +47,6 @@ export const DropKunyesi: React.FC<DropKunyesiProps> = ({
     ? md.etiketSatirlari : kunye.etiket;
   const islendi = !!md.kunyeKaynagi;
 
-  const farklar = useMemo(
-    () => renkFarklari(urunler, kunye), [urunler, kunye]
-  );
   const renksiz = urunler.filter(
     u => !String(u.metadata?.variantColor || '').trim()
          && kunye.urunRenkleri[u.title.trim()]
