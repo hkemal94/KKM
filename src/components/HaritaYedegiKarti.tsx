@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { DatabaseBackup } from 'lucide-react';
-import type { Item } from '../types';
+import type { Item, UserSettings } from '../types';
 import { auth, driveIzniVarMi, sunucuyaUlas } from '../lib/firebase';
 import { buluttakiHaritaKaydi } from '../lib/haritaDuzeni';
 import {
@@ -8,14 +8,23 @@ import {
   yedegiOku, yedekIcerigi, yedekleriListele, yedekMi, type YedekBasi
 } from '../lib/haritaYedegi';
 import {
-  DRIVE_KLASORU, DriveHatasi, drivedanOku, driveaYukle, driveYedekleri, klasorAdresi, klasoruBul,
-  type DriveBaglami, type DriveYedegi
+  DRIVE_KLASORU, DriveHatasi, YEDEK_TURU_ADI, bilgisayaraIndir, boyutYaz, drivedanMetin, driveaYukle, driveYedekleri,
+  klasorAdresi, klasoruBul, type DriveBaglami, type DriveYedegi, type YedekTuru
 } from '../lib/driveYedek';
+import { tamYedekVerisi } from '../lib/tamYedek';
+import { driveSonYedegi } from '../lib/sonYedek';
 import { driveBaglami, driveHataMetni } from '../lib/driveOturumu';
 import { AcilirBolum } from './kabuk/AcilirBolum';
 
 /**
- * Harita yedeği kartı (18 Kasım, kompakt ada A adımı). Durum → Eksikler.
+ * Yedek kartı (18 Kasım harita yedeği, kompakt ada A adımı). Durum → Eksikler.
+ *
+ * 2 Aralık (Kemal, KKM gezisi: "Yedeği al" kapalı görünüyor): düğme eski harita
+ * kaydı silindiği için kapalıydı (`kayitVar === false`). Artık her zaman açık ve
+ * önce bütün kayıtların tam yedeğini (maddeler, ayarlar, galeri görselleri;
+ * `lib/tamYedek.ts`, Yedekleme penceresiyle aynı) Drive'a yükler. Eski harita
+ * kaydı bulutta hâlâ duruyorsa onun yedeği de eskisi gibi Drive'a ve buluta gider.
+ * Drive listesi tam yedekleri ve harita yedeklerini birlikte gösterir.
  *
  * "Yedeği al": buluttaki harita kaydını ve haritaya bağlı viki alanlarını
  * Kemal'in Drive'ında "KKM Yedekleri" klasörüne yükler (19 Kasım; yalnız
@@ -29,7 +38,7 @@ import { AcilirBolum } from './kabuk/AcilirBolum';
  * silindi, kaydı da "Eski harita kaydını sil" kartıyla silinir; geri yükleme
  * kodu git geçmişinde. Kart artık yedekleri gösterir: her yedek bilgisayara
  * indirilir, buluttaki yedek Drive'a da yüklenir. Eski harita kaydı yoksa
- * "Yedeği al" kapalı (yedeklenecek kayıt kalmadı).
+ * yalnız tam yedek alınır (2 Aralık'a kadar düğme kapalıydı).
  *
  * Sayfa açılınca yedek listesi ve kaydın var olup olmadığı okunur (Drive'ınki
  * yalnız izin bu oturumda verilmişse; pencere kendiliğinden açılmaz); kayda
@@ -42,7 +51,12 @@ import { AcilirBolum } from './kabuk/AcilirBolum';
 
 interface Props {
   items: Item[];
+  /** Tam yedeğe giren ayarlar */
+  settings: UserSettings;
 }
+
+/** Kartın Drive listesinde görünen yedek türleri */
+const KART_TURLERI: YedekTuru[] = ['tam-yedek', 'harita-yedegi'];
 
 const tarihYaz = (ms: number) => new Date(ms).toLocaleString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 const hataYaz = (e: unknown) => kuralHatasiMi(e)
@@ -57,7 +71,7 @@ const altBaslik = 'flex-1 min-w-0 text-[12px] font-semibold text-[#0E1C4F] dark:
 const ayrac = 'border-t border-[#CFC5B4]/50 dark:border-[#2C3C72]/60';
 const not = 'text-[12px] leading-snug text-[#6A5E4C] dark:text-[#A6B0C9]';
 
-export const HaritaYedegiKarti: React.FC<Props> = ({ items }) => {
+export const HaritaYedegiKarti: React.FC<Props> = ({ items, settings }) => {
   const [liste, setListe] = useState<YedekBasi[] | null>(null);
   const [listeHatasi, setListeHatasi] = useState<string | null>(null);
   /** Veritabanı kuralı yayımlanmamış: bulut yedeği denenmez, yalnız indirme */
@@ -100,7 +114,7 @@ export const HaritaYedegiKarti: React.FC<Props> = ({ items }) => {
   const driveListele = async (b: DriveBaglami) => {
     const klasor = await klasoruBul(b);
     setDriveKlasor(klasor);
-    setDriveListe(klasor ? await driveYedekleri(b, klasor, 'harita-yedegi') : []);
+    setDriveListe(klasor ? await driveYedekleri(b, klasor, KART_TURLERI) : []);
     setDriveListeHatasi(null);
   };
   /** Sayfa açılınca: yalnız izin bu oturumda verilmişse okunur */
@@ -119,10 +133,15 @@ export const HaritaYedegiKarti: React.FC<Props> = ({ items }) => {
     try { const b = await driveBaglami(true); if (b) await driveListele(b); } catch (e) { setDriveListeHatasi(driveHatasiniIsle(e)); } finally { setCalisiyor(null); }
   };
 
-  /** Yedeği al: Drive'a ve buluta yaz (bilgisayara inmez). `sil` yalnız Kemal onaylayınca verilir */
+  /**
+   * Yedeği al (bilgisayara inmez): önce bütün kayıtların tam yedeği Drive'a; eski
+   * harita kaydı bulutta duruyorsa onun yedeği de Drive'a ve buluta. `sil` yalnız
+   * Kemal onaylayınca verilir. Kayda (maddelere) hiçbir şey yazılmaz.
+   */
   const yedekAl = async (sil?: YedekBasi) => {
     if (calisiyor || !uid) return;
-    if (!sil && liste && liste.length >= EN_COK_YEDEK) { setSilOnayi(liste[liste.length - 1]); return; }
+    const haritaDa = kayitVar !== false;
+    if (haritaDa && !sil && liste && liste.length >= EN_COK_YEDEK) { setSilOnayi(liste[liste.length - 1]); return; }
     setSilOnayi(null);
     setRapor(null);
     setCalisiyor('al');
@@ -130,45 +149,71 @@ export const HaritaYedegiKarti: React.FC<Props> = ({ items }) => {
       // İzin penceresi önce: tarayıcı pencereyi yalnız basışın hemen ardından açar
       let b: DriveBaglami | null = null;
       let driveHata: string | null = null;
-      try { b = await driveBaglami(true); } catch (e) { driveHata = driveHatasiniIsle(e); }
+      try { b = await driveBaglami(true); if (!b) driveHata = 'Drive izni verilmedi.'; } catch (e) { driveHata = driveHatasiniIsle(e); }
 
-      const ham = await sunucuyaUlas(buluttakiHaritaKaydi());
-      if (!ham) { setRapor({ metin: 'Bulutta harita kaydı yok; yedeklenecek bir şey bulunmadı.', hata: true }); return; }
-      const yedek = yedekIcerigi(ham, items);
-      const ne = `(${tarihYaz(yedek.olusturma)})`;
-
-      let driveTamam = false;
+      // 1) Bütün kayıtların tam yedeği (yalnız Drive'a)
+      const parcalar: string[] = [];
+      let hataVar = false;
+      let klasor: string | null = null;
       if (b) {
         try {
-          const klasor = await klasoruBul(b, true);
-          await driveaYukle(b, klasor, { tur: 'harita-yedegi', olusturma: yedek.olusturma, icerik: JSON.stringify(yedek) });
-          driveTamam = true;
-          setDriveKlasor(klasor);
-          try { setDriveListe(await driveYedekleri(b, klasor, 'harita-yedegi')); setDriveListeHatasi(null); } catch { /* liste sonra */ }
-        } catch (e) { driveHata = driveHatasiniIsle(e); }
+          const veri = await tamYedekVerisi(items, settings);
+          const olusturma = Date.parse(veri.tarih);
+          klasor = await klasoruBul(b, true);
+          const y = await driveaYukle(b, klasor, { tur: 'tam-yedek', olusturma, icerik: JSON.stringify(veri) });
+          driveSonYedegi(olusturma);
+          parcalar.push(`Bütün kayıtlar (${items.length} madde, ayarlar, galeri görselleri) Drive'a yedeklendi: "${DRIVE_KLASORU}" klasöründe${y.boyut !== undefined ? ` (${boyutYaz(y.boyut)})` : ''}.`);
+        } catch (e) {
+          hataVar = true;
+          parcalar.push(`Bütün kayıtların yedeği Drive'a yazılamadı: ${driveHatasiniIsle(e)}`);
+        }
+      } else {
+        hataVar = true;
+        parcalar.push(`Yedek Drive'a yazılamadı: ${driveHata ?? 'bilinmeyen hata'}`);
       }
 
-      // Kural yayımlanmamışsa buluta hiç denenmez: yarım yazma olmaz
-      let bulut: 'tamam' | 'kural' | string = 'kural';
-      if (!kuralYok) {
-        try {
-          await yedegiBulutaYaz(uid, yedek, sil);
-          bulut = 'tamam';
-        } catch (e) {
-          if (kuralHatasiMi(e)) setKuralYok(true);
-          bulut = kuralHatasiMi(e) ? 'kural' : hataYaz(e);
+      // 2) Eski harita kaydı duruyorsa onun yedeği (Drive + bulut), eskisi gibi
+      if (haritaDa) {
+        const ham = await sunucuyaUlas(buluttakiHaritaKaydi());
+        if (ham) {
+          const yedek = yedekIcerigi(ham, items);
+          const ne = `(${tarihYaz(yedek.olusturma)})`;
+          let driveTamam = false;
+          let haritaDriveHata = driveHata;
+          if (b) {
+            try {
+              klasor ??= await klasoruBul(b, true);
+              await driveaYukle(b, klasor, { tur: 'harita-yedegi', olusturma: yedek.olusturma, icerik: JSON.stringify(yedek) });
+              driveTamam = true;
+            } catch (e) { haritaDriveHata = driveHatasiniIsle(e); }
+          }
+          // Kural yayımlanmamışsa buluta hiç denenmez: yarım yazma olmaz
+          let bulut: 'tamam' | 'kural' | string = 'kural';
+          if (!kuralYok) {
+            try {
+              await yedegiBulutaYaz(uid, yedek, sil);
+              bulut = 'tamam';
+            } catch (e) {
+              if (kuralHatasiMi(e)) setKuralYok(true);
+              bulut = kuralHatasiMi(e) ? 'kural' : hataYaz(e);
+            }
+          }
+          const silindi = bulut === 'tamam' && sil ? ` Buluttaki en eski harita yedeği (${tarihYaz(sil.olusturma)}) silindi.` : '';
+          const bulutNotu = bulut === 'tamam' ? '' : bulut === 'kural' ? ' Bulut yedeği kural yayımlanınca.' : ` Buluta yazılamadı: ${bulut} (bulutta yarım yedek kalmaz).`;
+          if (driveTamam) {
+            parcalar.push(`Harita yedeği ${ne} de Drive'a yazıldı.${bulut === 'tamam' ? ' Buluta da yazıldı.' : bulutNotu}${silindi}`);
+          } else {
+            hataVar = true;
+            parcalar.push(`Harita yedeği ${ne} Drive'a yazılamadı: ${haritaDriveHata ?? 'bilinmeyen hata'}${bulut === 'tamam' ? ' Buluta yazıldı.' : bulutNotu}${silindi}`);
+          }
         }
       }
-      const silindi = bulut === 'tamam' && sil ? ` Buluttaki en eski yedek (${tarihYaz(sil.olusturma)}) silindi.` : '';
-      const bulutNotu = bulut === 'tamam' ? '' : bulut === 'kural' ? ' Bulut yedeği kural yayımlanınca.' : ` Buluta yazılamadı: ${bulut} (bulutta yarım yedek kalmaz).`;
-      if (driveTamam) {
-        setRapor({ metin: `Yedek Drive'a yazıldı ${ne}: "${DRIVE_KLASORU}" klasöründe.${bulut === 'tamam' ? ' Buluta da yazıldı.' : bulutNotu}${silindi}` });
-      } else {
-        setRapor({
-          metin: `Yedek Drive'a yazılamadı ${ne}: ${driveHata ?? 'bilinmeyen hata'}${bulut === 'tamam' ? ' Buluta yazıldı.' : bulutNotu}${silindi}${bulut === 'tamam' ? '' : ' Yedek hiçbir yere yazılamadı; yeniden dene.'}`,
-          hata: true
-        });
+
+      if (b && klasor) {
+        setDriveKlasor(klasor);
+        try { setDriveListe(await driveYedekleri(b, klasor, KART_TURLERI)); setDriveListeHatasi(null); } catch { /* liste sonra */ }
       }
+      setRapor({ metin: parcalar.join(' '), hata: hataVar });
       await listele();
     } catch (e) {
       setRapor({ metin: `Yedek alınamadı: ${hataYaz(e)}. Kayda hiçbir şey yazılmadı.`, hata: true });
@@ -194,11 +239,22 @@ export const HaritaYedegiKarti: React.FC<Props> = ({ items }) => {
     }
   };
   const buluttanIndir = (bas: YedekBasi) => indir(bas.id, 'bulut', () => yedegiOku(uid!, bas));
-  const drivedanIndir = (d: DriveYedegi) => indir(`drive-${d.id}`, 'drive', async () => {
-    const b = await driveBaglami(true);
-    if (!b) throw new DriveHatasi('izin', 'Drive izni verilmedi.');
-    return drivedanOku(b, d.id);
-  });
+  /** Drive'daki yedek (tam ya da harita) olduğu gibi bilgisayara iner */
+  const drivedanIndir = async (d: DriveYedegi) => {
+    if (calisiyor || !uid) return;
+    setRapor(null);
+    setCalisiyor(`drive-${d.id}`);
+    try {
+      const b = await driveBaglami(true);
+      if (!b) throw new DriveHatasi('izin', 'Drive izni verilmedi.');
+      bilgisayaraIndir(d.ad, await drivedanMetin(b, d.id));
+      setRapor({ metin: `${tarihYaz(d.olusturma)} yedeği bilgisayarına indi.` });
+    } catch (e) {
+      setRapor({ metin: `Yedek okunamadı: ${driveHatasiniIsle(e)}`, hata: true });
+    } finally {
+      setCalisiyor(null);
+    }
+  };
 
   /** Buluttaki yedeği Drive'a yükler (Drive'daki hiçbir dosya silinmez) */
   const drivea = async (bas: YedekBasi) => {
@@ -212,7 +268,7 @@ export const HaritaYedegiKarti: React.FC<Props> = ({ items }) => {
       const klasor = await klasoruBul(b, true);
       await driveaYukle(b, klasor, { tur: 'harita-yedegi', olusturma: y.olusturma, icerik: JSON.stringify(y) });
       setDriveKlasor(klasor);
-      try { setDriveListe(await driveYedekleri(b, klasor, 'harita-yedegi')); setDriveListeHatasi(null); } catch { /* liste sonra */ }
+      try { setDriveListe(await driveYedekleri(b, klasor, KART_TURLERI)); setDriveListeHatasi(null); } catch { /* liste sonra */ }
       setRapor({ metin: `${tarihYaz(bas.olusturma)} yedeği Drive'a yazıldı: "${DRIVE_KLASORU}" klasöründe.` });
     } catch (e) {
       setRapor({ metin: `Drive'a yazılamadı: ${driveHatasiniIsle(e)}`, hata: true });
@@ -243,7 +299,7 @@ export const HaritaYedegiKarti: React.FC<Props> = ({ items }) => {
     <li key={d.id} className="py-2 flex flex-wrap items-center gap-x-3 gap-y-1">
       <span className="flex-1 min-w-0">
         <span className="block text-[12px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8]">{tarihYaz(d.olusturma)}</span>
-        <span className="block truncate text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9]">{d.ad}</span>
+        <span className="block truncate text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9]">{YEDEK_TURU_ADI[d.tur]}{d.boyut !== undefined ? ` · ${boyutYaz(d.boyut)}` : ''} · {d.ad}</span>
       </span>
       <a href={d.adres} target="_blank" rel="noreferrer" className="text-[12px] underline text-[#0E1C4F] dark:text-[#F3EFE8]">Drive'da aç</a>
       <button type="button" disabled={!!calisiyor} onClick={() => void drivedanIndir(d)} className={bos}>
@@ -259,12 +315,12 @@ export const HaritaYedegiKarti: React.FC<Props> = ({ items }) => {
       <div className="flex items-start gap-3">
         <DatabaseBackup className="w-4 h-4 mt-0.5 shrink-0 text-[#0E1C4F] dark:text-[#F3EFE8]" />
         <div className="flex-1 min-w-0">
-          <p className="text-[13px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8]">Harita yedeği</p>
+          <p className="text-[13px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8]">Yedek</p>
           <p className="mt-0.5 text-[12px] text-[#6A5E4C] dark:text-[#A6B0C9]">
-            Eski haritanın kaydı ve haritaya bağlı viki alanları; "Yedeği al" Drive'a yazar.
+            KKM'deki bütün kayıtlar (maddeler, ayarlar, galeri görselleri); "Yedeği al" Drive'a yazar.
           </p>
         </div>
-        <button type="button" disabled={!!calisiyor || kayitVar === false} onClick={() => void yedekAl()} className={koyu}>
+        <button type="button" disabled={!!calisiyor} onClick={() => void yedekAl()} className={koyu}>
           {calisiyor === 'al' ? 'Alınıyor…' : 'Yedeği al'}
         </button>
       </div>
@@ -281,19 +337,19 @@ export const HaritaYedegiKarti: React.FC<Props> = ({ items }) => {
 
       {kuralYok && (
         <p className="mt-2 ml-7 text-[12px] text-[#6A5E4C] dark:text-[#A6B0C9]">
-          Bulut yedeği veritabanı kuralı yayımlanınca açılır. O zamana kadar "Yedeği al" yalnız Drive'a yazar;
+          Harita yedeğinin bulut kopyası veritabanı kuralı yayımlanınca açılır. O zamana kadar "Yedeği al" yalnız Drive'a yazar;
           buluta hiçbir şey (yarım bile) yazılmaz.
         </p>
       )}
       {listeHatasi && (
         <p className="mt-2 ml-7 text-[12px] text-[#D6484C] dark:text-[#F26B6F]">
-          Buluttaki yedekler okunamadı: {listeHatasi}. "Yedeği al" yine Drive'a yazar.
+          Buluttaki harita yedekleri okunamadı: {listeHatasi}. "Yedeği al" yine Drive'a yazar.
         </p>
       )}
 
       {liste && (
         <div className={`mt-2.5 ml-7 ${ayrac} pt-2`}>
-          <p className={altBaslik}>Buluttaki yedekler</p>
+          <p className={altBaslik}>Buluttaki harita yedekleri</p>
           {liste.length === 0 && <p className="mt-1 text-[12px] text-[#6A5E4C] dark:text-[#A6B0C9]">Bulutta henüz harita yedeği yok.</p>}
           {bulutEnSon && <ul>{bulutSatiri(bulutEnSon)}</ul>}
           {bulutOnceki.length > 0 && (
@@ -317,7 +373,7 @@ export const HaritaYedegiKarti: React.FC<Props> = ({ items }) => {
           )}
         </div>
         {driveListeHatasi && <p className="mt-1 text-[12px] text-[#D6484C] dark:text-[#F26B6F]">{driveListeHatasi}</p>}
-        {driveListe && driveListe.length === 0 && <p className="mt-1 text-[12px] text-[#6A5E4C] dark:text-[#A6B0C9]">Drive'da henüz harita yedeği yok.</p>}
+        {driveListe && driveListe.length === 0 && <p className="mt-1 text-[12px] text-[#6A5E4C] dark:text-[#A6B0C9]">Drive'da henüz yedek yok.</p>}
         {driveEnSon && <ul>{driveSatiri(driveEnSon)}</ul>}
         {driveOnceki.length > 0 && (
           <AcilirBolum baslik={`Tüm yedekler (${driveListe!.length})`} className={`${ayrac} pt-1`}>
@@ -333,14 +389,14 @@ export const HaritaYedegiKarti: React.FC<Props> = ({ items }) => {
       {/* Uzun açıklama: kapalı gelir (1 Aralık) */}
       <AcilirBolum baslik="Ayrıntılar" className="mt-1.5 ml-7" icSinifi="space-y-1.5">
         <p className={not}>
-          Eski haritanın bütün kaydı (Kurucu'da konan yapılar, yollar, bağlar, evde oturanlar) ve haritaya bağlı viki alanları
-          (rakım, harita konumu, işaretler). "Yedeği al" Drive'ında "{DRIVE_KLASORU}" klasörüne yazar, bilgisayarına bir şey
+          "Yedeği al" KKM'deki bütün kayıtları (maddeler, ayarlar, galeri görselleri) Drive'ında "{DRIVE_KLASORU}" klasörüne
+          yazar; Yedekleme penceresindeki "Drive'a yedekle" ile aynı yedektir, oradan geri yüklenebilir. Bilgisayarına bir şey
           inmez; istersen listeden tek tek indirirsin. Drive için ilk basışta Google izin sorar (yalnız KKM'nin açtığı dosyalar).
         </p>
         <p className={not}>
           {kayitVar === false
-            ? 'Eski harita kaydı silindi: yeni yedek alınmaz, geri yükleme yok (kodu git geçmişinde).'
-            : `Bulutta en çok ${EN_COK_YEDEK} yedek durur. Geri yükleme yok: eski harita silindi (kodu git geçmişinde).`}
+            ? 'Eski harita kaydı silindi: ayrıca harita yedeği alınmaz; eski harita yedekleri listede durur.'
+            : `Eski harita kaydı bulutta duruyor: onun yedeği de alınır (bulutta en çok ${EN_COK_YEDEK}). Geri yükleme yok: eski harita silindi (kodu git geçmişinde).`}
         </p>
         <p className={not}>KKM Drive'da hiçbir yedeği silmez; eskileri sen silebilirsin ("Klasörü aç").</p>
       </AcilirBolum>

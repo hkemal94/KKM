@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { SayfaBasi } from './kabuk/SayfaBasi';
-import type { AreaType, Item } from '../types';
+import type { AreaType, Item, UserSettings } from '../types';
 import { eksikleriCikar } from '../lib/eksikler';
 import { Bosluklar } from './Bosluklar';
 import { Eksikler } from './Eksikler';
@@ -29,6 +29,8 @@ export type DurumSekmesi = 'eksikler' | 'bosluklar' | 'boyut';
  */
 export const Durum: React.FC<{
   items: Item[];
+  /** Eksikler'deki yedek kartı bütün kayıtları yedeklerken ayarları da alır (2 Aralık) */
+  settings: UserSettings;
   sekme: DurumSekmesi;
   onSekme: (s: DurumSekmesi) => void;
   onSelectArea: (area: AreaType, itemId?: string) => void;
@@ -42,7 +44,7 @@ export const Durum: React.FC<{
   eposta?: string | null;
   /** Listedeki maddeyi aç */
   onMaddeAc?: (item: Item) => void;
-}> = ({ items, sekme, onSekme, onSelectArea, onUpdateItem, onAddItem, onDeleteItem, onAlanSil, eksikAcik }) => {
+}> = ({ items, settings, sekme, onSekme, onSelectArea, onUpdateItem, onAddItem, onDeleteItem, onAlanSil, eksikAcik }) => {
   const eksikSayisi = useMemo(() => eksikleriCikar(items).length, [items]);
   const bolumler = [
     { id: 'eksikler', label: eksikSayisi ? `Eksikler · ${eksikSayisi}` : 'Eksikler' },
@@ -57,6 +59,7 @@ export const Durum: React.FC<{
       {sekme === 'eksikler' && (
         <Eksikler
           items={items}
+          settings={settings}
           onSelectArea={onSelectArea}
           onUpdateItem={onUpdateItem}
           onAddItem={onAddItem}

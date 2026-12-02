@@ -1114,6 +1114,7 @@ export default function App() {
             {activeTab === 'durum' && (
               <Durum
                 items={items}
+                settings={settings}
                 sekme={durumSekme}
                 onSekme={setDurumSekme}
                 onSelectArea={handleSelectArea}
