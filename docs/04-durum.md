@@ -18,6 +18,8 @@ seçicisi kalktı. #319 iki düzeni ve sade künyeyi bütün kişilere açmışt
 - Portrenin sağında, adın altında künyenin bütün dolu alanları ("Bilinmiyor" boş sayılır); geniş ekranda iki sütun,
   telefonda tek. Ad bir kez, başlıkta. Doğum ve Ölüm ayrı satır, yalnız yıl ("1940"). Hayatta olmayanda portre sepya.
 - Sağdaki Künye kutusu Profil'de yok; künye doluluğu adın altındaki alanın altında, küçük (yalnız yönetim yüzü).
+- "Evrendeki bağlantıları" Profil'de aşağı uzamaz (Kemal, 2 Aralık): Künye kutusunun boşalttığı sağ sütunda, yazının
+  yanında; grup başlığı küçük, rozetler yan yana. Telefonda tek sütun: önce yazı, sonra bağlantılar.
 
 ## 2 Aralık: süren şeyde yalnız yıl (W, `tarih-yalniz-yil`)
 
