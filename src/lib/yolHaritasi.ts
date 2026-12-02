@@ -583,6 +583,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Kişi sayfası: Profil düzeni kaldı, Yazı düzeni ve "Düzen" seçicisi kalktı. Profil yalnız pilot kişide (Ahmet Özdemir); öbür kişiler #319 öncesindeki gibi. Adın altında künyenin bütün dolu alanları (geniş ekranda iki sütun), ad bir kez, Doğum ve Ölüm ayrı satır ve yalnız yıl; sağdaki Künye kutusu yok, doluluk çubuğu adın altında küçük; "Evrendeki bağlantıları" sağ sütunda, kompakt (telefonda yazının altında)', not: 'Yalnız ekranda; kayda bir şey yazılmaz. Herkese yaymak için tek satır: lib/kisiSayfasi.ts → PROFIL_PILOTU.' },
   { id: 'aile-testi-damat', paket: 'W', kimde: 'claude', nereden: '2 Aralık · #316 sonrası', bitti: true,
     ad: 'Aile ağacı testi yeni kurala göre: buradan doğup gidenin eşi (damat) de ağaçta', not: 'Yalnız test; ekranda değişiklik yok.' },
+  { id: 'ziraat-1950', paket: 'W', kimde: 'claude', nereden: '2 Aralık · Kemal', bitti: true,
+    ad: 'Künye: Ziraat İşletmeleri Kurumu 1950\'de kuruldu (fabrikayla aynı yıl); Merkez yazısında okul 1938, kahvehane 1952' },
   { id: 'kanon-tarih-duzelt', paket: 'W', kimde: 'claude', nereden: '2 Aralık · Kemal', bitti: true,
     ad: 'Künye ve mahalle yazıları: kooperatifin yağ fabrikası 1950, 1995\'te feribot ve balık hali yeni limana; tarih uyarısında Dondurmacı Kızlar 2020 sonrası' },
   { id: 'otomatik-denetim', paket: 'K', kimde: 'claude', nereden: '2 Aralık · Kemal', bitti: true,
