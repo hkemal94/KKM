@@ -24,16 +24,19 @@ export const ONERI_TURU_ADI: Record<OneriTuru, string> = {
 /** Adın son sözü → tür */
 const SON_SOZ: Array<[OneriTuru, string[]]> = [
   ['aile', ['Ailesi']],
-  ['kulüp', ['Kulübü', 'Derneği', 'Kooperatifi', 'Kurumu', 'Vakfı', 'Birliği', 'Belediyesi', 'Şirketi']],
+  ['kulüp', ['Kulübü', 'Derneği', 'Kooperatifi', 'Kurumu', 'Vakfı', 'Birliği', 'Belediyesi', 'Şirketi', 'Muhtarlığı', 'Kaymakamlığı',
+    'Sendikası', 'Bankası', 'Cemiyeti']],
   ['mekân', ['Kahvehanesi', 'Kahvesi', 'Lokantası', 'Meyhanesi', 'Birahanesi', 'Fırını', 'Bakkalı', 'Pansiyonu', 'Oteli', 'Kilisesi',
     'Camii', 'Çeşmesi', 'Okulu', 'İlkokulu', 'Fabrikası', 'Değirmeni', 'Feneri', 'Deposu', 'Atölyesi', 'Dükkânı', 'Dükkanı', 'Hamamı',
     'Mezarlığı', 'Kulesi', 'Konağı', 'Köşkü', 'Binası', 'Postanesi', 'Ocağı', 'Halı', 'Hali', 'Çiftliği', 'Mağazası', 'Stadı']],
   // 8 Ekim: cadde, meydan ve doğa adları mahalle kartından ayrıldı
-  ['cadde', ['Caddesi', 'Sokağı', 'Yokuşu', 'Yolu']],
+  ['cadde', ['Caddesi', 'Sokağı', 'Sokak', 'Bulvarı', 'Yokuşu', 'Yolu']],
   ['meydan', ['Meydanı']],
-  ['yer_adi', ['Koyu', 'Burnu', 'Tepesi', 'Plajı', 'Zeytinliği', 'Ormanı', 'Deresi', 'Adası', 'Mevkii', 'Koyağı', 'Pınarı']],
+  ['yer_adi', ['Koyu', 'Burnu', 'Tepesi', 'Plajı', 'Zeytinliği', 'Ormanı', 'Deresi', 'Adası', 'Mevkii', 'Koyağı', 'Pınarı',
+    'Kayalığı', 'Dağı', 'Gölü', 'Körfezi', 'Vadisi', 'Sırtı']],
   ['yer', ['Limanı', 'İskelesi', 'Mahallesi', 'Köyü']]
 ];
+const trKucuk = (s: string) => s.trim().replace(/I/g, 'ı').replace(/İ/g, 'i').toLocaleLowerCase('tr');
 const SOZ_TURU = new Map(SON_SOZ.flatMap(([t, l]) => l.map(s => [s, t] as const)));
 
 /** Cümle başında büyük yazılan ama adın parçası olmayan sözler */
@@ -43,6 +46,59 @@ const BAS_SOZLER = new Set(['Sonra', 'Bu', 'Şu', 'O', 'Bir', 'Ve', 'Ama', 'Her'
 const SON = SON_SOZ.flatMap(([, l]) => l).join('|');
 // 1–4 büyük harfli söz + türünü söyleyen son söz
 const AD_RE = new RegExp(`(?<![\\p{L}\\p{N}])((?:\\p{Lu}[\\p{L}'’]*\\s+){1,4})(${SON})(?![\\p{L}\\p{N}])`, 'gu');
+
+/**
+ * Genel ifadeler (2 Aralık, Kemal, KKM gezisi 16. not: "'aile evinde, eşinin evinde'
+ * gibi genel ifadeler cadde/sokak diye önerilmesin"). Künyedeki "Evi" alanı çoğu
+ * zaman bir yer adı değil, bir tariftir ("İskele'de, eşinin evinde"). Böyle
+ * ifadeler önerilmez; ekranda ayrı, katlanır bir kutuda sayılır. Kayda bir şey
+ * yazılmaz.
+ *
+ * Kalıplar (küçük harfe çevrilmiş adda, söz söz bakılır):
+ *   - ev sözü: ev, evi, evde, evinde, evine, evinden, evler…  ("aile evinde")
+ *   - ocak / yuva: "baba ocağı", "aile yuvası"
+ *   - akrabalık ya da iyelik bildiren söz: aile, ailesinin, eşinin, annesinin,
+ *     babasının, babaannesinin, kendi, oturduğu… ("eşinin evinde")
+ *   - belgisiz söz: "bir evde", "müstakil", "kiralık"
+ *   - son sözü küçük harfle başlayan ad: ad değil tarif ("tur şirketi",
+ *     "Merkez Meydanı çarşısındaki bakkal")
+ *
+ * Yanlış pozitif olmasın diye bütün sözleri büyük harfle başlayan ve türünü
+ * söyleyen bir sözle biten ad ("Yıldız Ailesi", "Karataş Tepesi", "Kemsköy
+ * Caddesi") hiçbir zaman elenmez.
+ */
+const EV_SOZU = /^(ev|evi|evin|evde|eve|evden|evinde|evine|evinden|evleri|evlerin|evlerinde|evlerinden|evlerden|evlere|evlerinin|ocağı|ocağında|ocağına|yuva|yuvası|yuvasında|hane|hanesi|hanesinde|konut|konutu|konutunda)$/;
+const AKRABALIK_KOKLERI = ['aile', 'eş', 'anne', 'baba', 'babaanne', 'anneanne', 'dede', 'nine', 'kardeş', 'abla', 'ağabey', 'abi',
+  'amca', 'dayı', 'teyze', 'hala', 'oğul', 'oğl', 'kız', 'ebeveyn', 'koca', 'karı', 'kayınvalide', 'kayınpeder', 'akraba', 'torun', 'gelin', 'damat'];
+/** Akrabalık kökü + iyelik / ilgi eki ("eşinin", "annesinin", "ailesinin", "babaannesinin") */
+const AKRABALIK_RE = new RegExp(`^(${AKRABALIK_KOKLERI.join('|')})(i|ı|u|ü|si|sı|su|sü|leri|ları)?(nin|nın|nun|nün|in|ın|un|ün|ndeki|ndaki)?$`);
+const GENEL_SOZLER = new Set(['kendi', 'kendisinin', 'oturduğu', 'yaşadığı', 'kaldığı', 'bir', 'müstakil', 'kiralık', 'ayrı', 'ortak', 'eski', 'yeni']);
+
+export type GenelNedeni = 'ev' | 'akrabalık' | 'tarif';
+export const GENEL_NEDEN_ADI: Record<GenelNedeni, string> = {
+  ev: 'ev / ocak sözü', 'akrabalık': 'akrabalık ya da iyelik', tarif: 'ad değil tarif'
+};
+
+/** Ad genel bir ifadeyse nedeni; gerçek ad gibiyse null */
+export function genelIfadeNedeni(ad: string): GenelNedeni | null {
+  const sozler = ad.replace(/['’]\p{L}*/gu, '').trim().split(/\s+/).filter(Boolean);
+  if (!sozler.length) return null;
+  const son = sozler[sozler.length - 1];
+  // Özel ad + türünü söyleyen söz: dokunulmaz
+  if (sozler.every(x => /^[\p{Lu}\p{N}]/u.test(x)) && SOZ_TURU.has(son)) return null;
+  const kucuk = sozler.map(trKucuk);
+  if (kucuk.some(x => EV_SOZU.test(x))) return 'ev';
+  if (kucuk.some(x => AKRABALIK_RE.test(x) || GENEL_SOZLER.has(x))) return 'akrabalık';
+  if (!/^[\p{Lu}\p{N}]/u.test(son)) return 'tarif';
+  return null;
+}
+
+export interface GenelIfade {
+  ad: string;
+  neden: GenelNedeni;
+  kaynaklar: Array<{ id: string; ad: string }>;
+  sayi: number;
+}
 
 export interface MaddeOnerisi {
   ad: string;
@@ -66,7 +122,6 @@ function adSozleri(adHam: string): string[] {
   return sozler;
 }
 
-const trKucuk = (s: string) => s.trim().replace(/I/g, 'ı').replace(/İ/g, 'i').toLocaleLowerCase('tr');
 
 /** Kaydın Kemal'in yazdığı metinleri */
 function metinleri(i: Item): string[] {
@@ -90,20 +145,38 @@ const grupTuru = (g: BagGrubu): OneriTuru | null =>
   g === 'aile' ? 'aile' : g === 'kurum' ? 'kulüp' : g === 'mekan' ? 'mekân' : g === 'mahalle' ? 'yer' : g === 'yol' ? 'cadde' : g === 'doga' ? 'yer_adi' : null;
 
 export function maddeOnerileri(items: Item[], reddedilen: string[] = []): MaddeOnerisi[] {
+  return maddeOnerileriAyrintili(items, reddedilen).oneriler;
+}
+
+/** Öneriler ve önerilmeyen genel ifadeler (yalnız ekranda gösterilir) */
+export function maddeOnerileriAyrintili(items: Item[], reddedilen: string[] = []): { oneriler: MaddeOnerisi[]; genel: GenelIfade[] } {
   const canli = items.filter(i => !i.archived);
   const maddeler = canli.filter(i => WIKI_TYPES.includes(i.type));
   const red = new Set(reddedilen.map(trKucuk));
   const bulunan = new Map<string, MaddeOnerisi>();
+  const genel = new Map<string, GenelIfade>();
+  const kaynakEkle = (l: Array<{ id: string; ad: string }>, i: Item) => {
+    if (!l.some(x => x.id === i.id)) l.push({ id: i.id, ad: i.title || i.id });
+  };
 
   const ekle = (adHam: string, tur: OneriTuru, kaynak: Item) => {
     const sozler = adSozleri(adHam);
-    const ad = sozler.join(' ').replace(/['’]$/, '');
+    // "Yıldız Ailesi'nden" → "Yıldız Ailesi" (künyede ekli yazılmış ad)
+    const ad = sozler.join(' ').replace(/['’]\p{L}*$/u, '');
     if (sozler.length < 2 && !SOZ_TURU.has(sozler[0])) return;
     const k = trKucuk(ad);
     if (!k || red.has(k) || adiCoz(ad, maddeler)) return;
+    const neden = genelIfadeNedeni(ad);
+    if (neden) {
+      const g = genel.get(k) || { ad, neden, kaynaklar: [], sayi: 0 };
+      g.sayi++;
+      kaynakEkle(g.kaynaklar, kaynak);
+      genel.set(k, g);
+      return;
+    }
     const o = bulunan.get(k) || { ad, tur, kaynaklar: [], sayi: 0 };
     o.sayi++;
-    if (!o.kaynaklar.some(x => x.id === kaynak.id)) o.kaynaklar.push({ id: kaynak.id, ad: kaynak.title || kaynak.id });
+    kaynakEkle(o.kaynaklar, kaynak);
     bulunan.set(k, o);
   };
 
@@ -120,7 +193,8 @@ export function maddeOnerileri(items: Item[], reddedilen: string[] = []): MaddeO
         if (!bagTuru && !simge) continue;
         for (const p of bagParcalari(deger, simge || a.coklu)) {
           if (!adGibi(p)) continue;
-          const sonSoz = p.split(/\s+/).pop() || '';
+          // "Yıldız Ailesi'nden" → son söz "Ailesi"
+          const sonSoz = (p.split(/\s+/).pop() || '').replace(/['’].*$/, '');
           const tur = SOZ_TURU.get(sonSoz) || bagTuru || 'mekân';
           // Kişi adları bu pakette değil (Kemal: yapılar, yerler, kurumlar, aileler):
           // kişi de alan bir bağda yalnız türünü söyleyen ad önerilir
@@ -152,7 +226,8 @@ export function maddeOnerileri(items: Item[], reddedilen: string[] = []): MaddeO
     }
     sonuc.push(o);
   }
-  return sonuc.sort((a, b) => b.sayi - a.sayi || a.ad.localeCompare(b.ad, 'tr'));
+  const sirala = <T extends { sayi: number; ad: string }>(l: T[]) => l.sort((a, b) => b.sayi - a.sayi || a.ad.localeCompare(b.ad, 'tr'));
+  return { oneriler: sirala(sonuc), genel: sirala(Array.from(genel.values())) };
 }
 
 /** Öneriden açılacak madde: yalnız ad ve tür; metin boş (Kemal yazar) */
@@ -198,7 +273,7 @@ export function metindekiYeniAdlar(metin: string, items: Item[]): Array<{ ad: st
     if (sozler.length < 2) continue;
     const ad = sozler.join(' ').replace(/['’]$/, '');
     const k = trKucuk(ad);
-    if (!k || red.has(k) || bulunan.has(k) || adiCoz(ad, maddeler)) continue;
+    if (!k || red.has(k) || bulunan.has(k) || adiCoz(ad, maddeler) || genelIfadeNedeni(ad)) continue;
     if (maddeler.some(i => { const b = trKucuk(i.title); return b.includes(' ') && k.endsWith(' ' + b); })) continue;
     bulunan.set(k, { ad, tur: SOZ_TURU.get(m[2])! });
   }

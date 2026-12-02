@@ -1,12 +1,14 @@
 import React, { useMemo, useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import type { Item, ItemType } from '../../types';
-import { ONERI_TURU_ADI, maddeOnerileri, oneridenMadde, reddedilenler, reddiYaz, type MaddeOnerisi, type OneriTuru } from '../../lib/maddeOnerileri';
+import { GENEL_NEDEN_ADI, ONERI_TURU_ADI, maddeOnerileriAyrintili, oneridenMadde, reddedilenler, reddiYaz, type MaddeOnerisi, type OneriTuru } from '../../lib/maddeOnerileri';
 
 /**
  * Madde önerileri sayfası (4. gece). Künyende ve yazılarında adı geçen
  * ama maddesi olmayan yapılar, yerler, kurumlar ve aileler. "Madde aç"
  * adı ve türüyle boş bir madde açar; "Önerme" adı bir daha önermez.
+ * 2 Aralık (Kemal): "aile evinde", "eşinin evinde" gibi genel ifadeler
+ * önerilmez; listenin altında katlanır kutuda sayılır, kayda yazılmaz.
  */
 
 interface Props {
@@ -23,7 +25,7 @@ const CIP = (secili: boolean) => `min-h-8 px-2.5 py-0.5 rounded-full text-[11px]
   : 'border-bej/80 dark:border-lacivert-600 text-gri dark:text-bej/85 hover:border-kiremit'}`;
 
 export const MaddeOnerileri: React.FC<Props> = ({ items, onAddItem, onUpdateItem, onNavigate, onKapat }) => {
-  const oneriler = useMemo(() => maddeOnerileri(items, reddedilenler(items)), [items]);
+  const { oneriler, genel } = useMemo(() => maddeOnerileriAyrintili(items, reddedilenler(items)), [items]);
   const [suzgec, setSuzgec] = useState<OneriTuru | null>(null);
   /** Kemal'in değiştirdiği tür (öneri anahtarı → tür) */
   const [tur, setTur] = useState<Record<string, OneriTuru>>({});
@@ -101,8 +103,31 @@ export const MaddeOnerileri: React.FC<Props> = ({ items, onAddItem, onUpdateItem
           </li>
         ))}
       </ul>
+      {genel.length > 0 && (
+        <details className="rounded border border-bej/60 dark:border-lacivert-600/60 px-3 py-2">
+          <summary className="cursor-pointer text-[13px] text-gri dark:text-bej/85">Genel ifadeler (önerilmedi): {genel.length}</summary>
+          <p className="mt-2 text-[12px] text-gri dark:text-bej/75 leading-relaxed">
+            Künyede ya da yazılarda geçen ama bir yerin adı olmayan tarifler ("aile evinde", "eşinin evinde"). Madde olarak önerilmez; burada yalnız görünsün diye duruyor.
+          </p>
+          <ul className="mt-2 space-y-1.5">
+            {genel.map(g => (
+              <li key={g.ad} className="text-[12px] leading-snug">
+                <span className="font-semibold text-lacivert dark:text-krem">{g.ad}</span>
+                <span className="text-gri dark:text-bej/75"> · {GENEL_NEDEN_ADI[g.neden]} · </span>
+                {g.kaynaklar.slice(0, 4).map((k, n) => (
+                  <React.Fragment key={k.id}>
+                    {n > 0 && ', '}
+                    <button type="button" onClick={() => onNavigate(k.id)} className="underline decoration-lacivert/30 underline-offset-2 hover:decoration-lacivert">{k.ad}</button>
+                  </React.Fragment>
+                ))}
+                {g.kaynaklar.length > 4 && ` ve ${g.kaynaklar.length - 4} yer daha`}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       <p className="text-[12px] text-gri dark:text-bej/75 leading-relaxed">
-        Öneriler kayıtlardan her açılışta yeniden çıkar; yapay zekâ kullanılmaz. Bir kişinin adı önerilmez (yalnız yapılar, yerler, kurumlar ve aileler).
+        Öneriler kayıtlardan her açılışta yeniden çıkar; yapay zekâ kullanılmaz. Bir kişinin adı önerilmez (yalnız yapılar, yerler, kurumlar ve aileler); "aile evinde" gibi genel ifadeler de önerilmez.
       </p>
     </section>
   );
