@@ -1137,6 +1137,8 @@ export default function App() {
                 onDeleteItem={handleDeleteItem}
                 onAddItem={handleAddItem}
                 onGit={hedef => git(hedef)}
+                onaySayisi={bildirimler.filter(b => b.tur === 'aday' || b.tur === 'ajan').reduce((t, b) => t + b.sayi, 0)}
+                onMaddeAc={maddeyiAc}
                 bildirimler={bildirimler}
               />
             )}

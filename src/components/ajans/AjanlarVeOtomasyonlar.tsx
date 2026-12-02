@@ -45,6 +45,10 @@ interface Props {
   onAddItem?: (item: Omit<Item, 'id' | 'createdAt' | 'updatedAt' | 'userId'> & { id?: string }) => Promise<void>;
   /** İş akışındaki ekran kutusu: KKM'de o ekrana git */
   onGit?: (hedef: string) => void;
+  /** Ajans bağlantısı → Senden beklenen: Onay bekleyenler'deki iş sayısı (zilden) */
+  onaySayisi?: number;
+  /** Ajans bağlantısı → boş künye grubundan maddeyi aç */
+  onMaddeAc?: (item: Item) => void;
   /** Zilin bildirimleri: İş akışı'ndaki Onay bekleyenler sayısı (2 Aralık) */
   bildirimler?: Bildirim[];
 }
@@ -60,7 +64,7 @@ const hataYazi = (e: unknown) => (e instanceof Error ? e.message : String(e));
 const GIRDI = `min-h-9 px-2 rounded-lg text-[12px] bg-[#FAF8F5] dark:bg-[#13204A] ${YAZI} border border-[#CFC5B4] dark:border-[#2C3C72]`;
 const cip = (on: boolean) => `min-h-9 px-2.5 rounded-full text-[11px] font-semibold border cursor-pointer ${on ? 'bg-[#F26B6F] border-transparent text-white' : 'border-[#CFC5B4] dark:border-[#2C3C72] hover:border-[#F26B6F]'}`;
 
-export const AjanlarVeOtomasyonlar: React.FC<Props> = ({ items, sekme, onSekme, onUpdateItem, onDeleteItem, onAddItem, onGit, bildirimler }) => {
+export const AjanlarVeOtomasyonlar: React.FC<Props> = ({ items, sekme, onSekme, onUpdateItem, onDeleteItem, onAddItem, onGit, onaySayisi, onMaddeAc, bildirimler }) => {
   const anahtar = anahtariOku();
   const [tur, setTur] = useState(0);
   const [ajanlar, setAjanlar] = useState<AjanBilgisi[] | 'yukleniyor' | { hata: string }>('yukleniyor');
@@ -432,7 +436,8 @@ export const AjanlarVeOtomasyonlar: React.FC<Props> = ({ items, sekme, onSekme, 
 
       {sekme === 'isakisi' && <IsAkisiSayfasi bildirimler={bildirimler} onGit={onGit} onAjan={ajanKartinaGit} odak={akisOdagi} />}
 
-      {sekme === 'baglanti' && <AjansSayfasi items={items} onUpdateItem={onUpdateItem} onDeleteItem={onDeleteItem} onAddItem={onAddItem} />}
+      {sekme === 'baglanti' && <AjansSayfasi items={items} onUpdateItem={onUpdateItem} onDeleteItem={onDeleteItem} onAddItem={onAddItem}
+        onaySayisi={onaySayisi} onOnayaGit={onGit ? () => onGit('onay') : undefined} onMaddeAc={onMaddeAc} />}
     </div>
   );
 };
