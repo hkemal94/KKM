@@ -264,7 +264,7 @@ export const ZamanCizgisi: React.FC<Props> = ({ items, onUpdateItem, onAddItem, 
         </div>
       </div>
       <p className={`text-[11px] ${IKINCIL}`}>
-        Soluk kısım yaklaşık başlangıç ("1980'ler–", "18. yüzyıl–"); sağ kenara uzanan çubuğun bitişi yazılmamış. Kesik çizgili dar şerit ("≈") boş yılları sıkıştırır.
+        Soluk kısım yaklaşık başlangıç ("1980'ler", "18. yüzyıl"); sağ kenara uzanan çubuğun bitişi yazılmamış. Kesik çizgili dar şerit ("≈") boş yılları sıkıştırır.
         Parantez içi açıklama tarih sayılmaz; okunamayan değer satırında "tarih belirsiz" yazar.
       </p>
 

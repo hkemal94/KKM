@@ -59,15 +59,16 @@ Birahanesi burada (adı yok; Kemal, 23 Kasım 2026).
 
 ## Tarihçe iskeleti (28 Eylül 2026, soru-cevap W3)
 
-Aralıklar kanon; kesin yıl yoksa uydurulmaz. Ayrıntı `docs/soru-cevap/w3.md`.
+Aralıklar kanon; kesin yıl yoksa uydurulmaz. Süren şeyde yalnız başlangıç yılı
+yazılır ("Faaliyette: 1988"); "–" ve "beri" yazılmaz (Kemal, 2 Aralık 2026). Ayrıntı `docs/soru-cevap/w3.md`.
 
 - **Merkez / Düzada Köyü** — antik kökenli; Ada Tepesi'nde kalıntı var.
 - **Kemsköy** — otelden (1954) önce köyün iskelesi ve birkaç balıkçı evi.
 - **The Imperial Kemsköy** — bina 1954'te devlet misafirhanesi olarak açıldı;
-  1960'larda özelleştirilip otel oldu (Kemal, 22 Ekim).
+  1966'da özelleştirilip otel oldu (Kemal, 22 Ekim; yıl 2 Aralık).
 - **Deniz Feneri** — 19. yüzyıl.
 - **Dirlik Spor Kulübü** — 12 Mayıs 1957, köy döneminde; toprak sahada
-  oynayan amatör çocuklar. Stat 1980'lerde. Su sporları İskele'nin koyunda.
+  oynayan amatör çocuklar. Stat 1981'de. Su sporları İskele'nin koyunda.
 - **Küçükçetmi Sürek Kulübü** — sürek avı köyde eski gelenek; kulüp sonra.
   Av 1990–2000'lerde bırakıldı; gelenek kulüpte sürer.
 - **Liman Mahallesi** — 1980–1990'lar; öncesinde fener ve koyun çevresi
@@ -78,7 +79,7 @@ Aralıklar kanon; kesin yıl yoksa uydurulmaz. Ayrıntı `docs/soru-cevap/w3.md`
   misafir ve az personelle.
 - **Kemsköy'ün mahalleliği** — halk 1954 sonrası "mahalle" dedi; resmî
   mahalle olması belediyeyle.
-- **Okul** — 1920–1940'lar.
+- **Okul** — 1938 (Kemal, 2 Aralık).
 - **Ada Tepesi kalıntısı** — antik yerleşim duvarları (Bizans ağırlıklı; yer yer Antik Yunan izleri).
 - **Belediye** — 1980 sonrası; Düzada Köyü o zaman "Merkez Mahallesi" oldu.
 - **Stadyum Mahallesi** — statın çevresinde büyüdü; kulüp çevresi ve adaya
@@ -112,10 +113,10 @@ Aralıklar kanon; kesin yıl yoksa uydurulmaz. Ayrıntı `docs/soru-cevap/w3.md`
 - **İbadet** — Merkez'de cami; İskele'de boş duran eski bir kilise (küçük
   şapel) ve bir mescit. Mezarlık Merkez'in dışında, zeytinliklerde.
 - **Güvenlik** — Merkez'de jandarma karakolu; Liman'da sahil güvenlik.
-- **Kamu** — postane 1950–1970'ler; sağlık ocağı 1980 sonrası (2010'larda aile sağlığı merkezi oldu;
+- **Kamu** — postane 1950; sağlık ocağı 1980 sonrası (2010'larda aile sağlığı merkezi oldu;
   Kemal, 16 Kasım). Okul ilk ve
   ortaokul; lise anakarada. Ağır hastalıkta feribot, acilde deniz
-  ambulansı. Liman İdare Binası: liman başkanlığı, feribot gişesi ve
+  ambulansı. Liman İdare Binası (1995): liman başkanlığı, feribot gişesi ve
   bekleme salonu, sahil güvenlik.
 - **Doğa** — zeytinlik, maki, Ada Tepesi yamaçlarında çam ormanı, çıplak
   kayalık. Plajlar: İskele koyu, Stadyum kıyısı, gizli koylar. Ticari
@@ -124,7 +125,7 @@ Aralıklar kanon; kesin yıl yoksa uydurulmaz. Ayrıntı `docs/soru-cevap/w3.md`
   (irili ufaklı).
 - **Dirlik** — ~~profesyonel alt lige birkaç kez inip çıktı~~ (W3 52. turda kalktı: kulüp hep amatör).
 - **Mekânlar** — Sade Meyhane: fabrika kapandıktan sonra bir süre boş kaldı,
-  1980–1990'larda meyhane oldu. Dondurmacı Kızlar: 2020–; Liman'da, iskelenin
+  1988'de meyhane oldu (Kemal, 2 Aralık). Dondurmacı Kızlar: 2020 sonrası; Liman'da, iskelenin
   yakınında; kışın tatlıcı / kafe olur. Liman'daki kafe ayrı bir yer: 2010
   sonrası açılmış yeni bir kafe (adsız; W3 60–61. tur).
 - **Kems Company** — Kemsköy Caddesi'nde bir dükkânı var (yeri cadde — Kemal, 29 Eylül; adı sonra;
@@ -135,7 +136,7 @@ Aralıklar kanon; kesin yıl yoksa uydurulmaz. Ayrıntı `docs/soru-cevap/w3.md`
 
 - **Otelin kökeni** — bina devletin: İskele Mahallesi'ne Haydarpaşa'nın
   minyatürü gibi bir **devlet misafirhanesi** olarak yapıldı; çok sürmeden
-  özelleştirilip otel oldu (1960'lar, bir şirkete geçti: İstanbul merkezli,
+  özelleştirilip otel oldu (1966'da bir şirkete geçti: İstanbul merkezli,
   Türkiye'nin en büyük şirketlerinden, bir devlet bankasının iştiraki; adı
   yok — W3 63–64. tur). Parlak dönemi hep sürdü; her
   dönemde farklı yüksek profilli misafirler. Otelin sahili kayalık yamacın dibinde
@@ -168,7 +169,7 @@ Aralıklar kanon; kesin yıl yoksa uydurulmaz. Ayrıntı `docs/soru-cevap/w3.md`
 
 ## Ada hayatı · 3 (28 Eylül 2026, W3 28–35. turlar)
 
-- **Merkez** — eski cami, 1980 sonrası yenilendi; kahvehane 1950–1970'lerden.
+- **Merkez** — eski cami, 1980 sonrası yenilendi; kahvehane 1952'den.
   Belediye itfaiyesi, eczane; kütüphane yalnız okulda. Banka yok, Liman ve
   İskele'de ATM.
 - **Ada Tepesi** — antik yerleşim duvarları ve yangın gözetleme kulesi;
@@ -185,7 +186,7 @@ Aralıklar kanon; kesin yıl yoksa uydurulmaz. Ayrıntı `docs/soru-cevap/w3.md`
 - **Çiftlik** — zeytinlikler karışık (asırlık ve yeni); şaraphaneler 2000
   sonrası butik; Ada Tepesi çam balı yerel.
 - **Mutfak** — balık öne çıkar.
-- **Stadyum** — Dirlik Stadı 1980'ler. Taraftar birahanesi plajın üstünde,
+- **Stadyum** — Dirlik Stadı 1981. Taraftar birahanesi (1982) plajın üstünde,
   plaja bakan kıyıda; maç öncesi buluşma yeri.
 - **Adalılar** — hafif Ege ağzı yalnız yaşlılarda. Lise ve
   büyük alışveriş için Küçükkuyu'ya; hastane ve resmî işler için Küçükkuyu
@@ -204,8 +205,8 @@ Aralıklar kanon; kesin yıl yoksa uydurulmaz. Ayrıntı `docs/soru-cevap/w3.md`
   asfaltlandı. Feribot yalnız adalıların aracını alır. Turist otele otelin
   aracı, taksi, dolmuş ya da deniz taksisiyle gider; deniz taksisi Liman'da
   bir kooperatifin işi. Telefon ve internet normal.
-- **Stadyum Mahallesi** — çekirdeği eski: toprak saha çevresinde 1950'lerden
-  beri küçük bir yerleşim; stat (1980'ler) onu büyüttü.
+- **Stadyum Mahallesi** — çekirdeği eski: toprak saha çevresinde 1950'lerde
+  doğan küçük bir yerleşim; stat (1981) onu büyüttü.
 - **Mübadele** — kilisenin Rum cemaati 1923 mübadelesinin dışında kaldı;
   yıllar içinde, kendi istekleriyle yavaş yavaş adadan ayrıldı (Kemal,
   16 Kasım); ayrılış 1923–1950 arasında tamamlandı (Kemal, 1 Aralık). 1923'te mübadeleyle gelen aileler İskele'ye yerleşti; Rum
@@ -245,7 +246,7 @@ Aralıklar kanon; kesin yıl yoksa uydurulmaz. Ayrıntı `docs/soru-cevap/w3.md`
 - **Merkez pazarı** — cumartesi (Claude'un önerisi): cuma adalıların bir
   kısmı Küçükkuyu pazarına gider, cumartesi anakaralı pazarcılar sabah
   feribotuyla gelir.
-- **Otel** — 1960'lardan beri aynı şirketin.
+- **Otel** — 1966'da geçtiği şirketin; el değiştirmedi.
 
 ## Ada hayatı · 6 (28 Eylül 2026, W3 52–59. turlar)
 
@@ -316,9 +317,9 @@ Ayrıntı: `docs/soru-cevap/madde-1.md`.
   bırakılana (1990–2000'ler) dek sürek avı; cemiyet ve hayırseverler
   kulübü. Sonra nişancılık, doğa yürüyüşleri, Kangal, buluşma yeri.
 - **Eskibey Ailesi** — zeytincilik.
-- **Merkez Pazarı** — köy döneminden beri. **Jandarma karakolu** köy
+- **Merkez Pazarı** — köy döneminden. **Jandarma karakolu** köy
   döneminden; **eczane** 1980 sonrası.
-- **Okul** — maddesi "Düzada İlkokulu" (ilk ve ortaokul), 1920–1940'lar.
+- **Okul** — maddesi "Düzada İlkokulu" (ilk ve ortaokul), 1938.
 - **Eski Kilise** — maddenin adı; gerçek adı bilinmiyor.
 - **Kemsköy Caddesi** — Kems Company dükkânı, Eski Kilise, barlar ve
   meyhaneler bu caddede. **Sade Meyhane** caddede değil: otelin yanında,
@@ -345,10 +346,10 @@ Ayrıntı: `docs/soru-cevap/madde-2.md`.
 - **Sezon** — Merkez'in kamu yapıları ve esnafı yıl boyu; Liman Balık Hali
   ve Balık Lokantası yıl boyu; Taraftar Birahanesi yıl boyu, maç günleri dolu.
 - **Merkez Camii** — Devlet (Diyanet); köy döneminden, 1980 sonrası yenilendi.
-- **Liman Balık Hali** — balıkçı kooperatifinin; Liman'da 1980–1990'lardan.
+- **Liman Balık Hali** — balıkçı kooperatifinin; Liman'da 1995'ten.
 - **Esnaf** (kahvehane, eczane, balık lokantası, taraftar birahanesi) —
-  aile işletmeleri (adları yok). Balık lokantası limanla (1980–1990'lar),
-  birahane statla (1980'ler).
+  aile işletmeleri (adları yok). Balık lokantası 1995'ten,
+  birahane 1982'den (Kemal, 2 Aralık).
 - **Küçükçetmi Çiftliği** — 20. yüzyıl başından; yıl boyu.
 - **Sahil Yolu** — beş mahalleden geçer; üstünde Deniz Feneri, Liman İdare
   Binası, Taraftar Birahanesi, Kuzey Plajı.

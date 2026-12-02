@@ -9,6 +9,15 @@
 Bu belge sık değişir. Brief "bu proje nedir"i anlatır ve aylarca durur;
 burası "şu an neredeyiz"i söyler. Kısa tutulur.
 
+## 2 Aralık: süren şeyde yalnız yıl (W, `tarih-yalniz-yil`)
+
+Kemal (2 Aralık, KKM gezisi 17. not): süren şeyde yalnız başlangıç yılı yazılır ("Faaliyette: 1988"); "–" ve "beri"
+yazılmaz. Kişinin doğum / ölüm gösterimi bunun dışında. On yıllar yerine yıllar: otelin şirkete geçişi 1966, Sade
+Meyhane 1988, Dirlik Stadı 1981, Taraftar Birahanesi 1982, Liman Balık Lokantası, Liman Balık Hali ve Liman İdare
+Binası 1995, Merkez Postanesi 1950, Merkez Kahvehanesi 1952, Düzada İlkokulu 1938. Feribot ayrı iş (araştırılıyor).
+- Künye ve `CLAUDE.md` yeni kurala göre. Zaman çizgisi "Faaliyette"deki tek yılı o yıldan sonrası açık uçlu çizer.
+- Viki maddelerindeki değerler kayıtta; onları ajans `kkm/kararlar.json` ile Onay bekleyenler'e getirir.
+
 ## 1 Aralık: aile sayfalarında aile ikonu ve aile fotoğrafı (W, `aile-ikonu`)
 
 Kemal (1 Aralık): "ikisi birlikte"; "aile arması istemedim". Yalnız ekran; kayda bir şey yazılmaz.

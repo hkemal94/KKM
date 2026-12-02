@@ -169,7 +169,7 @@ app.get("/api/pinterest", async (req, res) => {
  * ortak yönergesi "edebi, bilgece, zengin" idi; viki önerileri de oradan
  * şiirsel çıkıyordu. Viki görevleri bu yönergeyi kullanır.
  */
-const VIKI_USLUBU = `Üslup: Vikipedi gibi genel, nesnel ve ansiklopedik Türkçe. Kısa, olgusal cümleler; etken ve açık fiiller. Şiirsel ya da süslü anlatım, benzetme, abartı, duygusal sıfat, "gizemli", "büyülü", "kadim", "efsunlu" gibi sözcükler yok. Vikinin bir "şimdi"si yoktur: "hâlâ", "şu anda", "günümüzde", "bugün", "artık" yazma; tarihleri aralık olarak yaz ("1954–"). Verilen bilgide olmayan özel ad (kişi, yer, kurum, ürün), sayı ya da tarih uydurma; bilinmeyeni yazma, soru olarak bırak. Kemsköy yazımını koru.`;
+const VIKI_USLUBU = `Üslup: Vikipedi gibi genel, nesnel ve ansiklopedik Türkçe. Kısa, olgusal cümleler; etken ve açık fiiller. Şiirsel ya da süslü anlatım, benzetme, abartı, duygusal sıfat, "gizemli", "büyülü", "kadim", "efsunlu" gibi sözcükler yok. Vikinin bir "şimdi"si yoktur: "hâlâ", "şu anda", "günümüzde", "bugün", "artık" yazma; süren şeyde yalnız başlangıç yılını yaz ("Faaliyette: 1954", "1954'te açıldı"); "–" ve "beri" yazma. Verilen bilgide olmayan özel ad (kişi, yer, kurum, ürün), sayı ya da tarih uydurma; bilinmeyeni yazma, soru olarak bırak. Kemsköy yazımını koru.`;
 const VIKI_SISTEMI = "Bir ada vikisinin titiz, tarafsız editörüsün. Ansiklopedik, sade, kısa ve olgusal Türkçe yazıyorsun; şiirsel dil kullanmıyorsun.";
 
 // Gemini AI Proxy Endpoint
@@ -239,7 +239,7 @@ ${VIKI_USLUBU}
 Kurallar:
 - Başlıklar ansiklopedik olsun (Tarihçe, Konum, Yapı, Faaliyet, Çevre, Ünlü kişiler…); türüne uygun olanları seç.
 - İçerik 1-3 kısa cümle; yalnız aşağıdaki varlık notlarındaki bilgiyi kullan. Not yetersizse içeriği boş bırak ("content": "") ve başlığı Kemal'e soru olarak değil, boş bölüm olarak bırak.
-- Somut, çalışılmış örnek ver: bölüm bilgi verecekse hangi cümle kalıbıyla yazılacağı belli olsun (örnek: "X, Y mahallesinde yer alan bir mekândır. 1954'ten beri faaliyettedir.") — ama örnekteki bilgi notlarda yoksa yazma.
+- Somut, çalışılmış örnek ver: bölüm bilgi verecekse hangi cümle kalıbıyla yazılacağı belli olsun (örnek: "X, Y mahallesinde yer alan bir mekândır. 1954'te açıldı.") — ama örnekteki bilgi notlarda yoksa yazma.
 Örnek format: [{"title": "Konum", "content": "… mahallesinde yer alır."}, {"title": "Tarihçe", "content": ""}]
 Varlık Adı: "${data.title}"
 Varlık Notları: "${data.notes || ""}"`;
@@ -302,7 +302,7 @@ Bölüm:
 Kurallar:
 - Yalnız her bölümün "iskelet" maddelerindeki bilgileri kullan. Yeni bilgi, olay, özel ad (kişi, yer, kurum, işletme), sayı ya da tarih ekleme; iskelette adı yazılmayanın adını koyma.
 - Ton ansiklopedik: sade, nesnel, süssüz; edebi benzetme ve abartı yok. Türkçe; "Kemsköy" yazımını koru.
-- Vikinin bir "şimdi"si yok: "hâlâ", "şu anda", "günümüzde", "bugün", "artık" yazma. Tarihleri aralık olarak yaz.
+- Vikinin bir "şimdi"si yok: "hâlâ", "şu anda", "günümüzde", "bugün", "artık" yazma. Süren şeyde yalnız başlangıç yılını yaz; "–" ve "beri" yazma.
 - Her bölüm, "paragraf" alanındaki sayıda paragraf olsun; paragrafları boş satırla ayır. İskeletin sırasını izle.
 - "soylenti" doluysa o bölümde yalnız bir kez, tek cümleyle ve "Sözlü anlatıya göre" diye başlayarak yer ver; boşsa hiçbir söylenti, efsane ya da rivayet yazma.
 - Başlık yazma; yalnız bölüm metni.
@@ -319,7 +319,7 @@ Kurallar:
 - Aynı başlık iki kez olmasın. Başlıklar mümkünse "sira" listesinden olsun ve o sırayla gelsin; listede karşılığı olmayan konu için kısa, sade bir başlık kullan.
 - Bir bilgi mahalleden çok "altYerler" listesindeki bir cadde, meydan ya da yer adıyla ilgiliyse ve uzunsa, o bölümü ayrı ver ve "madde" alanına o yerin adını aynen yaz; mahalle metninde o yer için en fazla tek cümlelik anım kalsın.
 - Ton ansiklopedik: sade, nesnel, süssüz. Türkçe; "Kemsköy" yazımını koru.
-- Vikinin bir "şimdi"si yok: "hâlâ", "şu anda", "günümüzde", "bugün", "artık" yazma. Tarihleri aralık olarak yaz.
+- Vikinin bir "şimdi"si yok: "hâlâ", "şu anda", "günümüzde", "bugün", "artık" yazma. Süren şeyde yalnız başlangıç yılını yaz; "–" ve "beri" yazma.
 - Söylenti, efsane ya da rivayet ancak verilen metinde varsa ve yalnız bir kez geçer.
 Künye: ${JSON.stringify(data.kunye || [])}
 Giriş metni: ${JSON.stringify(data.giris || "")}
