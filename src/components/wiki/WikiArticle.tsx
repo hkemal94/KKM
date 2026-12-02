@@ -10,8 +10,8 @@ import { AileBandi, AileYanKartlari } from './AileAlbumu';
 import { soyDegeri } from './soyDegeri';
 import { AILE_IKONU, aileAgaci, aileFotografi, hayattaDegil, kusakSayisi } from '../../lib/aileAgaci';
 import { maddeyiAnanNotlar } from '../../lib/notBaglari';
-import { esleri } from '../../lib/aileUyeligi';
-import { profilDuzeninde, profilKunyesi } from '../../lib/kisiSayfasi';
+import { cocuklari, esleri } from '../../lib/aileUyeligi';
+import { COCUK_HESAP, cocukSatiriEkle, profilDuzeninde, profilKunyesi } from '../../lib/kisiSayfasi';
 import { resolveAllRelations, getRelationLabels, isEntityUnlinked } from '../../utils/relations';
 import { AutoLinkedText, LinkIndexEntry } from './autoLink';
 import { WikiRooms } from './WikiRooms';
@@ -125,6 +125,9 @@ const KunyeAlani: React.FC<{ value: string; alan?: SemaAlani; allItems: Item[]; 
 
 /** Hesaplanan "Eşi" satırı kişi adlarına bağlantı olur */
 const ES_ALANI: SemaAlani = { id: 'es_hesap', label: 'Eşi', question: '', fieldPath: '', bag: ['kisi'], coklu: true };
+/** Hesaplanan "Çocukları" satırı da (2 Aralık) */
+const COCUK_ALANI: SemaAlani = { id: COCUK_HESAP, label: 'Çocukları', question: '', fieldPath: '', bag: ['kisi'], coklu: true };
+const hesapAlani = (id: string) => (id === 'es_hesap' ? ES_ALANI : id === COCUK_HESAP ? COCUK_ALANI : undefined);
 
 interface WikiArticleProps {
   item: Item;
@@ -300,11 +303,16 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
    * eşinde de eşi olarak sen görülmelisin"). Bağ yalnız bir kişinin kaydında
    * yazılıdır; öbür kişinin künyesinde burada ters yönden okunur. Kayda yazılmaz.
    */
+  /**
+   * "Çocukları" da öyle (2 Aralık, Kemal): çocuğun kaydındaki "ebeveyni" bağından tersten
+   * okunur, doğum yılına göre sıralı; elle yazılmış aynı satır varsa tek satır kalır.
+   * Doluluk yüzdesi kayıttan hesaplanır, bu satırlar onu değiştirmez.
+   */
   const kunyeSatirlari = useMemo(() => {
     if (!isPerson) return kunye;
     const es = esleri(item, allItems);
-    if (!es.length) return kunye;
-    return [...kunye, { id: 'es_hesap', label: 'Eşi', value: es.map(e => e.title).join(', ') }];
+    const esli = es.length ? [...kunye, { id: 'es_hesap', label: 'Eşi', value: es.map(e => e.title).join(', ') }] : kunye;
+    return cocukSatiriEkle(esli, cocuklari(item, allItems).map(c => c.title));
   }, [isPerson, kunye, item, allItems]);
 
   /**
@@ -574,7 +582,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
                     <div key={`${f.id}-${idx}`} className="flex gap-3 min-w-0">
                       <dt className="w-28 shrink-0 text-[10px] font-mono uppercase tracking-wide text-gri dark:text-bej/85 pt-1">{f.label}</dt>
                       <dd className="min-w-0 text-lacivert dark:text-krem/90 leading-snug">
-                        <KunyeAlani value={f.value} alan={semaAlani.get(f.id) ?? (f.id === 'es_hesap' ? ES_ALANI : undefined)} allItems={allItems} selfId={item.id} admin={admin} onNavigate={onNavigate} linkIndex={linkIndex} />
+                        <KunyeAlani value={f.value} alan={semaAlani.get(f.id) ?? hesapAlani(f.id)} allItems={allItems} selfId={item.id} admin={admin} onNavigate={onNavigate} linkIndex={linkIndex} />
                       </dd>
                     </div>
                   ))}
@@ -883,7 +891,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
                       {f.label}
                     </dt>
                     <dd className="text-[13px] text-lacivert dark:text-krem/90 leading-snug">
-                      <KunyeAlani value={f.value} alan={semaAlani.get(f.id) ?? (f.id === 'es_hesap' ? ES_ALANI : undefined)} allItems={allItems} selfId={item.id} admin={admin} onNavigate={onNavigate} linkIndex={linkIndex} />
+                      <KunyeAlani value={f.value} alan={semaAlani.get(f.id) ?? hesapAlani(f.id)} allItems={allItems} selfId={item.id} admin={admin} onNavigate={onNavigate} linkIndex={linkIndex} />
                     </dd>
                   </div>
                 ))}
