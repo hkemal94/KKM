@@ -13,7 +13,9 @@ export const KitapIndir: React.FC<{
   kitap: Item;
   bolumler: Item[];
   onUpdateItem: (item: Item) => Promise<void>;
-}> = ({ kitap, bolumler, onUpdateItem }) => {
+  /** Koyu zeminde düğmenin yazı rengi (okuma masası, 2 Aralık) */
+  koyuZemin?: boolean;
+}> = ({ kitap, bolumler, onUpdateItem, koyuZemin }) => {
   const [acik, setAcik] = useState(false);
   const [secili, setSecili] = useState<Set<string>>(() => new Set(bolumler.map(b => b.id)));
   const [yazar, setYazar] = useState(String(kitap.metadata?.yazar || ''));
@@ -43,13 +45,13 @@ export const KitapIndir: React.FC<{
   return (
     <>
       <button type="button" onClick={ac} title="Kitabı PDF ya da EPUB olarak indir"
-        className="text-[11px] font-mono underline underline-offset-2 decoration-[#0E1C4F]/30 text-[#6A5E4C] dark:text-[#A6B0C9] hover:text-[#F26B6F] cursor-pointer">
+        className={`text-[11px] font-mono underline underline-offset-2 hover:text-[#F26B6F] cursor-pointer ${koyuZemin ? 'decoration-white/30 text-[#C9D0E3]' : 'decoration-[#0E1C4F]/30 text-[#6A5E4C] dark:text-[#A6B0C9]'}`}>
         indir · PDF · EPUB
       </button>
       {acik && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E1C4F]/40 p-4" onClick={() => setAcik(false)}>
           <div role="dialog" aria-label="Kitabı indir" onClick={e => e.stopPropagation()}
-            className="w-full max-w-md max-h-[85vh] overflow-y-auto rounded-2xl bg-[#FAF8F5] dark:bg-[#13204A] border border-[#CFC5B4] dark:border-[#2C3C72] p-5 space-y-4">
+            className="w-full max-w-md max-h-[85vh] overflow-y-auto rounded-2xl text-[#0E1C4F] dark:text-[#F3EFE8] bg-[#FAF8F5] dark:bg-[#13204A] border border-[#CFC5B4] dark:border-[#2C3C72] p-5 space-y-4">
             <div className="flex items-start gap-2">
               <div className="flex-1 min-w-0">
                 <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#6A5E4C] dark:text-[#A6B0C9]">Kitabı indir</div>

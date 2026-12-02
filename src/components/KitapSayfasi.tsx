@@ -19,9 +19,11 @@ interface KitapSayfasiProps {
   onSelectItem: (itemId: string | null) => void;
   onUpdateItem: (item: Item) => Promise<void>;
   onDeleteItem: (itemId: string) => Promise<void>;
-  onAddItem: (item: Omit<Item, 'id' | 'createdAt' | 'updatedAt' | 'userId'>) => Promise<void>;
+  onAddItem: (item: Omit<Item, 'id' | 'createdAt' | 'updatedAt' | 'userId'> & { id?: string }) => Promise<void>;
   /** Yazım panelinden maddeyi vikide açar (7. gece) */
   onMaddeAc?: (id: string) => void;
+  /** Ajans → Onay bekleyenler (kayda girmemiş öykü taslakları) */
+  onOnay?: (anahtar?: string) => void;
 }
 
 export default function KitapSayfasi({
@@ -31,7 +33,8 @@ export default function KitapSayfasi({
   onUpdateItem,
   onDeleteItem,
   onAddItem,
-  onMaddeAc
+  onMaddeAc,
+  onOnay
 }: KitapSayfasiProps) {
 
   /**
@@ -89,6 +92,7 @@ export default function KitapSayfasi({
           onDeleteItem={onDeleteItem}
           onAddItem={onAddItem}
           onMaddeAc={onMaddeAc}
+          onOnay={onOnay}
       />
     </div>
   );
