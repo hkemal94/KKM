@@ -2,7 +2,8 @@ import React, { useRef, useState } from 'react';
 import { Archive, CloudUpload, Upload, X } from 'lucide-react';
 import type { Item, UserSettings } from '../types';
 import { driveIzniVarMi } from '../lib/firebase';
-import { gorselYedegi, gorselleriGeriYaz } from '../lib/gorselDeposu';
+import { gorselleriGeriYaz } from '../lib/gorselDeposu';
+import { tamYedekVerisi, type TamYedekDosyasi } from '../lib/tamYedek';
 import {
   DRIVE_KLASORU, DriveHatasi, YEDEK_TURU_ADI, bilgisayaraIndir, boyutYaz, drivedanMetin, drivedanOku, driveYedekleri,
   enYeniYedek, klasorAdresi, klasoruBul, yedegiDriveaKoy, type DriveBaglami, type DriveYedegi
@@ -36,8 +37,6 @@ import { AcilirBolum } from './kabuk/AcilirBolum';
  * onaylayınca yazılır.
  */
 
-const SURUM = 1;
-
 export interface YedeklemeProps {
   items: Item[];
   settings: UserSettings;
@@ -49,16 +48,7 @@ export interface YedeklemeProps {
   etiket?: React.ReactNode;
 }
 
-interface YedekDosyasi {
-  uygulama: string;
-  surum: number;
-  tarih: string;
-  sayilar: { madde: number };
-  settings: UserSettings;
-  items: Item[];
-  /** Galeri görselleri (21 Ekim): { görsel kimliği: data adresi }; kayıtlarda yalnız başvuru durur */
-  gorseller?: Record<string, string>;
-}
+type YedekDosyasi = TamYedekDosyasi;
 
 const tarihYaz = (ms: number) => new Date(ms).toLocaleString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 const hataYaz = (e: unknown) => e instanceof Error ? e.message : 'bilinmeyen hata';
@@ -127,15 +117,7 @@ export const Yedekleme: React.FC<YedeklemeProps> = ({ items, settings, onKayit, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [acik]);
 
-  const yedekVerisi = async (): Promise<YedekDosyasi> => ({
-    uygulama: 'Kems Komuta Merkezi',
-    surum: SURUM,
-    tarih: new Date().toISOString(),
-    sayilar: { madde: items.length },
-    settings,
-    items,
-    gorseller: await gorselYedegi(items)
-  });
+  const yedekVerisi = () => tamYedekVerisi(items, settings);
 
   /** "Drive'daki yedekleri göster": izin penceresi düğmeyle açılır */
   const driveGoster = async () => {

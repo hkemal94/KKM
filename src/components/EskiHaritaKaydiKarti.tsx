@@ -80,7 +80,7 @@ export const EskiHaritaKaydiKarti: React.FC<{
           </p>
           <p className={`mt-1 text-[12px] ${yedekYok ? 'text-[#D6484C] dark:text-[#F26B6F] font-semibold' : 'text-[#0E1C4F] dark:text-[#F3EFE8]'}`}>
             {yedekYok
-              ? 'Bulutta harita yedeği yok: önce Harita yedeği al (yukarıdaki kart).'
+              ? 'Bulutta harita yedeği yok: önce yukarıdaki Yedek kartında "Yedeği al"a bas.'
               : `Son harita yedeği: ${tarihYaz(durum.sonYedek!)}.`}
           </p>
         </div>

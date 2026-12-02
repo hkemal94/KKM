@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { KisaListe } from './kabuk/KisaListe';
 import { ArrowRight, Bot, ChevronDown, CircleCheck } from 'lucide-react';
-import type { AreaType, Item } from '../types';
+import type { AreaType, Item, UserSettings } from '../types';
 import { TemizlikKarti, EskiAlanKarti } from './TemizlikKarti';
 import { KanonKarti } from './KanonKarti';
 import { AdDegisikligiKarti } from './AdDegisikligiKarti';
@@ -22,6 +22,8 @@ import { istekEkle } from '../lib/kemalIstekleri';
 
 interface EksiklerProps {
   items: Item[];
+  /** Yedek kartı: tam yedekte ayarlar da Drive'a gider */
+  settings: UserSettings;
   onSelectArea: (area: AreaType, itemId?: string) => void;
   /** Kayıt yazma — ø temizliği için */
   onUpdateItem?: (item: Item) => Promise<void>;
@@ -35,7 +37,7 @@ interface EksiklerProps {
 }
 
 export const Eksikler: React.FC<EksiklerProps> = ({
-  items, onSelectArea, onUpdateItem, onAddItem, baslangicAcik = null, onDeleteItem, onAlanSil
+  items, settings, onSelectArea, onUpdateItem, onAddItem, baslangicAcik = null, onDeleteItem, onAlanSil
 }) => {
   const eksikler = useMemo(() => eksikleriCikar(items), [items]);
   /** Listesi açık olan eksik başlığı */
@@ -93,8 +95,8 @@ export const Eksikler: React.FC<EksiklerProps> = ({
     <div className="mb-8">
       {/* Ortak alan (1 Ekim): eski ortak alanda kayıt kaldıysa tek seferlik taşıma */}
 
-      {/* Harita yedeği (18 Kasım, kompakt ada A adımı; 24 Kasım'dan beri yalnız görme, indirme, Drive'a yükleme) */}
-      <HaritaYedegiKarti items={items} />
+      {/* Yedek kartı (18 Kasım harita yedeği; 2 Aralık'tan beri bütün kayıtlar da Drive'a) */}
+      <HaritaYedegiKarti items={items} settings={settings} />
       {/* Evde oturanlar tek haritaya (23 Kasım, tek harita 11. adım): yalnız iş varken görünür */}
       {onUpdateItem && <OturanGocuKarti items={items} onUpdateItem={onUpdateItem} />}
       {/* Eski harita kaydını sil (24 Kasım, tek harita 11. adım, KKM-C): yalnız kayıt bulutta varken görünür */}
