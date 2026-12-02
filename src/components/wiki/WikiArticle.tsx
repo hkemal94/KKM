@@ -532,7 +532,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
               <div className="w-40 h-52 sm:w-48 sm:h-64 rounded-2xl overflow-hidden border border-[#E2D9CA] dark:border-[#2C3C72] bg-[#F3EFE8]">
                 {portre ? (
                   <img src={portre} alt={item.title}
-                    className={`block w-full h-full object-cover object-top ${eskiFotograf ? '[filter:grayscale(1)_sepia(0.28)_contrast(1.08)_brightness(1.03)]' : ''}`} />
+                    className={`block w-full h-full object-cover object-top ${olmusKisi ? SEPYA : ''}`} />
                 ) : (
                   <img src="/viki/siluet-kisi.png" alt="" aria-hidden title="Portre yok"
                     className="block w-full h-full object-contain p-4 opacity-60" />
@@ -542,7 +542,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
                 <div className="mt-2 flex flex-wrap gap-1.5 max-w-48">
                   {gorseller.slice(1).map((g, n) => (
                     <img key={`${n}-${g.slice(0, 40)}`} src={g} alt={`${item.title}, ${n + 2}. görsel`}
-                      className="w-11 h-11 rounded-md object-cover border border-bej/60" />
+                      className={`w-11 h-11 rounded-md object-cover border border-bej/60 ${olmusKisi ? SEPYA : ''}`} />
                   ))}
                 </div>
               )}
