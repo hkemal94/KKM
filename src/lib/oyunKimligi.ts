@@ -1,4 +1,4 @@
-import { belgeyiOku, hamAdres, YOL_HARITASI_YOLLARI } from './depoBelgesi';
+import { belgeyiOku, depoAdi, hamAdres, YOL_HARITASI_YOLLARI } from './depoBelgesi';
 import { EKRAN_KLASORU, LISTE_YOLU } from './ekranGoruntuleri';
 
 /**
@@ -43,6 +43,25 @@ export function oyunKimliginiOku(depo: string): Promise<OyunKimligi> {
     kimlikOnbellek.set(depo, p);
   }
   return p;
+}
+
+/**
+ * Deposunun liste.json'unda logo yazmayan oyunların, Kemal'in onayladığı
+ * logosu (2 Aralık, Kemal: "oyun kartlarında oyunun logosu görünsün").
+ * Yalnız var olan, onaylı logolar; aday logolar buraya girmez.
+ *   minigolf: DMC monogramı v3 (Kemal'in dosyası, 1 Aralık onaylı;
+ *             minigolf deposu docs/marka/logo/dmc-monogram.svg, aynen)
+ */
+const YEREL_LOGOLAR: Record<string, string> = {
+  minigolf: '/oyunlar/minigolf/logo.svg',
+};
+
+/** Oyunun logosu: önce deposundaki liste.json, yoksa KKM'deki kopya; ikisi de yoksa null */
+export async function oyunLogosunuOku(depo: string): Promise<string | null> {
+  const kimlik = await oyunKimliginiOku(depo);
+  if (kimlik.logo) return kimlik.logo;
+  const kisa = depoAdi(depo)?.split('/')[1]?.toLowerCase();
+  return (kisa && YEREL_LOGOLAR[kisa]) || null;
 }
 
 /** Markdown süsünü atar: üstü çizili parça, kalın, kod, bağlantı → düz yazı */
