@@ -18,6 +18,8 @@ import { WikiRooms } from './WikiRooms';
 import { WikiPeople } from './WikiPeople';
 import { WikiHarita, haritaKarsiligiVar } from './WikiHarita';
 import { MahalleHaritasi } from './MahalleHaritasi';
+import { AnakaraAgaci } from './AnakaraAgaci';
+import { anakaraAgaci } from '../../lib/anakaraHiyerarsisi';
 import { KunyeDegeri } from './KunyeDegeri';
 import { BAG_GRUPLARI, adiCoz, bagParcalari, kunyeBaglari, semaAlanlari, takmaAdlar, type SemaAlani, type VikiSablonu } from '../../lib/alanSablonu';
 import { maddeGorselleri } from '../../lib/maddeGorseli';
@@ -241,6 +243,8 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
    */
   const aileFoto = useMemo(() => (item.type === 'aile' ? aileFotografi(item, allItems) : undefined), [item, allItems, gorselSurumu]);
   const gorseller = useMemo(() => maddeGorselleri(item, allItems).filter(g => g !== aileFoto), [item, allItems, gorselSurumu, aileFoto]);
+  /** Ada maddesinde: ada dışı gerçek yerlerin ağacı, yalnız okunur (2 Aralık, Kemal) */
+  const anakara = useMemo(() => (item.type === 'ada' ? anakaraAgaci(allItems) : null), [item.type, allItems]);
   const [secilenGorsel, setSecilenGorsel] = useState(0);
   useEffect(() => { setSecilenGorsel(0); }, [item.id]);
   const gorsel = gorseller[Math.min(secilenGorsel, gorseller.length - 1)] || gorseller[0];
@@ -783,6 +787,14 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
 
           {/* --- Mahalle haritası (tek harita 9. adım): yalnız mahalle maddesinde --- */}
           <MahalleHaritasi item={item} />
+
+          {/* --- Ada maddesi: anakara bağlantıları (2 Aralık); vikinin girişindeki ağaçla aynı, yalnız okunur --- */}
+          {anakara && (
+            <section className="mt-8">
+              <h2 className="font-sans text-xl text-lacivert dark:text-krem mb-3 tracking-tight">Anakara bağlantıları</h2>
+              <AnakaraAgaci agac={anakara} onNavigate={onNavigate} />
+            </section>
+          )}
 
           {/* Aile maddesinde üyeler zaten kuşak ağacında (24 Kasım) */}
           {!aileAgacVerisi && <WikiPeople

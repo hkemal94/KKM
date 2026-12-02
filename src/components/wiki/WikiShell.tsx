@@ -5,6 +5,8 @@ import { isEntityUnlinked } from '../../utils/relations';
 import { buildLinkIndex } from './autoLink';
 import { WikiArticle } from './WikiArticle';
 import { WikiGiris } from './WikiGiris';
+import { AnakaraAgaci } from './AnakaraAgaci';
+import { anakaraAgaci, agactakiKimlikler } from '../../lib/anakaraHiyerarsisi';
 import { parseKunye } from './kunyeParser';
 import { WIKI_TYPES, TYPE_LABELS, isStub, mahalleEslesir, eslesmeBasligi } from './wikiSchema';
 import { OYUN_VAKA_IDLERI } from '../../lib/temizlik';
@@ -126,7 +128,8 @@ export const WikiShell: React.FC<WikiShellProps> = ({
       return !p || !idSet.has(p);
     };
 
-    const yerler = wikiItems.filter(i => i.type === 'yer' && ustDuzeyMi(i));
+    // Gerçek yerler (ada dışı) mahalle sayılmaz; kendi ağaçlarında durur (2 Aralık)
+    const yerler = wikiItems.filter(i => i.type === 'yer' && ustDuzeyMi(i) && !gercekYerMi(i));
 
     /** Bir kaydın hangi mahalleye ait olduğu: önce placeId, yoksa bölge adı */
     const aitMi = (i: Item, yer: Item): boolean => {
@@ -162,8 +165,12 @@ export const WikiShell: React.FC<WikiShellProps> = ({
   /** Adanın kendi maddesi (Ada kartı) */
   const adaMaddesi = useMemo(() => wikiItems.find(i => i.type === 'ada') || null, [wikiItems]);
 
+  /** Ada dışı gerçek yerler, idari bağlılıkla (2 Aralık, Kemal); yalnız okunur */
+  const anakara = useMemo(() => anakaraAgaci(wikiItems), [wikiItems]);
+
   const yersizMekanlar = useMemo(() => {
     const bagli = new Set(mahalleler.flatMap(m => m.icindekiler.map(i => i.id)));
+    for (const id of agactakiKimlikler(anakara)) bagli.add(id);
     const mahalleIds = new Set(mahalleler.map(m => m.yer.id));
     return wikiItems.filter(i => {
       if (!MEKAN_TIPLERI.includes(i.type) && !ALT_YERLER.includes(i.type) && i.type !== 'yer') return false;
@@ -172,7 +179,7 @@ export const WikiShell: React.FC<WikiShellProps> = ({
       if (p && idSet.has(p)) return false; // bir üst mekâna bağlı
       return true;
     });
-  }, [wikiItems, mahalleler, idSet]);
+  }, [wikiItems, mahalleler, idSet, anakara]);
 
   const listed = useMemo(() => {
     const needle = q.trim().toLocaleLowerCase('tr');
@@ -218,6 +225,55 @@ export const WikiShell: React.FC<WikiShellProps> = ({
   } : undefined;
   /** Arama yazıldıysa ya da bir tip seçildiyse liste görünümü açılır */
   const listeGorunumu = q.trim().length > 0 || typeFilter !== null;
+
+  /** Mahalle kartları (Ada kartının içinde ya da tek başına) */
+  const mahalleListesi = (
+    <>
+      {mahalleler.length === 0 ? (
+                    <p className="text-sm text-gri dark:text-bej/85 italic">
+                      Henüz mahalle kaydı yok.
+                    </p>
+                  ) : (
+                    <ul className="grid sm:grid-cols-2 gap-3">
+                      {mahalleler.map(({ yer, icindekiler }) => (
+                        <li
+                          key={yer.id}
+                          className="border border-bej/45 dark:border-lacivert-600/45 rounded-lg bg-krem-acik/60 dark:bg-lacivert-800/35 overflow-hidden archive-shadow"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => navigate(yer.id)}
+                            className="w-full text-left px-4 pt-3.5 pb-2 hover:bg-bej/12 dark:hover:bg-lacivert-600/25 transition-colors group"
+                          >
+                            <span className="flex items-center gap-2">
+                              <MapPin size={13} className="text-kiremit shrink-0" />
+                              <span className="font-serif text-lg group-hover:underline decoration-lacivert/30 dark:decoration-bej/40 underline-offset-2">
+                                {yer.title}
+                              </span>
+                            </span>
+                          </button>
+
+                          {icindekiler.length > 0 && (
+                            <ul className="px-4 pb-3.5 pt-0.5 flex flex-wrap gap-1.5">
+                              {icindekiler.map(m => (
+                                <li key={m.id}>
+                                  <button
+                                    type="button"
+                                    onClick={() => navigate(m.id)}
+                                    className="text-[12px] px-2 py-0.5 rounded border border-bej/50 dark:border-lacivert-600/50 hover:border-lacivert/45 dark:hover:border-bej/45 transition-colors"
+                                  >
+                                    {m.title}
+                                  </button>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+    </>
+  );
 
   return (
     <div className="paper-grain min-h-full bg-krem dark:bg-lacivert text-lacivert dark:text-krem">
@@ -435,68 +491,45 @@ export const WikiShell: React.FC<WikiShellProps> = ({
                   onNavigate={navigate}
                   onTipSec={t => setTypeFilter(t)}
                 />
-                {adaMaddesi && (
-                  <button
-                    type="button"
-                    onClick={() => navigate(adaMaddesi.id)}
-                    className="w-full text-left border border-bej/45 dark:border-lacivert-600/45 rounded-lg bg-krem-acik/60 dark:bg-lacivert-800/35 px-4 py-3.5 archive-shadow hover:bg-bej/12 dark:hover:bg-lacivert-600/25 transition-colors group"
-                  >
-                    <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-gri dark:text-bej/85">Ada</span>
-                    <span className="mt-1 flex items-center gap-2">
-                      <MapPin size={13} className="text-kiremit shrink-0" />
-                      <span className="font-serif text-lg group-hover:underline decoration-lacivert/30 dark:decoration-bej/40 underline-offset-2">{adaMaddesi.title}</span>
-                    </span>
-                  </button>
+                {/* Ada kartı: mahalleler kartın içinde (2 Aralık, Kemal) */}
+                {adaMaddesi ? (
+                  <section className="border border-bej/45 dark:border-lacivert-600/45 rounded-lg bg-krem-acik/60 dark:bg-lacivert-800/35 archive-shadow overflow-hidden">
+                    <button
+                      type="button"
+                      onClick={() => navigate(adaMaddesi.id)}
+                      className="w-full text-left px-4 py-3.5 hover:bg-bej/12 dark:hover:bg-lacivert-600/25 transition-colors group"
+                    >
+                      <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-gri dark:text-bej/85">Ada</span>
+                      <span className="mt-1 flex items-center gap-2">
+                        <MapPin size={13} className="text-kiremit shrink-0" />
+                        <span className="font-serif text-lg group-hover:underline decoration-lacivert/30 dark:decoration-bej/40 underline-offset-2">{adaMaddesi.title}</span>
+                      </span>
+                    </button>
+                    <div className="px-4 pb-4 pt-1 border-t border-bej/40 dark:border-lacivert-600/40">
+                      <h2 className="font-mono text-[10px] uppercase tracking-[0.14em] text-gri dark:text-bej/85 mt-3 mb-3">
+                        Mahalleler
+                      </h2>
+                      {mahalleListesi}
+                    </div>
+                  </section>
+                ) : (
+                  <section>
+                    <h2 className="font-mono text-[10px] uppercase tracking-[0.14em] text-gri dark:text-bej/85 mb-3">
+                      Mahalleler
+                    </h2>
+                    {mahalleListesi}
+                  </section>
                 )}
-                <section>
-                  <h2 className="font-mono text-[10px] uppercase tracking-[0.14em] text-gri dark:text-bej/85 mb-3">
-                    Mahalleler
-                  </h2>
 
-                  {mahalleler.length === 0 ? (
-                    <p className="text-sm text-gri dark:text-bej/85 italic">
-                      Henüz mahalle kaydı yok.
-                    </p>
-                  ) : (
-                    <ul className="grid sm:grid-cols-2 gap-3">
-                      {mahalleler.map(({ yer, icindekiler }) => (
-                        <li
-                          key={yer.id}
-                          className="border border-bej/45 dark:border-lacivert-600/45 rounded-lg bg-krem-acik/60 dark:bg-lacivert-800/35 overflow-hidden archive-shadow"
-                        >
-                          <button
-                            type="button"
-                            onClick={() => navigate(yer.id)}
-                            className="w-full text-left px-4 pt-3.5 pb-2 hover:bg-bej/12 dark:hover:bg-lacivert-600/25 transition-colors group"
-                          >
-                            <span className="flex items-center gap-2">
-                              <MapPin size={13} className="text-kiremit shrink-0" />
-                              <span className="font-serif text-lg group-hover:underline decoration-lacivert/30 dark:decoration-bej/40 underline-offset-2">
-                                {yer.title}
-                              </span>
-                            </span>
-                          </button>
-
-                          {icindekiler.length > 0 && (
-                            <ul className="px-4 pb-3.5 pt-0.5 flex flex-wrap gap-1.5">
-                              {icindekiler.map(m => (
-                                <li key={m.id}>
-                                  <button
-                                    type="button"
-                                    onClick={() => navigate(m.id)}
-                                    className="text-[12px] px-2 py-0.5 rounded border border-bej/50 dark:border-lacivert-600/50 hover:border-lacivert/45 dark:hover:border-bej/45 transition-colors"
-                                  >
-                                    {m.title}
-                                  </button>
-                                </li>
-                              ))}
-                            </ul>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </section>
+                {/* Ada dışı gerçek yerler, idari bağlılıkla (2 Aralık, Kemal) */}
+                {anakara && (
+                  <section>
+                    <h2 className="font-mono text-[10px] uppercase tracking-[0.14em] text-gri dark:text-bej/85 mb-3">
+                      Ada dışı · gerçek yerler
+                    </h2>
+                    <AnakaraAgaci agac={anakara} onNavigate={navigate} />
+                  </section>
+                )}
 
                 {yersizMekanlar.length > 0 && (
                   <section>
