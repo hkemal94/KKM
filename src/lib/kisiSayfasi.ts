@@ -27,6 +27,28 @@ export function dogumOlum(dogumYili: string, yasam: string): { dogum: string; ol
   return { dogum: dy || yasamDogum, olum: kunyeDolu(olum) ? olum : '' };
 }
 
+/** Hesaplanan "Çocukları" satırının kimliği (ekranda bağlantı olur) */
+export const COCUK_HESAP = 'cocuk_hesap';
+
+const adListesi = (s: string): string[] =>
+  s.split(/\s*(?:,|;|\bve\b)\s*/i).map(x => x.trim().toLocaleLowerCase('tr')).filter(Boolean).sort();
+
+/**
+ * Künyeye hesaplanan "Çocukları" satırı (2 Aralık, Kemal). Künyede elle yazılmış
+ * "Çocukları" / "Çocuğu" satırı aynı adları taşıyorsa (sıra fark etmez) tek satır kalır,
+ * hesaplanan onun yerine oturur; farklıysa ikisi de görünür ("Eşi" gibi). Kayda yazılmaz.
+ */
+export function cocukSatiriEkle(satirlar: KunyeSatiri[], cocukAdlari: string[]): KunyeSatiri[] {
+  if (!cocukAdlari.length) return satirlar;
+  const hesap: KunyeSatiri = { id: COCUK_HESAP, label: 'Çocukları', value: cocukAdlari.join(', ') };
+  const istenen = adListesi(hesap.value).join('|');
+  const n = satirlar.findIndex(s => s.id !== COCUK_HESAP
+    && /^çocu(kları|ğu)$/.test(s.label.trim().toLocaleLowerCase('tr'))
+    && adListesi(s.value).join('|') === istenen);
+  if (n >= 0) return satirlar.map((s, i) => (i === n ? hesap : s));
+  return [...satirlar, hesap];
+}
+
 /** Başlıkta zaten yazan ad alanları; profilde tekrar edilmez */
 const AD_ALANLARI = new Set(['tam_ad', 'adi', 'soyadi']);
 const YIL_ALANLARI = new Set(['dogumYili', 'yasam']);
