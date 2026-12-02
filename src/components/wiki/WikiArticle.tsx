@@ -11,6 +11,8 @@ import { soyDegeri } from './soyDegeri';
 import { AILE_IKONU, aileAgaci, aileFotografi, hayattaDegil, kusakSayisi } from '../../lib/aileAgaci';
 import { maddeyiAnanNotlar } from '../../lib/notBaglari';
 import { esleri } from '../../lib/aileUyeligi';
+import { tamAd } from '../../lib/kisiAdi';
+import { girisParagrafi, kisiDuzeniOku, kisiDuzeniYaz, okumaKunyesi, profilSatirlari, type KisiDuzeni } from '../../lib/kisiSayfasi';
 import { resolveAllRelations, getRelationLabels, isEntityUnlinked } from '../../utils/relations';
 import { AutoLinkedText, LinkIndexEntry } from './autoLink';
 import { WikiRooms } from './WikiRooms';
@@ -319,6 +321,35 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
    * çip duvarı olmaktan çıkıp gruplu, katlanmış bir listeye dönüşür.
    * Eşik 6: az sayıda kişi çip olarak zaten okunaklı.
    */
+  /**
+   * Kişi sayfası denemesi (2 Aralık, Kemal: "Ahmet pilot sayfa olsun, ikisini deneyelim ve seçelim").
+   * "Yazı": bugünkü sayfa + künyeden kurulan giriş paragrafı. "Profil": büyük portre, büyük ad,
+   * kısa bilgi satırları. Seçim yalnız bu tarayıcıda durur; kayda yazılmaz. Kemal seçince öbürü kalkar.
+   */
+  const [duzen, setDuzen] = useState<KisiDuzeni>(() => kisiDuzeniOku());
+  const duzenSec = (d: KisiDuzeni) => { setDuzen(d); kisiDuzeniYaz(d); };
+  const profilde = isPerson && duzen === 'profil';
+  const kisiDegeri = useMemo(() => (id: string) => (isPerson ? soyDegeri(item, id) : ''), [item, isPerson]);
+  const girisYazisi = useMemo(
+    () => (isPerson && !profilde ? girisParagrafi(item, allItems, kisiDegeri, tamAd(item)) : ''),
+    [item, allItems, isPerson, profilde, kisiDegeri]
+  );
+  const profilBilgileri = useMemo(() => (profilde ? profilSatirlari(kisiDegeri) : []), [profilde, kisiDegeri]);
+  /**
+   * Künyede gösterilen satırlar. Kişide okurken ad tek satır, "Doğum" ve "Ölüm"; ayrıntılı ad
+   * alanları yalnız düzenlerken. Profil düzeninde üstte yazılanlar künyede tekrar edilmez.
+   */
+  const gosterilenKunye = useMemo(() => {
+    if (!isPerson || duzenle) return kunyeSatirlari;
+    const okuma = okumaKunyesi(kunyeSatirlari, item.title, tamAd(item));
+    if (!profilde) return okuma;
+    const ustte = new Set(['ad_okuma', 'dogum_okuma', 'olum_okuma', 'region', 'profession', 'aile']);
+    return okuma.filter(f => !ustte.has(f.id));
+  }, [isPerson, duzenle, kunyeSatirlari, item, profilde]);
+  const kunyeGorseli = profilde ? undefined : gorsel;
+  const portre = gorseller[0];
+  const govdeVarSayfa = govdeVar || !!girisYazisi;
+
   const { grouped, relatedPeople, peopleProposals, peopleLabel } = useMemo(() => {
     const rels = resolveAllRelations(item, allItems).filter(r => {
       if (admin) return true;
@@ -481,6 +512,20 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
               <PencilLine size={12} /> düzenle
             </button>
           )}
+          {/* Kişi sayfası denemesi (2 Aralık): düzen seçici; seçim yalnız bu tarayıcıda */}
+          {isPerson && (
+            <div role="group" aria-label="Sayfa düzeni" className="ml-auto flex items-center gap-1 text-[11px] font-mono text-gri dark:text-bej/85">
+              <span>Düzen:</span>
+              {([['yazi', 'Yazı'], ['profil', 'Profil']] as const).map(([d, ad]) => (
+                <button key={d} type="button" aria-pressed={duzen === d} onClick={() => duzenSec(d)}
+                  className={`px-2 py-0.5 rounded-full border cursor-pointer transition-colors ${duzen === d
+                    ? 'border-[#0E1C4F] bg-[#0E1C4F] text-[#F3EFE8] dark:border-[#2C3C72] dark:bg-[#2C3C72]'
+                    : 'border-bej/60 dark:border-lacivert-600/60 hover:text-lacivert dark:hover:text-krem'}`}>
+                  {ad}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {ustZincir.length > 0 && (
@@ -493,6 +538,46 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
             ))}
           </nav>
         )}
+        {profilde ? (
+          <div className="mt-2 flex flex-col sm:flex-row sm:items-end gap-4 sm:gap-6">
+            <div className="shrink-0">
+              <div className="w-40 h-52 sm:w-48 sm:h-64 rounded-2xl overflow-hidden border border-[#E2D9CA] dark:border-[#2C3C72] bg-[#F3EFE8]">
+                {portre ? (
+                  <img src={portre} alt={item.title}
+                    className={`block w-full h-full object-cover object-top ${eskiFotograf ? '[filter:grayscale(1)_sepia(0.28)_contrast(1.08)_brightness(1.03)]' : ''}`} />
+                ) : (
+                  <img src="/viki/siluet-kisi.png" alt="" aria-hidden title="Portre yok"
+                    className="block w-full h-full object-contain p-4 opacity-60" />
+                )}
+              </div>
+              {gorseller.length > 1 && (
+                <div className="mt-2 flex flex-wrap gap-1.5 max-w-48">
+                  {gorseller.slice(1).map((g, n) => (
+                    <img key={`${n}-${g.slice(0, 40)}`} src={g} alt={`${item.title}, ${n + 2}. görsel`}
+                      className="w-11 h-11 rounded-md object-cover border border-bej/60" />
+                  ))}
+                </div>
+              )}
+            </div>
+            <div className="min-w-0">
+              <h1 className="font-sans text-4xl sm:text-5xl text-lacivert dark:text-krem leading-tight tracking-tight">
+                <KisiAdi ad={item.title} className="min-w-0" />
+              </h1>
+              {profilBilgileri.length > 0 && (
+                <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[14px]">
+                  {profilBilgileri.map(f => (
+                    <React.Fragment key={f.id}>
+                      <dt className="text-[10px] font-mono uppercase tracking-wide text-gri dark:text-bej/85 pt-1">{f.label}</dt>
+                      <dd className="text-lacivert dark:text-krem/90 leading-snug">
+                        <KunyeAlani value={f.value} alan={semaAlani.get(f.id)} allItems={allItems} selfId={item.id} admin={admin} onNavigate={onNavigate} linkIndex={linkIndex} />
+                      </dd>
+                    </React.Fragment>
+                  ))}
+                </dl>
+              )}
+            </div>
+          </div>
+        ) : (
         <h1 className="font-sans text-3xl sm:text-4xl text-lacivert dark:text-krem leading-tight tracking-tight flex items-center gap-2.5">
           {/* 1 Aralık, Kemal: harf dairesinin yerine her ailede jenerik üç kişilik ikon (arma yok) */}
           {item.type === 'aile' && (
@@ -502,6 +587,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
           {/* Adı konmamış kişi: "[ad: Kemal]" görünmez, soluk "—" ve soyadı (24 Kasım) */}
           <KisiAdi ad={item.title} className="min-w-0" />
         </h1>
+        )}
 
         {aileAgacVerisi && aileAgacVerisi.kisiler.length > 0 && (
           <ul className="flex flex-wrap gap-1.5 mt-3">
@@ -593,13 +679,20 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
       */}
       <div
         className={
-          govdeVar || aileAgacVerisi
+          govdeVarSayfa || aileAgacVerisi
             ? 'lg:grid lg:grid-cols-[1fr_280px] lg:gap-8 items-start'
             : ''
         }
       >
         {/* --- Gövde --- */}
         <div className="min-w-0 order-1">
+          {/* Yazı düzeni (2 Aralık): künyeden kurulan giriş; gövde metni varsa onun üstünde, ayrı */}
+          {girisYazisi && (
+            <section className="mb-7">
+              <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-gri dark:text-bej/85 mb-1">künyeden</div>
+              <p className="text-[15px] leading-relaxed text-[#2a2a2a] dark:text-krem/85">{girisYazisi}</p>
+            </section>
+          )}
           {ekBilgiler.length > 0 && (
             <section className="mb-7">
               <h2 className="font-sans text-xl text-lacivert dark:text-krem mb-3 tracking-tight">Bilgiler</h2>
@@ -773,15 +866,15 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
         </div>
 
         {/* --- Künye + Haritada --- */}
-        {(kunyeSatirlari.length > 0 || haritada || gorsel || model || aileAgacVerisi) && (
+        {(gosterilenKunye.length > 0 || haritada || kunyeGorseli || model || aileAgacVerisi) && (
           <aside
             className={
-              govdeVar || aileAgacVerisi
+              govdeVarSayfa || aileAgacVerisi
                 ? 'order-2 mt-8 lg:mt-0 lg:sticky lg:top-6'
                 : 'order-2 mt-2'
             }
           >
-            {(kunyeSatirlari.length > 0 || gorsel || model) && (
+            {(gosterilenKunye.length > 0 || kunyeGorseli || model) && (
             <div className="border border-bej/50 dark:border-lacivert-600/50 rounded-lg overflow-hidden bg-krem-acik/70 dark:bg-lacivert-800/40 archive-shadow">
               <h2 className="px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-gri dark:text-bej/85 border-b border-bej/40 dark:border-lacivert-600/40 bg-bej/12 dark:bg-lacivert-600/25">
                 Künye
@@ -789,23 +882,23 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
               {model ? (
                 <Madde3B dosya={model} baslik={item.title} maddeId={item.id}
                   gorselAlani={gorsel ? gorselAlani : undefined} />
-              ) : gorsel && (
+              ) : kunyeGorseli && (
                 <div className="border-b border-bej/40 dark:border-lacivert-600/40 bg-[#F3EFE8] p-3">
                   {gorselAlani}
                 </div>
               )}
               <dl
                 className={
-                  govdeVar
+                  govdeVarSayfa
                     ? 'divide-y divide-bej/30 dark:divide-lacivert-600/30'
                     : 'grid sm:grid-cols-2 lg:grid-cols-3 gap-px bg-bej/30 dark:bg-lacivert-600/30'
                 }
               >
-                {kunyeSatirlari.map((f, idx) => (
+                {gosterilenKunye.map((f, idx) => (
                   <div
                     key={`${f.id}-${idx}`}
                     className={
-                      govdeVar
+                      govdeVarSayfa
                         ? 'px-4 py-2.5'
                         : 'px-4 py-3 bg-krem-acik/90 dark:bg-lacivert-800/60'
                     }
