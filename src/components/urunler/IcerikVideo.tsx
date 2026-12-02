@@ -6,17 +6,21 @@ import { DURUM_ADI, isleriOku, kimdeAdi, type AjansIsi } from '../../lib/isler';
 import { DUGME_BOS, IKINCIL, KART, YAZI } from '../anasayfa/stil';
 import { dizileriOku, type DiziDosyasi } from '../../lib/diziler';
 import { DiziKarti } from './DiziKarti';
+import { VideoSirasi } from './VideoSirasi';
 
 /**
  * İçerik → Video (2 Kasım, Kemal: "sade bir sekme"). Eylül Altunkaya'nın
  * vlog süreci: ham çekim Drive'daki "Eylül Vlog Ham" klasörüne gider, Kems
  * yazıya döker ve başlık, açıklama, bölüm hazırlar; çıktılar Drive'da
  * videonun yanına. Burada klasörün bağlantısı ve ajansın iş dosyasındaki
- * video işleri durur. Yalnız okur; onay Onay bekleyenler'de.
+ * video işleri durur. İş listesini yalnız okur; onay Onay bekleyenler'de.
  *
  * 6 Kasım (Kemal: "Video sekmesinde dizi kartı"): ajansın dizileri
  * (`kkm/diziler.json`, `lib/diziler.ts`) burada kart olarak görünür. Dosya
  * yoksa kart çıkmaz, yerine "henüz dizi yok" yazar.
+ *
+ * 2 Aralık (not 21, 1. adım): video fikirleri için Sırada / Beklemede
+ * listeleri (`VideoSirasi`); yalnız Kemal basınca ajansın dosyasına yazar.
  */
 const HAM_KLASOR = 'https://drive.google.com/drive/folders/1YyvsvBbtaMT8nA9jP_9VcoH_ImjKD9VV';
 const VIDEO_ISI = /video|vlog|youtube|eylül|eylul/i;
@@ -52,6 +56,8 @@ export function IcerikVideo({ onAjans }: { onAjans: () => void }) {
           <FolderOpen className="w-3.5 h-3.5" /> Eylül Vlog Ham klasörü <ExternalLink className="w-3 h-3" />
         </a>
       </section>
+
+      {anahtar && <VideoSirasi anahtar={anahtar} />}
 
       {anahtar && (diziHata ? (
         <p className={`text-[12px] ${IKINCIL} px-1`}>Diziler okunamadı ({diziHata}).</p>

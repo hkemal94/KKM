@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, ExternalLink, Plus, Trash2, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ExternalLink, Pause, Play, Plus, Trash2, X } from 'lucide-react';
 import { anahtariOku } from '../../lib/oyunAyarlari';
 import {
-  ASAMALAR, asamaDegistir, icerikDegistir, icerikOku, PLATFORM_ADI, TUR_ADI, yeniIcerikKimligi,
+  akisKomsulari, ASAMALAR, asamaAdi, asamaDegistir, beklemeyeAlinabilir, icerikDegistir, icerikOku, PLATFORM_ADI, TUR_ADI, yeniIcerikKimligi,
   type Asama, type Icerik, type IcerikDosyasi, type IcerikTuru, type Platform, type Profil
 } from '../../lib/icerikProfilleri';
 import { ajanAdi } from '../../lib/geceTuru';
@@ -13,6 +13,7 @@ import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/s
  * İçerik → Profiller (12 Kasım, Kemal). Önce profil kartları (Kems Company,
  * Eylül Altunkaya); profile basınca kanalları ve Fikir · Taslak · Hazır ·
  * Paylaşıldı panosu, türe ve kanala göre süzülür. Veri `lib/icerikProfilleri.ts`.
+ * 2 Aralık: Beklemede sütunu; fikir "Beklemeye al", bekleyen "Sıraya al".
  */
 
 const cip = (on: boolean) => `min-h-9 px-2.5 rounded-full text-[11px] font-semibold border cursor-pointer ${on ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] border-transparent text-[#F3EFE8]' : `border-[#CFC5B4] dark:border-[#2C3C72] ${YAZI}`}`;
@@ -95,11 +96,11 @@ export const IcerikProfiller: React.FC<{ onAjans: () => void }> = ({ onAjans }) 
                 <ArrowRight className={`w-4 h-4 ${IKINCIL}`} />
               </span>
               <span className="flex flex-wrap gap-1.5">{p.kanallar.map(k => <KanalCipi key={k.platform} k={k} />)}</span>
-              <span className="grid grid-cols-4 gap-1.5">
+              <span className="grid grid-cols-5 gap-1">
                 {ASAMALAR.map(a => (
-                  <span key={a.id} className="rounded-lg bg-[#F3EFE8] dark:bg-[#0B132B] px-2 py-1.5 text-center">
+                  <span key={a.id} className="rounded-lg bg-[#F3EFE8] dark:bg-[#0B132B] px-1 py-1.5 text-center min-w-0">
                     <b className={`block text-[15px] tabular-nums ${YAZI}`}>{ic.filter(i => i.asama === a.id).length}</b>
-                    <span className={`block text-[10.5px] ${IKINCIL}`}>{a.ad}</span>
+                    <span className={`block text-[10.5px] truncate ${IKINCIL}`}>{a.ad}</span>
                   </span>
                 ))}
               </span>
@@ -113,8 +114,7 @@ export const IcerikProfiller: React.FC<{ onAjans: () => void }> = ({ onAjans }) 
   // ---------------------------------------------------------------- profil sayfası
   const platformlar = profil.kanallar.map(k => k.platform);
   const kart = (i: Icerik) => {
-    const sira = ASAMALAR.findIndex(a => a.id === i.asama);
-    const sonraki = ASAMALAR[sira + 1], onceki = ASAMALAR[sira - 1];
+    const { onceki, sonraki } = akisKomsulari(i.asama);
     return (
       <li key={i.id} className="rounded-xl border border-[#CFC5B4]/80 dark:border-[#2C3C72] bg-[#FAF8F5] dark:bg-[#13204A] p-2.5 space-y-1.5">
         <div className={`text-[13px] font-semibold leading-snug ${YAZI}`}>{i.baslik}</div>
@@ -122,13 +122,15 @@ export const IcerikProfiller: React.FC<{ onAjans: () => void }> = ({ onAjans }) 
         {i.ozet && <p className={`text-[12px] leading-snug ${YAZI} line-clamp-3`}>{i.ozet}</p>}
         {i.baglanti && <a href={i.baglanti} target="_blank" rel="noreferrer" className={`inline-flex items-center gap-1 text-[11px] font-semibold ${YAZI} underline`}>Taslağı aç <ExternalLink className="w-3 h-3" /></a>}
         <div className="flex flex-wrap gap-1.5 pt-0.5">
-          {onceki && <button type="button" disabled={!!mesgul} onClick={() => void calistir(i.id, () => asamaDegistir(anahtar, i, onceki.id, profil.ad))} className={DUGME_BOS} title={`${onceki.ad}'e geri`}><ArrowLeft className="w-3 h-3" /></button>}
+          {onceki && <button type="button" disabled={!!mesgul} onClick={() => void calistir(i.id, () => asamaDegistir(anahtar, i, onceki, profil.ad))} className={DUGME_BOS} title={`${asamaAdi(onceki)}'e geri`}><ArrowLeft className="w-3 h-3" /></button>}
           {sonraki && (
-            <button type="button" disabled={!!mesgul} onClick={() => void calistir(i.id, () => asamaDegistir(anahtar, i, sonraki.id, profil.ad),
+            <button type="button" disabled={!!mesgul} onClick={() => void calistir(i.id, () => asamaDegistir(anahtar, i, sonraki, profil.ad),
               i.asama === 'fikir' ? () => taslakMesaji(i) : undefined)} className={DUGME_LAC}>
-              {mesgul === i.id ? '…' : <>{sonraki.ad} <ArrowRight className="w-3 h-3" /></>}
+              {mesgul === i.id ? '…' : <>{asamaAdi(sonraki)} <ArrowRight className="w-3 h-3" /></>}
             </button>
           )}
+          {beklemeyeAlinabilir(i.asama) && <button type="button" disabled={!!mesgul} onClick={() => void calistir(i.id, () => asamaDegistir(anahtar, i, 'beklemede', profil.ad))} className={DUGME_BOS} title="Beklemeye al" aria-label="Beklemeye al"><Pause className="w-3 h-3" /></button>}
+          {i.asama === 'beklemede' && <button type="button" disabled={!!mesgul} onClick={() => void calistir(i.id, () => asamaDegistir(anahtar, i, 'fikir', profil.ad))} className={DUGME_LAC}>{mesgul === i.id ? '…' : <><Play className="w-3 h-3" /> Sıraya al</>}</button>}
           {silinecek === i.id ? (
             <>
               <button type="button" disabled={!!mesgul} onClick={() => void calistir(i.id, () => icerikDegistir(anahtar, `KKM içerik: "${i.baslik}" silindi`, d => ({ ...d, icerikler: d.icerikler.filter(x => x.id !== i.id) })))} className={`${DUGME_BOS} text-[#D6484C]`}>Sil</button>
@@ -190,7 +192,7 @@ export const IcerikProfiller: React.FC<{ onAjans: () => void }> = ({ onAjans }) 
 
       {mesaj && <p className={`px-3 py-2 rounded-lg bg-[#F3EFE8] dark:bg-[#17345A] text-[12px] ${YAZI}`}>{mesaj} <button type="button" onClick={() => setMesaj(null)} className="underline cursor-pointer">tamam</button></p>}
 
-      {/* Telefonda aşama sekmeleri, masaüstünde dört sütun */}
+      {/* Telefonda aşama sekmeleri, masaüstünde beş sütun */}
       <div className="flex gap-1.5 overflow-x-auto lg:hidden">
         {ASAMALAR.map(a => (
           <button key={a.id} type="button" onClick={() => setTelefonAsama(a.id)} aria-pressed={telefonAsama === a.id} className={cip(telefonAsama === a.id)}>
@@ -198,14 +200,14 @@ export const IcerikProfiller: React.FC<{ onAjans: () => void }> = ({ onAjans }) 
           </button>
         ))}
       </div>
-      <div className="grid gap-3 lg:grid-cols-4">
+      <div className="grid gap-3 lg:grid-cols-5">
         {ASAMALAR.map(a => {
           const l = liste.filter(i => i.asama === a.id);
           return (
             <section key={a.id} className={`${KART} p-2.5 min-w-0 ${telefonAsama === a.id ? '' : 'hidden lg:block'}`}>
               <div className={`hidden lg:flex items-center gap-2 px-1 pb-2 ${ETIKET}`}><span className="flex-1">{a.ad}</span><span className="tabular-nums">{l.length}</span></div>
               {l.length ? <ul className="space-y-2">{l.map(kart)}</ul>
-                : <p className={`px-1 py-2 text-[12px] ${IKINCIL}`}>{a.id === 'fikir' ? 'Henüz fikir yok. Ajan getirince ya da "+ Fikir" ile eklenince burada.' : 'Boş.'}</p>}
+                : <p className={`px-1 py-2 text-[12px] ${IKINCIL}`}>{a.id === 'fikir' ? 'Henüz fikir yok. Ajan getirince ya da "+ Fikir" ile eklenince burada.' : a.id === 'beklemede' ? 'Bekletilen fikir yok.' : 'Boş.'}</p>}
             </section>
           );
         })}
