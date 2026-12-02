@@ -8,8 +8,7 @@ import { adiCoz } from './alanSablonu';
  * Her şey ekranda hesaplanır, kayda yazılmaz:
  *  - üye: künyedeki "Aile", "Soyadı" (aile adıyla aynıysa) ya da "üyesi" bağı
  *  - doğduğu aile: künyedeki "Doğduğu aile" ya da "Doğumdaki soyadı"
- *  - evlilik: üye olan ya da bu ailede doğup evlenerek ayrılan birinin eşi (eşi bağı iki
- *    yönde okunur). 1 Aralık, Kemal: "gelin de damat da iki ailede görünür".
+ *  - evlilik: üye olan birinin eşi (eşi bağı iki yönde okunur)
  * Kişi aynı anda birkaç ailede görünebilir.
  */
 
@@ -58,10 +57,9 @@ export function aileUyeleri(aile: Item, items: Item[]): AileUyeligi[] {
   for (const k of kisiler) {
     const y = dogrudan.get(k.id);
     if (y) { cikti.push({ kisi: k, yol: y }); continue; }
-    // Ailenin üyesinin ya da burada doğup evlenerek ayrılanın eşi: evlilikle bağlı
-    // (Kaya'da doğup evlenerek ayrılan kadının kocası Kaya ailesinde damat olarak görünür).
-    const eslerListesi = esleri(k, items);
-    const es = eslerListesi.find(e => dogrudan.get(e.id) === 'uye') || eslerListesi.find(e => dogrudan.get(e.id) === 'dogum');
+    // Ailenin üyesinin eşi: evlilikle bağlı. Doğduğu aile olarak anılan kişinin eşi sayılmaz
+    // (Kaya'da doğup evlenerek ayrılan kadının kocası Kaya ailesinde görünmez).
+    const es = esleri(k, items).find(e => dogrudan.get(e.id) === 'uye');
     if (es) cikti.push({ kisi: k, yol: 'evlilik', es });
   }
   const sira: Record<UyelikYolu, number> = { uye: 0, dogum: 1, evlilik: 2 };
