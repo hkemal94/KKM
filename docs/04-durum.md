@@ -9,6 +9,16 @@
 Bu belge sık değişir. Brief "bu proje nedir"i anlatır ve aylarca durur;
 burası "şu an neredeyiz"i söyler. Kısa tutulur.
 
+## 2 Aralık: kişi sayfası Profil düzeni, pilot Ahmet Özdemir (W, `kisi-profil-pilot`)
+
+Kemal (2 Aralık, KKM gezisi 10. not): iki düzen denendi (#319, Yazı / Profil); Profil kalır, Yazı düzeni ve "Düzen"
+seçicisi kalktı. #319 iki düzeni ve sade künyeyi bütün kişilere açmıştı; şimdi Profil yalnız pilot kişide (Ahmet
+Özdemir), öbür kişi sayfaları #319 öncesindeki gibi. Pilot listesi tek yerde: `src/lib/kisiSayfasi.ts` → `PROFIL_PILOTU`
+(onaylanınca `'herkes'` yazılır). Yalnız ekran; kayda bir şey yazılmaz.
+- Portrenin sağında, adın altında künyenin bütün dolu alanları ("Bilinmiyor" boş sayılır); geniş ekranda iki sütun,
+  telefonda tek. Ad bir kez, başlıkta. Doğum ve Ölüm ayrı satır, yalnız yıl ("1940"). Hayatta olmayanda portre sepya.
+- Sağdaki Künye kutusu Profil'de yok; künye doluluğu adın altındaki alanın altında, küçük (yalnız yönetim yüzü).
+
 ## 2 Aralık: süren şeyde yalnız yıl (W, `tarih-yalniz-yil`)
 
 Kemal (2 Aralık, KKM gezisi 17. not): süren şeyde yalnız başlangıç yılı yazılır ("Faaliyette: 1988"); "–" ve "beri"
