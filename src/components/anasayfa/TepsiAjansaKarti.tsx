@@ -29,7 +29,7 @@ export const TepsiAjansaKarti: React.FC<{ items: Item[]; anahtar: string }> = ({
       <div>
         <div className={ETIKET}>Öneri tepsisi → ajans</div>
         <p className={`text-[13px] ${IKINCIL}`}>
-          Tepside {sayilar.oneri} öneri{sayilar.eski ? `, ${sayilar.eski} eski öneri` : ''} ve {sayilar.soru} soru var.
+          Tepside {sayilar.oneri} öneri{sayilar.eski ? `, ${sayilar.eski} eski öneri` : ''} ve {sayilar.soru} boş künye sorusu var (sorular yukarıda, "Senden beklenen"de maddeye göre).
           Gönderince ajans geceleri okur: mantıksızları eler, basitleri hazırlar, sana sorulacakları aday cevaplı soru olarak Onay bekleyenler'e düşürür.
           KKM kayıtlarına bir şey yazılmaz; tepsi olduğu gibi kalır.
         </p>
