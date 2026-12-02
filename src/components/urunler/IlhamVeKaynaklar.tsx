@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Bot, ExternalLink, Send, Image as ImageIcon, Link2, Plus, Save, Trash2, Upload, X } from 'lucide-react';
+import { ArrowRightLeft, BookOpen, Bot, ExternalLink, Send, Image as ImageIcon, Link2, Plus, Save, Trash2, Upload, X } from 'lucide-react';
 import type { Item } from '../../types';
 import { SayfaBasi } from '../kabuk/SayfaBasi';
 import { KisaListe } from '../kabuk/KisaListe';
@@ -17,6 +17,10 @@ import {
   ilhamBasligi, ilhamBilgisi, ilhamlar as ilhamlariAl, pinterestMi, tamamlatmaIstegi,
   type BagGrubu, type IlhamTuru
 } from '../../lib/ilhamlar';
+import {
+  BOLUMLER, BOLUM_ADI, BOLUMSUZ, bolumeTasi, bolumlereAyir, ilhamBolumu,
+  type BolumAnahtari, type IlhamBolumu
+} from '../../lib/ilhamBolumleri';
 import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/stil';
 
 /**
@@ -31,6 +35,12 @@ import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/s
  * (`users/{uid}/gorseller`) girer; kayıtta `gorsel:<id>` kalır.
  * "Ajana ilham tamamlat" Merch Konseptçisi'ne istek gönderir (ajansın
  * deposuna); kayda hiçbir şey yazmaz, sonuç Onay bekleyenler'e düşer.
+ *
+ * İlham ansiklopedisi (2 Aralık, Kemal; KKM gezisi 23. not): kayıtlar altı
+ * bölümde (`lib/ilhamBolumleri.ts`); üstte içindekiler sekmeleri. Bölüm
+ * etiketten okunur; kartta "Bölüme taşı" yalnız Kemal "Taşı"ya basınca kayda
+ * tek alan (`metadata.ilhamBolumu`) yazar. Görseller yalnız referanstır:
+ * her görselde "Referans · kopyalanmaz" rozeti.
  */
 
 // Galeri ile aynı sınır: görsel başına en çok 350 KB
@@ -44,6 +54,13 @@ const CIP = (secili: boolean) => `min-h-9 lg:min-h-0 px-2.5 py-1 text-[11px] rou
 
 const PinterestRozeti: React.FC = () => (
   <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-semibold bg-[#F26B6F] text-white">Pinterest</span>
+);
+
+/** Her referans görselin üstünde: başkasının işi, kopyalanmaz */
+const ReferansRozeti: React.FC = () => (
+  <span className="absolute bottom-1.5 left-1.5 inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-semibold whitespace-nowrap bg-[#0E1C4F]/85 text-[#F3EFE8] pointer-events-none">
+    Referans · kopyalanmaz
+  </span>
 );
 
 interface Taslak {
@@ -120,10 +137,11 @@ const IlhamFormu: React.FC<{
       <div className="grid gap-3 sm:grid-cols-[160px_1fr]">
         {/* Görsel */}
         <div className="space-y-1.5">
-          <div className="w-full aspect-square rounded-xl overflow-hidden border border-[#CFC5B4] dark:border-[#2C3C72] bg-[#F3EFE8] flex items-center justify-center">
+          <div className="relative w-full aspect-square rounded-xl overflow-hidden border border-[#CFC5B4] dark:border-[#2C3C72] bg-[#F3EFE8] flex items-center justify-center">
             {t.gorsel
               ? <GorselImg src={t.gorsel} alt="" className="w-full h-full object-contain" />
               : <ImageIcon className="w-6 h-6 text-[#CFC5B4]" />}
+            {t.gorsel && <ReferansRozeti />}
           </div>
           <div className="flex flex-wrap gap-1.5">
             <button type="button" onClick={() => girdi.current?.click()} disabled={okunuyor} className={DUGME_BOS}>
@@ -220,6 +238,64 @@ const IlhamFormu: React.FC<{
   );
 };
 
+/** Ansiklopedideki kompakt kart: görsel, kaynak, kısa not, etiketler, "Bölüme taşı" */
+const IlhamKarti: React.FC<{
+  k: Item;
+  items: Item[];
+  kilitli: boolean;
+  onAc: () => void;
+  onTasi: (bolum: IlhamBolumu) => void;
+}> = ({ k, items, kilitli, onAc, onTasi }) => {
+  const b = ilhamBilgisi(k);
+  const simdiki = ilhamBolumu(k);
+  const [hedef, setHedef] = useState<IlhamBolumu | ''>('');
+  const bagSayisi = b.baglar.filter(id => items.some(i => i.id === id)).length;
+  // Başlık notun ilk satırı; kartta notun geri kalanı kısa not olarak görünür
+  const not = (k.notes || '').trim().split('\n').slice(1).join(' ').trim();
+  const etiketler = k.tags || [];
+  return (
+    <div className={`${KART} overflow-hidden flex sm:flex-col hover:border-[#F26B6F] transition-colors`}>
+      <button type="button" onClick={onAc} aria-label={`${k.title}: aç`}
+        className="relative w-32 sm:w-full shrink-0 self-stretch sm:h-[110px] min-h-[96px] bg-[#F3EFE8] flex items-center justify-center cursor-pointer">
+        {k.images?.[0]
+          ? <GorselImg src={k.images[0]} alt={k.title} loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
+          : <span className="px-2 text-center text-[11px] text-[#6A5E4C]">{b.baglanti ? alanAdi(b.baglanti) : 'Not'}</span>}
+        {b.baglanti && pinterestMi(b.baglanti) && <span className="absolute top-1.5 left-1.5"><PinterestRozeti /></span>}
+        {k.images?.[0] && <ReferansRozeti />}
+      </button>
+      <div className="flex-1 min-w-0 px-3 py-2 sm:border-t border-l sm:border-l-0 border-[#CFC5B4]/60 dark:border-[#2C3C72] space-y-1">
+        <button type="button" onClick={onAc} className={`block w-full text-left text-[12px] font-semibold truncate cursor-pointer hover:text-[#F26B6F] ${YAZI}`}>{k.title}</button>
+        <p className={`text-[10px] truncate ${IKINCIL}`}>
+          {ILHAM_TURU_ADI[b.tur]}
+          {b.baglanti && <>{' · '}<a href={b.baglanti} target="_blank" rel="noopener noreferrer" className="hover:text-[#F26B6F]">{alanAdi(b.baglanti)} <ExternalLink className="inline w-2.5 h-2.5" /></a></>}
+          {bagSayisi ? ` · ${bagSayisi} bağ` : ''}
+        </p>
+        {not && <p className={`text-[11px] leading-snug line-clamp-2 ${YAZI}`}>{not}</p>}
+        {etiketler.length > 0 && (
+          <div className="flex flex-wrap gap-1">
+            {etiketler.slice(0, 4).map(e => (
+              <span key={e} className={`px-1.5 py-px rounded-full border border-[#CFC5B4] dark:border-[#2C3C72] text-[9px] ${IKINCIL}`}>{e}</span>
+            ))}
+            {etiketler.length > 4 && <span className={`text-[9px] ${IKINCIL}`}>+{etiketler.length - 4}</span>}
+          </div>
+        )}
+        <div className="flex items-center gap-1 pt-0.5">
+          <select value={hedef} onChange={e => setHedef(e.target.value as IlhamBolumu | '')} aria-label={`${k.title}: bölüme taşı`}
+            className={`flex-1 min-w-0 min-h-9 lg:min-h-0 px-1.5 py-0.5 rounded-md text-[10px] bg-[#FAF8F5] dark:bg-[#13204A] ${IKINCIL} border border-[#CFC5B4] dark:border-[#2C3C72]`}>
+            <option value="">Bölüme taşı…</option>
+            {BOLUMLER.filter(x => x.anahtar !== simdiki).map(x => <option key={x.anahtar} value={x.anahtar}>{x.ad}</option>)}
+          </select>
+          <button type="button" disabled={!hedef || kilitli} onClick={() => { if (hedef) { onTasi(hedef); setHedef(''); } }}
+            title="Seçili bölüme taşı (kayda yalnız bölüm yazılır)"
+            className={`min-h-9 lg:min-h-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold border border-[#CFC5B4] dark:border-[#2C3C72] ${YAZI} hover:border-[#F26B6F] disabled:opacity-40 cursor-pointer`}>
+            <ArrowRightLeft className="w-3 h-3" /> Taşı
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 export interface IlhamVeKaynaklarProps {
   items: Item[];
   onAddItem: (item: Omit<Item, 'id' | 'createdAt' | 'updatedAt' | 'userId'>) => Promise<void>;
@@ -237,6 +313,7 @@ export default function IlhamVeKaynaklar({ items, onAddItem, onUpdateItem, onDel
   const [turSuzgeci, setTurSuzgeci] = useState<IlhamTuru | 'hepsi'>('hepsi');
   const [etiketSuzgeci, setEtiketSuzgeci] = useState<string | null>(null);
   const [markaSuzgeci, setMarkaSuzgeci] = useState('');
+  const [bolumSekmesi, setBolumSekmesi] = useState<BolumAnahtari | 'hepsi'>('hepsi');
   // Hangi istek gidiyor; ikisi aynı dosyaya yazdığı için biri sürerken ikisi de kilitli
   const [istekGidiyor, setIstekGidiyor] = useState<'' | 'tamamlat' | 'pinterest' | 'ilham'>('');
   const istekKilidi = useRef(false);
@@ -265,6 +342,25 @@ export default function IlhamVeKaynaklar({ items, onAddItem, onUpdateItem, onDel
     if (markaSuzgeci && !b.baglar.includes(markaSuzgeci)) return false;
     return true;
   }), [hepsi, turSuzgeci, etiketSuzgeci, markaSuzgeci]);
+
+  const bolumlu = useMemo(() => bolumlereAyir(suzulmus), [suzulmus]);
+  const gorunenBolumler: BolumAnahtari[] = bolumSekmesi === 'hepsi'
+    ? [...BOLUMLER.map(b => b.anahtar), ...(bolumlu.bolumsuz.length ? [BOLUMSUZ] : [])]
+    : [bolumSekmesi];
+
+  /** "Bölüme taşı" (Kemal "Taşı"ya basınca): kayda yalnız `metadata.ilhamBolumu` yazılır */
+  const bolumeTasiKaydet = async (k: Item, bolum: IlhamBolumu) => {
+    const yeni = bolumeTasi(k, bolum);
+    if (!yeni) return;
+    setKaydediliyor(true);
+    setRapor(null);
+    try {
+      await onUpdateItem(yeni);
+      setRapor(`"${k.title}" → ${BOLUM_ADI[bolum]}.`);
+    } catch (e) {
+      setRapor(`Taşınamadı: ${e instanceof Error ? e.message : 'bilinmeyen'}`);
+    } finally { setKaydediliyor(false); }
+  };
 
   /** Yeni seçilen görsel (data:) depoya yazılır; olmazsa Galeri gibi kaydın içine konur */
   const gorseliYaz = async (gorsel: string): Promise<{ deger: string; yeniRef: string | null }> => {
@@ -420,6 +516,22 @@ export default function IlhamVeKaynaklar({ items, onAddItem, onUpdateItem, onDel
         )}
       </SayfaBasi>
 
+      {/* İlham ansiklopedisi: kural satırı ve ajanlar için kutu (2 Aralık, Kemal) */}
+      <div className="space-y-2">
+        <p className={`flex items-start gap-2 text-[12px] ${YAZI}`}>
+          <BookOpen className="w-4 h-4 mt-px shrink-0 text-[#F26B6F]" />
+          Buradaki görseller yalnız ilham içindir; kopyalanmaz, başka depoya ya da yayına girmez.
+        </p>
+        <details className={`${KART} px-3 py-2 group`}>
+          <summary className={`cursor-pointer text-[12px] font-semibold ${YAZI}`}>Ajanlar için</summary>
+          <ul className={`mt-1.5 space-y-1 text-[12px] list-disc pl-4 ${IKINCIL}`}>
+            <li>Ajanlar ilhamla ilgili bir işe başlamadan önce bu sayfayı, işin bölümünden başlayarak okur.</li>
+            <li>Buradaki işler başkalarınındır: kopyalanmaz; marka adı, logo ve yazı alınmaz. Yalnız yön ve his alınır, kaynağı yazılır.</li>
+            <li>Liste ajansa "İlhamı ajansa gönder" ile gider; görseller gitmez.</li>
+          </ul>
+        </details>
+      </div>
+
       {istekMesaji && <p className={`px-3 py-2 rounded-lg bg-[#F3EFE8] dark:bg-[#17345A] text-[12px] ${YAZI}`}>{istekMesaji}</p>}
       {!anahtar && <p className={`text-[11px] ${IKINCIL}`}>"İlhamı ajansa gönder", "Pinterest'e bak" ve "Ajana ilham tamamlat" için bu tarayıcıda GitHub anahtarı gerekir (Ajanlar ve otomasyonlar → Ajans bağlantısı).</p>}
 
@@ -464,7 +576,25 @@ export default function IlhamVeKaynaklar({ items, onAddItem, onUpdateItem, onDel
         </div>
       )}
 
-      {/* Izgara */}
+      {/* İçindekiler: bölüm sekmeleri */}
+      {hepsi.length > 0 && (
+        <nav aria-label="İçindekiler" className="flex flex-wrap items-center gap-1.5">
+          <span className={ETIKET}>İçindekiler</span>
+          <button type="button" onClick={() => setBolumSekmesi('hepsi')} className={CIP(bolumSekmesi === 'hepsi')}>Hepsi ({suzulmus.length})</button>
+          {BOLUMLER.map(b => (
+            <button key={b.anahtar} type="button" onClick={() => setBolumSekmesi(b.anahtar)} className={CIP(bolumSekmesi === b.anahtar)}>
+              {b.ad} ({bolumlu[b.anahtar].length})
+            </button>
+          ))}
+          {bolumlu.bolumsuz.length > 0 && (
+            <button type="button" onClick={() => setBolumSekmesi(BOLUMSUZ)} className={CIP(bolumSekmesi === BOLUMSUZ)}>
+              {BOLUM_ADI.bolumsuz} ({bolumlu.bolumsuz.length})
+            </button>
+          )}
+        </nav>
+      )}
+
+      {/* Bölümler */}
       {suzulmus.length === 0 ? (
         <div className={`${KART} flex items-center gap-2.5 px-4 py-6`}>
           <Link2 className="w-4 h-4 text-[#CFC5B4] shrink-0" />
@@ -473,28 +603,27 @@ export default function IlhamVeKaynaklar({ items, onAddItem, onUpdateItem, onDel
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-          {suzulmus.map(k => {
-            const b = ilhamBilgisi(k);
-            const bagSayisi = b.baglar.filter(id => items.some(i => i.id === id)).length;
+        <div className={bolumSekmesi === 'hepsi' ? 'grid gap-x-5 gap-y-4 lg:grid-cols-2 items-start' : 'space-y-4'}>
+          {gorunenBolumler.map(bolum => {
+            const liste = bolumlu[bolum];
             return (
-              <button key={k.id} type="button" onClick={() => { setSeciliId(k.id); setRapor(null); }}
-                className={`${KART} overflow-hidden text-left cursor-pointer hover:border-[#F26B6F] transition-colors`}>
-                <div className="relative bg-[#F3EFE8] flex items-center justify-center" style={{ height: 150 }}>
-                  {k.images?.[0]
-                    ? <GorselImg src={k.images[0]} alt={k.title} loading="lazy" className="w-full h-full object-cover" />
-                    : <span className="px-3 text-center text-[12px] text-[#6A5E4C]">{b.baglanti ? alanAdi(b.baglanti) : 'Not'}</span>}
-                  {b.baglanti && pinterestMi(b.baglanti) && <span className="absolute top-2 left-2"><PinterestRozeti /></span>}
-                </div>
-                <div className="px-3 py-2 border-t border-[#CFC5B4]/60 dark:border-[#2C3C72] space-y-0.5">
-                  <p className={`text-[12px] font-semibold truncate ${YAZI}`}>{k.title}</p>
-                  <p className={`text-[10px] truncate ${IKINCIL}`}>
-                    {ILHAM_TURU_ADI[b.tur]}
-                    {(k.tags || []).length ? ` · ${(k.tags || []).join(', ')}` : ''}
-                    {bagSayisi ? ` · ${bagSayisi} bağ` : ''}
-                  </p>
-                </div>
-              </button>
+              <section key={bolum} aria-label={BOLUM_ADI[bolum]} className="space-y-2">
+                <h2 className={`flex items-baseline gap-2 text-[14px] font-semibold ${YAZI}`}>
+                  {BOLUM_ADI[bolum]}
+                  <span className={`text-[11px] font-normal ${IKINCIL}`}>{liste.length} kayıt</span>
+                </h2>
+                {liste.length === 0 ? (
+                  <p className={`px-3 py-2 rounded-lg border border-dashed border-[#CFC5B4] dark:border-[#2C3C72] text-[11px] ${IKINCIL}`}>Bu bölümde henüz kayıt yok.</p>
+                ) : (
+                  <div className={`grid grid-cols-1 sm:grid-cols-2 gap-3 ${bolumSekmesi === 'hepsi' ? 'xl:grid-cols-3' : 'lg:grid-cols-3 xl:grid-cols-5'}`}>
+                    {liste.map(k => (
+                      <IlhamKarti key={k.id} k={k} items={items} kilitli={kaydediliyor}
+                        onAc={() => { setSeciliId(k.id); setRapor(null); }}
+                        onTasi={bolum => void bolumeTasiKaydet(k, bolum)} />
+                    ))}
+                  </div>
+                )}
+              </section>
             );
           })}
         </div>

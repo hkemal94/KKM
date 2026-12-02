@@ -927,7 +927,7 @@ export default function App() {
       { id: 'marka', ad: 'Marka ve merch', alt: 'markalar, galeri, droplar, ürünler', simge: Shield },
       { id: 'icerik', ad: 'İçerik', alt: 'sosyal medya, blog, fanzin, video', simge: Megaphone },
       { id: 'pullar', ad: 'Pullar', alt: 'oyunların pul koleksiyonu', simge: Stamp },
-      { id: 'ilham', ad: 'İlham ve kaynaklar', alt: 'bağlantı, görsel, not; markaya ve maddeye bağla', simge: Sparkles }
+      { id: 'ilham', ad: 'İlham ve kaynaklar', alt: 'ilham ansiklopedisi: altı bölüm, markaya ve maddeye bağla', simge: Sparkles }
     ] }
   ];
   /** Açık sayfanın grubu (Notlar hiçbir grupta değil; Yaz tuşundan açılır) */
