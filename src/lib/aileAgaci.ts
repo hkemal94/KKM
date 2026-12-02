@@ -5,18 +5,14 @@ import { agacDiz, anaAileId, soyVerisi, type AgacKenari, type AgacOlcu, type Soy
 
 /**
  * Aile sayfası (24 Kasım, Kemal'in kararları):
- *  - (1 Aralık, Kemal: "ikisi birlikte"; harf monogramı kalktı, arma yok) Başlıkta her
- *    ailede jenerik üç kişilik ikon (`AILE_IKONU`); ailenin fotoğrafı varsa sayfanın
- *    üstünde (`aileFotografi`).
+ *  - Başlıkta ikon ve arma yok (2 Aralık, Kemal 12. not; 1 Aralık'taki üç kişilik ikon
+ *    kalktı). Ailenin fotoğrafı varsa sayfanın üstünde, aile şeridinin altında (`aileFotografi`).
  *  - Üyeler portreli kuşak ağacı olarak dizilir: en eski kuşak üstte, eşler yan
  *    yana, çocuklar altta. Hesap soy ağacınınki (`soyAgaci.ts` → `diz`).
  *  - Hayatta olmayan kişinin görseli her yerde yalnız sepya, hafif soluk (2 Aralık,
  *    Kemal 15. not; künyedeki yan yana ikinci görsel kalktı).
  * Hiçbir şey kayda yazılmaz.
  */
-
-/** Ailenin jenerik ikonu (1 Aralık, Kemal: "ikisi birlikte"; 5 Kasım'da seçilen üç kişilik silüet). Başlıkta yuvarlak görünür. */
-export const AILE_IKONU = '/viki/siluet-aile.png';
 
 /**
  * Ailenin fotoğrafı (1 Aralık): aile maddesinin görsellerinden silüet, portre (`/viki/portre-…`)
