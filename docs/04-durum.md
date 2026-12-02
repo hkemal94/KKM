@@ -14,7 +14,7 @@ burası "şu an neredeyiz"i söyler. Kısa tutulur.
 Kemal (2 Aralık, KKM gezisi 17. not): süren şeyde yalnız başlangıç yılı yazılır ("Faaliyette: 1988"); "–" ve "beri"
 yazılmaz. Kişinin doğum / ölüm gösterimi bunun dışında. On yıllar yerine yıllar: otelin şirkete geçişi 1966, Sade
 Meyhane 1988, Dirlik Stadı 1981, Taraftar Birahanesi 1982, Liman Balık Lokantası, Liman Balık Hali ve Liman İdare
-Binası 1995, Merkez Postanesi 1950, Merkez Kahvehanesi 1952, Düzada İlkokulu 1938. Feribot ayrı iş (araştırılıyor).
+Binası 1995, Merkez Postanesi 1950, Merkez Kahvehanesi 1952, Düzada İlkokulu 1938, feribot (kamu hattı) 1985.
 - Künye ve `CLAUDE.md` yeni kurala göre. Zaman çizgisi "Faaliyette"deki tek yılı o yıldan sonrası açık uçlu çizer.
 - Viki maddelerindeki değerler kayıtta; onları ajans `kkm/kararlar.json` ile Onay bekleyenler'e getirir.
 

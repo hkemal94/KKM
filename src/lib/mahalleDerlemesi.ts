@@ -42,7 +42,7 @@ Adada banka yoktur; ATM'ler Liman ve İskele'dedir.`
         title: 'Tarihçe',
         content: `Limandan önce fener ve koyun çevresi zeytinlikti.
 
-İskele operasyonel olarak yetersiz kalınca 1980–1990'lar arasında devlet, adanın kuzeybatısındaki derin ve poyraza kapalı koya yeni limanı yaptı. Liman tamamlanınca 1950'lerden beri kamu hattı olan feribot ve balık hali İskele'den buraya taşındı.`
+İskele operasyonel olarak yetersiz kalınca 1980–1990'lar arasında devlet, adanın kuzeybatısındaki derin ve poyraza kapalı koya yeni limanı yaptı. Liman tamamlanınca kamu hattı olan feribot (1985) ve balık hali İskele'den buraya taşındı.`
       },
       {
         title: 'Deniz Feneri',

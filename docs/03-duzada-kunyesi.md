@@ -271,7 +271,7 @@ yazılır ("Faaliyette: 1988"); "–" ve "beri" yazılmaz (Kemal, 2 Aralık 2026
   evlerini yazlıkçılara satıp Merkez'e geçti. İskele'de İstanbullu
   yazlıkçılar, emekli sanatçılar, mekân işletmecileri, otel yöneticileri;
   yazlık evlerin çoğu kışın kapalı.
-- **Feribot** — hep kamu hattı (1950'lerden beri).
+- **Feribot** — hep kamu hattı (1985; Kemal, 2 Aralık).
 - **Adanın hafızasında büyük bir felaket yok.**
 
 ## Ada hayatı · 7 (29 Eylül 2026, W3 60–65. turlar)
