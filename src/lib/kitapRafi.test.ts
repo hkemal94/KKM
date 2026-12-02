@@ -14,7 +14,10 @@ const bolum = (id: string, title: string, bookId: string, chapterIndex?: number,
 test('ana kitap: adıyla bulunur, yoksa en çok bölümlü', () => {
   const k = [kitap('a', 'Resepsiyon dizisi'), kitap('b', 'Yarınlara Umut Bağlayanlar')];
   assert.equal(anaKitabiSec(k, [])?.id, 'b');
-  assert.equal(anaKitabiSec([...k, kitap('c', 'Düzada Öyküleri')], [])?.id, 'c');
+  // 2 Aralık (Kemal): "Yarınlara Umut Bağlayanlar Serisi" önce, sonra bugünkü ad, sonra "Düzada öyküleri"
+  assert.equal(anaKitabiSec([...k, kitap('c', 'Düzada Öyküleri')], [])?.id, 'b');
+  assert.equal(anaKitabiSec([...k, kitap('d', 'Yarınlara Umut Bağlayanlar Serisi')], [])?.id, 'd');
+  assert.equal(anaKitabiSec([kitap('a', 'Resepsiyon dizisi'), kitap('c', 'Düzada Öyküleri')], [])?.id, 'c');
   const iki = [kitap('x', 'Bir'), kitap('y', 'İki')];
   assert.equal(anaKitabiSec(iki, [bolum('1', 'B', 'y', 1)])?.id, 'y');
 });

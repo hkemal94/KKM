@@ -8,7 +8,8 @@ import {
 import { SayfaBasi } from './kabuk/SayfaBasi';
 
 /**
- * Evren → Kitap (2 Kasım, yol haritası 6. adım; Kemal: "Kitap Evren'e,
+ * İçerik → Yazı işleri → Kitap (2 Aralık, Kemal: "Kitap da İçerik'e"; önce
+ * Evren → Kitap idi: 2 Kasım, yol haritası 6. adım; Kemal: "Kitap Evren'e,
  * Fanzin İçerik'e"). Eski Yazı ekranının kitap kısmı; blog ve fanzin
  * Ürünler → İçerik'te.
  */

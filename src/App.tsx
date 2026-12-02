@@ -25,7 +25,6 @@ import {
   Share2,
   Search,
   Compass,
-  PenTool,
   Shield,
   Gamepad2,
   ListChecks,
@@ -138,7 +137,7 @@ import { useBildirimler, KANON_YOKSAY, type Bildirim, type KanonSatiri } from '.
  * 'onay' 2 Kasım'dan 12 Kasım'a kadar açılıştı; eski Komuta Merkezi 'durum'.
  * 2 Kasım (yol haritası 1. adım): Ana sayfa ve Site kalktı; notlar 'notlar'da.
  */
-type Sayfa = 'ana' | 'onay' | 'notlar' | 'isler' | 'ajanlar' | 'durum' | 'duzada' | 'kitap' | 'harita' | 'gorunumler' | 'oyun' | 'marka' | 'icerik' | 'pullar' | 'ilham';
+type Sayfa = 'ana' | 'onay' | 'notlar' | 'isler' | 'ajanlar' | 'durum' | 'duzada' | 'harita' | 'gorunumler' | 'oyun' | 'marka' | 'icerik' | 'pullar' | 'ilham';
 /** Kalkan sayfalar: eski geçmişten ya da yenilemeden gelirse açılış ekranına gider */
 const KALKAN_SAYFALAR = new Set(['komuta', 'site', 'araclar', 'studyo']);
 const DURUM_SEKMELERI: DurumSekmesi[] = ['eksikler', 'bosluklar', 'boyut'];
@@ -157,9 +156,11 @@ const durumSekmesi = (s: unknown): DurumSekmesi => (DURUM_SEKMELERI.includes(s a
 const AJAN_EKRANI: Partial<Record<string, string>> = {
   duzada: 'Viki', harita: 'Harita', icerik: 'İçerik', marka: 'Marka ve merch', oyun: 'Oyunlar'
 };
-const SEKMEYE_GECENLER = ['fanzin', 'takvim', 'yolharitasi', 'galeri', 'atolye', 'yazi', 'markalar', 'merch', 'sosyal', 'blog'];
+const SEKMEYE_GECENLER = ['fanzin', 'takvim', 'yolharitasi', 'galeri', 'atolye', 'yazi', 'kitap', 'markalar', 'merch', 'sosyal', 'blog'];
 const MARKA_SEKMELERI: MarkaSekmesi[] = ['markalar', 'merch'];
-const ICERIK_SEKMELERI: IcerikSekmesi[] = ['profiller', 'sosyal', 'blog', 'fanzin', 'video'];
+const ICERIK_SEKMELERI: IcerikSekmesi[] = ['profiller', 'sosyal', 'video', 'blog', 'fanzin', 'kitap'];
+/** Eski Kitap sayfası (2 Aralık: İçerik → Yazı işleri → Kitap'a taşındı); geçmişten ya da yenilemeden gelen adres oraya açılır */
+const ESKI_KITAP = new Set(['kitap', 'yazi']);
 const markaSekmesi = (s: unknown): MarkaSekmesi => (MARKA_SEKMELERI.includes(s as MarkaSekmesi) ? s as MarkaSekmesi : 'markalar');
 const icerikSekmesi = (s: unknown): IcerikSekmesi => (ICERIK_SEKMELERI.includes(s as IcerikSekmesi) ? s as IcerikSekmesi : 'profiller');
 
@@ -200,14 +201,14 @@ export default function App() {
   });
   /** Ana sayfadaki tepsiden açılan iş (13 Kasım) */
   const [onayAcik, setOnayAcik] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<Sayfa>(() => (ilkEkran?.tab && !KALKAN_SAYFALAR.has(ilkEkran.tab) ? ilkEkran.tab as Sayfa : 'ana'));
+  const [activeTab, setActiveTab] = useState<Sayfa>(() => (ESKI_KITAP.has(ilkEkran?.tab) ? 'icerik' : ilkEkran?.tab && !KALKAN_SAYFALAR.has(ilkEkran.tab) ? ilkEkran.tab as Sayfa : 'ana'));
   /** Paket 4: alt sekmeye doğrudan gitme istekleri (telefonda Harita, Kitap) */
   const [duzadaIstek, setDuzadaIstek] = useState<{ sekme: DuzadaSekmesi; n: number } | null>(() =>
     ilkEkran?.tab === 'duzada' && (ilkEkran.duzada === 'wiki' || ilkEkran.duzada === 'rapor') ? { sekme: ilkEkran.duzada, n: Date.now() } : null);
   const [atolyeIstek, setAtolyeIstek] = useState<{ sekme: AtolyeSekmesi; n: number; aile?: string } | null>(null);
   /** Marka ve merch ile İçerik'in sekmesi (2 Kasım, yol haritası 6. adım) */
   const [markaSekme, setMarkaSekme] = useState<MarkaSekmesi>(() => markaSekmesi(ilkEkran?.marka));
-  const [icerikSekme, setIcerikSekme] = useState<IcerikSekmesi>(() => icerikSekmesi(ilkEkran?.icerik));
+  const [icerikSekme, setIcerikSekme] = useState<IcerikSekmesi>(() => (ESKI_KITAP.has(ilkEkran?.tab) ? 'kitap' : icerikSekmesi(ilkEkran?.icerik)));
   /** Neyin Eksik sayfası açılırken açık gelecek başlık */
   const [eksikAcik, setEksikAcik] = useState<string | null>(null);
   /** Durum'un sekmesi (1 Ekim: Neyin Eksik Durum'a katıldı) */
@@ -680,8 +681,8 @@ export default function App() {
       case 'zaman': setAtolyeIstek({ sekme: 'zaman', n }); setActiveTab('gorunumler'); break;
       case 'soyagaci': setAtolyeIstek({ sekme: 'soy', n, ...(ayrinti ? { aile: ayrinti } : {}) }); setActiveTab('gorunumler'); break;
       case 'viki': case 'kunye': case 'duzada': setDuzadaIstek({ sekme: 'wiki', n }); setActiveTab('duzada'); break;
-      // Yazı ayrıldı: Kitap Evren'de; blog, fanzin, sosyal medya İçerik'te
-      case 'kitap': case 'yazi': setActiveTab('kitap'); break;
+      // Blog, fanzin, sosyal medya İçerik'te; Kitap 2 Aralık'tan beri İçerik → Yazı işleri'nde
+      case 'kitap': case 'yazi': setIcerikSekme('kitap'); setActiveTab('icerik'); break;
       case 'blog': setIcerikSekme('blog'); setActiveTab('icerik'); break;
       case 'sosyal': setIcerikSekme('sosyal'); setActiveTab('icerik'); break;
       case 'video': setIcerikSekme('video'); setActiveTab('icerik'); break;
@@ -767,10 +768,11 @@ export default function App() {
         return;
       }
       sonEkran.current = d;
-      setActiveTab(KALKAN_SAYFALAR.has(d.tab) ? 'ana' : d.tab as Sayfa);
+      setActiveTab(ESKI_KITAP.has(d.tab) ? 'icerik' : KALKAN_SAYFALAR.has(d.tab) ? 'ana' : d.tab as Sayfa);
       setActiveItemId(d.item ?? null);
       if (d.marka) setMarkaSekme(markaSekmesi(d.marka));
-      if (d.icerik) setIcerikSekme(icerikSekmesi(d.icerik));
+      if (ESKI_KITAP.has(d.tab)) setIcerikSekme('kitap');
+      else if (d.icerik) setIcerikSekme(icerikSekmesi(d.icerik));
       setDurumSekme(durumSekmesi(d.durum));
       setIslerSekme(islerSekmesi(d.isler));
       setAjanlarSekme(ajanlarSekmesi(d.ajanlar));
@@ -811,11 +813,11 @@ export default function App() {
   };
 
   const handleSelectArea = (area: AreaType, itemId?: string) => {
-    // 'blog' ve 'kitap' artık tek sekme: Yazı İşleri
+    // Blog, fanzin ve kitap İçerik → Yazı işleri'nde (2 Aralık)
     // Boşluklar artık Durum sayfasının içinde (29 Eylül)
     if (area === 'bosluklar') { git('bosluklar'); return; }
     const sekme: string = area;
-    if (SEKMEYE_GECENLER.includes(sekme) || sekme === 'kitap') yonlendir(sekme);
+    if (SEKMEYE_GECENLER.includes(sekme)) yonlendir(sekme);
     else setActiveTab(sekme as Sayfa);
     // Düzada'da bir madde seçildiyse harita değil viki açılsın (29 Eylül gece)
     if (sekme === 'duzada' && itemId) setDuzadaIstek({ sekme: 'wiki', n: Date.now() });
@@ -918,14 +920,13 @@ export default function App() {
     ] },
     { grup: 'Evren', simge: Compass, satirlar: [
       { id: 'duzada', ad: 'Viki', alt: 'Düzada vikisi ve Evren Raporu', simge: Compass, nokta: bildirimVar('kanon') },
-      { id: 'kitap', ad: 'Kitap', alt: 'kitap projeleri ve bölümler', simge: PenTool },
       { id: 'harita', ad: 'Harita', alt: 'tek harita', simge: HaritaSimgesi },
       { id: 'gorunumler', ad: 'Görünümler', alt: 'soy ağacı, zaman çizgisi, bağ ağı', simge: Share2 }
     ] },
     { grup: 'Ürünler', simge: Package, satirlar: [
       { id: 'oyun', ad: 'Oyunlar', simge: Gamepad2 },
       { id: 'marka', ad: 'Marka ve merch', alt: 'markalar, galeri, droplar, ürünler', simge: Shield },
-      { id: 'icerik', ad: 'İçerik', alt: 'sosyal medya, blog, fanzin, video', simge: Megaphone },
+      { id: 'icerik', ad: 'İçerik', alt: 'profiller, sosyal medya, video, yazı işleri (blog, fanzin, kitap)', simge: Megaphone },
       { id: 'pullar', ad: 'Pullar', alt: 'oyunların pul koleksiyonu', simge: Stamp },
       { id: 'ilham', ad: 'İlham ve kaynaklar', alt: 'ilham ansiklopedisi: altı bölüm, markaya ve maddeye bağla', simge: Sparkles }
     ] }
@@ -939,7 +940,7 @@ export default function App() {
 
   const SAYFA_ADI: Record<Sayfa, string> = {
     ana: 'Ana sayfa', onay: 'Onay bekleyenler', notlar: 'Notlar', isler: 'İşler ve takvim', ajanlar: 'Ajanlar ve otomasyonlar', duzada: 'Viki',
-    kitap: 'Kitap', harita: 'Harita', gorunumler: 'Görünümler',
+    harita: 'Harita', gorunumler: 'Görünümler',
     oyun: 'Oyunlar', marka: 'Marka ve merch', icerik: 'İçerik', pullar: 'Pullar', ilham: 'İlham ve kaynaklar', durum: 'Eksikler ve ayarlar'
   };
 
@@ -1248,18 +1249,6 @@ export default function App() {
             )}
 
 
-            {activeTab === 'kitap' && (
-              <KitapSayfasi
-                items={items}
-                activeItemId={activeItemId}
-                onSelectItem={setActiveItemId}
-                onUpdateItem={handleUpdateItem}
-                onDeleteItem={handleDeleteItem}
-                onAddItem={handleAddItem}
-                onMaddeAc={id => { const k = items.find(i => i.id === id); if (k) maddeyiAc(k); }}
-                onOnay={k => { if (k) setOnayAcik(k); git('onay'); }}
-              />
-            )}
 
             {activeTab === 'oyun' && (
               <OyunEkrani
@@ -1307,6 +1296,18 @@ export default function App() {
                     onDeleteItem={handleDeleteItem}
                     onAddItem={handleAddItem}
                     onMaddeAc={id => { const k = items.find(i => i.id === id); if (k) maddeyiAc(k); }}
+                  />
+                }
+                kitap={
+                  <KitapSayfasi
+                    items={items}
+                    activeItemId={activeItemId}
+                    onSelectItem={setActiveItemId}
+                    onUpdateItem={handleUpdateItem}
+                    onDeleteItem={handleDeleteItem}
+                    onAddItem={handleAddItem}
+                    onMaddeAc={id => { const k = items.find(i => i.id === id); if (k) maddeyiAc(k); }}
+                    onOnay={k => { if (k) setOnayAcik(k); git('onay'); }}
                   />
                 }
                 fanzin={<FanzinSayfasi items={items} onUpdateItem={handleUpdateItem} onAddItem={handleAddItem} onOnay={() => git('onay')} onMaddeAc={id => { const k = items.find(i => i.id === id); if (k) maddeyiAc(k); }} />}
