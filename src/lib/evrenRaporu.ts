@@ -17,13 +17,13 @@ import { faaliyetiSuz } from './zamanCizgisi';
  * Ekran (DuzadaRaporu), .md ve PDF (raporPdf) aynı yapıyı okur.
  */
 
-/** Künyedeki ölçüler (tek haritaya göre; Kemal, 23 Kasım) */
+/** Künyedeki ölçüler (tek haritadan ölçüldü; Kemal, 23 Kasım; yeniden ölçüm 2 Aralık) */
 export const ADA_OLCULERI: [string, string][] = [
   ['Konum', '39,60° K · 25,85° D'],
-  ['Yüzölçümü', 'yaklaşık 79 km²'],
-  ['Doğu–batı', 'yaklaşık 13,1 km'],
-  ['Kuzey–güney', 'yaklaşık 8,8 km'],
-  ['Kıyı', 'yaklaşık 37 km'],
+  ['Yüzölçümü', '79,4 km²'],
+  ['Doğu–batı', '13,1 km'],
+  ['Kuzey–güney', '8,9 km'],
+  ['Kıyı', '36,9 km'],
   ['Zirve', 'Ada Tepesi, 742 m']
 ];
 
