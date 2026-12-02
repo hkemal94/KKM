@@ -583,6 +583,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Aile ağacı testi yeni kurala göre: buradan doğup gidenin eşi (damat) de ağaçta', not: 'Yalnız test; ekranda değişiklik yok.' },
   { id: 'kanon-tarih-duzelt', paket: 'W', kimde: 'claude', nereden: '2 Aralık · Kemal', bitti: true,
     ad: 'Künye ve mahalle yazıları: kooperatifin yağ fabrikası 1950, 1995\'te feribot ve balık hali yeni limana; tarih uyarısında Dondurmacı Kızlar 2020 sonrası' },
+  { id: 'otomatik-denetim', paket: 'K', kimde: 'claude', nereden: '2 Aralık · Kemal', bitti: true,
+    ad: 'Otomatik denetim: her PR\'da ve ana dalda tip denetimi, testler ve derleme kendiliğinden çalışır (GitHub, Denetim)' },
   { id: 'tarih-yalniz-yil', paket: 'W', kimde: 'claude', nereden: '2 Aralık · Kemal (KKM gezisi, 17. not)', bitti: true,
     ad: 'Süren şeyde yalnız yıl ("Faaliyette: 1988"; "–" ve "beri" yok); on yıllar yerine yıllar: otelin şirkete geçişi 1966, Sade Meyhane 1988, Dirlik Stadı 1981, Taraftar Birahanesi 1982, Liman Balık Lokantası, Balık Hali ve İdare Binası 1995, Merkez Postanesi 1950, Merkez Kahvehanesi 1952, Düzada İlkokulu 1938, feribot 1985', not: 'Künye, kurallar, zaman çizgisi ve yapay zekâ yönergesi. Viki maddelerinin kendisi ajansın kararlarıyla Onay bekleyenler\'e gelir.' },
   { id: 'yardimci', paket: 'K', ad: 'Yardımcı erişimi: düzenler ama silemez', nereden: 'yapisal-2, 26', kimde: 'claude', not: 'İhtiyaç olunca.' },
