@@ -575,6 +575,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Aile sayfaları: bir ailede doğup evlenerek ayrılan kişinin eşi de o ailede evlilikle (damat ya da gelin) görünür; aile ağacında eşinin yanında durur', not: 'Yalnız ekrandaki hesap; kayda bir şey yazılmaz. Ekranda denenmedi.' },
   { id: 'ada-olcusu-yeniden', paket: 'W', kimde: 'claude', nereden: '2 Aralık · Kemal (KKM gezisi, 18. not)', bitti: true,
     ad: 'Ada ölçüleri tek haritadan yeniden ölçüldü: 79,4 km², doğu–batı 13,1 km, kuzey–güney 8,9 km, kıyı 36,9 km; künye ve Evren Raporu aynı sayıyı verir', not: 'Eski değerler notu künyede duruyor. Vikideki Düzada maddesinin Ölçek alanı ("yaklaşık 79 km²") ajansın kararıyla Onay bekleyenler\'e gelir.' },
+  { id: 'aile-testi-damat', paket: 'W', kimde: 'claude', nereden: '2 Aralık · #316 sonrası', bitti: true,
+    ad: 'Aile ağacı testi yeni kurala göre: buradan doğup gidenin eşi (damat) de ağaçta', not: 'Yalnız test; ekranda değişiklik yok.' },
   { id: 'yardimci', paket: 'K', ad: 'Yardımcı erişimi: düzenler ama silemez', nereden: 'yapisal-2, 26', kimde: 'claude', not: 'İhtiyaç olunca.' },
   { id: 'ortak-pul-koleksiyonu', paket: 'M', kimde: 'claude', nereden: '30 Kasım · Kemal', bitti: true,
     ad: 'Ortak pul koleksiyonu: Ürünler → Pullar bütün oyunları tek sayfada, oyun oyun gösterir (kart oyunu, Dondurmacı Kızlar, DK Lite, minigolf, The Imperial Kemskoy); her oyunda yılın dört çeyreği, üç aylık pul ve büyük 4. pul; kayıtta olmayan pul "tasarlanmadı" görünür; üstte oyuna atlama düğmeleri ve renklerin anlamı; pul panelinde ajansın notu', not: 'Yalnız ekran; KKM kayıtlarına ve pul dosyasına kendiliğinden bir şey yazılmaz. Oyunlara taşıma (DK Lite ve Dondurmacı Kızlar) oyun depolarında ayrı iş.' },
