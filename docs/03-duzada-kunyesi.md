@@ -233,7 +233,7 @@ yazılır ("Faaliyette: 1988"); "–" ve "beri" yazılmaz (Kemal, 2 Aralık 2026
   Forma: Kemal'in 22 Ekim kararları (açık sorular).
 - **Kooperatif** — Çiftlik'teki zeytinyağı fabrikasının sahibi **Düzada
   Ziraat İşletmeleri Kurumu** (Kemal 8 Ekim; eski kanonda "Kemsköy Ziraat
-  İşletmeleri Kurumu"). Kuruluş 1950–1970 arası (Kemal, 5 Kasım). Etiketlerdeki "1994" Birlik
+  İşletmeleri Kurumu"). Kuruluş 1950, fabrikayla aynı yıl (Kemal, 2 Aralık). Etiketlerdeki "1994" Birlik
   markasının çıktığı yıl. Ürünleri **Birlik Zeytin** ve **Birlik Birası**
   (evrende üretilir; Kemal 8 Ekim). Markalar'da kurum.
 - **Canva'daki diğer etiketler** — Kems Coffee Co. Kems Company ürünü
