@@ -593,6 +593,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Aile sayfası: başlıktaki ikon kalktı; üstte tam genişlik şerit, üyeler aynı ölçekte tam boy, ayakları aynı çizgide, altlarında ad ve doğum yılı; çizimi olmayana ölçekli silüet; kişi künyesinde yeni "Boy (cm)" alanı', not: 'Yalnız ekran; kayda yazılmaz. Boyu boş olana varsayılan boy (yetişkin 170, çocuk 120; DENEME, Kemal onaylamadı). Boy değerlerini ajans önerir.' },
   { id: 'ziraat-1950', paket: 'W', kimde: 'claude', nereden: '2 Aralık · Kemal', bitti: true,
     ad: 'Künye: Ziraat İşletmeleri Kurumu 1950\'de kuruldu (fabrikayla aynı yıl); Merkez yazısında okul 1938, kahvehane 1952' },
+  { id: 'kitap-rafi', paket: 'W', kimde: 'claude', nereden: '2 Aralık · Kemal (KKM gezisi, 19. not)', bitti: true,
+    ad: 'Kitap sayfası: ana kitap okuma masasında büyük (bölüm listesi, kayıttaki bölüm sayısı, sıra numarası tutmazsa uyarı), öbür kitaplar rafta küçük kapak (basınca masaya gelir); ajansın Onay bekleyenler\'deki öykü taslağı son sürümüyle listede, eski sürüm "önceki sürüm" bağlantısıyla; tek "Devam et" düğmesi (bu tarayıcıda en son açtığın bölüm)', not: 'Yalnız ekran; kayda bir şey yazılmaz. Son açılan bölüm yalnız tarayıcının belleğinde durur. Taslak kayda yalnız Kemal Onay bekleyenler\'de karar verince girer.' },
   { id: 'dk-2020', paket: 'W', kimde: 'claude', nereden: '2 Aralık · Kemal', bitti: true,
     ad: 'Künye ve tarih uyarısı: Dondurmacı Kızlar 2020\'de açıldı ("2020 sonrası" yerine yalnız yıl)' },
   { id: 'kanon-tarih-duzelt', paket: 'W', kimde: 'claude', nereden: '2 Aralık · Kemal', bitti: true,

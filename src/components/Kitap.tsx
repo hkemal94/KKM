@@ -4,7 +4,13 @@ import { TYPE_LABELS } from './wiki/wikiSchema';
 import React, { useState, useMemo } from 'react';
 import { BeklemeliMetin } from './kabuk/BeklemeliMetin';
 import { anilanKimlikler, buildLinkIndex } from './wiki/autoLink';
-import { FileText, Trash2, Compass, ListTodo, RefreshCw } from 'lucide-react';
+import { FileText, Trash2, Compass, ListTodo, RefreshCw, Play, ExternalLink, Plus, AlertTriangle } from 'lucide-react';
+import { anahtariOku } from '../lib/oyunAyarlari';
+import { onerileriOku, kararlariOku, ajanAnahtari } from '../lib/ajanOnerileri';
+import {
+  anaKitabiSec, kitabinBolumleri, sayimSorunlari, sahipsizBolumler, oykuTaslaklari, masaSatirlari,
+  sonBolumuOku, sonBolumuYaz, devamBolumu, kelimeSayisi, type OykuTaslagi
+} from '../lib/kitapRafi';
 import { Item, ItemType } from '../types';
 import { getCachedAccessToken } from '../lib/firebase';
 import { createGoogleDoc } from '../lib/googleApi';
@@ -17,9 +23,11 @@ interface KitapProps {
   onSelectItem: (itemId: string | null) => void;
   onUpdateItem: (item: Item) => Promise<void>;
   onDeleteItem: (itemId: string) => Promise<void>;
-  onAddItem: (item: Omit<Item, 'id' | 'createdAt' | 'updatedAt' | 'userId'>) => Promise<void>;
+  onAddItem: (item: Omit<Item, 'id' | 'createdAt' | 'updatedAt' | 'userId'> & { id?: string }) => Promise<void>;
   /** Yazım panelinden maddeyi vikide açar (7. gece) */
   onMaddeAc?: (id: string) => void;
+  /** Ajans → Onay bekleyenler'i açar (kayda girmemiş öykü taslakları için) */
+  onOnay?: (anahtar?: string) => void;
 }
 
 export default function Kitap({
@@ -29,7 +37,8 @@ export default function Kitap({
   onUpdateItem,
   onDeleteItem,
   onAddItem,
-  onMaddeAc
+  onMaddeAc,
+  onOnay
 }: KitapProps) {
   const [activeTab, setActiveTab] = useState<'home' | 'bölüm_editör'>(
     () => (activeItemId && items.some(i => i.id === activeItemId && i.type === 'kitap_bolum') ? 'bölüm_editör' : 'home'));
@@ -113,24 +122,47 @@ export default function Kitap({
     return Array.from(resultIds);
   }, [activeChapter?.notes, activeChapter?.links, activeChapter?.metadata?.dismissedSuggestions, entities, linkIndex]);
 
-  // If no book selected, select first book automatically
+  /*
+   * Okuma masası ve raf (KKM gezisi 19. not, Kemal 2 Aralık): ana kitap
+   * ("Düzada öyküleri") masada açık durur; rafta seçilen kitap masaya gelir.
+   * Seçim yalnız bu ekranda tutulur, kayda yazılmaz.
+   */
+  const anaKitap = useMemo(() => anaKitabiSec(books, chapters), [books, chapters]);
+  const activeBook = useMemo(
+    () => books.find(b => b.id === selectedBookId) || anaKitap,
+    [books, selectedBookId, anaKitap]);
+
+  // Masadaki kitabın bölümleri (sırasına göre)
+  const currentChapters = useMemo(
+    () => (activeBook ? kitabinBolumleri(chapters, activeBook.id) : []),
+    [chapters, activeBook]);
+
+  // Son açılan bölüm yalnız bu tarayıcının belleğinde (kayda yazılmaz)
+  const [sonBolumId, setSonBolumId] = useState(() => sonBolumuOku());
   React.useEffect(() => {
-    if (!selectedBookId && books.length > 0) {
-      setSelectedBookId(books[0].id);
-    }
-  }, [books, selectedBookId]);
+    if (activeChapter && activeChapter.id !== sonBolumId) { sonBolumuYaz(activeChapter.id); setSonBolumId(activeChapter.id); }
+  }, [activeChapter, sonBolumId]);
+  const devam = useMemo(() => devamBolumu(chapters, sonBolumId), [chapters, sonBolumId]);
 
-  const activeBook = useMemo(() => {
-    return books.find(b => b.id === selectedBookId) || null;
-  }, [books, selectedBookId]);
+  // Ajansın Onay bekleyenler'deki öykü taslakları (yalnız okunur; ana kitaba aittir)
+  const [taslaklar, setTaslaklar] = useState<OykuTaslagi[]>([]);
+  React.useEffect(() => {
+    const anahtar = anahtariOku();
+    if (!anahtar) return;
+    let iptal = false;
+    Promise.all([onerileriOku(anahtar), kararlariOku(anahtar)])
+      .then(([o, k]) => { if (!iptal) setTaslaklar(oykuTaslaklari(o, k)); })
+      .catch(() => { /* ajansa ulaşılamazsa yalnız kayıttaki bölümler görünür */ });
+    return () => { iptal = true; };
+  }, []);
+  const anaKitapAcik = !!activeBook && activeBook.id === anaKitap?.id;
+  const satirlar = useMemo(
+    () => masaSatirlari(currentChapters, anaKitapAcik ? taslaklar : []),
+    [currentChapters, anaKitapAcik, taslaklar]);
+  const sorunlar = useMemo(() => sayimSorunlari(currentChapters), [currentChapters]);
+  const sahipsiz = useMemo(() => sahipsizBolumler(chapters, books), [chapters, books]);
 
-  // Current active book's chapters
-  const currentChapters = useMemo(() => {
-    if (!selectedBookId) return [];
-    return chapters
-      .filter(ch => ch.metadata?.bookId === selectedBookId)
-      .sort((a, b) => (a.metadata?.chapterIndex || 0) - (b.metadata?.chapterIndex || 0));
-  }, [chapters, selectedBookId]);
+  const bolumAc = (id: string) => { onSelectItem(id); setActiveTab('bölüm_editör'); };
 
   // % per chapter helper
   const getChapterPercent = (status: string) => {
@@ -156,6 +188,7 @@ export default function Kitap({
 
     const id = `book_${Date.now()}`;
     await onAddItem({
+      id,
       title: newBookTitle,
       area: 'kitap',
       type: 'kitap_proje',
@@ -178,25 +211,26 @@ export default function Kitap({
   // Create chapter
   const handleCreateChapter = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newChapterTitle.trim() || !selectedBookId) return;
+    if (!newChapterTitle.trim() || !activeBook) return;
 
-    const nextIndex = currentChapters.length + 1;
+    const nextIndex = Math.max(currentChapters.length, ...currentChapters.map(c => Number(c.metadata?.chapterIndex) || 0)) + 1;
     const id = `chapter_${Date.now()}`;
     
     await onAddItem({
+      id,
       title: `Bölüm ${nextIndex}: ${newChapterTitle}`,
       area: 'kitap',
       type: 'kitap_bolum',
       status: 'taslak',
       priority: 'orta',
       tags: ['bölüm', 'kitap-bölümü'],
-      links: [selectedBookId],
+      links: [activeBook.id],
       notes: 'Bölüm yazı satırları buraya gelecek...',
       images: [],
       isProposal: false,
       archived: false,
       metadata: {
-        bookId: selectedBookId,
+        bookId: activeBook.id,
         chapterIndex: nextIndex,
         chapterTodos: []
       }
@@ -286,274 +320,237 @@ export default function Kitap({
     });
   };
 
+  /** "Bölüm 2: Öykü 2" → "Öykü 2" (numara satırın başında ayrıca yazılı) */
+  const bolumAdi = (t: string) => (t || '').replace(/^\s*bölüm\s+\d+\s*[:.\-–—]\s*/i, '').trim() || t;
+  const neZaman = (ms: number) => {
+    const gun = Math.floor((Date.now() - ms) / 86_400_000);
+    return gun <= 0 ? 'bugün' : gun === 1 ? 'dün' : `${gun} gün önce`;
+  };
+  const toplamKelime = currentChapters.reduce((n, c) => n + kelimeSayisi(c.notes), 0);
+  const kayittaOlmayanTaslak = satirlar.filter(x => x.taslak && !x.bolum).length;
+  const rafKitaplari = books.filter(b => b.id !== activeBook?.id);
+  const yeniKitapDugmesi = 'w-24 sm:w-28 aspect-[2/3] rounded-lg border-2 border-dashed border-[#CFC5B4] dark:border-[#2C3C72] text-[#6A5E4C] dark:text-[#A6B0C9] hover:border-[#F26B6F] hover:text-[#F26B6F] flex flex-col items-center justify-center gap-1 text-[11px] font-semibold cursor-pointer transition-colors';
+
   return (
     <div className="space-y-6">
-      
-      {/* Breadcrumb row */}
-      {/* Görünüm düğmeleri (1 Ekim, K-2: başlık sayfa rayında; tutarlılık denetimi stüdyoda) */}
-      <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => { setActiveTab('home'); onSelectItem(null); }}
-            className={`px-4 py-2 rounded-lg cursor-pointer transition-all ${activeTab === 'home' ? 'bg-[#0E1C4F] dark:bg-[#F26B6F] text-[#F3EFE8]' : 'bg-[#F3EFE8] dark:bg-[#13204A] border border-[#CFC5B4] text-[#6A5E4C] dark:text-[#A6B0C9]'}`}
-          >
-            Kitap Rafı
-          </button>
-          {activeChapter && (
-            <button
-              onClick={() => setActiveTab('bölüm_editör')}
-              className={`px-4 py-2 rounded-lg cursor-pointer transition-all ${activeTab === 'bölüm_editör' ? 'bg-[#0E1C4F] dark:bg-[#F26B6F] text-[#F3EFE8]' : 'bg-[#F3EFE8] dark:bg-[#13204A] border border-[#CFC5B4] text-[#6A5E4C] dark:text-[#A6B0C9]'}`}
-            >
-              Masaüstü Daktilo
-            </button>
-          )}
-        </div>
-      </div>
 
-      {/* VIEW 1: HOME BOOKSHELF */}
+      {/* Daktilodan rafa dönüş (rafta "Devam et" tek düğme; eski "Masaüstü Daktilo" sekmesi kalktı) */}
+      {activeTab === 'bölüm_editör' && (
+        <button
+          type="button"
+          onClick={() => { setActiveTab('home'); onSelectItem(null); }}
+          className="px-4 py-2 rounded-lg cursor-pointer text-xs font-semibold bg-[#F3EFE8] dark:bg-[#13204A] border border-[#CFC5B4] dark:border-[#2C3C72] text-[#0E1C4F] dark:text-[#F3EFE8] hover:border-[#F26B6F]"
+        >
+          ← Kitap rafı
+        </button>
+      )}
+
+      {/* RAF VE OKUMA MASASI (KKM gezisi 19. not, Kemal 2 Aralık) */}
       {activeTab === 'home' && (
-        <div className="space-y-8 animate-in fade-in duration-200">
-          {/*
-            Nereden başlasam (Paket 5, 29 Eylül). Kemal (yapısal 1. set, 8. tur):
-            yazıyı durduran "nereden başlayacağını bilmemek, telefonda zor, vakit
-            yok". Rafın en üstünde tek bir sonraki adım: kitap yoksa aç, bölüm
-            yoksa ilk bölümü aç, varsa kaldığın bölüme dön.
-          */}
-          {(() => {
-            const kitaplar = books.filter(b => !(b.tags || []).includes('oyun-tasarimi'));
-            const bolumler = chapters.filter(c => !(c.tags || []).includes('oyun-tasarimi'));
-            const son = [...bolumler].sort((a, b) => b.updatedAt - a.updatedAt)[0];
-            const kelime = (t: string) => (t || '').trim().split(/\s+/).filter(Boolean).length;
-            const toplamKelime = bolumler.reduce((n, c) => n + kelime(c.notes), 0);
-            const gun = son ? Math.floor((Date.now() - son.updatedAt) / 86_400_000) : 0;
-            const kutu = 'rounded-2xl bg-[#0E1C4F] dark:bg-[#13204A] dark:border dark:border-[#2C3C72] text-[#F3EFE8] p-4 lg:p-5 flex flex-wrap items-center gap-4';
-            const dugme = 'px-4 py-2.5 rounded-xl bg-[#F26B6F] text-white text-[13px] font-semibold hover:opacity-90 cursor-pointer';
-            return (
-              <div className={kutu}>
-                <div className="flex-1 min-w-[220px]">
-                  <div className="text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-[#A6B0C9]">Nereden başlasam</div>
-                  {!kitaplar.length ? (
-                    <p className="mt-1 text-[15px] font-semibold">Henüz kitap yok. Önce kitabı aç; adını sen koyarsın.</p>
-                  ) : !son ? (
-                    <p className="mt-1 text-[15px] font-semibold">Kitap açık, bölüm yok. İlk bölümü aç — bir paragraf bile yeter.</p>
-                  ) : (
-                    <>
-                      <p className="mt-1 text-[15px] font-semibold">Kaldığın yer: {son.title}</p>
-                      <p className="text-[12px] text-[#C9D0E3]">
-                        {kelime(son.notes)} kelime · {gun === 0 ? 'bugün' : gun === 1 ? 'dün' : `${gun} gün önce`} dokundun · toplam {bolumler.length} bölüm, {toplamKelime} kelime
-                      </p>
-                    </>
-                  )}
-                </div>
-                {!kitaplar.length ? (
-                  <button type="button" onClick={() => setShowCreateBook(true)} className={dugme}>Kitabı aç</button>
-                ) : !son ? (
-                  <button type="button" onClick={() => { setSelectedBookId(kitaplar[0].id); setShowCreateChapter(true); }} className={dugme}>İlk bölümü aç</button>
-                ) : (
-                  <button type="button" onClick={() => { onSelectItem(son.id); setActiveTab('bölüm_editör'); }} className={dugme}>Devam et</button>
-                )}
-              </div>
-            );
-          })()}
-          
-          {/* Book selector panel */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-[#CFC5B4]/50">
-            <div className="flex items-center gap-3">
-              <label className="text-xs font-mono uppercase text-[#6A5E4C] dark:text-[#A6B0C9] shrink-0">
-                Aktif Kitap:
-              </label>
-              <select
-                value={selectedBookId}
-                onChange={(e) => setSelectedBookId(e.target.value)}
-                className="bg-[#F3EFE8] dark:bg-[#13204A] text-[#0E1C4F] dark:text-[#F3EFE8] text-sm border border-[#CFC5B4] dark:border-[#2C3C72] font-serif font-semibold rounded px-3 py-1.5 focus:outline-hidden"
-              >
-                {books.map(b => (
-                  <option key={b.id} value={b.id}>{b.title}</option>
-                ))}
-              </select>
-            </div>
+        <div className="space-y-6 animate-in fade-in duration-200">
 
-            <div className="flex gap-2">
-              <button
-                onClick={() => setShowCreateBook(true)}
-                className="text-xs font-mono px-3 py-1.5 border border-[#CFC5B4] rounded-lg hover:bg-stone-50 cursor-pointer"
-              >
-                + Kitap Projesi Ekle
-              </button>
-              {activeBook && (
-                <button
-                  onClick={() => setShowCreateChapter(true)}
-                  className="text-xs font-mono px-3 py-1.5 bg-[#F26B6F] text-white rounded-lg hover:bg-[#B23A40] cursor-pointer"
-                >
-                  + Yeni Bölüm Yaz
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Overlays for creations */}
-          {showCreateBook && (
-            <form onSubmit={handleCreateBook} className="bg-[#F3EFE8] dark:bg-[#13204A] border border-[#CFC5B4] p-5 rounded-xl max-w-sm space-y-3 paper-grain">
-              <h4 className="font-sans font-bold text-[#0E1C4F] dark:text-[#F3EFE8] tracking-tight">Yeni Kitap Projesi</h4>
-              <input
-                type="text"
-                required
-                placeholder="Roman adı..."
-                value={newBookTitle}
-                onChange={(e) => setNewBookTitle(e.target.value)}
-                className="w-full text-xs bg-white dark:bg-[#17345A] text-[#0E1C4F] dark:text-[#F3EFE8] border border-[#CFC5B4] rounded p-2"
-              />
-              <div className="flex justify-end gap-2 text-xs font-mono">
-                <button type="button" onClick={() => setShowCreateBook(false)} className="px-2 py-1 border rounded">Vazgeç</button>
-                <button type="submit" className="px-3 py-1 bg-[#F26B6F] text-white rounded">Ekle</button>
-              </div>
-            </form>
-          )}
-
-          {showCreateChapter && (
-            <form onSubmit={handleCreateChapter} className="bg-[#F3EFE8] dark:bg-[#13204A] border border-[#CFC5B4] p-5 rounded-xl max-w-sm space-y-3 paper-grain">
-              <h4 className="font-sans font-bold text-[#0E1C4F] dark:text-[#F3EFE8] tracking-tight">Yeni Bölüm Ekle</h4>
-              <input
-                type="text"
-                required
-                placeholder="Bölüm Adı..."
-                value={newChapterTitle}
-                onChange={(e) => setNewChapterTitle(e.target.value)}
-                className="w-full text-xs bg-white dark:bg-[#17345A] text-[#0E1C4F] dark:text-[#F3EFE8] border border-[#CFC5B4] rounded p-2"
-              />
-              <div className="flex justify-end gap-2 text-xs font-mono">
-                <button type="button" onClick={() => setShowCreateChapter(false)} className="px-2 py-1 border rounded">Vazgeç</button>
-                <button type="submit" className="px-3 py-1 bg-[#F26B6F] text-white rounded">Ekle</button>
-              </div>
-            </form>
-          )}
-
-          {/* Active Book Progress and Chapters Grid */}
-          {activeBook ? (
-            <div className="space-y-6">
-              
-              {/* Overall Book progress */}
-              <div className="bg-[#F3EFE8] dark:bg-[#13204A] border border-[#CFC5B4] p-5 rounded-xl paper-grain archive-shadow space-y-2">
-                <div className="flex justify-between items-center">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h3 className="font-sans font-bold text-lg text-[#0E1C4F] dark:text-[#F3EFE8] tracking-tight">
-                        {activeBook.title}
-                      </h3>
-                      <KitapIndir kitap={activeBook} bolumler={currentChapters} onUpdateItem={onUpdateItem} />
-                      <button
-                        onClick={async (e) => {
-                          e.stopPropagation();
-                          if (deleteConfirmId === activeBook.id) {
-                            // Delete chapters
-                            for (const ch of currentChapters) {
-                              await onDeleteItem(ch.id);
-                            }
-                            await onDeleteItem(activeBook.id);
-                            setSelectedBookId('');
-                            setDeleteConfirmId(null);
-                          } else {
-                            setDeleteConfirmId(activeBook.id);
-                            setTimeout(() => setDeleteConfirmId(prev => prev === activeBook.id ? null : prev), 4000);
-                          }
-                        }}
-                        className={`p-1 rounded transition-colors flex items-center gap-1 text-[10px] font-mono ${
-                          deleteConfirmId === activeBook.id
-                            ? 'bg-red-600 text-white animate-pulse'
-                            : 'text-stone-500 dark:text-stone-400 hover:text-red-600 hover:bg-stone-100 dark:hover:bg-red-950/45'
-                        }`}
-                        title="Kitap Projesini Sil"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                        {deleteConfirmId === activeBook.id && 'Kataloğu Sil?'}
-                      </button>
-                    </div>
-                    <p className="text-xs text-[#6A5E4C] dark:text-[#A6B0C9] mt-0.5">{activeBook.notes}</p>
-                  </div>
-                  <span className="text-base font-bold font-mono text-[#F26B6F]">%{bookProgressPercent}</span>
-                </div>
-                
-                <div className="w-full bg-[#CFC5B4]/30 dark:bg-[#2C3C72] h-2 rounded-full overflow-hidden">
-                  <div className="bg-[#F26B6F] h-full" style={{ width: `${bookProgressPercent}%` }} />
-                </div>
-              </div>
-
-              {/* Chapters list */}
-              <div className="space-y-3">
-                <h4 className="text-xs font-mono uppercase text-[#6A5E4C] tracking-wider">
-                  BÖLÜM TASLAKLARI ({currentChapters.length})
-                </h4>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {currentChapters.map(ch => {
-                    const percent = getChapterPercent(ch.status);
-                    return (
-                      <div 
-                        key={ch.id}
-                        onClick={() => { onSelectItem(ch.id); setActiveTab('bölüm_editör'); }}
-                        className="p-4 bg-[#F6F1E7] dark:bg-[#13204A]/55 border border-[#CFC5B4] hover:border-[#F26B6F] rounded-xl cursor-pointer transition-all space-y-3 paper-grain archive-shadow group/chapter"
-                      >
-                        <div className="flex justify-between items-start">
-                          <h5 className="font-serif font-bold text-[#0E1C4F] dark:text-[#F3EFE8] text-sm hover:text-[#F26B6F] flex-1 min-w-0 pr-2">
-                            {ch.title}
-                          </h5>
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            <span className="text-[9px] font-mono capitalize px-1.5 py-0.5 rounded bg-stone-200 dark:bg-[#17345A] text-stone-700 dark:text-stone-300">
-                              {ch.status}
-                            </span>
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                if (deleteConfirmId === ch.id) {
-                                  onDeleteItem(ch.id);
-                                  setDeleteConfirmId(null);
-                                } else {
-                                  setDeleteConfirmId(ch.id);
-                                  setTimeout(() => setDeleteConfirmId(prev => prev === ch.id ? null : prev), 4000);
-                                }
-                              }}
-                              className={`p-1 rounded transition-colors flex items-center gap-1 text-[9px] font-mono ${
-                                deleteConfirmId === ch.id
-                                  ? 'bg-red-600 text-white animate-pulse'
-                                  : 'text-stone-500 dark:text-stone-400 hover:text-red-600 hover:bg-stone-100 dark:hover:bg-red-950/40'
-                              }`}
-                              title="Bölümü Sil"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                              {deleteConfirmId === ch.id && 'Sil?'}
-                            </button>
-                          </div>
-                        </div>
-
-                        <p className="text-xs text-[#6A5E4C] dark:text-[#A6B0C9] line-clamp-2 italic leading-relaxed">
-                          {ch.notes || "Henüz satırlar yazılmadı..."}
-                        </p>
-
-                        <div className="space-y-1.5 pt-2 border-t border-[#CFC5B4]/30">
-                          <div className="flex justify-between items-center text-[9px] font-mono text-[#6A5E4C] dark:text-[#A6B0C9]">
-                            <span>Yazım İlerlemesi</span>
-                            <span>%{percent}</span>
-                          </div>
-                          <div className="w-full bg-[#CFC5B4]/30 dark:bg-[#2C3C72] h-1 rounded-full overflow-hidden">
-                            <div className="bg-[#BBA591] h-full" style={{ width: `${percent}%` }} />
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                  {currentChapters.length === 0 && (
-                    <p className="text-xs text-[#6A5E4C] dark:text-[#A6B0C9] italic">Kitaba bağlı henüz bölüm yazılmadı.</p>
-                  )}
-                </div>
-              </div>
-
+          {!activeBook ? (
+            <div className="rounded-2xl bg-[#0E1C4F] dark:bg-[#13204A] dark:border dark:border-[#2C3C72] text-[#F3EFE8] p-5 flex flex-wrap items-center gap-4">
+              <p className="flex-1 min-w-[220px] text-[15px] font-semibold">Henüz kitap yok. Önce kitabı aç; adını sen koyarsın.</p>
+              <button type="button" onClick={() => setShowCreateBook(true)} className="px-4 py-2.5 rounded-xl bg-[#F26B6F] text-white text-[13px] font-semibold hover:opacity-90 cursor-pointer">Kitabı aç</button>
             </div>
           ) : (
-            <div className="py-20 text-center text-[#6A5E4C] dark:text-[#A6B0C9] italic">
-              Lütfen sol panelden bir kitap projesi seçin veya yeni bir proje ekleyerek yazar masasını başlatın.
-            </div>
+            <section className="rounded-2xl bg-[#0E1C4F] dark:bg-[#13204A] dark:border dark:border-[#2C3C72] text-[#F3EFE8] p-5 lg:p-7 space-y-5">
+              {/* Masanın başı: kitap, sayılar, tek "Devam et" */}
+              <div className="flex flex-wrap items-start gap-4">
+                <div className="flex-1 min-w-[220px] space-y-1">
+                  <div className="text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-[#A6B0C9]">
+                    {anaKitapAcik ? 'Ana kitap · okuma masası' : 'Okuma masası'}
+                  </div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h2 className="text-2xl lg:text-3xl font-bold tracking-tight">{activeBook.title}</h2>
+                    <KitapIndir kitap={activeBook} bolumler={currentChapters} onUpdateItem={onUpdateItem} koyuZemin />
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        if (deleteConfirmId === activeBook.id) {
+                          for (const ch of currentChapters) await onDeleteItem(ch.id);
+                          await onDeleteItem(activeBook.id);
+                          setSelectedBookId('');
+                          setDeleteConfirmId(null);
+                        } else {
+                          setDeleteConfirmId(activeBook.id);
+                          setTimeout(() => setDeleteConfirmId(prev => prev === activeBook.id ? null : prev), 4000);
+                        }
+                      }}
+                      className={`p-1 rounded transition-colors flex items-center gap-1 text-[10px] font-mono cursor-pointer ${deleteConfirmId === activeBook.id ? 'bg-red-600 text-white animate-pulse' : 'text-[#A6B0C9] hover:text-[#F26B6F]'}`}
+                      title="Kitabı ve bölümlerini sil"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                      {deleteConfirmId === activeBook.id && 'Kitabı sil?'}
+                    </button>
+                  </div>
+                  <p className="text-[12px] text-[#C9D0E3]">
+                    {currentChapters.length} bölüm kayıtta
+                    {kayittaOlmayanTaslak > 0 && <> · {kayittaOlmayanTaslak} taslak Onay bekleyenler'de</>}
+                    {' · '}{toplamKelime} kelime · %{bookProgressPercent}
+                  </p>
+                  {!anaKitapAcik && anaKitap && (
+                    <button type="button" onClick={() => setSelectedBookId(anaKitap.id)} className="text-[11px] underline text-[#C9D0E3] hover:text-white cursor-pointer">
+                      Ana kitaba dön: {anaKitap.title}
+                    </button>
+                  )}
+                </div>
+                {devam ? (
+                  <div className="flex flex-col items-start sm:items-end gap-1 min-w-0">
+                    <button type="button" onClick={() => bolumAc(devam.id)} className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#F26B6F] text-white text-[14px] font-semibold hover:opacity-90 cursor-pointer">
+                      <Play className="w-4 h-4" /> Devam et
+                    </button>
+                    <span className="text-[11px] text-[#C9D0E3] max-w-[260px] truncate">
+                      Kaldığın yer: {bolumAdi(devam.title)} · {neZaman(devam.updatedAt)}
+                    </span>
+                  </div>
+                ) : (
+                  <button type="button" onClick={() => setShowCreateChapter(true)} className="px-5 py-2.5 rounded-xl bg-[#F26B6F] text-white text-[14px] font-semibold hover:opacity-90 cursor-pointer">
+                    İlk bölümü aç
+                  </button>
+                )}
+              </div>
+
+              {/* Bölüm sayısı tutmuyorsa (yalnız uyarı; kayda dokunulmaz) */}
+              {sorunlar.length > 0 && (
+                <div className="rounded-lg bg-[#F26B6F]/15 border border-[#F26B6F]/40 px-3 py-2 text-[12px] space-y-0.5">
+                  <div className="flex items-center gap-1.5 font-semibold"><AlertTriangle className="w-3.5 h-3.5 text-[#F26B6F]" /> Bölüm sıraları tutmuyor</div>
+                  {sorunlar.map(x => <div key={x} className="text-[#C9D0E3]">{x}</div>)}
+                </div>
+              )}
+
+              {/* Bölümler (öyküler) */}
+              <ol className="divide-y divide-white/10 rounded-xl bg-white/5 overflow-hidden">
+                {satirlar.map((x, i) => (
+                  <li key={x.bolum?.id || x.taslak?.oneriId || i} className="flex items-center gap-3 px-3 sm:px-4 py-3">
+                    <span className="w-8 h-8 shrink-0 rounded-full bg-[#F3EFE8] text-[#0E1C4F] text-[13px] font-bold flex items-center justify-center">
+                      {x.sira ?? '–'}
+                    </span>
+                    {x.taslak ? (
+                      <div className="flex-1 min-w-0 space-y-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-[14px] font-semibold truncate">{x.bolum ? bolumAdi(x.bolum.title) : `${x.taslak.oyku}. öykü`}</span>
+                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#F26B6F] text-white">{x.taslak.surum}. sürüm · taslak</span>
+                        </div>
+                        <div className="flex items-center gap-3 flex-wrap text-[11px] text-[#C9D0E3]">
+                          {onOnay ? (
+                            <button type="button" onClick={() => onOnay(ajanAnahtari(x.taslak!.oneriId))} className="underline hover:text-white cursor-pointer">Onay bekleyenler'de oku</button>
+                          ) : <span>Onay bekleyenler'de</span>}
+                          {x.bolum ? (
+                            <button type="button" onClick={() => bolumAc(x.bolum!.id)} className="underline hover:text-white cursor-pointer">önceki sürüm (kayıttaki)</button>
+                          ) : x.taslak.onceki ? (
+                            <a href={x.taslak.onceki} target="_blank" rel="noreferrer" className="underline hover:text-white inline-flex items-center gap-1">önceki sürüm <ExternalLink className="w-3 h-3" /></a>
+                          ) : null}
+                        </div>
+                      </div>
+                    ) : x.bolum && (
+                      <button type="button" onClick={() => bolumAc(x.bolum!.id)} className="flex-1 min-w-0 text-left cursor-pointer group">
+                        <div className="text-[14px] font-semibold truncate group-hover:text-[#F26B6F]">{bolumAdi(x.bolum.title)}</div>
+                        <div className="text-[11px] text-[#C9D0E3]">
+                          {x.bolum.status} · {kelimeSayisi(x.bolum.notes)} kelime · {neZaman(x.bolum.updatedAt)}
+                          {x.bolum.metadata?.surum ? ` · ${x.bolum.metadata.surum}. sürüm` : ''}
+                        </div>
+                      </button>
+                    )}
+                    {x.bolum && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const id = x.bolum!.id;
+                          if (deleteConfirmId === id) { onDeleteItem(id); setDeleteConfirmId(null); }
+                          else { setDeleteConfirmId(id); setTimeout(() => setDeleteConfirmId(prev => prev === id ? null : prev), 4000); }
+                        }}
+                        className={`shrink-0 p-1 rounded flex items-center gap-1 text-[10px] font-mono cursor-pointer ${deleteConfirmId === x.bolum.id ? 'bg-red-600 text-white animate-pulse' : 'text-[#A6B0C9] hover:text-[#F26B6F]'}`}
+                        title="Bölümü sil"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        {deleteConfirmId === x.bolum.id && 'Sil?'}
+                      </button>
+                    )}
+                  </li>
+                ))}
+                {satirlar.length === 0 && (
+                  <li className="px-4 py-3 text-[12px] text-[#C9D0E3]">Bu kitapta henüz bölüm yok.</li>
+                )}
+              </ol>
+
+              {showCreateChapter ? (
+                <form onSubmit={handleCreateChapter} className="flex flex-wrap gap-2 items-center">
+                  <input
+                    type="text"
+                    required
+                    autoFocus
+                    placeholder="Bölümün adı"
+                    value={newChapterTitle}
+                    onChange={(e) => setNewChapterTitle(e.target.value)}
+                    className="flex-1 min-w-[180px] text-[13px] bg-white text-[#0E1C4F] rounded-lg px-3 py-2"
+                  />
+                  <button type="button" onClick={() => setShowCreateChapter(false)} className="px-3 py-2 text-[12px] rounded-lg border border-white/30 cursor-pointer">Vazgeç</button>
+                  <button type="submit" className="px-3 py-2 text-[12px] rounded-lg bg-[#F26B6F] text-white font-semibold cursor-pointer">Ekle</button>
+                </form>
+              ) : (
+                <button type="button" onClick={() => setShowCreateChapter(true)} className="flex items-center gap-1.5 text-[12px] text-[#C9D0E3] hover:text-white cursor-pointer">
+                  <Plus className="w-3.5 h-3.5" /> Yeni bölüm
+                </button>
+              )}
+            </section>
           )}
 
+          {/* RAF: öbür kitaplar küçük kapaklar; basınca masaya gelir */}
+          <section className="space-y-3">
+            <h3 className="text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-[#6A5E4C] dark:text-[#A6B0C9]">Raf</h3>
+            <div className="flex flex-wrap gap-3">
+              {rafKitaplari.map(b => {
+                const sayi = chapters.filter(c => c.metadata?.bookId === b.id).length;
+                return (
+                  <button
+                    key={b.id}
+                    type="button"
+                    onClick={() => setSelectedBookId(b.id)}
+                    title={`${b.title} · masaya al`}
+                    className="w-24 sm:w-28 aspect-[2/3] rounded-lg bg-[#F3EFE8] dark:bg-[#13204A] border border-[#CFC5B4] dark:border-[#2C3C72] hover:border-[#F26B6F] shadow-sm flex overflow-hidden text-left cursor-pointer transition-colors"
+                  >
+                    <span className="w-2 shrink-0 bg-[#0E1C4F] dark:bg-[#F26B6F]" />
+                    <span className="flex-1 min-w-0 p-2 flex flex-col justify-between">
+                      <span className="text-[12px] font-semibold leading-snug text-[#0E1C4F] dark:text-[#F3EFE8] line-clamp-5 break-words">{b.title}</span>
+                      <span className="text-[10px] font-mono text-[#6A5E4C] dark:text-[#A6B0C9]">
+                        {sayi} bölüm{b.id === anaKitap?.id ? ' · ana' : ''}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+              <button type="button" onClick={() => setShowCreateBook(true)} className={yeniKitapDugmesi}>
+                <Plus className="w-4 h-4" /> Kitap ekle
+              </button>
+            </div>
+
+            {showCreateBook && (
+              <form onSubmit={handleCreateBook} className="bg-[#F3EFE8] dark:bg-[#13204A] border border-[#CFC5B4] dark:border-[#2C3C72] p-4 rounded-xl max-w-sm space-y-3">
+                <h4 className="font-bold text-[#0E1C4F] dark:text-[#F3EFE8] tracking-tight text-sm">Yeni kitap</h4>
+                <input
+                  type="text"
+                  required
+                  autoFocus
+                  placeholder="Kitabın adı"
+                  value={newBookTitle}
+                  onChange={(e) => setNewBookTitle(e.target.value)}
+                  className="w-full text-xs bg-white dark:bg-[#17345A] text-[#0E1C4F] dark:text-[#F3EFE8] border border-[#CFC5B4] rounded p-2"
+                />
+                <div className="flex justify-end gap-2 text-xs">
+                  <button type="button" onClick={() => setShowCreateBook(false)} className="px-2 py-1 border rounded cursor-pointer">Vazgeç</button>
+                  <button type="submit" className="px-3 py-1 bg-[#F26B6F] text-white rounded cursor-pointer">Ekle</button>
+                </div>
+              </form>
+            )}
+
+            {sahipsiz.length > 0 && (
+              <p className="text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9]">
+                Kitabı kayıtta olmayan {sahipsiz.length} bölüm rafta görünmüyor: {sahipsiz.slice(0, 5).map(b => `"${b.title}"`).join(', ')}{sahipsiz.length > 5 ? '…' : ''}
+              </p>
+            )}
+          </section>
         </div>
       )}
 

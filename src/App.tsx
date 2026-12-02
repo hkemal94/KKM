@@ -1254,6 +1254,7 @@ export default function App() {
                 onDeleteItem={handleDeleteItem}
                 onAddItem={handleAddItem}
                 onMaddeAc={id => { const k = items.find(i => i.id === id); if (k) maddeyiAc(k); }}
+                onOnay={k => { if (k) setOnayAcik(k); git('onay'); }}
               />
             )}
 
