@@ -60,7 +60,10 @@ const Kart: React.FC<{ baslik: string; simge: React.ElementType; git?: () => voi
   </section>
 );
 
-/** Gizli depodaki görsel: yüklenince görünür */
+/**
+ * Gizli depodaki görsel: yüklenince görünür. Kırpılmaz, kendi oranıyla krem
+ * zeminde durur (3 Aralık, Kemal: "Pullar neden kare?"; pul dişleri kesilmesin).
+ */
 const DepoGorseli: React.FC<{ anahtar: string; dal: string; g: TurGorseli; className: string }> = ({ anahtar, dal, g, className }) => {
   const [src, setSrc] = useState<string | null>(null);
   useEffect(() => {
@@ -69,8 +72,8 @@ const DepoGorseli: React.FC<{ anahtar: string; dal: string; g: TurGorseli; class
     return () => { iptal = true; };
   }, [anahtar, dal, g.yol]);
   return src
-    ? <img src={src} alt={g.baslik || ''} className={`${className} object-cover`} />
-    : <span className={`${className} bg-[#F3EFE8] dark:bg-[#0B132B] animate-pulse`} />;
+    ? <img src={src} alt={g.baslik || ''} className={`${className} object-contain bg-[#F3EFE8] dark:bg-[#0B132B]`} />
+    : <span className={`${className} aspect-[5/6] bg-[#F3EFE8] dark:bg-[#0B132B] animate-pulse`} />;
 };
 
 /** Ajansın görselleri, gün gün (tıklanan gün en üstte) */
@@ -96,10 +99,10 @@ const Galeri: React.FC<{ anahtar: string; veri: GeceTuruDosyasi; gun: string; on
         {turlar.map(t => (
           <section key={t.tarih} id={`galeri-${t.tarih}`} className="scroll-mt-16">
             <h3 className={`mb-2 text-[13px] font-bold ${YAZI}`}>{turGunuYazi(t.tarih)}</h3>
-            <div className="grid gap-3 grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
               {t.gorseller.map(g => (
                 <figure key={g.yol} className="min-w-0">
-                  <DepoGorseli anahtar={anahtar} dal={veri.gorselDali} g={g} className="w-full aspect-square rounded-xl block" />
+                  <DepoGorseli anahtar={anahtar} dal={veri.gorselDali} g={g} className="w-full h-48 lg:h-60 rounded-xl block border border-[#CFC5B4]/70 dark:border-[#2C3C72]" />
                   {g.baslik && <figcaption className={`mt-1 text-[12px] ${IKINCIL}`}>{g.baslik}</figcaption>}
                 </figure>
               ))}
@@ -212,7 +215,7 @@ export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onIsAc, o
                   <div className="flex gap-2 overflow-x-auto pt-1">
                     {sonTur.gorseller.map(g => (
                       <button key={g.yol} type="button" onClick={() => setGaleriGunu(sonTur.tarih)} title={g.baslik || 'Günün görseli'} className="shrink-0 cursor-pointer">
-                        <DepoGorseli anahtar={anahtar} dal={tur!.gorselDali} g={g} className="w-20 h-20 rounded-lg block" />
+                        <DepoGorseli anahtar={anahtar} dal={tur!.gorselDali} g={g} className="h-20 w-auto max-w-40 rounded-lg block" />
                       </button>
                     ))}
                     <button type="button" onClick={() => setGaleriGunu(sonTur.tarih)} className={`shrink-0 w-20 h-20 rounded-lg border border-dashed border-[#CFC5B4] dark:border-[#2C3C72] text-[11px] font-semibold ${YAZI} cursor-pointer`}>Galeri</button>
