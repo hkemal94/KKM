@@ -7,6 +7,7 @@ import type { Item } from '../../types';
 import { ASAMALAR, takipListesi, takiptekiIsler, useAjansta, type TakipSatiri } from '../../lib/ajansta';
 import { TakipGovdesi } from './AsamaSeridi';
 import { ajansOnbelleginiTemizle } from '../../lib/ajansOkuma';
+import { kapatilanIsIdleri } from '../../lib/sendenBeklenen';
 
 /**
  * Ajans → İşler ve takvim → Kimde ne var (2 Kasım, yol haritası 3. adım).
@@ -58,13 +59,16 @@ export const KimdeNeVar: React.FC<Props> = ({ items, onAjans }) => {
 
   const ajansta = useAjansta(anahtar, tur);
   const takip = useMemo(() => (ajansta.veri ? takipListesi(items, ajansta.veri) : []), [items, ajansta.veri]);
+  const istekler = ajansta.veri?.istekler;
   const obek = useMemo(() => {
     if (!(dosya && typeof dosya === 'object' && 'isler' in dosya)) return null;
-    const o = oebekle(dosya.isler, birlesen);
+    // 3 Aralık: Senden beklenenler'de kapatılan (Kems'in henüz kapatmadığı) işler görünmez
+    const kapatilan = kapatilanIsIdleri(istekler || []);
+    const o = oebekle(dosya.isler.filter(i => !kapatilan.has(i.id)), birlesen);
     const takipte = takiptekiIsler(takip);
     const ajansta = o.ajansta.filter(i => !takipte.has(i.id));
     return { ...o, ajansta, konular: konulara([...o.sende, ...ajansta]) };
-  }, [dosya, birlesen, takip]);
+  }, [dosya, birlesen, takip, istekler]);
 
   if (!anahtar) {
     return (
@@ -111,7 +115,7 @@ export const KimdeNeVar: React.FC<Props> = ({ items, onAjans }) => {
     return (
       <li key={k} className="border-t border-[#CFC5B4]/70 dark:border-[#2C3C72]">
         <button type="button" onClick={() => setAcik(buAcik ? null : k)} className="w-full min-h-11 flex items-center gap-2.5 py-2 text-left cursor-pointer">
-          <i className="not-italic shrink-0 px-1.5 py-0.5 rounded bg-[#F3EFE8] dark:bg-[#17345A] text-[9px] font-mono font-bold tracking-wider text-[#6A5E4C] dark:text-[#A6B0C9]">{t.tur === 'istek' ? 'İSTEK' : 'DÜZENLE'}</i>
+          <i className="not-italic shrink-0 px-1.5 py-0.5 rounded bg-[#F3EFE8] dark:bg-[#17345A] text-[9px] font-mono font-bold tracking-wider text-[#6A5E4C] dark:text-[#A6B0C9]">{t.kapat ? 'KAPATILDI' : t.tur === 'istek' ? 'İSTEK' : 'DÜZENLE'}</i>
           <span className={`flex-1 min-w-0 text-[13px] leading-snug line-clamp-2 ${YAZI}`}>{t.baslik}</span>
           <span className="shrink-0 text-[10px] font-semibold text-[#F26B6F]">{asama}</span>
           {buAcik ? <ChevronDown className="w-4 h-4 text-[#F26B6F] shrink-0" /> : <ChevronRight className="w-4 h-4 text-[#CFC5B4] shrink-0" />}

@@ -175,7 +175,7 @@ export const OnayBekleyenler: React.FC<Props> = ({
     });
   }, [items, ajansta.veri, ajan]);
   const takipBul = useMemo(() => new Map(takip.map(t => [t.kaynak, t])), [takip]);
-  const takipIstekler = takip.filter(t => t.tur === 'istek');
+  const takipIstekler = takip.filter(t => t.tur === 'istek' && !t.kapat); // kapatılan işler ajana verilen değil (3 Aralık)
   const adaylar = useMemo(() => bekleyenAdaylar(items), [items]);
   const eksikler = useMemo(() => eksikleriCikar(items), [items]);
   const eksikSayisi = eksikler.reduce((t, e) => t + e.sayi, 0);
