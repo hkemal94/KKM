@@ -124,7 +124,7 @@ export default function Kitap({
 
   /*
    * Okuma masası ve raf (KKM gezisi 19. not, Kemal 2 Aralık): ana kitap
-   * ("Düzada öyküleri") masada açık durur; rafta seçilen kitap masaya gelir.
+   * ("Yarınlara Umut Bağlayanlar Serisi", Kemal 2 Aralık) masada açık durur; rafta seçilen kitap masaya gelir.
    * Seçim yalnız bu ekranda tutulur, kayda yazılmaz.
    */
   const anaKitap = useMemo(() => anaKitabiSec(books, chapters), [books, chapters]);

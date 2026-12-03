@@ -630,6 +630,8 @@ export const YOL_HARITASI: YolIsi[] = [
   { id: 'yardimci', paket: 'K', ad: 'Yardımcı erişimi: düzenler ama silemez', nereden: 'yapisal-2, 26', kimde: 'claude', not: 'İhtiyaç olunca.' },
   { id: 'ortak-pul-koleksiyonu', paket: 'M', kimde: 'claude', nereden: '30 Kasım · Kemal', bitti: true,
     ad: 'Ortak pul koleksiyonu: Ürünler → Pullar bütün oyunları tek sayfada, oyun oyun gösterir (kart oyunu, Dondurmacı Kızlar, DK Lite, minigolf, The Imperial Kemskoy); her oyunda yılın dört çeyreği, üç aylık pul ve büyük 4. pul; kayıtta olmayan pul "tasarlanmadı" görünür; üstte oyuna atlama düğmeleri ve renklerin anlamı; pul panelinde ajansın notu', not: 'Yalnız ekran; KKM kayıtlarına ve pul dosyasına kendiliğinden bir şey yazılmaz. Oyunlara taşıma (DK Lite ve Dondurmacı Kızlar) oyun depolarında ayrı iş.' },
+  { id: 'icerik-yazi-isleri', paket: 'M', kimde: 'claude', nereden: 'KKM gezisi not 21, 2. adım · 2 Aralık · Kemal', bitti: true,
+    ad: 'İçerik → Yazı işleri: Blog, Fanzin ve Kitap tek sekmede; Kitap Evren menüsünden çıktı, eski Kitap adresi Yazı işleri → Kitap\'a açılır; ana kitap "Yarınlara Umut Bağlayanlar Serisi"', not: 'Kitap sayfasının içi aynı. Kayda bir şey yazılmaz; kitabın kayıttaki adını Kemal KKM\'de "Yarınlara Umut Bağlayanlar Serisi" yapar.' },
   { id: 'buffer', uzak: true, paket: 'M', ad: 'Sosyal medyada Buffer bağlantısı (ücretli plan)', nereden: '1 Ekim', kimde: 'kemal', not: 'Kemal planı alınca bağlantı kurulur.' },
   { id: 'site-ingilizce', paket: 'K', ad: 'Sitenin İngilizcesi', nereden: 'yapisal-4, 19', kimde: 'claude', not: 'Yayından sonra.' },
   { id: 'magaza', uzak: true, paket: 'M', ad: 'Mağaza: Shopify (sitedeki Dükkân bağlanır)', nereden: '1 Ekim', kimde: 'claude', not: 'Mağaza henüz yok; Kemal ileriye attı (21 Ekim).' },

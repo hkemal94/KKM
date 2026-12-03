@@ -9,8 +9,12 @@ import type { Item } from '../types';
  * yazmaz; son açılan bölüm yalnız tarayıcının belleğinde durur.
  */
 
-/** Ana kitabın adı (Kemal "Düzada öyküleri" diyor); kayıttaki başlık bu ya da serinin adı olabilir */
-export const ANA_KITAP_ADLARI = ['düzada öyküleri', 'yarınlara umut bağlayanlar'];
+/**
+ * Ana kitabın adı, öncelik sırasıyla (Kemal, 2 Aralık: ana kitap "Yarınlara Umut
+ * Bağlayanlar Serisi"). Kayıttaki başlık henüz eski adda olabilir; adı kod
+ * değiştirmez, Kemal KKM'de değiştirir. Sonra eski kural: "Düzada öyküleri".
+ */
+export const ANA_KITAP_ADLARI = ['yarınlara umut bağlayanlar serisi', 'yarınlara umut bağlayanlar', 'düzada öyküleri'];
 
 const kucuk = (s: string) => (s || '').trim().toLocaleLowerCase('tr-TR');
 const oyunKitabi = (i: Item) => (i.tags || []).includes('oyun-tasarimi');

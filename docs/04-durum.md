@@ -9,6 +9,16 @@
 Bu belge sık değişir. Brief "bu proje nedir"i anlatır ve aylarca durur;
 burası "şu an neredeyiz"i söyler. Kısa tutulur.
 
+## 2 Aralık: İçerik → Yazı işleri; Kitap İçerik'e taşındı (M, `icerik-yazi-isleri`)
+
+Kemal (2 Aralık, KKM gezisi not 21, 2. adım: "Kitap da İçerik'e"). Yalnız ekran; kayda bir şey yazılmaz.
+- İçerik sekmeleri: Profiller · Sosyal medya · Video · **Yazı işleri**. Yazı işleri içinde Blog · Fanzin · Kitap.
+  "Gönderiler" adı ve haftalık kutu 5. adımda; Sosyal medya sekmesi şimdilik aynı.
+- Kitap Evren menüsünden kalktı; eski Kitap adresi, aramadan açılan kitap ve bölüm, geri tuşu Yazı işleri → Kitap'a gider.
+  Kitap sayfasının içi (okuma masası, raf) aynı.
+- Ana kitap seçimi önce "Yarınlara Umut Bağlayanlar Serisi", sonra "Yarınlara Umut Bağlayanlar", sonra "Düzada öyküleri",
+  sonra en çok bölümlü kitap (`lib/kitapRafi.ts`). Kitabın kayıttaki adını Kemal KKM'de değiştirir.
+
 ## 2 Aralık: aile sayfasında tam boy şerit, ikon kalktı (W, `aile-seridi`)
 
 Kemal (2 Aralık, KKM gezisi 12. not). Yalnız ekran; kayda bir şey yazılmaz.
