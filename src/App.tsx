@@ -1005,12 +1005,14 @@ export default function App() {
                   type="button"
                   onClick={() => git(r.id)}
                   aria-label={r.ad}
-                  className={`relative w-full h-11 rounded-xl flex items-center gap-3 px-3 cursor-pointer transition-colors ${aktif ? 'bg-[#F26B6F] text-white' : 'text-[#A6B0C9] hover:text-white hover:bg-white/10'}`}
+                  className={`relative w-full min-h-11 py-1.5 rounded-xl flex items-center gap-3 px-3 cursor-pointer transition-colors ${aktif ? 'bg-[#F26B6F] text-white' : 'text-[#A6B0C9] hover:text-white hover:bg-white/10'}`}
                 >
                   <Simge className="w-[18px] h-[18px] shrink-0" />
                   <span className={`${RAY_ADI} text-left leading-tight`}>
                     <span className="block text-[13px] font-semibold">{r.ad}</span>
-                    {r.alt && <span className={`block text-[10px] ${aktif ? 'text-white/80' : 'text-[#6F7BA0]'}`}>{r.alt}</span>}
+                    {/* Açıklama açık menünün genişliğinde alt satıra sarar (3 Aralık, Kemal: taşıyordu); genişlik
+                        sabit, böylece menü kapalıyken de satır yüksekliği aynı kalır */}
+                    {r.alt && <span className={`block w-[10.25rem] whitespace-normal text-[10px] leading-snug ${aktif ? 'text-white/80' : 'text-[#6F7BA0]'}`}>{r.alt}</span>}
                   </span>
                   {r.nokta && <span className="absolute top-2 left-7 w-2 h-2 rounded-full bg-[#F26B6F] ring-2 ring-[#0E1C4F] dark:ring-[#081029]" />}
                 </button>
