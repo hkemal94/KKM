@@ -1278,6 +1278,7 @@ export default function App() {
                 sekme={icerikSekme}
                 onSekme={setIcerikSekme}
                 onAjans={() => git('ajans')}
+                onZamanlayici={() => git('zamanlayici')}
                 sosyal={
                   <Sosyal
                     items={items}

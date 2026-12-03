@@ -30,7 +30,7 @@ const YAZI_SEKMELERI: Array<{ id: YaziSekmesi; ad: string }> = [
 ];
 const yaziSekmesiMi = (s: IcerikSekmesi): s is YaziSekmesi => s === 'blog' || s === 'fanzin' || s === 'kitap';
 
-export default function Icerik({ sekme, onSekme, sosyal, blog, fanzin, kitap, onAjans }: {
+export default function Icerik({ sekme, onSekme, sosyal, blog, fanzin, kitap, onAjans, onZamanlayici }: {
   sekme: IcerikSekmesi;
   onSekme: (s: IcerikSekmesi) => void;
   sosyal: React.ReactNode;
@@ -39,13 +39,15 @@ export default function Icerik({ sekme, onSekme, sosyal, blog, fanzin, kitap, on
   kitap: React.ReactNode;
   /** Ajans bağlantısı (GitHub anahtarı orada girilir) */
   onAjans: () => void;
+  /** Ajanlar ve otomasyonlar → Zamanlayıcı (haftalık taslak günleri) */
+  onZamanlayici?: () => void;
 }) {
   const ust: UstSekme = yaziSekmesiMi(sekme) ? 'yazi' : sekme;
   return (
     <div className="space-y-4 animate-in fade-in duration-300">
       <SekmeCipleri etiket="İçerik" sekmeler={SEKMELER} aktif={ust} onSec={s => onSekme(s === 'yazi' ? 'blog' : s)} />
       {ust === 'yazi' && <SekmeCipleri etiket="Yazı işleri" sekmeler={YAZI_SEKMELERI} aktif={sekme as YaziSekmesi} onSec={onSekme} />}
-      {sekme === 'profiller' && <IcerikProfiller onAjans={onAjans} />}
+      {sekme === 'profiller' && <IcerikProfiller onAjans={onAjans} onZamanlayici={onZamanlayici} />}
       {sekme === 'sosyal' && sosyal}
       {sekme === 'blog' && blog}
       {sekme === 'fanzin' && <GomuluSayfa.Provider value={true}>{fanzin}</GomuluSayfa.Provider>}
