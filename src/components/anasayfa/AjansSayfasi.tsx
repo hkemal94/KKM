@@ -13,6 +13,7 @@ import { AjansKararlariKarti } from './AjansKararlariKarti';
 import { SendenBeklenen, eskiOneriSayisi, kunyeGruplariniCikar, type IslerDurumu } from './SendenBeklenen';
 import { isleriOku } from '../../lib/isler';
 import { DUGME_BOS, ETIKET, IKINCIL, KART, YAZI } from './stil';
+import { ajansOnbelleginiTemizle } from '../../lib/ajansOkuma';
 
 /**
  * Durum → Ajans (21 Ekim, `lib/ajansDeposu.ts`). Kems Ajans'ın bıraktığı
@@ -102,7 +103,7 @@ export const AjansSayfasi: React.FC<{
         <p className={`text-[13px] ${IKINCIL} min-w-0 flex-1`}>
           KKM ile ajans arasındaki bağ. En üstte senden beklenenler; ajansın dosyaları ve teknik bilgi en altta, "Ayrıntı"da.
         </p>
-        <button type="button" onClick={() => setTur(t => t + 1)} className={DUGME_BOS}><RefreshCw className="w-3.5 h-3.5" /> Yenile</button>
+        <button type="button" onClick={() => { ajansOnbelleginiTemizle(); setTur(t => t + 1); }} className={DUGME_BOS}><RefreshCw className="w-3.5 h-3.5" /> Yenile</button>
       </div>
 
       {/* Anahtar yoksa ajans okunamaz: kurulum en üstte; varsa Ayrıntı'da (2 Aralık) */}

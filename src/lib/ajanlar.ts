@@ -1,5 +1,6 @@
 import { base64Coz, github, GithubHatasi } from './oyunAyarlari';
 import { AJANS_DEPOSU } from './ajansDeposu';
+import { ajansDosyasiOku } from './ajansOkuma';
 import { ajansaDosyaYaz } from './tepsiAjansa';
 
 /**
@@ -238,8 +239,8 @@ export function turGecesiYazisi(tur: Date, turSaati: string, simdi = new Date())
 
 export async function zamanlayiciOku(anahtar: string): Promise<Zamanlayici> {
   try {
-    const d = await github<{ content: string }>(anahtar, `/repos/${AJANS_DEPOSU}/contents/${ZAMANLAYICI_YOLU}`);
-    const j = JSON.parse(base64Coz(d.content)) as Partial<Zamanlayici>;
+    const d = await ajansDosyasiOku(anahtar, ZAMANLAYICI_YOLU);
+    const j = JSON.parse(base64Coz(d.content || '')) as Partial<Zamanlayici>;
     return {
       guncellendi: j.guncellendi,
       turAcik: j.turAcik !== false,
@@ -318,8 +319,8 @@ export const MODELLER_YOLU = 'kkm/ajan-modelleri.json';
 
 export async function modelleriOku(anahtar: string): Promise<Record<string, ModelKodu>> {
   try {
-    const d = await github<{ content: string }>(anahtar, `/repos/${AJANS_DEPOSU}/contents/${MODELLER_YOLU}`);
-    const j = JSON.parse(base64Coz(d.content)) as { ajanlar?: Record<string, string> };
+    const d = await ajansDosyasiOku(anahtar, MODELLER_YOLU);
+    const j = JSON.parse(base64Coz(d.content || '')) as { ajanlar?: Record<string, string> };
     return Object.fromEntries(Object.entries(j.ajanlar || {}).filter(([, m]) => MODELLER.some(x => x.kod === m))) as Record<string, ModelKodu>;
   } catch (e) {
     if (e instanceof GithubHatasi && e.durum === 404) return {}; // ilk kez: dosya yok

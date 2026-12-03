@@ -1,5 +1,6 @@
-import { base64Coz, dosyaYoksa, github } from './oyunAyarlari';
+import { base64Coz, dosyaYoksa } from './oyunAyarlari';
 import { AJANS_DEPOSU } from './ajansDeposu';
+import { ajansDosyasiOku, type OkumaSecenegi } from './ajansOkuma';
 import { ajansaDosyaYaz } from './tepsiAjansa';
 
 /**
@@ -39,10 +40,10 @@ function istekListesi(ham: string): KemalIstegi[] {
   return (Array.isArray(j.istekler) ? j.istekler : []).filter(i => i && typeof i.id === 'string' && typeof i.metin === 'string');
 }
 
-export async function istekleriOku(anahtar: string): Promise<KemalIstegi[]> {
+export async function istekleriOku(anahtar: string, secenek?: OkumaSecenegi): Promise<KemalIstegi[]> {
   try {
-    const d = await github<{ content: string }>(anahtar, `/repos/${AJANS_DEPOSU}/contents/${ISTEKLER_YOLU}`);
-    return istekListesi(base64Coz(d.content));
+    const d = await ajansDosyasiOku(anahtar, ISTEKLER_YOLU, secenek);
+    return istekListesi(base64Coz(d.content || ''));
   } catch (e) {
     return dosyaYoksa<KemalIstegi[]>(anahtar, AJANS_DEPOSU, e, []); // dosya henüz yok (404); okuma sınırı atılır
   }
@@ -52,7 +53,7 @@ export async function istekleriOku(anahtar: string): Promise<KemalIstegi[]> {
 export async function istekEkle(anahtar: string, yeni: Omit<KemalIstegi, 'id' | 'tarih'>): Promise<KemalIstegi[]> {
   const metin = yeni.metin.trim();
   if (!metin) throw new Error('boş istek gönderilmez');
-  const liste = await istekleriOku(anahtar);
+  const liste = await istekleriOku(anahtar, { taze: true });
   const simdi = new Date();
   const istek: KemalIstegi = {
     id: `${yeni.tur}-${simdi.getTime().toString(36)}`, tur: yeni.tur, metin, tarih: simdi.toISOString(),

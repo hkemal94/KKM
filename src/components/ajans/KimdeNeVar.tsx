@@ -6,6 +6,7 @@ import { DUGME_BOS, ETIKET, IKINCIL, KART, YAZI, neZaman } from '../anasayfa/sti
 import type { Item } from '../../types';
 import { ASAMALAR, takipListesi, takiptekiIsler, useAjansta, type TakipSatiri } from '../../lib/ajansta';
 import { TakipGovdesi } from './AsamaSeridi';
+import { ajansOnbelleginiTemizle } from '../../lib/ajansOkuma';
 
 /**
  * Ajans → İşler ve takvim → Kimde ne var (2 Kasım, yol haritası 3. adım).
@@ -133,7 +134,7 @@ export const KimdeNeVar: React.FC<Props> = ({ items, onAjans }) => {
         <p className={`text-[12px] ${IKINCIL}`}>
           Ajansın iş listesi{dosya && typeof dosya === 'object' && 'guncellendi' in dosya && dosya.guncellendi ? ` · güncellendi ${neZaman(Date.parse(dosya.guncellendi))}` : ''}
         </p>
-        <button type="button" onClick={() => setTur(t => t + 1)} className={`${DUGME_BOS} shrink-0`}><RefreshCw className="w-3.5 h-3.5" /> Yenile</button>
+        <button type="button" onClick={() => { ajansOnbelleginiTemizle(); setTur(t => t + 1); }} className={`${DUGME_BOS} shrink-0`}><RefreshCw className="w-3.5 h-3.5" /> Yenile</button>
       </div>
       {dosya === 'yukleniyor' && <p className={`${KART} p-4 text-[12px] ${IKINCIL}`}>Okunuyor…</p>}
       {dosya === null && <p className={`${KART} p-4 text-[12px] ${IKINCIL}`}>Ajans henüz iş listesi yazmadı.</p>}

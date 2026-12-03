@@ -1,5 +1,5 @@
-import { base64Coz, github, GithubHatasi } from './oyunAyarlari';
-import { AJANS_DEPOSU } from './ajansDeposu';
+import { base64Coz, GithubHatasi } from './oyunAyarlari';
+import { ajansDosyasiOku, type OkumaSecenegi } from './ajansOkuma';
 import { ajansaDosyaYaz } from './tepsiAjansa';
 import { istekEkle } from './kemalIstekleri';
 import { asamaYaz, type Asama } from './icerikAsamalari';
@@ -69,10 +69,10 @@ export const VARSAYILAN: IcerikDosyasi = {
   icerikler: [],
 };
 
-export async function icerikOku(anahtar: string): Promise<IcerikDosyasi> {
+export async function icerikOku(anahtar: string, secenek?: OkumaSecenegi): Promise<IcerikDosyasi> {
   try {
-    const d = await github<{ content: string }>(anahtar, `/repos/${AJANS_DEPOSU}/contents/${ICERIK_YOLU}`);
-    const j = JSON.parse(base64Coz(d.content)) as Partial<IcerikDosyasi>;
+    const d = await ajansDosyasiOku(anahtar, ICERIK_YOLU, secenek);
+    const j = JSON.parse(base64Coz(d.content || '')) as Partial<IcerikDosyasi>;
     return {
       profiller: Array.isArray(j.profiller) && j.profiller.length ? j.profiller : VARSAYILAN.profiller,
       icerikler: Array.isArray(j.icerikler) ? j.icerikler.filter(i => i && typeof i.id === 'string' && typeof i.baslik === 'string') : [],
@@ -95,7 +95,7 @@ function yaz(anahtar: string, d: IcerikDosyasi, mesaj: string) {
 
 /** Güncel dosyayı okuyup değiştirir (başkası arada yazdıysa onun üstüne) */
 export async function icerikDegistir(anahtar: string, mesaj: string, f: (d: IcerikDosyasi) => IcerikDosyasi): Promise<IcerikDosyasi> {
-  const yeni = f(await icerikOku(anahtar));
+  const yeni = f(await icerikOku(anahtar, { taze: true })); // yazmadan önce her zaman sunucudan
   await yaz(anahtar, yeni, mesaj);
   return yeni;
 }

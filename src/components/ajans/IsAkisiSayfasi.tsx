@@ -6,6 +6,7 @@ import { isAkisiOzeti, notMetni, type KimdeSatiri } from '../../lib/isAkisiOzeti
 import type { Bildirim } from '../../lib/bildirimler';
 import { IsAkisi, type AkisOdagi } from './IsAkisi';
 import { DUGME_BOS, ETIKET, IKINCIL, KART, YAZI, neZaman } from '../anasayfa/stil';
+import { ajansOnbelleginiTemizle } from '../../lib/ajansOkuma';
 
 /**
  * Ajanlar ve otomasyonlar → İş akışı (2 Aralık, Kemal; KKM gezisi not 6).
@@ -130,7 +131,7 @@ export const IsAkisiSayfasi: React.FC<Props> = ({ bildirimler, onGit, onAjan, od
         <p className={`flex-1 min-w-0 text-[12px] ${IKINCIL}`}>
           Ajansın iş listesi{isler?.guncellendi ? ` · güncellendi ${neZaman(Date.parse(isler.guncellendi))}` : ''}
         </p>
-        <button type="button" onClick={() => setTur(t => t + 1)} className={`${DUGME_BOS} shrink-0`}><RefreshCw className="w-3.5 h-3.5" /> Yenile</button>
+        <button type="button" onClick={() => { ajansOnbelleginiTemizle(); setTur(t => t + 1); }} className={`${DUGME_BOS} shrink-0`}><RefreshCw className="w-3.5 h-3.5" /> Yenile</button>
       </div>
       {isler?.limit && <p className={`${KART} px-4 py-2.5 text-[12px] ${YAZI}`}><b className="text-[#D6484C] dark:text-[#F26B6F]">Limit uyarısı:</b> {isler.limit.uyari}</p>}
       {dosya === 'yukleniyor' && <p className={`${KART} p-4 text-[12px] ${IKINCIL}`}>Okunuyor…</p>}

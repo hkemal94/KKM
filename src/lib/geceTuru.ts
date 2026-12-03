@@ -1,5 +1,6 @@
-import { base64Coz, github } from './oyunAyarlari';
+import { base64Coz } from './oyunAyarlari';
 import { AJANS_DEPOSU } from './ajansDeposu';
+import { ajansDosyasiOku } from './ajansOkuma';
 
 /**
  * Gece turunun özeti (12 Kasım, Kemal: "sabahları bana bir tepside sunsun").
@@ -47,8 +48,8 @@ export const ajanAdi = (ad: string) => AJAN_ADLARI[ad] || ad;
 
 export async function geceTurunuOku(anahtar: string): Promise<GeceTuruDosyasi | null> {
   try {
-    const d = await github<{ content: string }>(anahtar, `/repos/${AJANS_DEPOSU}/contents/${GECE_TURU_YOLU}`);
-    const j = JSON.parse(base64Coz(d.content)) as Partial<GeceTuruDosyasi>;
+    const d = await ajansDosyasiOku(anahtar, GECE_TURU_YOLU);
+    const j = JSON.parse(base64Coz(d.content || '')) as Partial<GeceTuruDosyasi>;
     const turlar = Array.isArray(j.turlar) ? j.turlar.filter(t => t && typeof t.tarih === 'string') : [];
     return {
       turlar: turlar.map(t => ({ tarih: t.tarih, ajanlar: Array.isArray(t.ajanlar) ? t.ajanlar : [], gorseller: Array.isArray(t.gorseller) ? t.gorseller : [], ...(typeof t.aracHaklari === 'string' && t.aracHaklari.trim() ? { aracHaklari: t.aracHaklari } : {}) }))

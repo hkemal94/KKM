@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Item } from '../types';
-import { base64Coz, github } from './oyunAyarlari';
-import { AJANS_DEPOSU } from './ajansDeposu';
+import { base64Coz } from './oyunAyarlari';
+import { ajansDosyasiOku } from './ajansOkuma';
 import { isleriOku, type AjansIsi } from './isler';
 import { istekleriOku, type KemalIstegi } from './kemalIstekleri';
 import { kararlariOku, onerileriOku, type AjanOnerisi, type OneriKarari } from './ajanOnerileri';
@@ -83,7 +83,7 @@ export interface AjanstaVeri {
 
 async function tepsiOnaylariniOku(anahtar: string): Promise<Record<string, { zaman?: number }> | null> {
   try {
-    const d = await github<{ content: string }>(anahtar, `/repos/${AJANS_DEPOSU}/contents/${TEPSI_YOLU}`);
+    const d = await ajansDosyasiOku(anahtar, TEPSI_YOLU);
     if (!d.content) return null; // dosya büyükse içerik gelmez; bilinmiyor
     const j = JSON.parse(base64Coz(d.content)) as { onaylar?: Record<string, { zaman?: number }> };
     return j.onaylar && typeof j.onaylar === 'object' ? j.onaylar : {};

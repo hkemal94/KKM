@@ -1,5 +1,6 @@
 import { base64Coz, dosyaYoksa, github } from './oyunAyarlari';
 import { AJANS_DEPOSU } from './ajansDeposu';
+import { ajansDosyasiOku } from './ajansOkuma';
 
 /**
  * Kimde ne var (2 Kasım, yol haritası 3. adım; 9. adımdan beri işlerin tek
@@ -47,8 +48,8 @@ const DURUMLAR = new Set<IsDurumu>(['yeni', 'goruldu', 'calisiyor', 'bitti']);
 /** Ajansın iş dosyasını okur; dosya yoksa null. Anahtar depoyu göremiyorsa hata. */
 export async function isleriOku(anahtar: string): Promise<IsDosyasi | null> {
   try {
-    const d = await github<{ content: string }>(anahtar, `/repos/${AJANS_DEPOSU}/contents/${ISLER_YOLU}`);
-    const j = JSON.parse(base64Coz(d.content)) as Partial<IsDosyasi>;
+    const d = await ajansDosyasiOku(anahtar, ISLER_YOLU);
+    const j = JSON.parse(base64Coz(d.content || '')) as Partial<IsDosyasi>;
     const isler = (Array.isArray(j.isler) ? j.isler : [])
       .filter((i): i is AjansIsi => !!i && typeof i.id === 'string' && typeof i.metin === 'string')
       .map(i => ({ ...i, durum: DURUMLAR.has(i.durum) ? i.durum : 'yeni', kimde: i.kimde || 'Kems' }));
