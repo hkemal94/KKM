@@ -6,7 +6,7 @@ import type { Bildirim } from '../../lib/bildirimler';
 import { anahtariOku } from '../../lib/oyunAyarlari';
 import { isleriOku, type IsDosyasi } from '../../lib/isler';
 import { bugunSirada, siradakiTurGunu, VARSAYILAN_TUR_SAATI, zamanlayiciOku, type AjanZamani, type Zamanlayici } from '../../lib/ajanlar';
-import { ajanAdi, geceTurunuOku, gorselAdresi, turGunuYazi, type GeceTuruDosyasi, type TurGorseli } from '../../lib/geceTuru';
+import { ajanAdi, geceTurunuOku, gorselAdresi, gorselYolu, turGunuYazi, type GeceTuruDosyasi, type TurGorseli } from '../../lib/geceTuru';
 import { durumOzetiniOku, type DurumOzeti } from '../../lib/oyunKimligi';
 import { OyunLogosu } from '../oyun/DurumOzeti';
 import { NotDefteri } from './NotDefteri';
@@ -63,14 +63,17 @@ const Kart: React.FC<{ baslik: string; simge: React.ElementType; git?: () => voi
 /**
  * Gizli depodaki görsel: yüklenince görünür. Kırpılmaz, kendi oranıyla krem
  * zeminde durur (3 Aralık, Kemal: "Pullar neden kare?"; pul dişleri kesilmesin).
+ * Küçük yerde önizleme indirilir, büyük hâl yalnız basınca (3 Aralık, `gorselYolu`).
  */
-const DepoGorseli: React.FC<{ anahtar: string; dal: string; g: TurGorseli; className: string }> = ({ anahtar, dal, g, className }) => {
+const DepoGorseli: React.FC<{ anahtar: string; dal: string; g: TurGorseli; className: string; boy?: 'kucuk' | 'buyuk' }> = ({ anahtar, dal, g, className, boy = 'kucuk' }) => {
   const [src, setSrc] = useState<string | null>(null);
+  const yol = gorselYolu(g, boy === 'buyuk' ? 'buyuk' : 'kucuk');
   useEffect(() => {
     let iptal = false;
-    gorselAdresi(anahtar, dal, g.yol).then(s => { if (!iptal) setSrc(s); }).catch(() => { /* görünmez */ });
+    setSrc(null);
+    gorselAdresi(anahtar, dal, yol).then(s => { if (!iptal) setSrc(s); }).catch(() => { /* görünmez */ });
     return () => { iptal = true; };
-  }, [anahtar, dal, g.yol]);
+  }, [anahtar, dal, yol]);
   return src
     ? <img src={src} alt={g.baslik || ''} className={`${className} object-contain bg-[#F3EFE8] dark:bg-[#0B132B]`} />
     : <span className={`${className} aspect-[5/6] bg-[#F3EFE8] dark:bg-[#0B132B] animate-pulse`} />;
@@ -79,14 +82,31 @@ const DepoGorseli: React.FC<{ anahtar: string; dal: string; g: TurGorseli; class
 /** Ajansın görselleri, gün gün (tıklanan gün en üstte) */
 const Galeri: React.FC<{ anahtar: string; veri: GeceTuruDosyasi; gun: string; onKapat: () => void }> = ({ anahtar, veri, gun, onKapat }) => {
   const turlar = veri.turlar.filter(t => t.gorseller.length);
+  // Basılan görselin büyük hâli (yalnız o zaman iner)
+  const [buyuk, setBuyuk] = useState<TurGorseli | null>(null);
   useEffect(() => {
     document.getElementById(`galeri-${gun}`)?.scrollIntoView({ block: 'start' });
-    const tus = (e: KeyboardEvent) => { if (e.key === 'Escape') onKapat(); };
+  }, [gun]);
+  useEffect(() => {
+    const tus = (e: KeyboardEvent) => { if (e.key === 'Escape') { if (buyuk) setBuyuk(null); else onKapat(); } };
     window.addEventListener('keydown', tus);
     return () => window.removeEventListener('keydown', tus);
-  }, [gun, onKapat]);
+  }, [buyuk, onKapat]);
   return (
     <div className="fixed inset-0 z-[90] bg-[#F3EFE8] dark:bg-[#0B132B] overflow-y-auto">
+      {buyuk && (
+        <div className="fixed inset-0 z-20 flex flex-col bg-[#F3EFE8] dark:bg-[#0B132B]" role="dialog" aria-label={buyuk.baslik || 'Görsel'}>
+          <div className="flex items-center gap-2 px-4 py-3 border-b border-[#CFC5B4] dark:border-[#2C3C72]">
+            <span className={`flex-1 min-w-0 truncate text-[13px] font-semibold ${YAZI}`}>{buyuk.baslik || 'Günün görseli'}</span>
+            <button type="button" onClick={() => setBuyuk(null)} className={`inline-flex items-center gap-1 min-h-11 px-3 rounded-lg border border-[#CFC5B4] dark:border-[#2C3C72] text-[12px] font-semibold ${YAZI} cursor-pointer`}>
+              <X className="w-3.5 h-3.5" /> Kapat
+            </button>
+          </div>
+          <div className="flex-1 min-h-0 p-3 flex items-center justify-center">
+            <DepoGorseli anahtar={anahtar} dal={veri.gorselDali} g={buyuk} boy="buyuk" className="max-w-full max-h-full h-full w-auto rounded-xl block" />
+          </div>
+        </div>
+      )}
       <div className="sticky top-0 z-10 flex items-center gap-2 px-4 py-3 bg-[#F3EFE8]/95 dark:bg-[#0B132B]/95 border-b border-[#CFC5B4] dark:border-[#2C3C72]">
         <GorselSimgesi className="w-4 h-4 text-[#F26B6F]" />
         <span className={`flex-1 text-[14px] font-bold ${YAZI}`}>Gece turunun görselleri</span>
@@ -102,7 +122,9 @@ const Galeri: React.FC<{ anahtar: string; veri: GeceTuruDosyasi; gun: string; on
             <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
               {t.gorseller.map(g => (
                 <figure key={g.yol} className="min-w-0">
-                  <DepoGorseli anahtar={anahtar} dal={veri.gorselDali} g={g} className="w-full h-48 lg:h-60 rounded-xl block border border-[#CFC5B4]/70 dark:border-[#2C3C72]" />
+                  <button type="button" onClick={() => setBuyuk(g)} title="Büyük aç" className="block w-full cursor-zoom-in">
+                    <DepoGorseli anahtar={anahtar} dal={veri.gorselDali} g={g} className="w-full h-48 lg:h-60 rounded-xl block border border-[#CFC5B4]/70 dark:border-[#2C3C72]" />
+                  </button>
                   {g.baslik && <figcaption className={`mt-1 text-[12px] ${IKINCIL}`}>{g.baslik}</figcaption>}
                 </figure>
               ))}

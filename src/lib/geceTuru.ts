@@ -13,7 +13,11 @@ import { AJANS_DEPOSU } from './ajansDeposu';
 export const GECE_TURU_YOLU = 'kkm/gece-turu.json';
 
 export interface TurAjani { ajan: string; durum: 'uretti' | 'is-yok' | 'atlandi'; ozet?: string; oneri?: string }
-export interface TurGorseli { yol: string; baslik?: string; ajan?: string; oneri?: string }
+/**
+ * `onizleme` (3 Aralık, Kemal: "KKM yavaşladı"): aynı daldaki küçük kopya (≤200 KB JPEG).
+ * Küçük resimler onu indirir; büyük hâl (`yol`) yalnız görsele basınca iner. Eski turlarda yok.
+ */
+export interface TurGorseli { yol: string; onizleme?: string; baslik?: string; ajan?: string; oneri?: string }
 /** `aracHaklari` (2 Aralık): limit uyarısı varsa turun özetine düşen tek satır, satırlar " · " ile birleşik; eski turlarda yok */
 export interface GeceTuru { tarih: string; ajanlar: TurAjani[]; gorseller: TurGorseli[]; aracHaklari?: string }
 export interface GeceTuruDosyasi { turlar: GeceTuru[]; gorselDali: string; guncellendi?: string }
@@ -55,6 +59,15 @@ export async function geceTurunuOku(anahtar: string): Promise<GeceTuruDosyasi | 
   } catch {
     return null; // ilk tur henüz çalışmadı
   }
+}
+
+/**
+ * Hangi dosya indirilecek: küçük yerde (tepsi, galeri ızgarası) önizleme varsa o,
+ * yoksa asıl görsel; büyük hâlde her zaman asıl görsel.
+ */
+export function gorselYolu(g: Pick<TurGorseli, 'yol' | 'onizleme'>, boy: 'kucuk' | 'buyuk'): string {
+  if (boy === 'kucuk' && typeof g.onizleme === 'string' && g.onizleme.trim()) return g.onizleme.trim().replace(/^\/+/, '');
+  return g.yol;
 }
 
 /** Gizli depodaki görsel: anahtarla indirilir, tarayıcıda geçici adres olur (bellekte tutulur) */
