@@ -88,6 +88,20 @@ export interface GrupYeri {
   arsalar: string[];
 }
 
+/**
+ * Nokta bekleyen yerin seçilen yeri (2 Aralık 2026, KKM gezisi not 11): haritada karşılığı olmayan ev ya da
+ * yer (`lib/yerHaritaBagi.ts` → `noktaBekleyenler`). Anahtar `ev:…` / `yer:…`. Ajans noktayı haritaya işler
+ * (yapı ve bağ); ad konmaz.
+ */
+export interface SecilenNokta {
+  /** [boylam, enlem] */
+  m: number[];
+  /** Okunur satır (ör. "Ev · İskele · Ada Alimyeri, Cem Alimyeri") */
+  baslik: string;
+  /** Oturanların ya da yerin geçtiği künyenin kişi kimlikleri */
+  kisiler: string[];
+}
+
 export interface TekTaslak {
   surum: number;
   yapilar: Record<string, YapiDegisikligi>;
@@ -98,6 +112,8 @@ export interface TekTaslak {
   gruplar: Record<string, GrupYeri>;
   /** Zemin aracı (8. adım): değişen hücreler, sıkıştırılmış parçalar (`zemin.ts`) */
   zemin?: ZeminTaslagi;
+  /** Nokta bekleyenler (2 Aralık): seçilen yerler; boşsa alan yok */
+  noktalar?: Record<string, SecilenNokta>;
 }
 
 export const bosTaslak = (): TekTaslak => ({ surum: TASLAK_SURUMU, yapilar: {}, yeniYapilar: {}, yollar: {}, yeniYollar: {}, kareler: {}, gruplar: {} });
@@ -114,7 +130,9 @@ export function taslakSayilari(t: TekTaslak) {
     kare: Object.keys(t.kareler).length,
     grup: Object.keys(t.gruplar).length,
     /** Zemin: fırça vuruşu sayısı (hücre sayısı `t.zemin.hucre`) */
-    zemin: t.zemin?.vurus ?? 0
+    zemin: t.zemin?.vurus ?? 0,
+    /** Seçilen nokta (nokta bekleyenler) */
+    nokta: Object.keys(t.noktalar ?? {}).length
   };
 }
 export const toplamDegisiklik = (t: TekTaslak) => Object.values(taslakSayilari(t)).reduce((a, b) => a + b, 0);
@@ -193,6 +211,17 @@ export function taslakCoz(ham: unknown): TekTaslak {
   }
   const zm = zeminCoz(d.zemin);
   if (zm) t.zemin = zm;
+  const noktalar: Record<string, SecilenNokta> = {};
+  for (const [id, v] of Object.entries(nesne(d.noktalar))) {
+    const n = nesne(v);
+    const m = sayiDizisi(n.m, 2);
+    if (!m || !/^(ev|yer):/.test(id)) continue;
+    noktalar[id] = {
+      m: m.slice(0, 2), baslik: typeof n.baslik === 'string' ? n.baslik : '',
+      kisiler: Array.isArray(n.kisiler) ? n.kisiler.filter((k): k is string => typeof k === 'string') : []
+    };
+  }
+  if (Object.keys(noktalar).length) t.noktalar = noktalar;
   return t;
 }
 

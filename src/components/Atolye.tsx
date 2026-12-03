@@ -41,7 +41,7 @@ interface AtolyeProps {
   /** Bağ ağında "Bağla" */
   onUpdateItem: (item: Item) => Promise<void>;
   /** Menüden doğrudan bir sekmeye gelmek için */
-  istek?: { sekme: AtolyeSekmesi; n: number; aile?: string } | null;
+  istek?: { sekme: AtolyeSekmesi; n: number; aile?: string; yapi?: string } | null;
   /** Sayfanın başlığı ve gösterdiği araçlar (Harita · Görünümler) */
   baslik: string;
   sekmeler: AtolyeSekmesi[];
@@ -82,6 +82,7 @@ export default function Atolye({ items, onAddItem, onUpdateItem, istek = null, o
       {sekme === 'harita' && (
         <Suspense fallback={<div className="h-[calc(100dvh-14.5rem)] sm:h-[calc(100vh-11rem)] min-h-[460px] flex items-center justify-center rounded-2xl bg-[#D8E6EC] font-mono text-xs text-[#0E1C4F]">Harita yükleniyor…</div>}>
           <TekHarita items={items} onMaddeAc={onMaddeAc}
+            seciliIlk={istek?.sekme === 'harita' ? istek.yapi : undefined}
             className="h-[calc(100dvh-14.5rem)] sm:h-[calc(100vh-11rem)] min-h-[460px] sm:min-h-[520px] rounded-2xl overflow-hidden border border-[#CFC5B4] dark:border-[#2C3C72]" />
         </Suspense>
       )}

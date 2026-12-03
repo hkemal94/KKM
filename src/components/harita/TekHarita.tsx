@@ -67,7 +67,7 @@ type Props = {
   taslakDeposu?: TaslakDeposu;
   /** Düzenle modu açık başlasın (deneme sayfası) */
   duzenleIlk?: boolean;
-  /** Bu yapının kartı açık başlasın (deneme sayfası) */
+  /** Bu yapının kartı açık başlasın (deneme sayfası; vikiden "Haritada göster", 2 Aralık) */
   seciliIlk?: string;
 };
 

@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Box3 } from 'three';
 import {
-  AlertTriangle, Building2, CloudUpload, Grid2x2, LayoutGrid, Mountain, MousePointer2, Redo2, RotateCcw, RotateCw, Route, Scissors,
+  AlertTriangle, Building2, CloudUpload, Grid2x2, LayoutGrid, MapPin, Mountain, MousePointer2, Redo2, RotateCcw, RotateCw, Route, Scissors,
   Send, Trash2, Undo2, X
 } from 'lucide-react';
 import type { Item } from '../../../../types';
@@ -9,6 +9,8 @@ import { BINA_MODELLERI, modelinTurleri, type BinaModeli } from '../../../../lib
 import { anahtariOku } from '../../../../lib/oyunAyarlari';
 import { ESLEME } from '../../../../lib/yasayanHarita';
 import { modelYukle } from '../../../../lib/modelYukle';
+import { noktaBekleyenler, type NoktaBekleyen } from '../../../../lib/yerHaritaBagi';
+import { MAHALLE_ADI } from '../../../../lib/haritaMaddesi';
 import { rakim, sahneye, tabanKotu, type Nokta, type Yapi } from '../tekVeri';
 import type { SahneApi } from './sahneApi';
 import { birlestir, verininKucukleri, type Birlesik } from './birlesik';
@@ -34,18 +36,19 @@ import { cakismaSay, Doluluk, kiyidaYerlestir, seritteYerlestir, yoldaYerlestir,
  * Araçlar: Seç (bina ve yol: taşı, döndür, sil; yol kartı, nokta taşı, böl), Bina koy (KKM'nin
  * modelleri), Yol çiz (kademe seçilir), Hazır grup (katalogdan; sığmazsa kenar kareleri kırpılır),
  * Kare boya (park, bahçe, meydancık, ağaç, boş), Zemin (8. adım: yükselt, alçalt, düzle, yumuşat, kıyıyı çek;
- * yumuşak fırça, kıyı korumalı). Geri al / ileri al. Drive'a yedek. Haritaya işle.
+ * yumuşak fırça, kıyı korumalı), Nokta bekleyenler (2 Aralık, not 11: haritada karşılığı olmayan evler ve yerler;
+ * "Yerini seç" ile Kemal noktayı seçer, nokta taslağa girer; `lib/yerHaritaBagi.ts`). Geri al / ileri al. Drive'a yedek. Haritaya işle.
  *
  * Yumuşak kural: yol eğimi, üst üste binme, kıyı şeridi engellemez; uyarı olur.
  * Viki maddesine bağlı ya da evinde oturan olan yapı silinmez (taşınabilir).
  *
- * Telefon: bakma, bina taşı / döndür, kare boyama. Yol çizme, bina ve grup koyma, zemin bilgisayarda.
+ * Telefon: bakma, bina taşı / döndür, kare boyama, nokta seçme. Yol çizme, bina ve grup koyma, zemin bilgisayarda.
  *
  * Kayıt: taslak yalnız değişiklikleri tutar; Kemal düzenledikçe 20 sn biriktirilip yazılır
  * (`taslakDeposu.ts`). Sayfa açılınca kendiliğinden hiçbir şey yazılmaz.
  */
 
-type Arac = 'sec' | 'bina' | 'yol' | 'grup' | 'boya' | 'zemin';
+type Arac = 'sec' | 'bina' | 'yol' | 'grup' | 'boya' | 'zemin' | 'nokta';
 type Secim = { tur: 'yapi'; id: string } | { tur: 'kucuk'; id: string } | { tur: 'yol'; id: string } | null;
 type KayitDurumu = { durum: 'temiz' } | { durum: 'bekliyor' } | { durum: 'yaziliyor' } | (YazmaSonucu & { zaman: number; bayt: number });
 
@@ -109,6 +112,8 @@ export const DuzenleModu: React.FC<Props> = ({ api, items, depo: verilenDepo, on
   const [yuklendi, setYuklendi] = useState(false);
   const [gecmis, setGecmis] = useState<{ geri: TekTaslak[]; ileri: TekTaslak[] }>({ geri: [], ileri: [] });
   const [arac, setArac] = useState<Arac>('sec');
+  // Nokta bekleyenler (2 Aralık): yeri seçilmekte olan satırın anahtarı
+  const [noktaHedef, setNoktaHedef] = useState<string | null>(null);
   const [secim, setSecim] = useState<Secim>(null);
   const [seciliNokta, setSeciliNokta] = useState<number | null>(null);
   const [model, setModel] = useState<BinaModeli | null>(null);
@@ -384,6 +389,43 @@ export const DuzenleModu: React.FC<Props> = ({ api, items, depo: verilenDepo, on
     });
     setSecim(null);
   }, [bagli, degistir]);
+  // ---- nokta bekleyenler (2 Aralık, not 11) ------------------------------------------
+  const bekleyenler = useMemo(() => noktaBekleyenler(items ?? []), [items]);
+  const noktaKoy = useCallback((b: NoktaBekleyen, p: Nokta) => degistir(t => ({
+    ...t,
+    noktalar: {
+      ...(t.noktalar ?? {}),
+      [b.anahtar]: {
+        m: [...cografyaya(z.b, p[0], p[1])],
+        baslik: [b.baslik, b.mahalle ? MAHALLE_ADI[b.mahalle] : '', b.kisiler.map(k => k.ad).join(', ')].filter(Boolean).join(' · '),
+        kisiler: b.kisiler.map(k => k.id)
+      }
+    }
+  })), [degistir, z]);
+  const noktaKaldir = useCallback((anahtar: string) => degistir(t => {
+    if (!t.noktalar?.[anahtar]) return t;
+    const { [anahtar]: _sil, ...kalan } = t.noktalar;
+    const { noktalar: _eski, ...geri } = t;
+    return Object.keys(kalan).length ? { ...geri, noktalar: kalan } : geri;
+  }), [degistir]);
+  /** Seçilen noktalar (kiremit) ve seçilmekte olanın önizlemesi (lacivert) */
+  const noktalariGoster = useCallback((uzerinde: Nokta | null) => {
+    const k = katman.current;
+    if (!k) return;
+    const halkalar = Object.values(taslakRef.current.noktalar ?? {}).map((n: { m: number[] }) => ({ h: halkaYap(sahneye(z.b, n.m), 5, 24), renk: '#F26B6F', opak: 0.55 }));
+    if (uzerinde) halkalar.push({ h: halkaYap(uzerinde, 5, 24), renk: '#0E1C4F', opak: 0.35 });
+    k.onizleme({ halkalar });
+  }, [z]);
+  /** Satırın yerine (seçilmişse noktaya, yoksa yakındaki yapıya, yoksa mahallesine) uçar */
+  const noktayaUc = useCallback((b: NoktaBekleyen) => {
+    const n = taslakRef.current.noktalar?.[b.anahtar];
+    if (n) { const [x, sz] = sahneye(z.b, n.m); api.uc(x, sz); return; }
+    const y = b.yakin ? api.temel.yapilar.find(q => q.id === b.yakin) : undefined;
+    if (y) { api.uc(y.merkez[0], y.merkez[1]); return; }
+    const ayni = b.mahalle ? api.temel.yapilar.filter(q => q.mahalle === b.mahalle) : [];
+    if (ayni.length) api.uc(ayni.reduce((s, q) => s + q.merkez[0], 0) / ayni.length, ayni.reduce((s, q) => s + q.merkez[1], 0) / ayni.length);
+  }, [api, z]);
+
   const yerineDondur = useCallback((id: string) => degistir(t => {
     if (!t.yapilar[id]) return t;
     const { [id]: _s, ...kalan } = t.yapilar; return { ...t, yapilar: kalan };
@@ -638,6 +680,10 @@ export const DuzenleModu: React.FC<Props> = ({ api, items, depo: verilenDepo, on
           if (y) grupKoy(y); else setNot(cesit.yer === 'serit' ? 'Bu grup boş karelere konur: bir yolun yanındaki boş karelere gel.' : cesit.yer === 'kiyi' ? 'Bu grup kıyıya konur: kıyı çizgisine yakın bir yere gel.' : 'Bu grup bir yolun yanına konur: yola yakın bir yere gel.');
         } else if (arac === 'boya') {
           // Tek dokunma basildi/birakildi ile işlendi
+        } else if (arac === 'nokta' && noktaHedef) {
+          const b = bekleyenler.find(x => x.anahtar === noktaHedef);
+          if (b) noktaKoy(b, p);
+          setNoktaHedef(null);
         }
       },
       ciftTiklandi: (_e, p) => {
@@ -682,6 +728,8 @@ export const DuzenleModu: React.FC<Props> = ({ api, items, depo: verilenDepo, on
           if (korunan !== korumaUyarisi) setKorumaUyarisi(korunan);
           const bilgi = `Bu nokta ${Math.round(Math.max(0, rakim(z, p[0], p[1])))} m`;
           if (bilgi !== zeminBilgi) setZeminBilgi(bilgi);
+        } else if (arac === 'nokta') {
+          noktalariGoster(noktaHedef ? p : null);
         } else k.onizleme(null);
       }
     };
@@ -747,7 +795,9 @@ export const DuzenleModu: React.FC<Props> = ({ api, items, depo: verilenDepo, on
     k.tutamaklar(seciliYol && !telefon ? seciliYol.c : [], seciliNokta, Math.max(1, api.kameraUzakligi() / 260));
     k.uyarilar(uyarilar.map(u => [u.x, u.z] as Nokta), 9);
   }, [api, seciliYapi, seciliKucuk, seciliYol, seciliNokta, uyarilar, telefon]);
-  useEffect(() => { katman.current?.onizleme(null); setCizilen([]); setBolAcik(false); setGrupDurumu(''); if (arac !== 'sec') { setSecim(null); setSeciliNokta(null); } }, [arac]);
+  useEffect(() => { katman.current?.onizleme(null); setCizilen([]); setBolAcik(false); setGrupDurumu(''); setNoktaHedef(null); if (arac !== 'sec') { setSecim(null); setSeciliNokta(null); } }, [arac]);
+  // Nokta bekleyenler: seçilen noktalar araç açıkken haritada görünür
+  useEffect(() => { if (arac === 'nokta') noktalariGoster(null); }, [arac, noktalariGoster, taslak.noktalar]);
 
   // Klavye
   useEffect(() => {
@@ -806,7 +856,8 @@ export const DuzenleModu: React.FC<Props> = ({ api, items, depo: verilenDepo, on
     { id: 'yol', ad: 'Yol çiz', ikon: <Route className="w-3.5 h-3.5" />, telefonda: false },
     { id: 'grup', ad: 'Hazır grup', ikon: <LayoutGrid className="w-3.5 h-3.5" />, telefonda: false },
     { id: 'boya', ad: 'Kare boya', ikon: <Grid2x2 className="w-3.5 h-3.5" />, telefonda: true },
-    { id: 'zemin', ad: 'Zemin', ikon: <Mountain className="w-3.5 h-3.5" />, telefonda: false }
+    { id: 'zemin', ad: 'Zemin', ikon: <Mountain className="w-3.5 h-3.5" />, telefonda: false },
+    { id: 'nokta', ad: `Nokta bekleyenler${bekleyenler.length ? ` (${bekleyenler.length})` : ''}`, ikon: <MapPin className="w-3.5 h-3.5" />, telefonda: true }
   ];
   const kayitYazisi = !yuklendi ? 'Taslak okunuyor…'
     : kayit.durum === 'temiz' ? (toplam ? `Taslakta ${toplam} değişiklik` : 'Taslak boş')
@@ -836,7 +887,7 @@ export const DuzenleModu: React.FC<Props> = ({ api, items, depo: verilenDepo, on
           <button key={a.id} type="button" onClick={() => setArac(a.id)} className={arac === a.id ? dolu : bos} aria-pressed={arac === a.id}>{a.ikon} {a.ad}</button>
         ))}
       </div>
-      {telefon && <div className="mt-1 text-[11px] text-[#6A5E4C]">Telefonda: bakma, bina taşı ve döndür, kare boyama. Yol çizme, bina ve grup koyma, zemin bilgisayarda.</div>}
+      {telefon && <div className="mt-1 text-[11px] text-[#6A5E4C]">Telefonda: bakma, bina taşı ve döndür, kare boyama, nokta seçme. Yol çizme, bina ve grup koyma, zemin bilgisayarda.</div>}
 
       {/* Araç ayrıntısı */}
       {arac === 'sec' && !secim && <p className="mt-2 text-[12px] leading-snug text-[#6A5E4C] dark:text-[#A6B0C9]">Bir yapıya, ağaca ya da yola dokun. Seçili yapıyı sürükleyerek taşırsın; R ile döner.</p>}
@@ -955,6 +1006,56 @@ export const DuzenleModu: React.FC<Props> = ({ api, items, depo: verilenDepo, on
         </div>
       )}
 
+      {arac === 'nokta' && (
+        <div className="mt-2" data-nokta-bekleyenler>
+          <div className={baslik}>Haritada karşılığı olmayanlar ({bekleyenler.length}{sayilar.nokta ? ` · ${sayilar.nokta} seçildi` : ''})</div>
+          <p className="mt-0.5 text-[11px] leading-snug text-[#6A5E4C] dark:text-[#A6B0C9]">
+            Vikide evi ya da yeri yazılı ama haritada noktası olmayanlar. "Yerini seç"e bas, sonra haritada yere dokun: nokta taslağa girer, "Haritaya işle" ile ajansa gider.
+          </p>
+          {noktaHedef && (
+            <p className="mt-1 flex items-center gap-1 text-[11px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8]">
+              <MapPin className="w-3 h-3 text-[#F26B6F]" /> Haritada yere dokun.
+              <button type="button" onClick={() => { setNoktaHedef(null); noktalariGoster(null); }} className="ml-auto underline cursor-pointer font-normal">Vazgeç</button>
+            </p>
+          )}
+          {bekleyenler.length === 0 ? <p className="mt-1 text-[11px]">Bekleyen yok: vikideki bütün evler ve yerler haritada.</p> : (
+            <ul className="mt-1 space-y-1">
+              {bekleyenler.map(b => {
+                const secilen = taslak.noktalar?.[b.anahtar];
+                const hedef = noktaHedef === b.anahtar;
+                return (
+                  <li key={b.anahtar} data-nokta={b.anahtar}
+                    className={`p-1.5 rounded-lg border ${hedef ? 'border-[#0E1C4F] bg-white dark:bg-[#17345A]' : 'border-[#E4D9C4] dark:border-[#2C3C72] bg-white/50 dark:bg-[#17345A]/40'}`}>
+                    <div className="flex items-start gap-1.5">
+                      <div className="flex-1 min-w-0">
+                        <div className="text-[12px] font-semibold leading-snug">
+                          {b.baslik}{b.mahalle ? <span className="font-normal text-[#8A7C66]"> · {MAHALLE_ADI[b.mahalle]}</span> : null}
+                        </div>
+                        <div className="text-[11px] leading-snug text-[#6A5E4C] dark:text-[#A6B0C9]">
+                          {b.tur === 'ev' ? 'Oturanlar: ' : 'Künyesinde: '}{b.kisiler.map(k => k.ad).join(', ')}
+                        </div>
+                        {b.ipucu && <div className="text-[10px] leading-snug text-[#8A7C66] truncate" title={b.ipucu}>"{b.ipucu}"</div>}
+                      </div>
+                      <button type="button" onClick={() => { if (hedef) { setNoktaHedef(null); return; } setNoktaHedef(b.anahtar); noktayaUc(b); }}
+                        className={`shrink-0 px-2 py-1 rounded-md text-[11px] border cursor-pointer ${hedef ? 'bg-[#0E1C4F] text-white border-transparent' : 'border-[#CFC5B4] hover:border-[#F26B6F]'}`}>
+                        {hedef ? 'Seçiliyor…' : secilen ? 'Yeniden seç' : 'Yerini seç'}
+                      </button>
+                    </div>
+                    {secilen && (
+                      <div className="mt-0.5 flex items-center gap-2 text-[11px]">
+                        <span className="inline-flex items-center gap-1 text-[#0E1C4F] dark:text-[#F3EFE8]"><span className="w-2 h-2 rounded-full bg-[#F26B6F]" /> Yeri seçildi</span>
+                        <button type="button" onClick={() => noktayaUc(b)} className="underline cursor-pointer">Göster</button>
+                        <button type="button" onClick={() => noktaKaldir(b.anahtar)} className="underline cursor-pointer">Kaldır</button>
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      )}
+
       {/* Seçimin kartı */}
       {arac === 'sec' && (seciliYapi || seciliKucuk) && (
         <div className="mt-2 p-2 rounded-lg border border-[#CFC5B4] bg-white/60 dark:bg-[#17345A]/60">
@@ -1037,7 +1138,8 @@ export const DuzenleModu: React.FC<Props> = ({ api, items, depo: verilenDepo, on
           {toplam ? [
             sayilar.tasinan && `${sayilar.tasinan} taşınan`, sayilar.silinen && `${sayilar.silinen} silinen`, sayilar.yeniYapi && `${sayilar.yeniYapi} yeni yapı`,
             sayilar.yol && `${sayilar.yol} değişen yol`, sayilar.yeniYol && `${sayilar.yeniYol} yeni yol`, sayilar.kare && `${sayilar.kare} boyalı kare`, sayilar.grup && `${sayilar.grup} grup`,
-            sayilar.zemin && `${sayilar.zemin} zemin vuruşu (${(taslak.zemin?.hucre ?? 0).toLocaleString('tr-TR')} hücre)`
+            sayilar.zemin && `${sayilar.zemin} zemin vuruşu (${(taslak.zemin?.hucre ?? 0).toLocaleString('tr-TR')} hücre)`,
+            sayilar.nokta && `${sayilar.nokta} seçilen nokta`
           ].filter(Boolean).join(' · ') : 'Henüz değişiklik yok.'}
         </div>
         <div className="mt-1.5 flex flex-wrap gap-1">

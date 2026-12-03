@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { KisaListe } from '../kabuk/KisaListe';
 import { BagliIlhamlar } from '../urunler/BagliIlhamlar';
-import { AlertCircle, Bot, ChevronRight, ExternalLink, Link2, PencilLine, Pin, Unlink, GitFork } from 'lucide-react';
+import { AlertCircle, Bot, ChevronRight, ExternalLink, Link2, PencilLine, Pin, Unlink, GitFork, Compass } from 'lucide-react';
 import { gercekYerMi, kaynakAdi, kaynakAdresi } from '../../lib/vikipediKaynagi';
 import { Item, WikiSection } from '../../types';
 import { MaddeDuzenleyici } from './MaddeDuzenleyici';
@@ -29,6 +29,7 @@ import { useGorselSurumu } from '../../lib/gorselOnbellek';
 import { bosAlanlar, taslakIstegi } from '../../lib/taslakIstegi';
 import { anahtariOku } from '../../lib/oyunAyarlari';
 import { istekEkle } from '../../lib/kemalIstekleri';
+import { kisiYerleri, type KisiYeri } from '../../lib/yerHaritaBagi';
 import {
   getKunyeFields,
   getEkBilgiler,
@@ -129,6 +130,25 @@ const KunyeAlani: React.FC<{ value: string; alan?: SemaAlani; allItems: Item[]; 
 const ES_ALANI: SemaAlani = { id: 'es_hesap', label: 'Eşi', question: '', fieldPath: '', bag: ['kisi'], coklu: true };
 /** Hesaplanan "Çocukları" satırı da (2 Aralık) */
 const COCUK_ALANI: SemaAlani = { id: COCUK_HESAP, label: 'Çocukları', question: '', fieldPath: '', bag: ['kisi'], coklu: true };
+/** Kişi sayfasında hesaplanan "Sahibi olduğu yer" satırı (2 Aralık, not 11; kayda yazılmaz) */
+const SAHIBI_HESAP = 'sahibi_hesap';
+
+/** Künye satırının yanında "Haritada göster" (2 Aralık, not 11) */
+const HaritadaGoster: React.FC<{ yerler: KisiYeri[]; onGit?: (yapi: string) => void }> = ({ yerler, onGit }) => {
+  if (!onGit || !yerler.length) return null;
+  return (
+    <span className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5">
+      {yerler.map(y => (
+        <button key={`${y.alan}-${y.yapi}-${y.maddeId ?? ''}`} type="button" onClick={() => onGit(y.yapi)} data-haritada-goster={y.yapi}
+          title={y.dolayli ? 'Aynı evde oturanların haritadaki evi' : undefined}
+          className="inline-flex items-center gap-1 text-[11px] font-mono text-gri dark:text-bej/85 hover:text-lacivert dark:hover:text-krem cursor-pointer">
+          <Compass size={11} /> {yerler.length > 1 ? `${y.baslik}: haritada göster` : 'Haritada göster'} →
+        </button>
+      ))}
+    </span>
+  );
+};
+
 const hesapAlani = (id: string) => (id === 'es_hesap' ? ES_ALANI : id === COCUK_HESAP ? COCUK_ALANI : undefined);
 
 interface WikiArticleProps {
@@ -316,8 +336,25 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
     if (!isPerson) return kunye;
     const es = esleri(item, allItems);
     const esli = es.length ? [...kunye, { id: 'es_hesap', label: 'Eşi', value: es.map(e => e.title).join(', ') }] : kunye;
-    return cocukSatiriEkle(esli, cocuklari(item, allItems).map(c => c.title));
+    const satirlar = cocukSatiriEkle(esli, cocuklari(item, allItems).map(c => c.title));
+    // Sahibi olduğu yer (2 Aralık, not 11): "sahibi" bağından, haritada yapısı olanlar; Çalıştığı yer'in
+    // altında. Yalnız ekranda; kayda ve doluluğa girmez. Hepsi Çalıştığı yer'de görünüyorsa satır yok.
+    const calistigi = new Set(kisiYerleri(item, allItems).filter(y => y.alan === 'workplace').map(y => y.maddeId));
+    const sahibi = kisiYerleri(item, allItems).filter(y => y.alan === 'sahibi');
+    if (!sahibi.length || sahibi.every(y => calistigi.has(y.maddeId))) return satirlar;
+    const satir = { id: SAHIBI_HESAP, label: 'Sahibi olduğu yer', value: sahibi.map(y => y.baslik).join(', ') };
+    const i = satirlar.findIndex(f => f.id === 'workplace');
+    return i < 0 ? [...satirlar, satir] : [...satirlar.slice(0, i + 1), satir, ...satirlar.slice(i + 1)];
   }, [isPerson, kunye, item, allItems]);
+  /**
+   * Haritada göster (2 Aralık, not 11): Evi, Çalıştığı yer ve Sahibi olduğu yer haritadaki bir yapıya
+   * bağlıysa satırın yanında; Harita o yapıya odaklı açılır (`lib/yerHaritaBagi.ts`).
+   */
+  const haritaYerleri = useMemo(() => (isPerson && onHaritayaGit ? kisiYerleri(item, allItems) : []), [isPerson, onHaritayaGit, item, allItems]);
+  const satirinYerleri = (alanId: string): KisiYeri[] => {
+    const alan = alanId === SAHIBI_HESAP ? 'sahibi' : alanId === 'evi' || alanId === 'workplace' ? alanId : null;
+    return alan ? haritaYerleri.filter(y => y.alan === alan) : [];
+  };
 
   /**
    * Bir mekâna bağlı kişiler ayrı bir bloğa çıkar. Otelin 94 misafiri
@@ -588,6 +625,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
                       <dt className="w-28 shrink-0 text-[10px] font-mono uppercase tracking-wide text-gri dark:text-bej/85 pt-1">{f.label}</dt>
                       <dd className="min-w-0 text-lacivert dark:text-krem/90 leading-snug">
                         <KunyeAlani value={f.value} alan={semaAlani.get(f.id) ?? hesapAlani(f.id)} allItems={allItems} selfId={item.id} admin={admin} onNavigate={onNavigate} linkIndex={linkIndex} />
+                        <HaritadaGoster yerler={satirinYerleri(f.id)} onGit={onHaritayaGit} />
                       </dd>
                     </div>
                   ))}
