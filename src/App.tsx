@@ -175,6 +175,11 @@ export default function App() {
   const [user, setUser] = useState<WorkspaceUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [items, setItems] = useState<Item[]>([]);
+  // Kayıtların en güncel hâli (3 Aralık): art arda yazan işler (ajansın kararları) ekran yenilenmeden
+  // önce de son yazılanı görür. Silmede bağ temizliği eski listeden okuyunca az önce taşınan bölümün
+  // eski hâli geri yazılıyordu (Öykü 1 kitapsız kaldı).
+  const guncelItems = useRef<Item[]>([]);
+  useEffect(() => { guncelItems.current = items; }, [items]);
   // Galeri görselleri kayıtların dışında (21 Ekim): bağlı görseller önceden yüklenir,
   // yüklenince ekran yenilenir (maddeGorseli bellek önbelleğinden okur)
   useGorselSurumu();
@@ -452,6 +457,7 @@ export default function App() {
       updatedAt: Date.now()
     };
     // İyimser anlık güncelleme: Sayılar ve liste sunucu turunu beklemeden anında yenilenir
+    guncelItems.current = [newItem, ...guncelItems.current.filter(i => i.id !== id)];
     setItems(prev => [newItem, ...prev.filter(i => i.id !== id)]);
     try {
       await saveItem(user.uid, newItem);
@@ -467,7 +473,7 @@ export default function App() {
     // "Stadyum Plajı'nı Kuzey Plajı yaptım, her yerden değişmeli"): madde
     // eski adıyla da bulunur, soru turu onu yeniden açmaz, Eksikler'deki
     // "Ad değişikliği" kartı eski adı öbür maddelerde yenisiyle değiştirir.
-    const onceki = items.find(i => i.id === updatedItemHam.id);
+    const onceki = guncelItems.current.find(i => i.id === updatedItemHam.id);
     const eskiAd = onceki?.title?.trim() || '';
     const yeniAd = updatedItemHam.title?.trim() || '';
     const eskiAdlar = Array.isArray(updatedItemHam.metadata?.eskiAdlar) ? (updatedItemHam.metadata!.eskiAdlar as string[]) : [];
@@ -488,6 +494,7 @@ export default function App() {
       throw e;
     }
     // İyimser anlık güncelleme
+    guncelItems.current = guncelItems.current.map(i => i.id === updatedItem.id ? { ...updatedItem, updatedAt: Date.now() } : i);
     setItems(prev => prev.map(i => i.id === updatedItem.id ? { ...updatedItem, updatedAt: Date.now() } : i));
     try {
       await saveItem(user.uid, updatedItem);
@@ -523,7 +530,8 @@ export default function App() {
    */
   const handleDeleteItem = async (itemId: string) => {
     if (!user) return;
-    const silinen = items.find(i => i.id === itemId);
+    const silinen = guncelItems.current.find(i => i.id === itemId);
+    guncelItems.current = guncelItems.current.filter(i => i.id !== itemId);
     setItems(prev => prev.filter(i => i.id !== itemId));
     try {
       await deleteItemDoc(user.uid, itemId);
@@ -534,15 +542,18 @@ export default function App() {
     // Galeri kaydı silinince kendi görsel belgeleri de silinir (21 Ekim);
     // başka bir kayıt aynı görseli kullanıyorsa o belge kalır
     if (silinen?.type === 'ilham_gorsel' || silinen?.type === 'ilham_madde') {
-      const baskalari = new Set(items.filter(i => i.id !== itemId).flatMap(i => basvurulari(i.images)));
+      const baskalari = new Set(guncelItems.current.filter(i => i.id !== itemId).flatMap(i => basvurulari(i.images)));
       const silinecek = basvurulari(silinen.images).filter(r => !baskalari.has(r));
       if (silinecek.length) {
         try { await gorselSil(silinecek, user.uid); } catch (e) { console.warn('Görsel belgesi silinemedi:', e); }
       }
     }
-    for (const k of items) {
+    // Bağ temizliği kayıtların en güncel hâlinden (3 Aralık): eski listeden okursa az önce değişen kaydın
+    // eski hâlini geri yazar
+    for (const k of [...guncelItems.current]) {
       if (k.id !== itemId && (k.links || []).includes(itemId)) {
-        await handleUpdateItem({ ...k, links: k.links.filter(l => l !== itemId) });
+        const simdi = guncelItems.current.find(i => i.id === k.id) || k;
+        await handleUpdateItem({ ...simdi, links: (simdi.links || []).filter(l => l !== itemId) });
       }
     }
   };
