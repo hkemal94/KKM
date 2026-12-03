@@ -1,4 +1,4 @@
-import { base64Coz, github } from './oyunAyarlari';
+import { base64Coz, dosyaYoksa, github } from './oyunAyarlari';
 import { AJANS_DEPOSU } from './ajansDeposu';
 
 /**
@@ -55,12 +55,7 @@ export async function isleriOku(anahtar: string): Promise<IsDosyasi | null> {
     const limit = j.limit && typeof j.limit.uyari === 'string' && j.limit.uyari.trim() ? { uyari: j.limit.uyari, tarih: j.limit.tarih || '' } : undefined;
     return { guncellendi: j.guncellendi || '', isler, ...(limit ? { limit } : {}) };
   } catch (e) {
-    if (e instanceof Error && /yazma izni yok/.test(e.message)) {
-      try { await github(anahtar, `/repos/${AJANS_DEPOSU}`); }
-      catch { throw new Error('anahtar Kems-Ajans deposunu göremiyor; GitHub\'da anahtarın ayarlarına bu depoyu ekle'); }
-      return null;
-    }
-    throw e;
+    return dosyaYoksa(anahtar, AJANS_DEPOSU, e, null);
   }
 }
 

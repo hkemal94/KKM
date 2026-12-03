@@ -80,9 +80,75 @@ export function anahtariYaz(anahtar: string) {
   } catch { /* tarayıcı izin vermezse yalnız bu açılışta */ }
 }
 
-/** GitHub'ın reddettiği istek; `durum` HTTP kodudur (409 = dosya ya da dal bu arada değişti) */
+/**
+ * GitHub'ın reddettiği istek; `durum` HTTP kodudur (404 = bulunamadı, 409 = dosya ya da dal bu arada değişti).
+ * `sinir`: GitHub'ın okuma sınırı doldu (403/429); izin sorunu değil, saati gelince kendiliğinden açılır.
+ */
 export class GithubHatasi extends Error {
-  constructor(public durum: number, mesaj: string) { super(mesaj); this.name = 'GithubHatasi'; }
+  constructor(public durum: number, mesaj: string, public sinir = false) { super(mesaj); this.name = 'GithubHatasi'; }
+}
+
+/** Gerçekten "bulunamadı" mı (dosya yok ya da anahtar depoyu göremiyor); 403 ve okuma sınırı buraya girmez */
+export const bulunamadiMi = (e: unknown): boolean => e instanceof GithubHatasi && e.durum === 404;
+
+export const IZIN_ILETISI = 'Anahtarın bu depoya yazma izni yok (Contents ve Pull requests: Read and write)';
+export const BULUNAMADI_ILETISI = 'GitHub\'da bulunamadı (dosya yok ya da anahtar bu depoyu göremiyor)';
+
+/** Saniye cinsinden zaman → İstanbul saatiyle "SS:DD" */
+export const istanbulSaati = (saniye: number): string =>
+  new Date(saniye * 1000).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Istanbul' });
+
+/** Saatin bulunma eki, okunuşuna göre: "14:05'te", "14:30'da", "15:00'te" (dakika 00 ise saat okunur) */
+export function saatEki(saat: string): string {
+  const [ss, dd] = saat.split(':').map(Number);
+  const sayi = dd ? dd : ss;
+  const birler = ['da', 'de', 'de', 'te', 'te', 'te', 'da', 'de', 'de', 'da'];
+  const onlar = ['da', 'da', 'de', 'da', 'ta', 'de'];
+  return sayi % 10 ? birler[sayi % 10] : onlar[Math.floor(sayi / 10) % 6];
+}
+
+/**
+ * Başarısız GitHub yanıtından Kemal'in okuyacağı ileti ve okuma sınırı mı (3 Aralık: 403 ve 404 aynı
+ * "yazma izni yok" iletisiyle geliyordu; okuma sınırı dolunca Onay bekleyenler dosya yok sanıp boş
+ * görünüyordu). Saf iş: başlıklar ve gövde dışarıdan verilir; `simdi` saniye.
+ */
+export function githubHataIletisi(
+  durum: number,
+  basliklar: { kalan?: string | null; sifirlanma?: string | null; tekrarDene?: string | null },
+  govde: string,
+  simdi = Math.floor(Date.now() / 1000)
+): { mesaj: string; sinir: boolean } {
+  if (durum === 401) return { mesaj: 'GitHub anahtarı geçersiz ya da süresi dolmuş', sinir: false };
+  if (durum === 404) return { mesaj: BULUNAMADI_ILETISI, sinir: false };
+  const sinir = durum === 429 || (durum === 403 && (basliklar.kalan === '0' || /rate limit/i.test(govde)));
+  if (sinir) {
+    const sifir = Number(basliklar.sifirlanma) || 0;
+    const tekrar = Number(basliklar.tekrarDene) || 0;
+    // Birincil sınırda (kalan 0) sıfırlanma saati; ikincil sınırda "retry-after" saniyesi
+    const acilis = basliklar.kalan === '0' && sifir ? sifir : tekrar ? simdi + tekrar : sifir;
+    return {
+      mesaj: acilis ? `GitHub okuma sınırı doldu; ${istanbulSaati(acilis)}'${saatEki(istanbulSaati(acilis))} açılır` : 'GitHub okuma sınırı doldu; biraz sonra yeniden dene',
+      sinir: true
+    };
+  }
+  if (durum === 403) return { mesaj: IZIN_ILETISI, sinir: false };
+  let ayrinti = '';
+  try { ayrinti = (JSON.parse(govde) as { message?: string }).message || ''; } catch { /* boş */ }
+  return { mesaj: `GitHub ${durum}${ayrinti ? `: ${ayrinti}` : ''}`, sinir: false };
+}
+
+/**
+ * Okumada 404 geldiyse: depo görünüyorsa dosya gerçekten yok → `yoksa` döner; depo da görünmüyorsa
+ * anahtar depoyu göremiyor (hata). 404 dışındaki her hata (izin, okuma sınırı) olduğu gibi atılır.
+ */
+export async function dosyaYoksa<T>(anahtar: string, depo: string, e: unknown, yoksa: T): Promise<T> {
+  if (!bulunamadiMi(e)) throw e;
+  try { await github(anahtar, `/repos/${depo}`); }
+  catch (e2) {
+    if (bulunamadiMi(e2)) throw new Error(`anahtar ${depo.split('/').pop()} deposunu göremiyor; GitHub'da anahtarın ayarlarına bu depoyu ekle`);
+    throw e2;
+  }
+  return yoksa;
 }
 
 /** GitHub'a anahtarla istek (Ajansa gönder de kullanır, `lib/ajansaGonder.ts`) */
@@ -99,11 +165,12 @@ export async function github<T>(anahtar: string, yol: string, secenek: { method?
     cache: 'no-store',
   });
   if (!r.ok) {
-    if (r.status === 401) throw new GithubHatasi(401, 'GitHub anahtarı geçersiz ya da süresi dolmuş');
-    if (r.status === 403 || r.status === 404) throw new GithubHatasi(r.status, 'Anahtarın bu depoya yazma izni yok (Contents ve Pull requests: Read and write)');
-    let ayrinti = '';
-    try { ayrinti = ((await r.json()) as { message?: string }).message || ''; } catch { /* boş */ }
-    throw new GithubHatasi(r.status, `GitHub ${r.status}${ayrinti ? `: ${ayrinti}` : ''}`);
+    let govde = '';
+    try { govde = await r.text(); } catch { /* boş */ }
+    const { mesaj, sinir } = githubHataIletisi(r.status, {
+      kalan: r.headers.get('x-ratelimit-remaining'), sifirlanma: r.headers.get('x-ratelimit-reset'), tekrarDene: r.headers.get('retry-after')
+    }, govde);
+    throw new GithubHatasi(r.status, mesaj, sinir);
   }
   return r.json() as Promise<T>;
 }

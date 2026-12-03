@@ -4,6 +4,7 @@ import type { Item } from '../../types';
 import { bekleyenAdaylar } from '../../lib/adaylar';
 import { eksikleriCikar } from '../../lib/eksikler';
 import { anahtariOku } from '../../lib/oyunAyarlari';
+import { okumaHatasiYazisi } from '../../lib/okumaHatasi';
 import {
   TUR_ETIKETI, ajanAnahtari, kararYaz, kararlariOku, onayKaydinaCevir, onerileriOku, prBirlestir,
   type AjanOnerisi, type OneriKarari
@@ -147,12 +148,15 @@ export const OnayBekleyenler: React.FC<Props> = ({
   const kararlar = useAjansKararlari({ items, anahtar: anahtar || '', tur, onUpdateItem, onDeleteItem, onAddItem });
   /** Ajanların işleri ve Kemal'in onlara verdiği kararlar (ajansın deposundan) */
   const [ajan, setAjan] = useState<{ oneriler: AjanOnerisi[]; kararlar: Record<string, OneriKarari>; hata?: string } | null>(null);
+  const [ajanOkunuyor, setAjanOkunuyor] = useState(false);
   useEffect(() => {
     if (!anahtar) return;
     let iptal = false;
+    setAjanOkunuyor(true);
     Promise.all([onerileriOku(anahtar), kararlariOku(anahtar)])
       .then(([oneriler, kararlar]) => { if (!iptal) setAjan({ oneriler, kararlar }); })
-      .catch(e => { if (!iptal) setAjan({ oneriler: [], kararlar: {}, hata: hataYazi(e) }); });
+      .catch(e => { if (!iptal) setAjan({ oneriler: [], kararlar: {}, hata: hataYazi(e) }); })
+      .finally(() => { if (!iptal) setAjanOkunuyor(false); });
     return () => { iptal = true; };
   }, [anahtar, tur]);
   const kayitlar = useMemo(() => {
@@ -680,6 +684,12 @@ export const OnayBekleyenler: React.FC<Props> = ({
 
   const kararlarGorunur = suzgec === 'hepsi' || suzgec === 'kararlar' || suzgec === 'ajanlar';
   const d = kararlar.dosya;
+  /**
+   * Ajansın dosyaları okunamadıysa (3 Aralık, Kemal: liste boş görünüyordu, GitHub okuma sınırı ya da izin):
+   * her süzgeçte listenin üstünde tek satır; boş liste "bekleyen yok" demez
+   */
+  const okumaHatasi = anahtar ? okumaHatasiYazisi(ajan?.hata, d && typeof d === 'object' && 'hata' in d ? d.hata : undefined) : null;
+  const okunuyor = !!anahtar && (ajanOkunuyor || ajan === null || d === 'yukleniyor');
 
   return (
     <div className="space-y-3 lg:space-y-4 animate-in fade-in duration-300">
@@ -713,7 +723,17 @@ export const OnayBekleyenler: React.FC<Props> = ({
         </p>
       )}
 
-      {/* Ajansın kararları: anahtar yoksa, okunamadıysa ya da yeni uygulandıysa */}
+      {okumaHatasi && (
+        <p role="alert" className="px-3 py-2 rounded-lg border border-[#F26B6F] bg-[#F26B6F]/10 text-[12px] leading-snug text-[#0E1C4F] dark:text-[#F3EFE8] flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="min-w-0 flex-1 basis-60"><b>Ajansın dosyaları okunamadı:</b> {okumaHatasi}. Liste eksik görünüyor olabilir.</span>
+          <span className="flex shrink-0 gap-3">
+            <button type="button" disabled={okunuyor} onClick={() => setTur(t => t + 1)} className="underline font-semibold cursor-pointer disabled:opacity-60">{okunuyor ? 'Okunuyor…' : 'Yeniden dene'}</button>
+            <button type="button" onClick={onAjans} className="underline cursor-pointer">Ajans bağlantısı</button>
+          </span>
+        </p>
+      )}
+
+      {/* Ajansın kararları: anahtar yoksa ya da yeni uygulandıysa */}
       {kararlarGorunur && (
         !anahtar ? (
           <section className={`${KART} p-4 space-y-2`}>
@@ -730,14 +750,6 @@ export const OnayBekleyenler: React.FC<Props> = ({
             {kararlar.sonuc.makbuz && <a href={kararlar.sonuc.makbuz} target="_blank" rel="noreferrer" className={DUGME_BOS}><ExternalLink className="w-3.5 h-3.5" /> Makbuz</a>}
             {kararlar.sonuc.makbuzHata && <p className={`text-[12px] ${YAZI}`}>Makbuz yazılamadı ({kararlar.sonuc.makbuzHata}); ajansa "uyguladım" diye haber ver.</p>}
           </section>
-        ) : ajan?.hata ? (
-          <p className={`${KART} p-4 text-[12px] ${YAZI}`}>
-            Ajanların işleri okunamadı ({ajan.hata}). <button type="button" onClick={onAjans} className="underline cursor-pointer">Ajans bağlantısı</button>
-          </p>
-        ) : d && typeof d === 'object' && 'hata' in d ? (
-          <p className={`${KART} p-4 text-[12px] ${YAZI}`}>
-            Ajansın kararları okunamadı ({d.hata}). <button type="button" onClick={onAjans} className="underline cursor-pointer">Ajans bağlantısı</button>
-          </p>
         ) : suzgec === 'kararlar' && d === 'yukleniyor' ? (
           <p className={`${KART} p-4 text-[12px] ${IKINCIL}`}>Ajansın kararları okunuyor…</p>
         ) : null
@@ -780,7 +792,9 @@ export const OnayBekleyenler: React.FC<Props> = ({
           {suzgec === 'ajansta' && <p className={`pb-2 text-[12px] ${IKINCIL}`}>Düzenle ya da Ajansa yolla dediğin işler ajansta. Yeni hâli gelince buradan kalkar, listeye yeni satır olarak düşer. "Listeye geri al" notu geri çeker.</p>}
           {gorunen.length ? <ul>{gorunen.map(satirGoster)}</ul> : (
             <p className={`text-[12px] ${IKINCIL}`}>
-              {suzgec === 'bekletilen' ? 'Bekletilen yok.' : suzgec === 'arsiv' ? 'Arşiv boş.' : suzgec === 'ajansta' ? 'Ajansa geri verdiğin bir iş yok.' : 'Onayını bekleyen bir şey yok.'}
+              {okumaHatasi ? 'Ajansın dosyaları okunamadığı için burada gösterilecek bir şey bulunamadı; yukarıdaki uyarıya bak.'
+                : okunuyor ? 'Ajansın dosyaları okunuyor…'
+                : suzgec === 'bekletilen' ? 'Bekletilen yok.' : suzgec === 'arsiv' ? 'Arşiv boş.' : suzgec === 'ajansta' ? 'Ajansa geri verdiğin bir iş yok.' : 'Onayını bekleyen bir şey yok.'}
             </p>
           )}
           {/* Bu açılışta biten tek seferlik işler */}
