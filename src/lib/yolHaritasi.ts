@@ -644,6 +644,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'İçerik → Yazı işleri: Blog, Fanzin ve Kitap tek sekmede; Kitap Evren menüsünden çıktı, eski Kitap adresi Yazı işleri → Kitap\'a açılır; ana kitap "Yarınlara Umut Bağlayanlar Serisi"', not: 'Kitap sayfasının içi aynı. Kayda bir şey yazılmaz; kitabın kayıttaki adını Kemal KKM\'de "Yarınlara Umut Bağlayanlar Serisi" yapar.' },
   { id: 'icerik-profil-izleme', paket: 'K', kimde: 'claude', nereden: '2 Aralık · Kemal (KKM gezisi, 21. not, 4. adım)', bitti: true,
     ad: 'İçerik → Profiller: her profil kartında kanal başına takipçi ve erişim (son ölçüm, ölçüm günü, önceki ölçüme göre fark); "Sayı gir" ile Kemal elle girer, girilmemişse "veri yok"', not: 'Sayılar ajansın kkm/profil-sayilari.json dosyasında, ölçüm geçmişiyle; yalnız Kemal "Kaydet"e basınca yazılır. KKM kayıtlarına bir şey yazılmaz; uydurma sayı yok.' },
+  { id: 'yukleme-sirasi', paket: 'K', kimde: 'claude', nereden: '3 Aralık · Kemal (KKM yavaşladı)', bitti: true,
+    ad: 'Ana sayfa: önce yazılar, sonra resimler', not: 'Gece turu görselleri ana sayfanın ajans yazıları okununca (en geç ~3 sn sonra) inmeye başlar, aynı anda en çok 2 tane; sırası gelene kadar yerinde krem kutu durur. Kayda bir şey yazılmaz.' },
   { id: 'buffer', uzak: true, paket: 'M', ad: 'Sosyal medyada Buffer bağlantısı (ücretli plan)', nereden: '1 Ekim', kimde: 'kemal', not: 'Kemal planı alınca bağlantı kurulur.' },
   { id: 'site-ingilizce', paket: 'K', ad: 'Sitenin İngilizcesi', nereden: 'yapisal-4, 19', kimde: 'claude', not: 'Yayından sonra.' },
   { id: 'magaza', uzak: true, paket: 'M', ad: 'Mağaza: Shopify (sitedeki Dükkân bağlanır)', nereden: '1 Ekim', kimde: 'claude', not: 'Mağaza henüz yok; Kemal ileriye attı (21 Ekim).' },
