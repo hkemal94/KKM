@@ -1,4 +1,4 @@
-import { base64Coz, github } from './oyunAyarlari';
+import { base64Coz, dosyaYoksa, github, GithubHatasi } from './oyunAyarlari';
 import { AJANS_DEPOSU } from './ajansDeposu';
 import { ajansaDosyaYaz } from './tepsiAjansa';
 import { prAdresi } from './isler';
@@ -84,8 +84,7 @@ async function jsonOku<T>(anahtar: string, yol: string): Promise<T | null> {
     const d = await github<{ content: string }>(anahtar, `/repos/${AJANS_DEPOSU}/contents/${yol}`);
     return JSON.parse(base64Coz(d.content)) as T;
   } catch (e) {
-    if (e instanceof Error && /yazma izni yok/.test(e.message)) return null; // dosya henüz yok (404)
-    throw e;
+    return dosyaYoksa<T | null>(anahtar, AJANS_DEPOSU, e, null); // dosya henüz yok (404); okuma sınırı ve izin hatası atılır
   }
 }
 
@@ -176,8 +175,9 @@ export async function prBirlestir(anahtar: string, baglanti: string): Promise<st
     await github(anahtar, `${yol}/merge`, { method: 'PUT', govde: {} });
   } catch (e) {
     const m = e instanceof Error ? e.message : String(e);
+    if (e instanceof GithubHatasi && e.sinir) throw e;
     if (/405/.test(m)) throw new Error(`PR #${p.no} şu an birleştirilemiyor (denetimler bitmemiş olabilir); biraz sonra yeniden dene`);
-    if (/yazma izni yok/.test(m)) throw new Error(`anahtarın ${p.depo} deposunda PR birleştirme izni yok (Contents ve Pull requests: Read and write)`);
+    if (e instanceof GithubHatasi && (e.durum === 403 || e.durum === 404)) throw new Error(`anahtarın ${p.depo} deposunda PR birleştirme izni yok (Contents ve Pull requests: Read and write)`);
     throw e;
   }
   return `PR #${p.no} birleşti`;

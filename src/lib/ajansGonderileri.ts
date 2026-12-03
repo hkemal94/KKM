@@ -1,5 +1,5 @@
 import type { Item } from '../types';
-import { base64Coz, github } from './oyunAyarlari';
+import { base64Coz, dosyaYoksa, github } from './oyunAyarlari';
 import { AJANS_DEPOSU } from './ajansDeposu';
 import { yeniGonderi, type Asama } from './sosyal';
 
@@ -64,12 +64,7 @@ export async function gonderileriOku(anahtar: string): Promise<AjansGonderisi[]>
         durum: typeof g.durum === 'string' ? g.durum : 'taslak'
       }));
   } catch (e) {
-    if (e instanceof Error && /yazma izni yok/.test(e.message)) {
-      try { await github(anahtar, `/repos/${AJANS_DEPOSU}`); }
-      catch { throw new Error('anahtar Kems-Ajans deposunu göremiyor; GitHub\'da anahtarın ayarlarına bu depoyu ekle'); }
-      return [];
-    }
-    throw e;
+    return dosyaYoksa(anahtar, AJANS_DEPOSU, e, []);
   }
 }
 

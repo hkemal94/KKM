@@ -1,6 +1,6 @@
 import type { BrandKit, Item, ItemType, WikiSection } from '../types';
 import { alanaYaz, bosluklariCikar } from '../components/Bosluklar';
-import { base64Coz, github } from './oyunAyarlari';
+import { base64Coz, dosyaYoksa, github } from './oyunAyarlari';
 import { AJANS_DEPOSU } from './ajansDeposu';
 import { ajansaYeniDosyaYaz } from './tepsiAjansa';
 import { bagEkle } from './bagAgi';
@@ -523,14 +523,9 @@ export async function kararlariOku(anahtar: string): Promise<KararDosyasi | null
     const k = JSON.parse(base64Coz(d.content)) as Partial<KararDosyasi>;
     return { olusturuldu: k.olusturuldu || '', islemler: Array.isArray(k.islemler) ? k.islemler : [] };
   } catch (e) {
-    if (e instanceof Error && /yazma izni yok/.test(e.message)) {
-      // 404 iki şey olabilir: dosya yok ya da anahtar depoyu hiç göremiyor (2 Kasım'da
-      // ekran "henüz karar yok" diyordu). Depoyu görebiliyorsa dosya gerçekten yok.
-      try { await github(anahtar, `/repos/${AJANS_DEPOSU}`); }
-      catch { throw new Error('anahtar Kems-Ajans deposunu göremiyor; GitHub\'da anahtarın ayarlarına bu depoyu ekle'); }
-      return null;
-    }
-    throw e;
+    // 404 iki şey olabilir: dosya yok ya da anahtar depoyu hiç göremiyor (2 Kasım'da ekran "henüz karar yok"
+    // diyordu). Okuma sınırı ve izin (403) "dosya yok" sayılmaz (3 Aralık), olduğu gibi gösterilir.
+    return dosyaYoksa(anahtar, AJANS_DEPOSU, e, null);
   }
 }
 

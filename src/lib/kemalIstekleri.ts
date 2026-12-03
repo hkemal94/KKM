@@ -1,4 +1,4 @@
-import { base64Coz, github } from './oyunAyarlari';
+import { base64Coz, dosyaYoksa, github } from './oyunAyarlari';
 import { AJANS_DEPOSU } from './ajansDeposu';
 import { ajansaDosyaYaz } from './tepsiAjansa';
 
@@ -44,8 +44,7 @@ export async function istekleriOku(anahtar: string): Promise<KemalIstegi[]> {
     const d = await github<{ content: string }>(anahtar, `/repos/${AJANS_DEPOSU}/contents/${ISTEKLER_YOLU}`);
     return istekListesi(base64Coz(d.content));
   } catch (e) {
-    if (e instanceof Error && /yazma izni yok/.test(e.message)) return []; // dosya henüz yok
-    throw e;
+    return dosyaYoksa<KemalIstegi[]>(anahtar, AJANS_DEPOSU, e, []); // dosya henüz yok (404); okuma sınırı atılır
   }
 }
 
