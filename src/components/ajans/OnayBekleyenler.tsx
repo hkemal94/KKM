@@ -23,6 +23,7 @@ import { kitapBolumuOnizleme, maddeTuru, oyunKarariOnizleme, vikiKarariOnizleme,
 import { donemleriOku } from '../../lib/zamanCizgisi';
 import { donemOnizleme } from '../../lib/donemKarari';
 import { bolumTasiOnizleme, kitapBirlestirOnizleme } from '../../lib/kitapBirlestir';
+import { kitapBolumuSilOnizleme } from '../../lib/ajansKararlari';
 import { TYPE_LABELS } from '../wiki/wikiSchema';
 import { oneriTuru, useOneriIslemleri } from '../studyo/OneriTepsisi';
 import type { StudyoIslemleri } from '../studyo/StudyoBaglami';
@@ -357,6 +358,7 @@ export const OnayBekleyenler: React.FC<Props> = ({
                   {i.tur === 'baslikDegistir' && <> → <b>{baslikKarariOnizleme(items, i)}</b></>}
                   {i.tur === 'kitapBirlestir' && <> → <b>{kitapBirlestirOnizleme(items, i)}</b></>}
                   {i.tur === 'bolumTasi' && <> → <b>{bolumTasiOnizleme(items, i)}</b></>}
+                  {i.tur === 'kitapBolumuSil' && <> → <b>{kitapBolumuSilOnizleme(items, i)}</b></>}
                   <span className={`block text-[11px] ${IKINCIL}`}>{i.neden}</span>
                 </li>
               ))}
