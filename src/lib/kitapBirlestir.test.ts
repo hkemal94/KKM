@@ -162,3 +162,29 @@ test('bolumTasi: Uygula yazar, ikinci basışta bir şey yapmaz', async () => {
   await kararlariUygula([...depo.values()], [islem], yaz);
   assert.deepEqual(yazilan, []);
 });
+
+// 3 Aralık: kitapBolumu `durum`, kitapBolumuSil
+test('kitapBolumu: durum verilirse bölümün durumu değişir; aynı yazıda da uygulanır, sonra yapılmış', async () => {
+  const depo = new Map(dizi().map(i => [i.id, i.id === 'd3' ? { ...i, status: 'Bitti', notes: 'üç' } : i]));
+  const islem = { kimlik: 'k', tur: 'kitapBolumu', kitap: 'Resepsiyon dizisi · 1. sezon (taslak)', sira: 3, baslik: 'Kısım 3', metin: 'üç', durum: 'taslak' } as KararIslemi;
+  assert.equal(gecerliIslemler([...depo.values()], [islem]).length, 1);
+  const yaz = { guncelle: async (i: Item) => { depo.set(i.id, i); }, sil: async () => { throw new Error('silinmemeli'); } };
+  const u = await kararlariUygula([...depo.values()], [islem], yaz);
+  assert.equal(u.uygulanan.length, 1);
+  assert.equal(depo.get('d3')?.status, 'taslak');
+  assert.deepEqual(gecerliIslemler([...depo.values()], [islem]), []);
+});
+
+test('kitapBolumuSil: yazısı tutan bölüm silinir; tutmazsa çakışma; yoksa yapılmış', async () => {
+  const liste = [...dizi(), kayit('y', 'Bölüm 8: Karanlık gece 2', 'kitap_bolum', { bookId: 'd', chapterIndex: 8 }, { notes: 'yanlış kopya' })];
+  const islem = { kimlik: 's', tur: 'kitapBolumuSil', kitap: 'Resepsiyon dizisi · 1. sezon (taslak)', bolum: 'Bölüm 8: Karanlık gece 2', eski: 'yanlış kopya' } as KararIslemi;
+  const silinen: string[] = [];
+  const yaz = { guncelle: async () => { throw new Error('yazılmamalı'); }, sil: async (id: string) => { silinen.push(id); } };
+  const u = await kararlariUygula(liste, [islem], yaz);
+  assert.equal(u.uygulanan.length, 1);
+  assert.deepEqual(silinen, ['y']);
+  const degismis = liste.map(i => (i.id === 'y' ? { ...i, notes: 'Kemal yazdı' } : i));
+  const u2 = await kararlariUygula(degismis, [islem], yaz);
+  assert.match(u2.atlanan[0]?.neden || '', /değişmiş/);
+  assert.deepEqual(gecerliIslemler(dizi(), [islem]), []);
+});

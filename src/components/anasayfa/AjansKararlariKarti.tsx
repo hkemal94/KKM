@@ -6,6 +6,7 @@ import { TYPE_LABELS } from '../wiki/wikiSchema';
 import { donemleriOku } from '../../lib/zamanCizgisi';
 import { donemOnizleme } from '../../lib/donemKarari';
 import { bolumTasiOnizleme, kitapBirlestirOnizleme } from '../../lib/kitapBirlestir';
+import { kitapBolumuSilOnizleme } from '../../lib/ajansKararlari';
 import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from './stil';
 
 /**
@@ -26,7 +27,7 @@ interface Props {
 }
 
 /** Listede her işin başındaki kısa ad */
-export const ISLEM_ADI: Record<string, string> = { sil: 'Sil', alanaYaz: 'Yaz', bagKur: 'Bağ', bagSil: 'Bağ sil', takmaAdEkle: 'Takma ad', metneEkle: 'Ekle', gorselEkle: 'Görsel', metniDegistir: 'Düzelt', takmaAdSil: 'Takma ad sil', alaniDegistir: 'Alanı değiştir', metindenSil: 'Metinden sil', eskiAlan: 'Eski alan', markaKarti: 'Marka kartı', yeniMadde: 'Yeni madde', yeniOyun: 'Yeni oyun', kitapBolumu: 'Kitap bölümü', oyunKarti: 'Oyun kartı', gddBolumu: 'Tasarım belgesi', donem: 'Dönem', bolumYaz: 'Bölüm yaz', bolumSil: 'Bölüm sil', gercekYer: 'Gerçek yer', alaniBosalt: 'Alanı boşalt', baslikDegistir: 'Başlık', kitapBirlestir: 'Kitap birleştir', bolumTasi: 'Bölüm taşı' };
+export const ISLEM_ADI: Record<string, string> = { sil: 'Sil', alanaYaz: 'Yaz', bagKur: 'Bağ', bagSil: 'Bağ sil', takmaAdEkle: 'Takma ad', metneEkle: 'Ekle', gorselEkle: 'Görsel', metniDegistir: 'Düzelt', takmaAdSil: 'Takma ad sil', alaniDegistir: 'Alanı değiştir', metindenSil: 'Metinden sil', eskiAlan: 'Eski alan', markaKarti: 'Marka kartı', yeniMadde: 'Yeni madde', yeniOyun: 'Yeni oyun', kitapBolumu: 'Kitap bölümü', oyunKarti: 'Oyun kartı', gddBolumu: 'Tasarım belgesi', donem: 'Dönem', bolumYaz: 'Bölüm yaz', bolumSil: 'Bölüm sil', gercekYer: 'Gerçek yer', alaniBosalt: 'Alanı boşalt', baslikDegistir: 'Başlık', kitapBirlestir: 'Kitap birleştir', bolumTasi: 'Bölüm taşı', kitapBolumuSil: 'Kitap bölümü sil' };
 
 /**
  * Kararları okur ve uygular (2 Kasım, 3. adım). Kart ve Onay bekleyenler'in
@@ -66,7 +67,7 @@ export function useAjansKararlari({ items, anahtar, tur, onUpdateItem, onDeleteI
   /** Çakışma · çözüm bekliyor: Uygula atlar, ajans makbuzdan görüp çözer */
   const cakismali = hazir ? ayrim!.a.cakismali : [];
   const silSayisi = islemler.filter(i => i.tur === 'sil').length;
-  const kitapSayisi = islemler.filter(i => i.tur === 'kitapBolumu' || i.tur === 'kitapBirlestir' || i.tur === 'bolumTasi').length;
+  const kitapSayisi = islemler.filter(i => i.tur === 'kitapBolumu' || i.tur === 'kitapBirlestir' || i.tur === 'bolumTasi' || i.tur === 'kitapBolumuSil').length;
   const oyunSayisi = islemler.filter(i => i.tur === 'oyunKarti' || i.tur === 'gddBolumu').length;
   const donemSayisi = islemler.filter(i => i.tur === 'donem').length;
   const yazSayisi = islemler.length - silSayisi - kitapSayisi - oyunSayisi - donemSayisi;
@@ -189,6 +190,7 @@ export const AjansKararlariKarti: React.FC<Props> = (props) => {
                     {i.tur === 'baslikDegistir' && <> → <span className="font-semibold">{baslikKarariOnizleme(props.items, i)}</span></>}
                     {i.tur === 'kitapBirlestir' && <> → <span className="font-semibold">{kitapBirlestirOnizleme(props.items, i)}</span></>}
                     {i.tur === 'bolumTasi' && <> → <span className="font-semibold">{bolumTasiOnizleme(props.items, i)}</span></>}
+                    {i.tur === 'kitapBolumuSil' && <> → <span className="font-semibold">{kitapBolumuSilOnizleme(props.items, i)}</span></>}
                     <span className={`block text-[12px] ${IKINCIL}`}>{i.neden}</span>
                   </li>
                 ))}

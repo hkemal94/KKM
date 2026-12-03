@@ -126,6 +126,8 @@ import { bolumTasiPlani, kitapBirlestirPlani } from './kitapBirlestir';
  *     çakışma. İkinci basışta bir şey yapmaz. Aynı gün `bolumTasi` (`bolum` bölümün kimliği ya da tam
  *     başlığı, `hedefKitap`, `sira` 1'den): tek bölüm o kitaba, o sıraya bağlanır; arkadakiler kayar, yazısına
  *     dokunulmaz; isteğe bağlı `yeniAd` başlığı "Bölüm N: yeniAd" yapar (ardından gelen `kitapBolumu` bu adla bulur).
+ *     Aynı gün `kitapBolumu`na isteğe bağlı `durum` (bölümün durumu, ör. `taslak`) ve `kitapBolumuSil` (`kitap`,
+ *     `bolum` tam başlık, `eski` yazısı birebir; tutmazsa çakışma, bölüm yoksa yapılmış).
  *     Zaten oradaysa uygulanmış sayılır; bölüm ya da kitap bulunamazsa çakışma. Saf iş `kitapBirlestir.ts`.
  *
  * Uygulanınca ajansın deposuna `kkm/uygulananlar/` altına bir makbuz yazılır;
@@ -153,7 +155,8 @@ export type KararIslemi =
   | { kimlik: string; tur: 'markaKarti'; marka: string; alan: MarkaKartiAlani; eski?: string | string[]; deger: string | string[]; baslik: string; neden: string }
   | { kimlik: string; tur: 'yeniMadde'; baslik: string; maddeTur: string; metin?: string; baglar?: YeniMaddeBagi[]; neden?: string }
   | { kimlik: string; tur: 'yeniOyun'; baslik: string; metin?: string; neden?: string }
-  | { kimlik: string; tur: 'kitapBolumu'; kitap: string; sira: number; baslik: string; metin: string; eski?: string; neden?: string }
+  | { kimlik: string; tur: 'kitapBolumu'; kitap: string; sira: number; baslik: string; metin: string; eski?: string; durum?: string; neden?: string }
+  | { kimlik: string; tur: 'kitapBolumuSil'; kitap: string; bolum: string; eski: string; baslik?: string; neden?: string }
   | { kimlik: string; tur: 'oyunKarti'; oyun: string; alan: OyunKartiAlani; eski?: string; deger: string; baslik: string; neden?: string }
   | { kimlik: string; tur: 'gddBolumu'; oyun: string; bolum: string; eski?: string; metin: string; baslik: string; neden?: string }
   | { kimlik: string; tur: 'donem'; ad: string; bas: number; bit?: number | null; eski?: DonemYillari; baslik: string; neden?: string }
@@ -209,9 +212,35 @@ export function kitapBolumuOnizleme(items: Item[], i: KitapBolumuIslemi, sinir =
   const bolum = p.cokBolum ? 'aynı adla birden çok bölüm var, atlanır'
     : p.cakisma ? `Çakışma, uygulanmaz: ${p.cakisma}.`
     : p.bolum ? `${i.sira}. bölümün metni güncellenir` : `${i.sira}. bölüm eklenir`;
+  const durum = i.durum?.trim() && p.bolum?.status !== i.durum.trim() ? ` (durumu: ${i.durum.trim()})` : '';
   const m = (i.metin || '').replace(/\s+/g, ' ').trim();
   const kisa = m.length > sinir ? `${m.slice(0, sinir).trimEnd()}… (${m.length} harf)` : m;
-  return `${kitap} ${bolum} → ${kisa}`;
+  return `${kitap} ${bolum}${durum} → ${kisa}`;
+}
+
+/**
+ * Ajansın `kitapBolumuSil` kararı (3 Aralık, Kemal: ajansın yanlış adla açtığı "Bölüm 8: Karanlık gece 2"):
+ * `kitap` adındaki kitapta tam başlığı `bolum` olan bölüm (başlık "Bölüm N:" dahil birebir, büyük-küçük harf
+ * farkı sayılmaz) yalnız yazısı `eski` ile birebir aynıysa silinir; yazısı değişmişse çakışma. Bölüm yoksa
+ * yapılmış sayılır (ikinci basışta bir şey yapmaz).
+ */
+export function kitapBolumuSilPlani(items: Item[], i: { kitap: string; bolum: string; eski: string }) {
+  const k = kitaplar(items, i.kitap || '');
+  if (k.length !== 1) return { yapildi: false, bolum: null as Item | null, cakisma: k.length ? `"${i.kitap}" adıyla birden çok kitap var` : `"${i.kitap}" kitabı bulunamadı` };
+  const b = items.filter(x => x.area === 'kitap' && x.type === 'kitap_bolum' && !x.archived && x.metadata?.bookId === k[0].id
+    && kucuk(x.title) === kucuk(i.bolum || ''));
+  if (!b.length) return { yapildi: true, bolum: null as Item | null, cakisma: null };
+  if (b.length > 1) return { yapildi: false, bolum: null as Item | null, cakisma: `"${i.bolum}" başlığında birden çok bölüm var` };
+  if ((b[0].notes || '').trim() !== (i.eski || '').trim()) return { yapildi: false, bolum: b[0], cakisma: 'bölümün yazısı bu arada değişmiş; silinmez' };
+  return { yapildi: false, bolum: b[0], cakisma: null as string | null };
+}
+
+export function kitapBolumuSilOnizleme(items: Item[], i: { kitap: string; bolum: string; eski: string }): string {
+  const p = kitapBolumuSilPlani(items, i);
+  if (p.cakisma) return `Çakışma, uygulanmaz: ${p.cakisma}.`;
+  if (p.yapildi) return `"${i.bolum}" zaten yok`;
+  const kelime = (p.bolum!.notes || '').trim().split(/\s+/).filter(Boolean).length;
+  return `"${i.kitap}" kitabından "${p.bolum!.title}" silinir (${kelime} kelime)`;
 }
 
 /** `yeniMadde`nin bağı: hedef maddenin kimliği ya da adı; `ikiYonlu` ise bağ hedefe de yazılır */
@@ -523,8 +552,10 @@ function yapilmis(items: Item[], i: KararIslemi): boolean {
   if (i.tur === 'bolumTasi') return bolumTasiPlani(items, i).yapildi;
   if (i.tur === 'kitapBolumu') {
     const { bolum } = kitapBolumuPlani(items, i);
-    return !!bolum && (bolum.notes || '').trim() === (i.metin || '').trim() && bolum.metadata?.chapterIndex === i.sira;
+    return !!bolum && (bolum.notes || '').trim() === (i.metin || '').trim() && bolum.metadata?.chapterIndex === i.sira
+      && (!i.durum?.trim() || bolum.status === i.durum.trim());
   }
+  if (i.tur === 'kitapBolumuSil') return kitapBolumuSilPlani(items, i).yapildi;
   return false;
 }
 
@@ -582,7 +613,7 @@ export function gecerliIslemler(items: Item[], islemler: KararIslemi[]): KararIs
     // Başlık kararı (24 Kasım): çakışan karar listede "çakışma" diye kalır, Uygula atlar
     if (i.tur === 'baslikDegistir') return !yapilmis(items, i);
     // Kitap birleştirme (3 Aralık): çakışan karar listede "çakışma" diye kalır, Uygula atlar
-    if (i.tur === 'kitapBirlestir' || i.tur === 'bolumTasi') return !yapilmis(items, i);
+    if (i.tur === 'kitapBirlestir' || i.tur === 'bolumTasi' || i.tur === 'kitapBolumuSil') return !yapilmis(items, i);
     // Sitedeki viki klasöründe olmayan yol listede durmaz
     if (i.tur === 'gorselEkle') return vikiGorseliMi(i.deger?.trim()) && !yapilmis(items, i);
     if (i.tur === 'eskiAlan') return typeof i.alan === 'string' && !!i.alan.trim() && !KORUNAN_ALANLAR.has(i.alan.split('.')[0]) && typeof i.deger === 'string' && !yapilmis(items, i);
@@ -689,14 +720,14 @@ export async function kararlariUygula(
           guncel.set(id, kitap);
         }
         if (p.bolum) {
-          const yeni: Item = { ...p.bolum, title: baslik, notes: metin, metadata: { ...(p.bolum.metadata || {}), bookId: kitap.id, chapterIndex: islem.sira }, updatedAt: Date.now() };
+          const yeni: Item = { ...p.bolum, title: baslik, notes: metin, ...(islem.durum?.trim() ? { status: islem.durum.trim() } : {}), metadata: { ...(p.bolum.metadata || {}), bookId: kitap.id, chapterIndex: islem.sira }, updatedAt: Date.now() };
           await yaz.guncelle(yeni);
           guncel.set(yeni.id, yeni);
         } else {
           const id = `chapter_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
           // Kitap ekranının "Yeni bölüm" kaydıyla aynı biçim
           const yeni = {
-            id, title: baslik, area: 'kitap' as const, type: 'kitap_bolum' as const, status: 'taslak', priority: 'orta' as const,
+            id, title: baslik, area: 'kitap' as const, type: 'kitap_bolum' as const, status: islem.durum?.trim() || 'taslak', priority: 'orta' as const,
             tags: ['bölüm', 'kitap-bölümü'], links: [kitap.id], notes: metin, images: [], isProposal: false, archived: false,
             metadata: { bookId: kitap.id, chapterIndex: islem.sira, chapterTodos: [] },
           };
@@ -752,6 +783,12 @@ export async function kararlariUygula(
         if (kalan.length) { sonuc.atlanan.push({ islem, neden: `"${p.kaynak.title}" kitabında hâlâ ${kalan.length} bölüm var; kayıt silinmedi` }); continue; }
         await yaz.sil(p.kaynak.id);
         guncel.delete(p.kaynak.id);
+      } else if (islem.tur === 'kitapBolumuSil') {
+        const p = kitapBolumuSilPlani([...guncel.values()], islem);
+        if (p.yapildi) { sonuc.uygulanan.push(islem); ilerleme?.(++n); continue; }
+        if (p.cakisma || !p.bolum) { sonuc.atlanan.push({ islem, neden: p.cakisma || 'bölüm bulunamadı' }); continue; }
+        await yaz.sil(p.bolum.id);
+        guncel.delete(p.bolum.id);
       } else if (islem.tur === 'bolumTasi') {
         const p = bolumTasiPlani([...guncel.values()], islem);
         if (p.yapildi) { sonuc.uygulanan.push(islem); ilerleme?.(++n); continue; }
