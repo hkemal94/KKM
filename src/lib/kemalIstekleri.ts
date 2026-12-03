@@ -14,11 +14,15 @@ import { ajansaDosyaYaz } from './tepsiAjansa';
  *     bile not alabilmek isterim"). Kems'in çalışmasını beklemez; dosyaya
  *     hemen yazılır, Kems sonraki oturumda panoya ve iş listesine alır.
  *
+ *   - Kapat (3 Aralık): Senden beklenenler'de Kemal bir işe "Bitti" ya da
+ *     "Artık gerekmiyor" der. KKM iş listesine yazmaz; buraya `tur: 'kapat'`,
+ *     `isId` ve `sonuc` ile bir satır düşer, Kems işi kapatır (`lib/sendenBeklenen.ts`).
+ *
  * KKM kayıtlarına hiçbir şey yazılmaz; yalnız Kemal "Gönder"e basınca bu dosya.
  */
 export const ISTEKLER_YOLU = 'kkm/istekler.json';
 
-export type IstekTuru = 'istek' | 'yapilacak';
+export type IstekTuru = 'istek' | 'yapilacak' | 'kapat';
 
 export interface KemalIstegi {
   id: string;
@@ -28,6 +32,10 @@ export interface KemalIstegi {
   ekran?: string;
   /** Seçildiyse ajan dosyası adı; yoksa Kems dağıtır */
   ajan?: string;
+  /** Kapat satırında: ajansın iş listesindeki işin kimliği */
+  isId?: string;
+  /** Kapat satırında: Kemal'in dediği */
+  sonuc?: 'bitti' | 'gereksiz';
   /** ISO */
   tarih: string;
 }
@@ -57,18 +65,20 @@ export async function istekEkle(anahtar: string, yeni: Omit<KemalIstegi, 'id' | 
   const simdi = new Date();
   const istek: KemalIstegi = {
     id: `${yeni.tur}-${simdi.getTime().toString(36)}`, tur: yeni.tur, metin, tarih: simdi.toISOString(),
-    ...(yeni.ekran ? { ekran: yeni.ekran } : {}), ...(yeni.ajan ? { ajan: yeni.ajan } : {})
+    ...(yeni.ekran ? { ekran: yeni.ekran } : {}), ...(yeni.ajan ? { ajan: yeni.ajan } : {}),
+    ...(yeni.isId ? { isId: yeni.isId } : {}), ...(yeni.sonuc ? { sonuc: yeni.sonuc } : {})
   };
   // 15 Kasım: yazarken dosya değiştiyse (Kems arada aldıklarını çıkardı) güncel listenin sonuna eklenir
   let sonraki = [...liste, istek];
   await ajansaDosyaYaz(anahtar, ISTEKLER_YOLU, ham => {
     sonraki = [...(ham === null ? liste : istekListesi(ham)).filter(i => i.id !== istek.id), istek];
     const dosya = {
-      _aciklama: "Kemal'in istekleri: ajan düğmesinden (istek) ve İşler ve takvim'deki 'Yapılacak ekle'den (yapilacak). KKM yazar. Kems her oturum başında okur, iş listesine (kkm/isler.json) alır, aldığını buradan çıkarır (araclar/istekler.py).",
+      _aciklama: "Kemal'in istekleri: ajan düğmesinden (istek), İşler ve takvim'deki 'Yapılacak ekle'den (yapilacak) ve Senden beklenenler'deki 'Bitti' / 'Artık gerekmiyor'dan (kapat: isId işin kimliği, sonuc bitti|gereksiz; Kems işi kapatır). KKM yazar. Kems her oturum başında okur, iş listesine (kkm/isler.json) alır, aldığını buradan çıkarır (araclar/istekler.py).",
       guncellendi: simdi.toISOString(),
       istekler: sonraki
     };
     return `${JSON.stringify(dosya, null, 2)}\n`;
-  }, `KKM: Kemal'in ${yeni.tur === 'istek' ? 'isteği' : 'yapılacak notu'}`, yeni.tur === 'istek' ? 'istek' : 'not');
+  }, yeni.tur === 'kapat' ? 'KKM: Kemal bir işi kapattı' : `KKM: Kemal'in ${yeni.tur === 'istek' ? 'isteği' : 'yapılacak notu'}`,
+  yeni.tur === 'istek' ? 'istek' : yeni.tur === 'kapat' ? 'kapatma' : 'not');
   return sonraki;
 }
