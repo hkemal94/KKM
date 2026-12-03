@@ -171,6 +171,10 @@ terimsiz olur. Kodu değil, **ekranda ne değiştiğini** anlat.
   24 Kasım (Kemal: "Feriha (Ercan)" → "Feriha Yıldız"): `baslikDegistir` (`madde`, `eski` bugünkü
   başlık birebir, `yeni`); başlık başkaysa ya da `yeni` başlıkta başka canlı madde varsa çakışma. Eski
   başlık `eskiAdlar` ve `adYayilacak`a girer (ekrandan ad değiştirmedeki gibi). Saf iş `src/lib/baslikKarari.ts`.
+  3 Aralık (Kemal: iki kitap tek kitap): `kitapBirlestir` (`kitap` taşınacak kitabın adı, `hedefKitap`, isteğe bağlı
+  `sonraBolum`); bölümler kendisiyle hedefe taşınır, arkadakiler kayar, boşalan kitap silinir, adı hedefin `eskiAdlar`ına
+  girer; kitap ya da bölüm bulunamazsa çakışma. `bolumTasi` (`bolum` kimlik ya da tam başlık, `hedefKitap`, `sira` 1'den):
+  tek bölüm o kitaba, o sıraya bağlanır, arkadakiler kayar. Saf iş ikisinin de `src/lib/kitapBirlestir.ts`.
 - Belge ile uygulama ayrıdır: karar belgeye yazıldıysa "uygulamada henüz
   yok" diye açıkça söylenir (30 Eylül'de karışmıştı).
 

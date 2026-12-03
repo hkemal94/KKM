@@ -19,6 +19,7 @@ import { donemPlani, type DonemYillari } from './donemKarari';
 import { alaniBosaltPlani, alaniDegistirDegeri, bolumSilPlani, bolumYazPlani, gercekYerPlani, kunyeSatiriCikar } from './vikiKarari';
 import { basliklarEslesir } from '../components/wiki/wikiSchema';
 import { baslikDegistirPlani } from './baslikKarari';
+import { bolumTasiPlani, kitapBirlestirPlani } from './kitapBirlestir';
 
 /**
  * Ajansın kararlarını uygula (22 Ekim, Kemal: "Ajans kendi uygulasın ama ben
@@ -118,6 +119,13 @@ import { baslikDegistirPlani } from './baslikKarari';
  *     değilse ya da `yeni` başlıkta başka canlı madde varsa çakışma, uygulanmaz. Eski
  *     başlık ekrandan ad değiştirmedeki gibi `eskiAdlar` ve `adYayilacak`a girer (arama,
  *     metindeki bağlantılar kırılmaz; bağlar kimlikle). Saf iş `baslikKarari.ts`.
+ *   - 3 Aralık (Kemal: "Yarınlara Umut Bağlayanlar" ile "… Serisi" tek kitap olsun): `kitapBirlestir`
+ *     (`kitap` taşınacak kitabın adı, `hedefKitap` hedef kitabın adı, isteğe bağlı `sonraBolum` hedefte
+ *     hangi bölümden sonra; yoksa sona). Bölümlerin kendisi taşınır (yazısına dokunulmaz), arkadakiler
+ *     kayar; boşalan kitap kaydı silinir, adı hedefin `eskiAdlar`ına girer. Kitap ya da bölüm bulunamazsa
+ *     çakışma. İkinci basışta bir şey yapmaz. Aynı gün `bolumTasi` (`bolum` bölümün kimliği ya da tam
+ *     başlığı, `hedefKitap`, `sira` 1'den): tek bölüm o kitaba, o sıraya bağlanır; arkadakiler kayar, yazısına
+ *     dokunulmaz. Zaten oradaysa uygulanmış sayılır; bölüm ya da kitap bulunamazsa çakışma. Saf iş `kitapBirlestir.ts`.
  *
  * Uygulanınca ajansın deposuna `kkm/uygulananlar/` altına bir makbuz yazılır;
  * ajansın akşam ve sabah raporu neyin işlendiğini oradan listeler.
@@ -152,7 +160,9 @@ export type KararIslemi =
   | { kimlik: string; tur: 'bolumSil'; madde: string; bolum: string; eski: string; tekrar?: boolean; baslik: string; neden?: string }
   | { kimlik: string; tur: 'gercekYer'; madde: string; kaynakAdi: string; kaynakUrl: string; baslik: string; neden?: string }
   | { kimlik: string; tur: 'alaniBosalt'; madde: string; alan: string; eski: string; baslik: string; neden?: string }
-  | { kimlik: string; tur: 'baslikDegistir'; madde: string; eski: string; yeni: string; baslik: string; neden?: string };
+  | { kimlik: string; tur: 'baslikDegistir'; madde: string; eski: string; yeni: string; baslik: string; neden?: string }
+  | { kimlik: string; tur: 'kitapBirlestir'; kitap: string; hedefKitap: string; sonraBolum?: string; baslik: string; neden?: string }
+  | { kimlik: string; tur: 'bolumTasi'; bolum: string; hedefKitap: string; sira: number; baslik: string; neden?: string };
 
 type BaslikDegistirIslemi = Extract<KararIslemi, { tur: 'baslikDegistir' }>;
 
@@ -508,6 +518,8 @@ function yapilmis(items: Item[], i: KararIslemi): boolean {
   if (i.tur === 'donem') return donemPlani(donemleriOku(items), i).yapildi;
   if (i.tur === 'bolumYaz' || i.tur === 'bolumSil' || i.tur === 'gercekYer' || i.tur === 'alaniBosalt') return vikiStandardiPlani(items, i).yapildi;
   if (i.tur === 'baslikDegistir') return baslikPlani(items, i).yapildi;
+  if (i.tur === 'kitapBirlestir') return kitapBirlestirPlani(items, i).yapildi;
+  if (i.tur === 'bolumTasi') return bolumTasiPlani(items, i).yapildi;
   if (i.tur === 'kitapBolumu') {
     const { bolum } = kitapBolumuPlani(items, i);
     return !!bolum && (bolum.notes || '').trim() === (i.metin || '').trim() && bolum.metadata?.chapterIndex === i.sira;
@@ -568,6 +580,8 @@ export function gecerliIslemler(items: Item[], islemler: KararIslemi[]): KararIs
     if (i.tur === 'bolumYaz' || i.tur === 'bolumSil' || i.tur === 'gercekYer') return !yapilmis(items, i);
     // Başlık kararı (24 Kasım): çakışan karar listede "çakışma" diye kalır, Uygula atlar
     if (i.tur === 'baslikDegistir') return !yapilmis(items, i);
+    // Kitap birleştirme (3 Aralık): çakışan karar listede "çakışma" diye kalır, Uygula atlar
+    if (i.tur === 'kitapBirlestir' || i.tur === 'bolumTasi') return !yapilmis(items, i);
     // Sitedeki viki klasöründe olmayan yol listede durmaz
     if (i.tur === 'gorselEkle') return vikiGorseliMi(i.deger?.trim()) && !yapilmis(items, i);
     if (i.tur === 'eskiAlan') return typeof i.alan === 'string' && !!i.alan.trim() && !KORUNAN_ALANLAR.has(i.alan.split('.')[0]) && typeof i.deger === 'string' && !yapilmis(items, i);
@@ -717,6 +731,33 @@ export async function kararlariUygula(
         if (!p.yapildi) {
           if (p.cakisma || !p.yeni) { sonuc.atlanan.push({ islem, neden: p.cakisma || 'değişecek bir şey yok' }); continue; }
           const yeni: Item = { ...p.yeni, updatedAt: Date.now() };
+          await yaz.guncelle(yeni);
+          guncel.set(yeni.id, yeni);
+        }
+      } else if (islem.tur === 'kitapBirlestir') {
+        const p = kitapBirlestirPlani([...guncel.values()], islem);
+        if (p.yapildi) { sonuc.uygulanan.push(islem); ilerleme?.(++n); continue; }
+        if (p.cakisma || !p.kaynak || !p.hedefYeni) { sonuc.atlanan.push({ islem, neden: p.cakisma || 'kitap bulunamadı' }); continue; }
+        // Önce bölümler hedefe (yazı güvende), sonra arkadakiler kayar, sonra hedefin eski adı; en son boşalan kayıt silinir
+        for (const b of [...p.tasinan, ...p.kayan.map(x => x.yeni)]) {
+          const yeni: Item = { ...b, updatedAt: Date.now() };
+          await yaz.guncelle(yeni);
+          guncel.set(yeni.id, yeni);
+        }
+        const hedef: Item = { ...p.hedefYeni, updatedAt: Date.now() };
+        await yaz.guncelle(hedef);
+        guncel.set(hedef.id, hedef);
+        const kalan = [...guncel.values()].filter(b => b.type === 'kitap_bolum' && !b.archived && b.metadata?.bookId === p.kaynak!.id);
+        if (kalan.length) { sonuc.atlanan.push({ islem, neden: `"${p.kaynak.title}" kitabında hâlâ ${kalan.length} bölüm var; kayıt silinmedi` }); continue; }
+        await yaz.sil(p.kaynak.id);
+        guncel.delete(p.kaynak.id);
+      } else if (islem.tur === 'bolumTasi') {
+        const p = bolumTasiPlani([...guncel.values()], islem);
+        if (p.yapildi) { sonuc.uygulanan.push(islem); ilerleme?.(++n); continue; }
+        if (p.cakisma || !p.tasinan) { sonuc.atlanan.push({ islem, neden: p.cakisma || 'bölüm bulunamadı' }); continue; }
+        // Önce bölümün kendisi, sonra kayan bölümler
+        for (const b of [p.tasinan, ...p.kayan.map(x => x.yeni)]) {
+          const yeni: Item = { ...b, updatedAt: Date.now() };
           await yaz.guncelle(yeni);
           guncel.set(yeni.id, yeni);
         }
