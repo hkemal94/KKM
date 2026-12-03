@@ -9,6 +9,9 @@ import { ajanAdi } from '../../lib/geceTuru';
 import { gunYazisi, paylasimGunu, profilSonGonderi } from '../../lib/icerikSonGonderi';
 import { ajaninSiradakiTuru, turGecesiYazisi, zamanlayiciOku } from '../../lib/ajanlar';
 import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/stil';
+import type { Olcum, SayiDosyasi } from '../../lib/profilSayilari';
+import { olcumKaydet, profilSayilariOku } from '../../lib/profilSayilariDeposu';
+import { ProfilSayilariKutusu, type SayiDurumu } from './ProfilSayilariKutusu';
 
 /**
  * İçerik → Profiller (12 Kasım, Kemal). Önce profil kartları (Kems Company,
@@ -16,6 +19,8 @@ import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/s
  * Paylaşıldı panosu, türe ve kanala göre süzülür. Veri `lib/icerikProfilleri.ts`.
  * 2 Aralık: Beklemede sütunu; fikir "Beklemeye al", bekleyen "Sıraya al".
  * 3 Aralık: profil kartında son gönderi (`lib/icerikSonGonderi.ts`).
+ * 3 Aralık: kanal başına takipçi ve erişim, Kemal elle girer
+ * (`lib/profilSayilari.ts`, dosyası ajansın `kkm/profil-sayilari.json`'u).
  */
 
 const cip = (on: boolean) => `min-h-9 px-2.5 rounded-full text-[11px] font-semibold border cursor-pointer ${on ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] border-transparent text-[#F3EFE8]' : `border-[#CFC5B4] dark:border-[#2C3C72] ${YAZI}`}`;
@@ -52,14 +57,18 @@ const SonGonderi: React.FC<{ icerikler: Icerik[]; profilId: string }> = ({ iceri
   );
 };
 
-/** Profil kartları; yalnız çizer, seçimi dışarı bırakır */
-export const ProfilKartlari: React.FC<{ veri: IcerikDosyasi; onSec: (id: string) => void }> = ({ veri, onSec }) => (
-  <div className="grid gap-3 sm:grid-cols-2">
+/** Profil kartları; yalnız çizer, seçimi ve sayıların yazılmasını dışarı bırakır */
+export const ProfilKartlari: React.FC<{
+  veri: IcerikDosyasi; onSec: (id: string) => void;
+  sayilar?: SayiDosyasi | null; sayiDurumu?: SayiDurumu;
+  onSayiKaydet?: (profil: Profil, kanal: Platform, o: Olcum) => Promise<string | null>;
+}> = ({ veri, onSec, sayilar, sayiDurumu = 'hazir', onSayiKaydet }) => (
+  <div className="grid gap-3 sm:grid-cols-2 items-start">
     {veri.profiller.map(p => {
       const ic = veri.icerikler.filter(i => i.profil === p.id);
       return (
-        <button key={p.id} type="button" onClick={() => onSec(p.id)}
-          className={`${KART} p-4 min-w-0 text-left space-y-2.5 cursor-pointer hover:ring-2 hover:ring-[#F26B6F]/40`}>
+        <div key={p.id} className={`${KART} p-4 min-w-0 space-y-2.5 hover:ring-2 hover:ring-[#F26B6F]/40`}>
+        <button type="button" onClick={() => onSec(p.id)} className="block w-full min-w-0 text-left space-y-2.5 cursor-pointer">
           <span className="flex items-center gap-2">
             <span className={`flex-1 text-[16px] font-bold ${YAZI}`}>{p.ad}</span>
             <ArrowRight className={`w-4 h-4 ${IKINCIL}`} />
@@ -75,6 +84,9 @@ export const ProfilKartlari: React.FC<{ veri: IcerikDosyasi; onSec: (id: string)
           </span>
           <SonGonderi icerikler={veri.icerikler} profilId={p.id} />
         </button>
+        <ProfilSayilariKutusu profil={p} olcumler={sayilar?.profiller[p.id]} durum={sayiDurumu}
+          onKaydet={onSayiKaydet ? (k, o) => onSayiKaydet(p, k, o) : undefined} />
+        </div>
       );
     })}
   </div>
@@ -92,13 +104,26 @@ export const IcerikProfiller: React.FC<{ onAjans: () => void }> = ({ onAjans }) 
   const [silinecek, setSilinecek] = useState<string | null>(null);
   const [okumaHatasi, setOkumaHatasi] = useState<string | null>(null);
   const [yeni, setYeni] = useState<{ baslik: string; tur: IcerikTuru; kanallar: Platform[] } | null>(null);
+  const [sayilar, setSayilar] = useState<SayiDosyasi | null>(null);
+  const [sayiDurumu, setSayiDurumu] = useState<SayiDurumu>('okunuyor');
 
   useEffect(() => {
     if (!anahtar) return;
     let iptal = false;
     icerikOku(anahtar).then(d => { if (!iptal) setVeri(d); }).catch(e => { if (!iptal) setOkumaHatasi(hata(e)); });
+    // Sayılar ayrı okunur; okunamazsa yalnız o kutu uyarır, yazma kapanır
+    profilSayilariOku(anahtar).then(d => { if (!iptal) { setSayilar(d); setSayiDurumu('hazir'); } }).catch(() => { if (!iptal) setSayiDurumu('hata'); });
     return () => { iptal = true; };
   }, [anahtar]);
+
+  /** Yalnız "Kaydet"e basınca; hata yazısı döner, başarıda null */
+  const sayiKaydet = async (p: Profil, k: Platform, o: Olcum): Promise<string | null> => {
+    if (!anahtar) return 'Ajans bağlantısı yok';
+    try {
+      setSayilar(await olcumKaydet(anahtar, p.id, k, o, `KKM profil sayıları: ${p.ad} · ${PLATFORM_ADI[k]} (${o.tarih})`));
+      return null;
+    } catch (e) { return hata(e); }
+  };
 
   const profil = veri?.profiller.find(p => p.id === profilId) || null;
   const liste = useMemo(() => (veri?.icerikler || []).filter(i => i.profil === profilId
@@ -136,7 +161,8 @@ export const IcerikProfiller: React.FC<{ onAjans: () => void }> = ({ onAjans }) 
   if (!veri) return <p className={`text-[13px] ${IKINCIL}`}>Profiller okunuyor…</p>;
 
   // ---------------------------------------------------------------- profil kartları
-  if (!profil) return <ProfilKartlari veri={veri} onSec={id => { setProfilId(id); setTur('hepsi'); setKanal('hepsi'); }} />;
+  if (!profil) return <ProfilKartlari veri={veri} onSec={id => { setProfilId(id); setTur('hepsi'); setKanal('hepsi'); }}
+    sayilar={sayilar} sayiDurumu={sayiDurumu} onSayiKaydet={sayiKaydet} />;
 
   // ---------------------------------------------------------------- profil sayfası
   const platformlar = profil.kanallar.map(k => k.platform);
