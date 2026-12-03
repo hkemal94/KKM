@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, ExternalLink, Pause, Play, Plus, Trash2, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarDays, ExternalLink, Pause, Play, Plus, Trash2, X } from 'lucide-react';
 import { anahtariOku } from '../../lib/oyunAyarlari';
 import {
   akisKomsulari, ASAMALAR, asamaAdi, asamaDegistir, beklemeyeAlinabilir, icerikDegistir, icerikOku, PLATFORM_ADI, TUR_ADI, yeniIcerikKimligi,
@@ -8,6 +8,7 @@ import {
 import { ajanAdi } from '../../lib/geceTuru';
 import { gunYazisi, paylasimGunu, profilSonGonderi } from '../../lib/icerikSonGonderi';
 import { ajaninSiradakiTuru, turGecesiYazisi, zamanlayiciOku } from '../../lib/ajanlar';
+import { HAFTALIK_HEDEF, HAFTALIK_PROFIL, haftaTaslakSayisi } from '../../lib/icerikHaftalik';
 import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/stil';
 import type { Olcum, SayiDosyasi } from '../../lib/profilSayilari';
 import { olcumKaydet, profilSayilariOku } from '../../lib/profilSayilariDeposu';
@@ -21,6 +22,8 @@ import { ProfilSayilariKutusu, type SayiDurumu } from './ProfilSayilariKutusu';
  * 3 Aralık: profil kartında son gönderi (`lib/icerikSonGonderi.ts`).
  * 3 Aralık: kanal başına takipçi ve erişim, Kemal elle girer
  * (`lib/profilSayilari.ts`, dosyası ajansın `kkm/profil-sayilari.json`'u).
+ * 3 Aralık (not 21, 5. adım): Kems Company kartında "Bu hafta: n/3 taslak"
+ * (`lib/icerikHaftalik.ts`) ve Zamanlayıcı'ya "Günleri seç" bağlantısı.
  */
 
 const cip = (on: boolean) => `min-h-9 px-2.5 rounded-full text-[11px] font-semibold border cursor-pointer ${on ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] border-transparent text-[#F3EFE8]' : `border-[#CFC5B4] dark:border-[#2C3C72] ${YAZI}`}`;
@@ -57,12 +60,29 @@ const SonGonderi: React.FC<{ icerikler: Icerik[]; profilId: string }> = ({ iceri
   );
 };
 
+/** Haftada 3 taslak gönderi (yalnız Kems Company); günleri Kemal Zamanlayıcı'dan seçer */
+const HaftalikTaslak: React.FC<{ icerikler: Icerik[]; onZamanlayici?: () => void }> = ({ icerikler, onZamanlayici }) => {
+  const n = haftaTaslakSayisi(icerikler, HAFTALIK_PROFIL);
+  return (
+    <div className="flex items-center gap-2 rounded-lg bg-[#F3EFE8] dark:bg-[#0B132B] px-2.5 py-1.5"
+      title="Bu hafta (Pazartesi–Pazar) ajansın açtığı taslak gönderiler; hedef haftada 3">
+      <span className={`flex-1 min-w-0 text-[12px] ${YAZI}`}>Bu hafta: <b className="tabular-nums">{Math.min(n, 99)}/{HAFTALIK_HEDEF}</b> taslak</span>
+      {onZamanlayici && (
+        <button type="button" onClick={onZamanlayici} className={`inline-flex items-center gap-1 min-h-8 text-[11px] font-semibold underline cursor-pointer ${YAZI}`}>
+          <CalendarDays className="w-3.5 h-3.5" /> Günleri seç
+        </button>
+      )}
+    </div>
+  );
+};
+
 /** Profil kartları; yalnız çizer, seçimi ve sayıların yazılmasını dışarı bırakır */
 export const ProfilKartlari: React.FC<{
   veri: IcerikDosyasi; onSec: (id: string) => void;
   sayilar?: SayiDosyasi | null; sayiDurumu?: SayiDurumu;
   onSayiKaydet?: (profil: Profil, kanal: Platform, o: Olcum) => Promise<string | null>;
-}> = ({ veri, onSec, sayilar, sayiDurumu = 'hazir', onSayiKaydet }) => (
+  onZamanlayici?: () => void;
+}> = ({ veri, onSec, sayilar, sayiDurumu = 'hazir', onSayiKaydet, onZamanlayici }) => (
   <div className="grid gap-3 sm:grid-cols-2 items-start">
     {veri.profiller.map(p => {
       const ic = veri.icerikler.filter(i => i.profil === p.id);
@@ -84,6 +104,7 @@ export const ProfilKartlari: React.FC<{
           </span>
           <SonGonderi icerikler={veri.icerikler} profilId={p.id} />
         </button>
+        {p.id === HAFTALIK_PROFIL && <HaftalikTaslak icerikler={veri.icerikler} onZamanlayici={onZamanlayici} />}
         <ProfilSayilariKutusu profil={p} olcumler={sayilar?.profiller[p.id]} durum={sayiDurumu}
           onKaydet={onSayiKaydet ? (k, o) => onSayiKaydet(p, k, o) : undefined} />
         </div>
@@ -92,7 +113,7 @@ export const ProfilKartlari: React.FC<{
   </div>
 );
 
-export const IcerikProfiller: React.FC<{ onAjans: () => void }> = ({ onAjans }) => {
+export const IcerikProfiller: React.FC<{ onAjans: () => void; onZamanlayici?: () => void }> = ({ onAjans, onZamanlayici }) => {
   const anahtar = anahtariOku();
   const [veri, setVeri] = useState<IcerikDosyasi | null>(null);
   const [profilId, setProfilId] = useState<string | null>(null);
@@ -162,7 +183,7 @@ export const IcerikProfiller: React.FC<{ onAjans: () => void }> = ({ onAjans }) 
 
   // ---------------------------------------------------------------- profil kartları
   if (!profil) return <ProfilKartlari veri={veri} onSec={id => { setProfilId(id); setTur('hepsi'); setKanal('hepsi'); }}
-    sayilar={sayilar} sayiDurumu={sayiDurumu} onSayiKaydet={sayiKaydet} />;
+    sayilar={sayilar} sayiDurumu={sayiDurumu} onSayiKaydet={sayiKaydet} onZamanlayici={onZamanlayici} />;
 
   // ---------------------------------------------------------------- profil sayfası
   const platformlar = profil.kanallar.map(k => k.platform);
