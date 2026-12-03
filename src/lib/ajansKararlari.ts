@@ -125,7 +125,8 @@ import { bolumTasiPlani, kitapBirlestirPlani } from './kitapBirlestir';
  *     kayar; boşalan kitap kaydı silinir, adı hedefin `eskiAdlar`ına girer. Kitap ya da bölüm bulunamazsa
  *     çakışma. İkinci basışta bir şey yapmaz. Aynı gün `bolumTasi` (`bolum` bölümün kimliği ya da tam
  *     başlığı, `hedefKitap`, `sira` 1'den): tek bölüm o kitaba, o sıraya bağlanır; arkadakiler kayar, yazısına
- *     dokunulmaz. Zaten oradaysa uygulanmış sayılır; bölüm ya da kitap bulunamazsa çakışma. Saf iş `kitapBirlestir.ts`.
+ *     dokunulmaz; isteğe bağlı `yeniAd` başlığı "Bölüm N: yeniAd" yapar (ardından gelen `kitapBolumu` bu adla bulur).
+ *     Zaten oradaysa uygulanmış sayılır; bölüm ya da kitap bulunamazsa çakışma. Saf iş `kitapBirlestir.ts`.
  *
  * Uygulanınca ajansın deposuna `kkm/uygulananlar/` altına bir makbuz yazılır;
  * ajansın akşam ve sabah raporu neyin işlendiğini oradan listeler.
@@ -162,7 +163,7 @@ export type KararIslemi =
   | { kimlik: string; tur: 'alaniBosalt'; madde: string; alan: string; eski: string; baslik: string; neden?: string }
   | { kimlik: string; tur: 'baslikDegistir'; madde: string; eski: string; yeni: string; baslik: string; neden?: string }
   | { kimlik: string; tur: 'kitapBirlestir'; kitap: string; hedefKitap: string; sonraBolum?: string; baslik: string; neden?: string }
-  | { kimlik: string; tur: 'bolumTasi'; bolum: string; hedefKitap: string; sira: number; baslik: string; neden?: string };
+  | { kimlik: string; tur: 'bolumTasi'; bolum: string; hedefKitap: string; sira: number; baslik: string; yeniAd?: string; neden?: string };
 
 type BaslikDegistirIslemi = Extract<KararIslemi, { tur: 'baslikDegistir' }>;
 

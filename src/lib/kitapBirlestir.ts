@@ -156,9 +156,11 @@ export function kitapBirlestirOnizleme(items: Item[], k: KitapBirlestirKarari): 
  * Ajansın `bolumTasi` kararı (3 Aralık, Kemal): kitabı olmayan ya da yanlış kitapta duran tek bir bölüm
  * bir kitaba bağlanır. `bolum` bölümün kayıt kimliği ya da tam başlığı (arşivsiz `kitap_bolum`, tek eşleşme),
  * `hedefKitap` kitabın adı, `sira` hedefteki sırası (1'den). Bölüm o sıraya konur, hedefte o sıradan
- * itibaren olanlar gerektiği kadar kayar; yazısına dokunulmaz. Zaten hedefte o sıradaysa yapılmış sayılır.
+ * itibaren olanlar gerektiği kadar kayar; yazısına dokunulmaz. İsteğe bağlı `yeniAd` verilirse bölümün başlığı
+ * "Bölüm N: yeniAd" olur (Kitap ekranının ve `kitapBolumu`nun biçimi; aynı listede ardından gelen `kitapBolumu`
+ * bölümü bu adla bulur). Zaten hedefte o sıradaysa (ve `yeniAd` verildiyse adı da tutuyorsa) yapılmış sayılır.
  */
-export interface BolumTasiKarari { bolum: string; hedefKitap: string; sira: number }
+export interface BolumTasiKarari { bolum: string; hedefKitap: string; sira: number; yeniAd?: string }
 
 export function bolumTasiPlani(items: Item[], k: BolumTasiKarari) {
   const bos = { yapildi: false, bolum: null as Item | null, hedef: null as Item | null, eskiKitap: null as Item | null, tasinan: null as Item | null, kayan: [] as Array<{ eski: number | null; yeni: Item }> };
@@ -175,11 +177,14 @@ export function bolumTasiPlani(items: Item[], k: BolumTasiKarari) {
   if (b.length !== 1) return { ...bos, hedef, cakisma: b.length ? `"${ad}" başlığında birden çok bölüm var` : `"${ad}" bölümü bulunamadı` };
   const bolum = b[0];
   const eskiKitap = kitaplar.find(x => x.id === bolum.metadata?.bookId) || null;
-  if (bolum.metadata?.bookId === hedef.id && siraOku(bolum) === k.sira) return { ...bos, yapildi: true, bolum, hedef, eskiKitap, cakisma: null };
+  const yeniAd = (k.yeniAd || '').trim();
+  const adTutuyor = !yeniAd || kucuk(bolumAdiYalin(bolum.title)) === kucuk(bolumAdiYalin(yeniAd));
+  if (bolum.metadata?.bookId === hedef.id && siraOku(bolum) === k.sira && adTutuyor) return { ...bos, yapildi: true, bolum, hedef, eskiKitap, cakisma: null };
   const hedefBolumleri = kitabinBolumleri(bolumler, hedef.id).filter(x => x.id !== bolum.id);
   const yer = hedefBolumleri.filter(x => (siraOku(x) ?? Infinity) < k.sira).length;
   const { tasinan, kayan } = yerlestir(hedefBolumleri, yer, [bolum], hedef.id, k.sira);
-  return { yapildi: false, cakisma: null, bolum, hedef, eskiKitap, tasinan: tasinan[0], kayan };
+  const ilk = yeniAd ? ({ ...tasinan[0], title: `Bölüm ${k.sira}: ${bolumAdiYalin(yeniAd)}` } as Item) : tasinan[0];
+  return { yapildi: false, cakisma: null, bolum, hedef, eskiKitap, tasinan: ilk, kayan };
 }
 
 /** Onay listesindeki satır: "'Bölüm' → 'Kitap', 5. sıra; sonrakiler bir kayar" */

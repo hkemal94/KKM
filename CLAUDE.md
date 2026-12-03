@@ -174,7 +174,7 @@ terimsiz olur. Kodu değil, **ekranda ne değiştiğini** anlat.
   3 Aralık (Kemal: iki kitap tek kitap): `kitapBirlestir` (`kitap` taşınacak kitabın adı, `hedefKitap`, isteğe bağlı
   `sonraBolum`); bölümler kendisiyle hedefe taşınır, arkadakiler kayar, boşalan kitap silinir, adı hedefin `eskiAdlar`ına
   girer; kitap ya da bölüm bulunamazsa çakışma. `bolumTasi` (`bolum` kimlik ya da tam başlık, `hedefKitap`, `sira` 1'den):
-  tek bölüm o kitaba, o sıraya bağlanır, arkadakiler kayar. Saf iş ikisinin de `src/lib/kitapBirlestir.ts`.
+  tek bölüm o kitaba, o sıraya bağlanır, arkadakiler kayar; isteğe bağlı `yeniAd` başlığı "Bölüm N: yeniAd" yapar. Saf iş ikisinin de `src/lib/kitapBirlestir.ts`.
 - Belge ile uygulama ayrıdır: karar belgeye yazıldıysa "uygulamada henüz
   yok" diye açıkça söylenir (30 Eylül'de karışmıştı).
 
