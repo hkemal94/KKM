@@ -6,6 +6,7 @@ import {
   type Asama, type Icerik, type IcerikDosyasi, type IcerikTuru, type Platform, type Profil
 } from '../../lib/icerikProfilleri';
 import { ajanAdi } from '../../lib/geceTuru';
+import { gunYazisi, paylasimGunu, profilSonGonderi } from '../../lib/icerikSonGonderi';
 import { ajaninSiradakiTuru, turGecesiYazisi, zamanlayiciOku } from '../../lib/ajanlar';
 import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/stil';
 
@@ -14,6 +15,7 @@ import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/s
  * Eylül Altunkaya); profile basınca kanalları ve Fikir · Taslak · Hazır ·
  * Paylaşıldı panosu, türe ve kanala göre süzülür. Veri `lib/icerikProfilleri.ts`.
  * 2 Aralık: Beklemede sütunu; fikir "Beklemeye al", bekleyen "Sıraya al".
+ * 3 Aralık: profil kartında son gönderi (`lib/icerikSonGonderi.ts`).
  */
 
 const cip = (on: boolean) => `min-h-9 px-2.5 rounded-full text-[11px] font-semibold border cursor-pointer ${on ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] border-transparent text-[#F3EFE8]' : `border-[#CFC5B4] dark:border-[#2C3C72] ${YAZI}`}`;
@@ -26,6 +28,57 @@ const KanalCipi: React.FC<{ k: Profil['kanallar'][number] }> = ({ k }) => {
     ? <a href={k.adres} target="_blank" rel="noreferrer" className={`${sinif} hover:border-[#F26B6F]`}>{ic}<ExternalLink className="w-3 h-3" /></a>
     : <span className={sinif}>{ic}</span>;
 };
+
+/** Kartın altında son gönderi; paylaşılan yoksa sıradaki (3 Aralık, not 21, 3. adım) */
+const SonGonderi: React.FC<{ icerikler: Icerik[]; profilId: string }> = ({ icerikler, profilId }) => {
+  const { son, siradaki } = profilSonGonderi<Icerik>(icerikler, profilId);
+  const bilgi = (i: Icerik, gun: string) => [TUR_ADI[i.tur], i.kanallar.map(k => PLATFORM_ADI[k]).join(', '), gunYazisi(gun), asamaAdi(i.asama)].filter(Boolean).join(' · ');
+  return (
+    <span className="block border-t border-[#CFC5B4]/60 dark:border-[#2C3C72] pt-2 space-y-0.5">
+      <span className={`block ${ETIKET}`}>Son gönderi</span>
+      {son ? (
+        <>
+          <span className={`block text-[13px] font-semibold leading-snug truncate ${YAZI}`}>{son.baslik}</span>
+          {son.ozet && <span className={`block text-[12px] leading-snug line-clamp-2 ${YAZI}`}>{son.ozet}</span>}
+          <span className={`block text-[11px] ${IKINCIL}`}>{bilgi(son, paylasimGunu(son))}</span>
+        </>
+      ) : (
+        <>
+          <span className={`block text-[12px] ${IKINCIL}`}>Henüz paylaşılan gönderi yok.</span>
+          {siradaki && <span className={`block text-[11px] line-clamp-2 ${IKINCIL}`}>Sırada: <b className={`font-semibold ${YAZI}`}>{siradaki.baslik}</b> · {bilgi(siradaki, siradaki.tarih)}</span>}
+        </>
+      )}
+    </span>
+  );
+};
+
+/** Profil kartları; yalnız çizer, seçimi dışarı bırakır */
+export const ProfilKartlari: React.FC<{ veri: IcerikDosyasi; onSec: (id: string) => void }> = ({ veri, onSec }) => (
+  <div className="grid gap-3 sm:grid-cols-2">
+    {veri.profiller.map(p => {
+      const ic = veri.icerikler.filter(i => i.profil === p.id);
+      return (
+        <button key={p.id} type="button" onClick={() => onSec(p.id)}
+          className={`${KART} p-4 min-w-0 text-left space-y-2.5 cursor-pointer hover:ring-2 hover:ring-[#F26B6F]/40`}>
+          <span className="flex items-center gap-2">
+            <span className={`flex-1 text-[16px] font-bold ${YAZI}`}>{p.ad}</span>
+            <ArrowRight className={`w-4 h-4 ${IKINCIL}`} />
+          </span>
+          <span className="flex flex-wrap gap-1.5">{p.kanallar.map(k => <KanalCipi key={k.platform} k={k} />)}</span>
+          <span className="grid grid-cols-5 gap-1">
+            {ASAMALAR.map(a => (
+              <span key={a.id} className="rounded-lg bg-[#F3EFE8] dark:bg-[#0B132B] px-1 py-1.5 text-center min-w-0">
+                <b className={`block text-[15px] tabular-nums ${YAZI}`}>{ic.filter(i => i.asama === a.id).length}</b>
+                <span className={`block text-[10.5px] truncate ${IKINCIL}`}>{a.ad}</span>
+              </span>
+            ))}
+          </span>
+          <SonGonderi icerikler={veri.icerikler} profilId={p.id} />
+        </button>
+      );
+    })}
+  </div>
+);
 
 export const IcerikProfiller: React.FC<{ onAjans: () => void }> = ({ onAjans }) => {
   const anahtar = anahtariOku();
@@ -83,33 +136,7 @@ export const IcerikProfiller: React.FC<{ onAjans: () => void }> = ({ onAjans }) 
   if (!veri) return <p className={`text-[13px] ${IKINCIL}`}>Profiller okunuyor…</p>;
 
   // ---------------------------------------------------------------- profil kartları
-  if (!profil) {
-    return (
-      <div className="grid gap-3 sm:grid-cols-2">
-        {veri.profiller.map(p => {
-          const ic = veri.icerikler.filter(i => i.profil === p.id);
-          return (
-            <button key={p.id} type="button" onClick={() => { setProfilId(p.id); setTur('hepsi'); setKanal('hepsi'); }}
-              className={`${KART} p-4 text-left space-y-2.5 cursor-pointer hover:ring-2 hover:ring-[#F26B6F]/40`}>
-              <span className="flex items-center gap-2">
-                <span className={`flex-1 text-[16px] font-bold ${YAZI}`}>{p.ad}</span>
-                <ArrowRight className={`w-4 h-4 ${IKINCIL}`} />
-              </span>
-              <span className="flex flex-wrap gap-1.5">{p.kanallar.map(k => <KanalCipi key={k.platform} k={k} />)}</span>
-              <span className="grid grid-cols-5 gap-1">
-                {ASAMALAR.map(a => (
-                  <span key={a.id} className="rounded-lg bg-[#F3EFE8] dark:bg-[#0B132B] px-1 py-1.5 text-center min-w-0">
-                    <b className={`block text-[15px] tabular-nums ${YAZI}`}>{ic.filter(i => i.asama === a.id).length}</b>
-                    <span className={`block text-[10.5px] truncate ${IKINCIL}`}>{a.ad}</span>
-                  </span>
-                ))}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-    );
-  }
+  if (!profil) return <ProfilKartlari veri={veri} onSec={id => { setProfilId(id); setTur('hepsi'); setKanal('hepsi'); }} />;
 
   // ---------------------------------------------------------------- profil sayfası
   const platformlar = profil.kanallar.map(k => k.platform);
