@@ -1,6 +1,7 @@
 import type { Item } from '../types';
-import { base64Coz, dosyaYoksa, github } from './oyunAyarlari';
+import { base64Coz, dosyaYoksa } from './oyunAyarlari';
 import { AJANS_DEPOSU } from './ajansDeposu';
+import { ajansDosyasiOku } from './ajansOkuma';
 import { yeniGonderi, type Asama } from './sosyal';
 
 /**
@@ -47,9 +48,9 @@ const TARIH = /^\d{4}-\d{2}-\d{2}$/;
 /** Ajansın taslaklarını okur; dosya yoksa ya da bozuksa boş liste. Anahtar depoyu göremiyorsa hata. */
 export async function gonderileriOku(anahtar: string): Promise<AjansGonderisi[]> {
   try {
-    const d = await github<{ content: string }>(anahtar, `/repos/${AJANS_DEPOSU}/contents/${GONDERILER_YOLU}`);
+    const d = await ajansDosyasiOku(anahtar, GONDERILER_YOLU);
     let j: unknown;
-    try { j = JSON.parse(base64Coz(d.content)); } catch { return []; }
+    try { j = JSON.parse(base64Coz(d.content || '')); } catch { return []; }
     const dizi = Array.isArray(j) ? j : [];
     return dizi
       .filter((g): g is Record<string, unknown> => !!g && typeof g === 'object' && typeof (g as { id?: unknown }).id === 'string' && typeof (g as { metin?: unknown }).metin === 'string')

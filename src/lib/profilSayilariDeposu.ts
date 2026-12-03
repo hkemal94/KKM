@@ -1,5 +1,5 @@
-import { base64Coz, github, GithubHatasi } from './oyunAyarlari';
-import { AJANS_DEPOSU } from './ajansDeposu';
+import { base64Coz, GithubHatasi } from './oyunAyarlari';
+import { ajansDosyasiOku, type OkumaSecenegi } from './ajansOkuma';
 import { ajansaDosyaYaz } from './tepsiAjansa';
 import { dosyaCoz, olcumEkle, type Olcum, type SayiDosyasi } from './profilSayilari';
 
@@ -12,10 +12,10 @@ import { dosyaCoz, olcumEkle, type Olcum, type SayiDosyasi } from './profilSayil
 export const PROFIL_SAYILARI_YOLU = 'kkm/profil-sayilari.json';
 
 /** Dosya yoksa boş (ekranda "veri yok"); başka hatada hata, yazma yapılmasın diye */
-export async function profilSayilariOku(anahtar: string): Promise<SayiDosyasi> {
+export async function profilSayilariOku(anahtar: string, secenek?: OkumaSecenegi): Promise<SayiDosyasi> {
   try {
-    const d = await github<{ content: string }>(anahtar, `/repos/${AJANS_DEPOSU}/contents/${PROFIL_SAYILARI_YOLU}`);
-    return dosyaCoz(JSON.parse(base64Coz(d.content)));
+    const d = await ajansDosyasiOku(anahtar, PROFIL_SAYILARI_YOLU, secenek);
+    return dosyaCoz(JSON.parse(base64Coz(d.content || '')));
   } catch (e) {
     if (e instanceof GithubHatasi && e.durum === 404) return { profiller: {} };
     throw e;
@@ -24,7 +24,7 @@ export async function profilSayilariOku(anahtar: string): Promise<SayiDosyasi> {
 
 /** Güncel dosyayı okur, ölçümü ekler, yazar */
 export async function olcumKaydet(anahtar: string, profilId: string, kanal: string, o: Olcum, mesaj: string): Promise<SayiDosyasi> {
-  const yeni = olcumEkle(await profilSayilariOku(anahtar), profilId, kanal, o);
+  const yeni = olcumEkle(await profilSayilariOku(anahtar, { taze: true }), profilId, kanal, o);
   const dosya = {
     _aciklama: 'Profil kanallarının takipçi ve erişim sayıları (KKM → İçerik → Profiller). Sayıları Kemal KKM\'den elle girer; ajans uydurma sayı yazmaz. Her kanalda ölçüm geçmişi tutulur: { tarih: YYYY-AA-GG, takipci?, erisim? }.',
     guncellendi: new Date().toISOString(),

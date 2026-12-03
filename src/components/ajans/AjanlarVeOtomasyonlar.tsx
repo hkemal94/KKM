@@ -17,6 +17,7 @@ import type { Bildirim } from '../../lib/bildirimler';
 import { LimitUyarisiKutusu } from './AracHaklari';
 import { ajaninAdimlari, cizimOku, type Cizim } from '../../lib/isAkisi';
 import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI, neZaman } from '../anasayfa/stil';
+import { ajansOnbelleginiTemizle } from '../../lib/ajansOkuma';
 
 /**
  * Ajans → Ajanlar ve otomasyonlar (2 Kasım, yol haritası 4. adım; Kemal'in
@@ -308,7 +309,7 @@ export const AjanlarVeOtomasyonlar: React.FC<Props> = ({ items, sekme, onSekme, 
       {sekme !== 'baglanti' && sekme !== 'isakisi' && (anahtar ? (<>
         <div className="flex flex-wrap items-center gap-2">
           <p className={`flex-1 min-w-0 text-[12px] ${IKINCIL}`}>{turKayitli.turAcik === false ? 'Gece turu durduruldu; ayarlar duruyor, "Başlat" deyince kaldığı yerden devam eder.' : `Gece turu açık: her gece ${saatKayitli}'de zamanlayıcıdaki sıraya göre çalışır; getirdikleri sabah tepsine düşer.`}</p>
-          <button type="button" onClick={() => setTur(t => t + 1)} className={DUGME_BOS}><RefreshCw className="w-3.5 h-3.5" /> Yenile</button>
+          <button type="button" onClick={() => { ajansOnbelleginiTemizle(); setTur(t => t + 1); }} className={DUGME_BOS}><RefreshCw className="w-3.5 h-3.5" /> Yenile</button>
         </div>
         <div className={`flex flex-wrap items-center gap-2 text-[12px] ${IKINCIL}`}>
           <AlertTriangle className={`w-4 h-4 ${limitGoster ? 'text-[#F26B6F]' : 'text-[#CFC5B4]'}`} />

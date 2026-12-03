@@ -28,6 +28,7 @@ import type { StudyoIslemleri } from '../studyo/StudyoBaglami';
 import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI, neZaman } from '../anasayfa/stil';
 import { ASAMALAR, takipListesi, useAjansta, type TakipSatiri } from '../../lib/ajansta';
 import { TakipGovdesi } from './AsamaSeridi';
+import { ajansOnbelleginiTemizle } from '../../lib/ajansOkuma';
 
 /**
  * Ajans → Onay bekleyenler (2 Kasım, Kemal'in yeni yerleşimi).
@@ -698,7 +699,7 @@ export const OnayBekleyenler: React.FC<Props> = ({
           <h1 className={`font-bold tracking-tight leading-tight text-[20px] lg:text-[28px] ${YAZI}`}>Onay bekleyenler</h1>
           <p className={`mt-1 text-[13px] ${IKINCIL}`}>Kararını bekleyen her şey burada. Sen basmadan hiçbir kayıt değişmez.</p>
         </div>
-        <button type="button" onClick={() => setTur(t => t + 1)} className={`${DUGME_BOS} shrink-0`} title="Ajansın kararlarını ve ajanların işlerini yeniden oku">
+        <button type="button" onClick={() => { ajansOnbelleginiTemizle(); setTur(t => t + 1); }} className={`${DUGME_BOS} shrink-0`} title="Ajansın kararlarını ve ajanların işlerini yeniden oku">
           <RefreshCw className="w-3.5 h-3.5" /> Yenile
         </button>
       </div>
@@ -727,7 +728,7 @@ export const OnayBekleyenler: React.FC<Props> = ({
         <p role="alert" className="px-3 py-2 rounded-lg border border-[#F26B6F] bg-[#F26B6F]/10 text-[12px] leading-snug text-[#0E1C4F] dark:text-[#F3EFE8] flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="min-w-0 flex-1 basis-60"><b>Ajansın dosyaları okunamadı:</b> {okumaHatasi}. Liste eksik görünüyor olabilir.</span>
           <span className="flex shrink-0 gap-3">
-            <button type="button" disabled={okunuyor} onClick={() => setTur(t => t + 1)} className="underline font-semibold cursor-pointer disabled:opacity-60">{okunuyor ? 'Okunuyor…' : 'Yeniden dene'}</button>
+            <button type="button" disabled={okunuyor} onClick={() => { ajansOnbelleginiTemizle(); setTur(t => t + 1); }} className="underline font-semibold cursor-pointer disabled:opacity-60">{okunuyor ? 'Okunuyor…' : 'Yeniden dene'}</button>
             <button type="button" onClick={onAjans} className="underline cursor-pointer">Ajans bağlantısı</button>
           </span>
         </p>

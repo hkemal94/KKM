@@ -1,5 +1,5 @@
-import { base64Coz, github, GithubHatasi } from './oyunAyarlari';
-import { AJANS_DEPOSU } from './ajansDeposu';
+import { base64Coz, GithubHatasi } from './oyunAyarlari';
+import { ajansDosyasiOku } from './ajansOkuma';
 import { ajansaDosyaYaz } from './tepsiAjansa';
 
 /**
@@ -94,8 +94,8 @@ export function pullariCoz(ham: string): PullarDosyasi {
 /** Dosya yoksa null (sayfa "Pul kaydı henüz yok" der); başka hatada hata */
 export async function pullariOku(anahtar: string): Promise<PullarDosyasi | null> {
   try {
-    const d = await github<{ content: string }>(anahtar, `/repos/${AJANS_DEPOSU}/contents/${PULLAR_YOLU}?t=${Date.now()}`);
-    return pullariCoz(base64Coz(d.content));
+    const d = await ajansDosyasiOku(anahtar, PULLAR_YOLU);
+    return pullariCoz(base64Coz(d.content || ''));
   } catch (e) {
     if (e instanceof GithubHatasi && e.durum === 404) return null;
     throw e;

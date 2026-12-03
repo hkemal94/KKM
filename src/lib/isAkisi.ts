@@ -1,5 +1,5 @@
-import { base64Coz, github } from './oyunAyarlari';
-import { AJANS_DEPOSU } from './ajansDeposu';
+import { base64Coz } from './oyunAyarlari';
+import { ajansDosyasiOku } from './ajansOkuma';
 
 /**
  * İş akışı (13 Kasım, Kemal: "iş akışımızı aynı şekilde KKM'ye aktarma ve hyperlink
@@ -46,8 +46,8 @@ export const NW = 130, TAS = 64;
 
 export async function cizimOku(anahtar: string, id: CizimId): Promise<Cizim> {
   const yol = CIZIMLER.find(c => c.id === id)!.yol;
-  const d = await github<{ content: string }>(anahtar, `/repos/${AJANS_DEPOSU}/contents/${yol}`);
-  const j = JSON.parse(base64Coz(d.content)) as Partial<Cizim>;
+  const d = await ajansDosyasiOku(anahtar, yol);
+  const j = JSON.parse(base64Coz(d.content || '')) as Partial<Cizim>;
   return {
     asamalar: Array.isArray(j.asamalar) ? j.asamalar : [],
     gruplar: Array.isArray(j.gruplar) ? j.gruplar : [],

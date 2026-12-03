@@ -5,6 +5,7 @@ import { AJAN_ADLARI, ajanAdi } from '../../lib/geceTuru';
 import { isleriOku, type IsDosyasi } from '../../lib/isler';
 import { ajanEslesir, CIZIMLER, cizimOku, kisalt, NW, RENKLER, TAS, TURLER, type Cizim, type CizimId, type Dugum } from '../../lib/isAkisi';
 import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/stil';
+import { ajansOnbelleginiTemizle } from '../../lib/ajansOkuma';
 
 /**
  * Ajanlar ve otomasyonlar → İş akışı (13 Kasım, Kemal). Tuvaldeki "Resmi akış" ve
@@ -203,7 +204,7 @@ export const IsAkisi: React.FC<Props> = ({ onGit, onAjan, odak }) => {
         <span className={`flex-1 min-w-0 text-[11px] ${IKINCIL}`}>
           {cizimId === 'resmi' ? 'Ajans bu akışla çalışır. Kutuya bas: açıklaması ve bağlantısı.' : 'KKM\'nin bugünkü ekranları. Kutuya bas: o ekrana git.'}
         </span>
-        <button type="button" onClick={() => setYenile(t => t + 1)} className={DUGME_BOS} title="Yeniden oku"><RefreshCw className="w-3.5 h-3.5" /></button>
+        <button type="button" onClick={() => { ajansOnbelleginiTemizle(); setYenile(t => t + 1); }} className={DUGME_BOS} title="Yeniden oku"><RefreshCw className="w-3.5 h-3.5" /></button>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">

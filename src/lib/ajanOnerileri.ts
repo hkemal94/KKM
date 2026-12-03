@@ -1,6 +1,7 @@
 import { base64Coz, dosyaYoksa, github, GithubHatasi } from './oyunAyarlari';
 import { AJANS_DEPOSU } from './ajansDeposu';
 import { ajansaDosyaYaz } from './tepsiAjansa';
+import { ajansDosyasiOku, type OkumaSecenegi } from './ajansOkuma';
 import { prAdresi } from './isler';
 import type { OnayKaydi } from './onaylar';
 
@@ -79,10 +80,10 @@ const KARAR_DURUMLARI = new Set<OneriKararDurumu>(['uygula', 'duzenle', 'arsiv',
 
 export const ajanAnahtari = (id: string) => `ajan:${id}`;
 
-async function jsonOku<T>(anahtar: string, yol: string): Promise<T | null> {
+async function jsonOku<T>(anahtar: string, yol: string, secenek?: OkumaSecenegi): Promise<T | null> {
   try {
-    const d = await github<{ content: string }>(anahtar, `/repos/${AJANS_DEPOSU}/contents/${yol}`);
-    return JSON.parse(base64Coz(d.content)) as T;
+    const d = await ajansDosyasiOku(anahtar, yol, secenek);
+    return JSON.parse(base64Coz(d.content || '')) as T;
   } catch (e) {
     return dosyaYoksa<T | null>(anahtar, AJANS_DEPOSU, e, null); // dosya henüz yok (404); okuma sınırı ve izin hatası atılır
   }
@@ -102,8 +103,8 @@ export async function onerileriOku(anahtar: string): Promise<AjanOnerisi[]> {
 }
 
 /** Kemal'in verdiği kararlar (öneri kimliğine göre); bozuklar atlanır */
-export async function kararlariOku(anahtar: string): Promise<Record<string, OneriKarari>> {
-  return kararlariCoz(await jsonOku<KararDosyasiHam>(anahtar, ONERI_KARARLARI_YOLU));
+export async function kararlariOku(anahtar: string, secenek?: OkumaSecenegi): Promise<Record<string, OneriKarari>> {
+  return kararlariCoz(await jsonOku<KararDosyasiHam>(anahtar, ONERI_KARARLARI_YOLU, secenek));
 }
 
 type KararDosyasiHam = { kararlar?: Record<string, Partial<OneriKarari>> };
@@ -131,7 +132,7 @@ function kararlariCoz(j: KararDosyasiHam | null): Record<string, OneriKarari> {
  * `null` o önerinin kararını kaldırır (listeye geri al). Yeni kararları döner.
  */
 export async function kararYaz(anahtar: string, degisim: Record<string, OneriKarari | null>): Promise<Record<string, OneriKarari>> {
-  const ilk = await kararlariOku(anahtar);
+  const ilk = await kararlariOku(anahtar, { taze: true });
   let kararlar = ilk;
   const sayi = Object.keys(degisim).length;
   // 15 Kasım: yazarken dosya değiştiyse (Kems arada kaldırdı) değişim güncel hâlin üstüne yeniden kurulur

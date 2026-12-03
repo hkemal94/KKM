@@ -1,7 +1,8 @@
 import type { BrandKit, Item, ItemType, WikiSection } from '../types';
 import { alanaYaz, bosluklariCikar } from '../components/Bosluklar';
-import { base64Coz, dosyaYoksa, github } from './oyunAyarlari';
+import { base64Coz, dosyaYoksa } from './oyunAyarlari';
 import { AJANS_DEPOSU } from './ajansDeposu';
+import { ajansDosyasiOku } from './ajansOkuma';
 import { ajansaYeniDosyaYaz } from './tepsiAjansa';
 import { bagEkle } from './bagAgi';
 import { semaAlanlari, takmaAdlar } from './alanSablonu';
@@ -519,8 +520,8 @@ export interface KararDosyasi { olusturuldu: string; islemler: KararIslemi[] }
 /** Ajansın kararlarını gizli depodan okur; dosya yoksa null */
 export async function kararlariOku(anahtar: string): Promise<KararDosyasi | null> {
   try {
-    const d = await github<{ content: string }>(anahtar, `/repos/${AJANS_DEPOSU}/contents/${KARARLAR_YOLU}`);
-    const k = JSON.parse(base64Coz(d.content)) as Partial<KararDosyasi>;
+    const d = await ajansDosyasiOku(anahtar, KARARLAR_YOLU);
+    const k = JSON.parse(base64Coz(d.content || '')) as Partial<KararDosyasi>;
     return { olusturuldu: k.olusturuldu || '', islemler: Array.isArray(k.islemler) ? k.islemler : [] };
   } catch (e) {
     // 404 iki şey olabilir: dosya yok ya da anahtar depoyu hiç göremiyor (2 Kasım'da ekran "henüz karar yok"

@@ -1,6 +1,6 @@
 import { ajansaDosyaYaz } from './tepsiAjansa';
-import { github, GithubHatasi } from './oyunAyarlari';
-import { AJANS_DEPOSU } from './ajansDeposu';
+import { GithubHatasi } from './oyunAyarlari';
+import { ajansDosyasiOku } from './ajansOkuma';
 
 /**
  * Asset kararları (4 Kasım, Kemal: kararlar ayrı panoda değil KKM'de).
@@ -36,7 +36,7 @@ function kararlariCoz(ham: string): AssetKararlari {
 /** Ajans deposundaki kararlar; dosya yoksa boş */
 export async function assetKararlariniOku(anahtar: string): Promise<AssetKararlari> {
   try {
-    const d = await github<{ content?: string }>(anahtar, `/repos/${AJANS_DEPOSU}/contents/${ASSET_KARARLARI_YOLU}?t=${Date.now()}`);
+    const d = await ajansDosyasiOku(anahtar, ASSET_KARARLARI_YOLU);
     if (!d.content) return {};
     return kararlariCoz(base64Coz(d.content));
   } catch (e) {

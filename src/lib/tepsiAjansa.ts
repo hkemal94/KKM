@@ -4,6 +4,7 @@ import { aracBul, yapayZekaOnerisi } from './studyo';
 import { base64, base64Coz, github, GithubHatasi } from './oyunAyarlari';
 import { guncelHaleYaz, hataninGuncelShasi, yeniDosyaYaz } from './cakisma';
 import { AJANS_DEPOSU } from './ajansDeposu';
+import { ajansOnbelleginiTemizle } from './ajansOkuma';
 import { onayKayitlari } from './onaylar';
 
 /**
@@ -106,7 +107,8 @@ let kuyruk: Promise<unknown> = Promise.resolve();
 export type Icerik = string | ((ham: string | null) => string);
 
 export function ajansaDosyaYaz(anahtar: string, yol: string, icerik: Icerik, mesaj: string, ad: string): Promise<string> {
-  return sirayaKoy(() => ajansaYazDene(anahtar, yol, icerik, mesaj, ad));
+  // 3 Aralık: yazma bitince (düşse de) o dosyanın okuma önbelleği silinir; sonraki okuma sunucudan gelir
+  return sirayaKoy(() => ajansaYazDene(anahtar, yol, icerik, mesaj, ad).finally(() => ajansOnbelleginiTemizle(yol)));
 }
 
 /** Her yazma bir öncekinin bitmesini bekler */
@@ -169,6 +171,7 @@ export function ajansaYeniDosyaYaz(anahtar: string, yol: string, icerik: string,
         method: 'PUT',
         govde: { message: mesaj, content: base64(icerik), branch: dal },
       });
+      ajansOnbelleginiTemizle(y);
       return sonuc.content.html_url;
     }, {
       // 21 Kasım: yazmadan hemen önce o adın depodaki hâli okunur (önceki deneme yazmış olabilir)
