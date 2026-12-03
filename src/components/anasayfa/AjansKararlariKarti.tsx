@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Check, ExternalLink } from 'lucide-react';
 import type { Item } from '../../types';
-import { gecerliIslemler, kararlariOku, kararlariUygula, kitapBolumuOnizleme, maddeTuru, oyunKarariOnizleme, vikiKarariOnizleme, baslikKarariOnizleme, makbuzYaz, MARKA_KARTI_ALANLARI, type KararDosyasi, type Uygulama } from '../../lib/ajansKararlari';
+import { gecerliIslemler, kararlariAyir, kararlariOku, kararlariUygula, kitapBolumuOnizleme, maddeTuru, oyunKarariOnizleme, vikiKarariOnizleme, baslikKarariOnizleme, makbuzYaz, MARKA_KARTI_ALANLARI, type KararAyrimi, type KararDosyasi, type KararIslemi, type Uygulama } from '../../lib/ajansKararlari';
 import { TYPE_LABELS } from '../wiki/wikiSchema';
 import { donemleriOku } from '../../lib/zamanCizgisi';
 import { donemOnizleme } from '../../lib/donemKarari';
@@ -46,7 +46,24 @@ export function useAjansKararlari({ items, anahtar, tur, onUpdateItem, onDeleteI
     return () => { iptal = true; };
   }, [anahtar, tur]);
 
-  const islemler = useMemo(() => (dosya && typeof dosya === 'object' && 'islemler' in dosya ? gecerliIslemler(items, dosya.islemler) : []), [dosya, items]);
+  /** Dosyada bugün hâlâ geçerli kararlar (Uygula hepsini dener; çakışmalılar makbuza `atlanan` yazılır) */
+  const tumIslemler = useMemo(() => (dosya && typeof dosya === 'object' && 'islemler' in dosya ? gecerliIslemler(items, dosya.islemler) : []), [dosya, items]);
+  // 3 Aralık (Kemal: çakışan karar her Uygula'da atlanıp listede "uygulanacak" gibi duruyordu): uygulanabilir /
+  // çakışmalı ayrımı; hesaplanana kadar (`hazir` false) satır gösterilmez, sayılmaz
+  const [ayrim, setAyrim] = useState<{ kaynak: KararIslemi[]; a: KararAyrimi } | null>(null);
+  const ekleVar = !!onAddItem;
+  useEffect(() => {
+    let iptal = false;
+    kararlariAyir(items, tumIslemler, ekleVar)
+      .then(a => { if (!iptal) setAyrim({ kaynak: tumIslemler, a }); })
+      .catch(() => { if (!iptal) setAyrim({ kaynak: tumIslemler, a: { uygulanabilir: tumIslemler, cakismali: [] } }); });
+    return () => { iptal = true; };
+  }, [items, tumIslemler, ekleVar]);
+  const hazir = !!ayrim && ayrim.kaynak === tumIslemler;
+  /** Uygula'nın bugün işleyeceği kararlar; sayılar bunlardan */
+  const islemler = hazir ? ayrim!.a.uygulanabilir : [];
+  /** Çakışma · çözüm bekliyor: Uygula atlar, ajans makbuzdan görüp çözer */
+  const cakismali = hazir ? ayrim!.a.cakismali : [];
   const silSayisi = islemler.filter(i => i.tur === 'sil').length;
   const kitapSayisi = islemler.filter(i => i.tur === 'kitapBolumu').length;
   const oyunSayisi = islemler.filter(i => i.tur === 'oyunKarti' || i.tur === 'gddBolumu').length;
@@ -56,7 +73,7 @@ export function useAjansKararlari({ items, anahtar, tur, onUpdateItem, onDeleteI
   const uygula = async () => {
     setCalisiyor(0);
     try {
-      const u = await kararlariUygula(items, islemler, { guncelle: onUpdateItem, sil: onDeleteItem, ...(onAddItem ? { ekle: onAddItem } : {}) }, setCalisiyor);
+      const u = await kararlariUygula(items, tumIslemler, { guncelle: onUpdateItem, sil: onDeleteItem, ...(onAddItem ? { ekle: onAddItem } : {}) }, setCalisiyor);
       try { setSonuc({ u, makbuz: await makbuzYaz(anahtar, u) }); }
       catch (e) { setSonuc({ u, makbuzHata: e instanceof Error ? e.message : String(e) }); }
     } finally { setCalisiyor(null); }
@@ -73,13 +90,37 @@ export function useAjansKararlari({ items, anahtar, tur, onUpdateItem, onDeleteI
     finally { setMakbuzDeneniyor(false); }
   };
 
-  return { dosya, islemler, silSayisi, yazSayisi, kitapSayisi, oyunSayisi, donemSayisi, calisiyor, sonuc, uygula, makbuzuYenidenYaz, makbuzDeneniyor };
+  return { dosya, islemler, tumIslemler, cakismali, hazir, silSayisi, yazSayisi, kitapSayisi, oyunSayisi, donemSayisi, calisiyor, sonuc, uygula, makbuzuYenidenYaz, makbuzDeneniyor };
 }
+
+/**
+ * "Çakışma · çözüm bekliyor" kutusu (3 Aralık): bugün uygulanamayan kararlar ve nedeni. Uygula bunları
+ * atlar, makbuza `atlanan` yazar; ajans makbuzdan görüp çözer. Kemal'den bir şey beklenmez.
+ */
+export const CakismaKutusu: React.FC<{ cakismali: KararAyrimi['cakismali']; tek?: boolean; sinif?: string }> = ({ cakismali, tek, sinif = '' }) => (
+  <div className={`rounded-lg border border-[#F26B6F]/60 bg-[#F26B6F]/5 p-2.5 space-y-1.5 ${sinif}`}>
+    <p className={`text-[12px] font-semibold ${YAZI}`}>
+      <span className="inline-block mr-1.5 px-1.5 py-0.5 rounded bg-[#F26B6F] text-white text-[10px] tracking-wide align-middle">Çakışma · çözüm bekliyor</span>
+      {cakismali.length} karar
+    </p>
+    <ul className={`text-[12px] ${YAZI} space-y-1.5`}>
+      {cakismali.map(({ islem, neden }) => (
+        <li key={islem.kimlik} className="border-t border-[#F26B6F]/25 pt-1.5 first:border-t-0 first:pt-0">
+          <span className="font-semibold">{ISLEM_ADI[islem.tur] || islem.tur}:</span> {islem.baslik}
+          <span className={`block text-[11px] ${IKINCIL}`}>Neden: {neden}</span>
+        </li>
+      ))}
+    </ul>
+    <p className={`text-[11px] ${IKINCIL}`}>
+      {tek ? 'Ajans çözecek; senin basman gereken bir şey yok.' : 'Uygula bunları atlar; ajans çözecek, senin basman gereken bir şey yok.'}
+    </p>
+  </div>
+);
 
 export const AjansKararlariKarti: React.FC<Props> = (props) => {
   const { anahtar } = props;
   const [acik, setAcik] = useState(false);
-  const { dosya, islemler, silSayisi, yazSayisi, kitapSayisi, oyunSayisi, donemSayisi, calisiyor, sonuc, uygula, makbuzuYenidenYaz, makbuzDeneniyor } = useAjansKararlari(props);
+  const { dosya, islemler, tumIslemler, cakismali, hazir, silSayisi, yazSayisi, kitapSayisi, oyunSayisi, donemSayisi, calisiyor, sonuc, uygula, makbuzuYenidenYaz, makbuzDeneniyor } = useAjansKararlari(props);
 
   if (!anahtar) return null;
 
@@ -119,13 +160,14 @@ export const AjansKararlariKarti: React.FC<Props> = (props) => {
           )}
         </div>
       ) : dosya && typeof dosya === 'object' && 'islemler' in dosya && (
-        islemler.length ? (
+        !hazir ? <p className={`text-[13px] ${IKINCIL}`}>Okunuyor…</p>
+        : islemler.length || cakismali.length ? (
           <>
-            <p className={`text-[14px] ${YAZI}`}>
+            {islemler.length > 0 && <p className={`text-[14px] ${YAZI}`}>
               {[silSayisi ? `${silSayisi} öneri tepsiden silinecek` : '', yazSayisi ? `${yazSayisi} cevap vikiye işlenecek` : '', kitapSayisi ? `${kitapSayisi} bölüm Kitap'a yazılacak` : '', oyunSayisi ? `${oyunSayisi} yazı Oyunlar'a işlenecek` : '', donemSayisi ? `${donemSayisi} dönem zaman çizgisine işlenecek` : ''].filter(Boolean).join(', ')}.
-            </p>
-            <button type="button" className={DUGME_BOS} onClick={() => setAcik(a => !a)}>{acik ? 'Listeyi gizle' : 'Listeyi göster'}</button>
-            {acik && (
+            </p>}
+            {islemler.length > 0 && <button type="button" className={DUGME_BOS} onClick={() => setAcik(a => !a)}>{acik ? 'Listeyi gizle' : 'Listeyi göster'}</button>}
+            {acik && islemler.length > 0 && (
               <ul className={`text-[13px] ${YAZI} space-y-1.5 max-h-80 overflow-y-auto`}>
                 {islemler.map(i => (
                   <li key={i.kimlik} className="border-t border-[#CFC5B4]/70 dark:border-[#2C3C72] pt-1.5">
@@ -149,9 +191,12 @@ export const AjansKararlariKarti: React.FC<Props> = (props) => {
                 ))}
               </ul>
             )}
-            <button type="button" className={DUGME_LAC} disabled={calisiyor !== null} onClick={() => void uygula()}>
-              <Check className="w-3.5 h-3.5" /> {calisiyor !== null ? `Uygulanıyor… ${calisiyor}/${islemler.length}` : 'Ajansın kararlarını uygula'}
-            </button>
+            {cakismali.length > 0 && <CakismaKutusu cakismali={cakismali} tek={!islemler.length} />}
+            {islemler.length > 0 && (
+              <button type="button" className={DUGME_LAC} disabled={calisiyor !== null} onClick={() => void uygula()}>
+                <Check className="w-3.5 h-3.5" /> {calisiyor !== null ? `Uygulanıyor… ${calisiyor}/${tumIslemler.length}` : 'Ajansın kararlarını uygula'}
+              </button>
+            )}
           </>
         ) : <p className={`text-[13px] ${IKINCIL}`}>Uygulanacak karar kalmadı.</p>
       )}
