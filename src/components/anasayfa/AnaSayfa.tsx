@@ -6,7 +6,7 @@ import type { Bildirim } from '../../lib/bildirimler';
 import { anahtariOku } from '../../lib/oyunAyarlari';
 import { isleriOku, type IsDosyasi } from '../../lib/isler';
 import { bugunSirada, siradakiTurGunu, VARSAYILAN_TUR_SAATI, zamanlayiciOku, type AjanZamani, type Zamanlayici } from '../../lib/ajanlar';
-import { ajanAdi, geceTurunuOku, gorselAdresi, gorselYolu, turGunuYazi, type GeceTuruDosyasi, type TurGorseli } from '../../lib/geceTuru';
+import { ajanAdi, geceTurunuOku, gorselAdresi, gorselYolu, turGunuYazi, yazilarHazir, type GeceTuruDosyasi, type TurGorseli } from '../../lib/geceTuru';
 import { durumOzetiniOku, type DurumOzeti } from '../../lib/oyunKimligi';
 import { OyunLogosu } from '../oyun/DurumOzeti';
 import { NotDefteri } from './NotDefteri';
@@ -64,6 +64,7 @@ const Kart: React.FC<{ baslik: string; simge: React.ElementType; git?: () => voi
  * Gizli depodaki görsel: yüklenince görünür. Kırpılmaz, kendi oranıyla krem
  * zeminde durur (3 Aralık, Kemal: "Pullar neden kare?"; pul dişleri kesilmesin).
  * Küçük yerde önizleme indirilir, büyük hâl yalnız basınca (3 Aralık, `gorselYolu`).
+ * Sırası gelene kadar (yazılar okunurken) yerinde krem iskelet kutu durur.
  */
 const DepoGorseli: React.FC<{ anahtar: string; dal: string; g: TurGorseli; className: string; boy?: 'kucuk' | 'buyuk' }> = ({ anahtar, dal, g, className, boy = 'kucuk' }) => {
   const [src, setSrc] = useState<string | null>(null);
@@ -148,10 +149,14 @@ export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onIsAc, o
   useEffect(() => {
     if (!anahtar) return;
     let iptal = false;
-    void geceTurunuOku(anahtar).then(t => { if (!iptal) setTur(t); });
-    void isleriOku(anahtar).then(i => { if (!iptal) setIsler(i); }).catch(() => { /* yok */ });
-    void kararlariOku(anahtar).then(k => { if (!iptal) setKararlar(k); }).catch(() => { /* okunamazsa "Oku ve karar ver" kalır */ });
-    void zamanlayiciOku(anahtar).then(z => { if (!iptal) setZaman(z); }).catch(() => { /* okunamazsa kart "—" kalır */ });
+    const okumalar = [
+      geceTurunuOku(anahtar).then(t => { if (!iptal) setTur(t); }),
+      isleriOku(anahtar).then(i => { if (!iptal) setIsler(i); }).catch(() => { /* yok */ }),
+      kararlariOku(anahtar).then(k => { if (!iptal) setKararlar(k); }).catch(() => { /* okunamazsa "Oku ve karar ver" kalır */ }),
+      zamanlayiciOku(anahtar).then(z => { if (!iptal) setZaman(z); }).catch(() => { /* okunamazsa kart "—" kalır */ }),
+    ];
+    // Önce yazılar, sonra resimler (3 Aralık): görseller yazılar okununca (en geç ~3 sn) inmeye başlar
+    void Promise.allSettled(okumalar).then(() => yazilarHazir());
     return () => { iptal = true; };
   }, [anahtar]);
 
