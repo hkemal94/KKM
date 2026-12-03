@@ -133,6 +133,17 @@ test('bolumTasi: aynı kitapta yer değiştirir; zaten oradaysa yapılmış', ()
   assert.equal(bolumTasiPlani(dizi(), { bolum: 'd3', hedefKitap: 'Resepsiyon dizisi · 1. sezon (taslak)', sira: 3 }).yapildi, true);
 });
 
+test('bolumTasi: yeniAd verilirse başlık "Bölüm N: yeniAd" olur; ardından kitapBolumu aynı bölümü bulur', () => {
+  const k = { bolum: 'm', hedefKitap: 'Resepsiyon dizisi · 1. sezon (taslak)', sira: 7, yeniAd: 'Housekeeping · Melek' };
+  const p = bolumTasiPlani(dizi(), k);
+  assert.equal(p.tasinan?.title, 'Bölüm 7: Housekeeping · Melek');
+  assert.match(bolumTasiOnizleme(dizi(), k), /başlığı 'Bölüm 7: Housekeeping · Melek' olur/);
+  const sonra = dizi().map(i => (i.id === 'm' ? p.tasinan! : i));
+  assert.equal(bolumTasiPlani(sonra, k).yapildi, true);
+  // Ad tutmuyorsa yapılmış sayılmaz
+  assert.equal(bolumTasiPlani(sonra, { ...k, yeniAd: 'Başka' }).yapildi, false);
+});
+
 test('bolumTasi: bölüm ya da kitap yoksa, sıra geçersizse çakışma', () => {
   assert.match(bolumTasiPlani(dizi(), { bolum: 'yok', hedefKitap: 'Resepsiyon dizisi · 1. sezon (taslak)', sira: 1 }).cakisma || '', /bölümü bulunamadı/);
   assert.match(bolumTasiPlani(dizi(), { bolum: 'm', hedefKitap: 'Yok', sira: 1 }).cakisma || '', /kitabı bulunamadı/);
