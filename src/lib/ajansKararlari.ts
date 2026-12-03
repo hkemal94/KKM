@@ -856,6 +856,34 @@ export async function kararlariUygula(
   return sonuc;
 }
 
+export interface KararAyrimi {
+  /** Uygula'nın bugün gerçekten işleyeceği kararlar */
+  uygulanabilir: KararIslemi[];
+  /** Bugün uygulanamayan (çakışmalı) kararlar ve nedeni; Uygula bunları atlar, makbuza `atlanan` yazar */
+  cakismali: Array<{ islem: KararIslemi; neden: string }>;
+}
+
+/**
+ * Uygulanabilir / çakışmalı ayrımı (3 Aralık, Kemal: "Yarınlara Umut Bağlayanlar" başlık kararı her
+ * Uygula'da çakışıp atlanıyor, satır listede "uygulanacak" gibi duruyor, Kemal tekrar tekrar basıyordu).
+ * Uygula'nın aynısı kayıtların bellekteki kopyası üzerinde, sırayla denenir (önceki kararın açtığı madde
+ * sonrakinde bulunur); hiçbir kayda yazılmaz. Atlanacak karar çakışmalıdır: ajans makbuzda görüp çözer,
+ * Kemal'in Uygula sayısına ve bildirimlere girmez. Makbuzda atlanmış ama durumu değişmemiş karar da
+ * aynı nedenle yine çakışmalı çıkar. `ekleVar`: ekranın yeni kayıt açabildiği (`yaz.ekle`) bilgisi.
+ * Bir işin bir kısmı atlanan karar (ör. yeni maddenin uymayan bir bağı) uygulanabilir sayılır.
+ */
+export async function kararlariAyir(items: Item[], islemler: KararIslemi[], ekleVar = true): Promise<KararAyrimi> {
+  const bos = async () => { /* deneme: yazılmaz */ };
+  const deneme = await kararlariUygula(items, islemler, { guncelle: bos, sil: bos, ...(ekleVar ? { ekle: bos } : {}) });
+  const yapilan = new Set<KararIslemi>(deneme.uygulanan);
+  const neden = new Map<KararIslemi, string>();
+  for (const a of deneme.atlanan) if (!yapilan.has(a.islem) && !neden.has(a.islem)) neden.set(a.islem, a.neden);
+  return {
+    uygulanabilir: islemler.filter(i => !neden.has(i)),
+    cakismali: islemler.filter(i => neden.has(i)).map(islem => ({ islem, neden: neden.get(islem)! })),
+  };
+}
+
 /**
  * Makbuzu ajansın deposuna yazar; adresini döner.
  * 15 Kasım: ajans ana dala yazarken basılınca GitHub 409 ("is at … but expected …")

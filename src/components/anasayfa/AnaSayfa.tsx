@@ -5,6 +5,8 @@ import type { Item } from '../../types';
 import type { Bildirim } from '../../lib/bildirimler';
 import { anahtariOku } from '../../lib/oyunAyarlari';
 import { isleriOku, type IsDosyasi } from '../../lib/isler';
+import { istekleriOku, type KemalIstegi } from '../../lib/kemalIstekleri';
+import { sendenBekleyenler } from '../../lib/sendenBeklenen';
 import { bugunSirada, siradakiTurGunu, VARSAYILAN_TUR_SAATI, zamanlayiciOku, type AjanZamani, type Zamanlayici } from '../../lib/ajanlar';
 import { ajanAdi, geceTurunuOku, gorselAdresi, gorselYolu, turGunuYazi, yazilarHazir, type GeceTuruDosyasi, type TurGorseli } from '../../lib/geceTuru';
 import { durumOzetiniOku, type DurumOzeti } from '../../lib/oyunKimligi';
@@ -24,7 +26,8 @@ import { ETIKET, IKINCIL, KART, YAZI } from './stil';
  *                        günün görsellerine basınca galeri o günde açılır
  *   Onaylar            — zildeki bekleyenler; Onay bekleyenler'e götürür
  *   Notlarım           — not defteri (Notlar sayfasının aynısı, kısa)
- *   Senden beklenenler — ajansın iş listesinde Kemal'in üzerindekiler
+ *   Senden beklenenler — ajansın iş listesinde Kemal'in üzerindekiler; kapattıkları
+ *                        görünmez, "Tümünü gör" İşler ve takvim → Senden beklenenler (3 Aralık)
  *   Bu gece            — zamanlayıcıdan sıradaki turun ajanları
  *   Projeler           — oyunların logosu (yoksa kapağı) ve durum özeti,
  *                        ajansta çalışılan işler
@@ -32,7 +35,7 @@ import { ETIKET, IKINCIL, KART, YAZI } from './stil';
  * Hepsi okunur; kayda ve depoya hiçbir şey yazılmaz.
  */
 
-type Hedef = 'onay' | 'notlar' | 'isler' | 'ajanlar' | 'oyun';
+type Hedef = 'onay' | 'notlar' | 'isler' | 'sendenbeklenen' | 'ajanlar' | 'oyun';
 
 interface Props {
   items: Item[];
@@ -141,6 +144,7 @@ export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onIsAc, o
   const anahtar = anahtariOku();
   const [tur, setTur] = useState<GeceTuruDosyasi | null | undefined>(undefined);
   const [isler, setIsler] = useState<IsDosyasi | null>(null);
+  const [istekler, setIstekler] = useState<KemalIstegi[]>([]);
   const [zaman, setZaman] = useState<Zamanlayici | null>(null);
   const [kararlar, setKararlar] = useState<Record<string, OneriKarari>>({});
   const [galeriGunu, setGaleriGunu] = useState<string | null>(null);
@@ -152,6 +156,8 @@ export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onIsAc, o
     const okumalar = [
       geceTurunuOku(anahtar).then(t => { if (!iptal) setTur(t); }),
       isleriOku(anahtar).then(i => { if (!iptal) setIsler(i); }).catch(() => { /* yok */ }),
+      // 3 Aralık: Senden beklenenler'de kapatılan işler (istekler dosyasındaki 'kapat' satırları) kutuda görünmez
+      istekleriOku(anahtar).then(l => { if (!iptal) setIstekler(l); }).catch(() => { /* okunamazsa süzülmez */ }),
       kararlariOku(anahtar).then(k => { if (!iptal) setKararlar(k); }).catch(() => { /* okunamazsa "Oku ve karar ver" kalır */ }),
       zamanlayiciOku(anahtar).then(z => { if (!iptal) setZaman(z); }).catch(() => { /* okunamazsa kart "—" kalır */ }),
     ];
@@ -173,7 +179,7 @@ export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onIsAc, o
   const sonTur = tur?.turlar[0];
   const uretenler = sonTur?.ajanlar.filter(a => a.durum === 'uretti') || [];
   const bosGecenler = sonTur?.ajanlar.filter(a => a.durum !== 'uretti') || [];
-  const bekleyenler = (isler?.isler || []).filter(i => i.kimde === 'Kemal' && i.durum !== 'bitti');
+  const bekleyenler = sendenBekleyenler(isler?.isler || [], istekler);
   const calisilan = (isler?.isler || []).filter(i => i.kimde !== 'Kemal' && i.durum === 'calisiyor');
   const turSaati = zaman?.turSaati || VARSAYILAN_TUR_SAATI;
   const turGunu = siradakiTurGunu(turSaati);
@@ -287,7 +293,7 @@ export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onIsAc, o
         <div className="grid gap-3 min-w-0">
           {onaylar('hidden lg:block')}
           {/* Senden beklenenler */}
-          <Kart baslik={`Senden beklenenler${bekleyenler.length ? ` · ${bekleyenler.length}` : ''}`} simge={Bell} git={() => onGit('isler')}>
+          <Kart baslik={`Senden beklenenler${bekleyenler.length ? ` · ${bekleyenler.length}` : ''}`} simge={Bell} git={() => onGit('sendenbeklenen')} gitAdi="Tümünü gör">
             {bekleyenler.length ? (
               <ul className="space-y-1">
                 {bekleyenler.slice(0, 5).map(i => <li key={i.id} className={`${satir} ${YAZI} line-clamp-2`}>· {i.metin}</li>)}

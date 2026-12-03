@@ -5,6 +5,7 @@ import { SayfaRayi } from '../SayfaRayi';
 import { KimdeNeVar } from './KimdeNeVar';
 import { YapilacakEkle } from './YapilacakEkle';
 import { HaftalikOzet } from './HaftalikOzet';
+import { SendenBeklenenler } from './SendenBeklenenler';
 
 /**
  * Ajans → İşler ve takvim (2 Kasım, yol haritası 3. adım; Kemal'in yerleşimi).
@@ -12,8 +13,9 @@ import { HaftalikOzet } from './HaftalikOzet';
  * Durum'dan buraya taşındı; çizimleri değişmedi.
  * 7. adım (2 Kasım): Kimde ne var'ın üstünde "Yapılacak ekle".
  * 3 Kasım: pazartesileri en üstte "Bu hafta" özeti (`HaftalikOzet`).
+ * 3 Aralık: "Senden beklenenler" sekmesi; Ana sayfa kutusunun "Tümünü gör"ü buraya açılır.
  */
-export type IslerSekmesi = 'kimde' | 'takvim' | 'yolharitasi';
+export type IslerSekmesi = 'kimde' | 'sende' | 'takvim' | 'yolharitasi';
 
 interface Props {
   items: Item[];
@@ -26,6 +28,7 @@ interface Props {
 
 const BOLUMLER = [
   { id: 'kimde', label: 'Kimde ne var' },
+  { id: 'sende', label: 'Senden beklenenler' },
   { id: 'takvim', label: 'Takvim' },
   { id: 'yolharitasi', label: 'Yol haritası' }
 ];
@@ -36,6 +39,7 @@ export const IslerVeTakvim: React.FC<Props> = ({ items, sekme, onSekme, takvim, 
     <HaftalikOzet />
     <SayfaRayi baslik="İşler ve takvim" bolumler={BOLUMLER} aktifId={sekme} onSec={id => onSekme(id as IslerSekmesi)} />
     {sekme === 'kimde' && <><YapilacakEkle /><KimdeNeVar items={items} onAjans={onAjans} /></>}
+    {sekme === 'sende' && <SendenBeklenenler onAjans={onAjans} />}
     <GomuluSayfa.Provider value={true}>
       {sekme === 'takvim' && takvim}
       {sekme === 'yolharitasi' && yolHaritasi}

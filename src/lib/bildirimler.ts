@@ -7,7 +7,7 @@ import { tarihUyarilari, type TarihUyarisi } from './kanonTarihleri';
 import { anahtariOku } from './oyunAyarlari';
 import { gorunum, onayKayitlari } from './onaylar';
 import { kararlariOku as oneriKararlariniOku, onayKaydinaCevir, onerileriOku } from './ajanOnerileri';
-import { gecerliIslemler, kararlariOku as ajansKararlariniOku, type KararDosyasi } from './ajansKararlari';
+import { gecerliIslemler, kararlariAyir, kararlariOku as ajansKararlariniOku, type KararDosyasi } from './ajansKararlari';
 import { gecenGun, useSonYedek } from './sonYedek';
 
 /**
@@ -88,13 +88,25 @@ export function kanonUyarililar(items: Item[]): Item[] {
 export function useBildirimler(items: Item[]): Bildirim[] {
   const ajans = useAjansBekleyen();
   const sonYedek = useSonYedek();
+  // 3 Aralık: karar dosyası yalnız bugün gerçekten uygulanabilir kararı varsa sayılır; hepsi çakışmalıysa
+  // (ajans çözecek) zil ve Ana sayfa saymaz. Ayrım Uygula'nın bellekte denenmesiyle (`kararlariAyir`)
+  const [kararVar, setKararVar] = useState(false);
+  useEffect(() => {
+    let iptal = false;
+    const gecerli = ajans.karar ? gecerliIslemler(items, ajans.karar.islemler) : [];
+    if (!gecerli.length) { setKararVar(false); return; }
+    kararlariAyir(items, gecerli)
+      .then(a => { if (!iptal) setKararVar(a.uygulanabilir.length > 0); })
+      .catch(() => { if (!iptal) setKararVar(true); });
+    return () => { iptal = true; };
+  }, [items, ajans.karar]);
   return useMemo(() => {
     if (!items.length) return [];
     const liste: Bildirim[] = [];
     const aday = listedekiOneriler(items, bekleyenAdaylar(items)).length;  // eski öneriler bildirim değil; bekletilen ve arşivdekiler de değil
     if (aday) liste.push({ tur: 'aday', sayi: aday, baslik: 'Onay bekleyen öneri', ayrinti: 'Onay bekleyenler' });
     // Karar dosyası: hâlâ uygulanacak işi varsa ve Kemal satırı silmediyse / arşivlemediyse
-    const karar = ajans.karar && gecerliIslemler(items, ajans.karar.islemler).length
+    const karar = ajans.karar && kararVar
       && gorunum(onayKayitlari(items)[`karar:${ajans.karar.olusturuldu || 'dosya'}`]) === 'liste' ? 1 : 0;
     if (ajans.ajanIsi || karar) {
       liste.push({
@@ -113,5 +125,5 @@ export function useBildirimler(items: Item[]): Bildirim[] {
       liste.push({ tur: 'yedek', sayi: 1, baslik: 'Aylık yedek', ayrinti: son === null ? 'Henüz yedek alınmadı' : `Son yedek ${son} gün önce` });
     }
     return liste;
-  }, [items, ajans, sonYedek]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [items, ajans, sonYedek, kararVar]); // eslint-disable-line react-hooks/exhaustive-deps
 }

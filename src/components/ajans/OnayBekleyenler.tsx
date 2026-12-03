@@ -18,7 +18,7 @@ import {
 import { AjanIsiIcerigi, KucukResim } from './AjanIsiIcerigi';
 import { useBekleyenIsler } from '../anasayfa/BekleyenIsler';
 import { EksikOzeti } from '../anasayfa/EksikOzeti';
-import { ISLEM_ADI, useAjansKararlari } from '../anasayfa/AjansKararlariKarti';
+import { CakismaKutusu, ISLEM_ADI, useAjansKararlari } from '../anasayfa/AjansKararlariKarti';
 import { kitapBolumuOnizleme, maddeTuru, oyunKarariOnizleme, vikiKarariOnizleme, baslikKarariOnizleme } from '../../lib/ajansKararlari';
 import { donemleriOku } from '../../lib/zamanCizgisi';
 import { donemOnizleme } from '../../lib/donemKarari';
@@ -92,6 +92,11 @@ interface Satir {
   silAciklama: string;
   /** "Ajansa yolla" var mı: ajansın yeniden yapabileceği satır */
   yolla?: boolean;
+  /**
+   * Çakışma · çözüm bekliyor (3 Aralık): ajansın kararlarının hepsi bugün uygulanamıyor. Uygula düğmesi yok,
+   * "Ajans çözecek" yazar; Onay bekleyenler sayısına, "Hepsini uygula"ya girmez
+   */
+  cozumBekliyor?: boolean;
 }
 
 interface Props {
@@ -175,7 +180,7 @@ export const OnayBekleyenler: React.FC<Props> = ({
     });
   }, [items, ajansta.veri, ajan]);
   const takipBul = useMemo(() => new Map(takip.map(t => [t.kaynak, t])), [takip]);
-  const takipIstekler = takip.filter(t => t.tur === 'istek');
+  const takipIstekler = takip.filter(t => t.tur === 'istek' && !t.kapat); // kapatılan işler ajana verilen değil (3 Aralık)
   const adaylar = useMemo(() => bekleyenAdaylar(items), [items]);
   const eksikler = useMemo(() => eksikleriCikar(items), [items]);
   const eksikSayisi = eksikler.reduce((t, e) => t + e.sayi, 0);
@@ -297,6 +302,21 @@ export const OnayBekleyenler: React.FC<Props> = ({
     }
 
     const d = kararlar.dosya;
+    const { cakismali } = kararlar;
+    if (anahtar && d && typeof d === 'object' && 'islemler' in d && kararlar.hazir && !kararlar.sonuc && cakismali.length && !kararlar.islemler.length) {
+      // 3 Aralık: dosyadaki kararların hepsi çakışmalı; Uygula yok, sayılmaz, ajans çözecek
+      const k = `karar:${d.olusturuldu || 'dosya'}`;
+      const zaman = Date.parse(d.olusturuldu) || simdi;
+      liste.push({
+        anahtar: k, kaynak: 'karar', etiket: 'KARAR', zaman, zamanYazi: neZaman(zaman), cozumBekliyor: true,
+        baslik: `Ajansın kararları: ${cakismali.length} çakışma, ajans çözecek`,
+        ozet: `Çakışma · çözüm bekliyor · ${cakismali.slice(0, 2).map(c => c.neden).join(' · ')}`,
+        govde: <CakismaKutusu cakismali={cakismali} tek />,
+        uygula: null,
+        sil: async () => { await yaz({ [k]: { durum: 'silindi', zaman: Date.now() } }); },
+        silAciklama: 'Bu karar dosyası listeden kalkar ve ajansa "istemiyorum" diye gider. Kayıtlara dokunulmaz; ajans yeni dosya yazarsa yeniden görünür.'
+      });
+    }
     if (anahtar && d && typeof d === 'object' && 'islemler' in d && kararlar.islemler.length && !kararlar.sonuc) {
       const k = `karar:${d.olusturuldu || 'dosya'}`;
       const zaman = Date.parse(d.olusturuldu) || simdi;
@@ -306,13 +326,16 @@ export const OnayBekleyenler: React.FC<Props> = ({
         baslik: `Ajansın kararları: ${kararlar.islemler.length} iş`,
         ozet: [
           [silSayisi ? `${silSayisi} öneri silinecek` : '', yazSayisi ? `${yazSayisi} düzeltme vikiye` : '', kitapSayisi ? `${kitapSayisi} bölüm Kitap'a` : '', oyunSayisi ? `${oyunSayisi} yazı Oyunlar'a` : '', donemSayisi ? `${donemSayisi} dönem zaman çizgisine` : ''].filter(Boolean).join(', '),
+          cakismali.length ? `${cakismali.length} çakışma, çözüm bekliyor` : '',
           kararlar.islemler.slice(0, 3).map(i => i.baslik).join(' · ')
         ].filter(Boolean).join(' · '),
         govde: (
           <>
             <p className={`text-[12px] ${IKINCIL}`}>
               {[silSayisi ? `${silSayisi} öneri tepsiden silinecek` : '', yazSayisi ? `${yazSayisi} düzeltme vikiye işlenecek` : '', kitapSayisi ? `${kitapSayisi} bölüm Kitap'a yazılacak` : '', oyunSayisi ? `${oyunSayisi} yazı Oyunlar'a işlenecek` : '', donemSayisi ? `${donemSayisi} dönem zaman çizgisine işlenecek` : ''].filter(Boolean).join(', ')}.
-              Uygula hepsini birden işler; makbuz ajansın deposuna düşer.
+              {' '}{cakismali.length
+                ? `Uygula bu ${kararlar.islemler.length} kararı işler; çakışmalı ${cakismali.length} karar atlanır. Makbuz ajansın deposuna düşer.`
+                : 'Uygula hepsini birden işler; makbuz ajansın deposuna düşer.'}
             </p>
             <ul className={`${KUTU} space-y-1.5 max-h-72 overflow-y-auto`}>
               {kararlar.islemler.map(i => (
@@ -335,6 +358,7 @@ export const OnayBekleyenler: React.FC<Props> = ({
                 </li>
               ))}
             </ul>
+            {cakismali.length > 0 && <CakismaKutusu cakismali={cakismali} />}
           </>
         ),
         uygula: { ad: 'Uygula', calistir: () => kararlar.uygula() }, yolla: true,
@@ -353,7 +377,9 @@ export const OnayBekleyenler: React.FC<Props> = ({
   // Yeni hâli onaya düşmüş olan eski satır hiçbir yerde görünmez (takip listesinde yok)
   const ajanstaki = satirlar.filter(s => nerede(s) === 'ajansta' && takipBul.has(s.anahtar));
   const ajanstaSayisi = ajanstaki.length + takipIstekler.length;
-  const say = (k: Kaynak) => listede.filter(s => s.kaynak === k).length || undefined;
+  /** Sayılarda yalnız uygulanabilir iş: çakışması ajansta çözülecek karar satırı sayılmaz (3 Aralık) */
+  const sayilan = listede.filter(s => !s.cozumBekliyor);
+  const say = (k: Kaynak) => sayilan.filter(s => s.kaynak === k).length || undefined;
 
   const gorunen = suzgec === 'bekletilen' ? bekletilen
     : suzgec === 'arsiv' ? arsivde
@@ -365,7 +391,7 @@ export const OnayBekleyenler: React.FC<Props> = ({
   const seciliSatirlar = gorunen.filter(s => secili.has(s.anahtar));
 
   const SUZGECLER: Array<{ id: Suzgec; ad: string; sayi?: number }> = [
-    { id: 'hepsi', ad: 'Hepsi', sayi: listede.length || undefined },
+    { id: 'hepsi', ad: 'Hepsi', sayi: sayilan.length || undefined },
     { id: 'isler', ad: 'Tek seferlik işler', sayi: say('is') },
     { id: 'oneriler', ad: 'Öneriler', sayi: say('oneri') },
     { id: 'ajanlar', ad: 'Ajanların işleri', sayi: say('ajan') },
@@ -479,7 +505,9 @@ export const OnayBekleyenler: React.FC<Props> = ({
    * Toplu uygula (3 Kasım: her türde). Her satırda o türün kendi Uygula'sı
    * çalışır; PR birleştirecekse ya da "Hepsini uygula"ysa önce tek soru.
    */
-  const topluUygula = (liste: Satir[], hepsi = false) => calistir('toplu', async () => {
+  const topluUygula = (tumu: Satir[], hepsi = false) => calistir('toplu', async () => {
+    // Çözüm bekleyen karar satırının Uygula'sı yok; "seçim istiyor" diye de sayılmaz
+    const liste = tumu.filter(s => !s.cozumBekliyor);
     let oldu = 0, olmadi = 0;
     const secimli = liste.filter(s => !s.uygula).length;
     const prSayisi = liste.filter(s => s.uygula && s.pr).length;
@@ -533,6 +561,7 @@ export const OnayBekleyenler: React.FC<Props> = ({
               {!buAcik && s.ozet && <span className={`block text-[11px] leading-snug line-clamp-2 ${IKINCIL}`}>{s.ozet}</span>}
             </span>
             {!buAcik && s.gorsel && <KucukResim adres={s.gorsel} anahtar={anahtar || ''} className="w-10 h-10 shrink-0 rounded-md object-cover border border-[#CFC5B4] dark:border-[#2C3C72]" />}
+            {s.cozumBekliyor && <span className="shrink-0 px-1.5 py-0.5 rounded bg-[#F26B6F] text-white text-[9px] font-semibold tracking-wide">Çakışma</span>}
             {k?.durum === 'duzenle' && <Pencil className="w-3.5 h-3.5 shrink-0 text-[#F26B6F]" aria-label="Düzenleme notu var" />}
             {suzgec === 'bekletilen' && k?.tarih && <span className={`shrink-0 text-[10px] ${IKINCIL}`}>{tarihYaz(k.tarih)}</span>}
             {suzgec === 'ajansta' && t && <span className={`shrink-0 text-[10px] font-semibold text-[#F26B6F]`}>{asamaAdi(t)}</span>}
@@ -554,10 +583,14 @@ export const OnayBekleyenler: React.FC<Props> = ({
 
             {listeGorunumu ? (
               <div className="flex flex-wrap gap-2">
+                {s.cozumBekliyor ? (
+                  <span className={`self-center text-[12px] font-semibold ${YAZI}`}>Ajans çözecek</span>
+                ) : (
                 <button type="button" disabled={mesgul || !s.uygula} onClick={() => void uygula(s)} className={DUGME_LAC}
                   title={s.uygula ? s.uygula.ad : 'Bu öneride seçim var: yukarıdan seç'}>
                   <Check className="w-3.5 h-3.5" /> {bu ? 'Yapılıyor…' : s.uygula?.ad || 'Uygula'}
                 </button>
+                )}
                 <button type="button" disabled={mesgul} onClick={() => panelAc(s, 'duzenle')} className={DUGME_BOS} aria-pressed={p === 'duzenle'}>
                   <Pencil className="w-3.5 h-3.5" /> {s.kaynak === 'ajan' ? 'Yorum yaz' : 'Düzenle'}
                 </button>

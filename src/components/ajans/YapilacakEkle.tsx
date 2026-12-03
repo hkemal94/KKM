@@ -69,7 +69,7 @@ export const YapilacakEkle: React.FC = () => {
               <li key={i.id} className={`text-[12px] ${YAZI}`}>
                 {i.metin}
                 <span className={`block text-[11px] ${IKINCIL}`}>
-                  {i.tur === 'istek' ? `Ajan düğmesi · ${i.ekran || ''}${i.ajan ? ` · ${kimdeAdi(i.ajan)}` : ''}` : `Not${i.ajan ? ` · ${kimdeAdi(i.ajan)}` : ''}`} · {neZaman(Date.parse(i.tarih))}
+                  {i.tur === 'kapat' ? 'Kapatıldı' : i.tur === 'istek' ? `Ajan düğmesi · ${i.ekran || ''}${i.ajan ? ` · ${kimdeAdi(i.ajan)}` : ''}` : `Not${i.ajan ? ` · ${kimdeAdi(i.ajan)}` : ''}`} · {neZaman(Date.parse(i.tarih))}
                 </span>
               </li>
             ))}
