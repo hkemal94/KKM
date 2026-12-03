@@ -2,6 +2,9 @@ import { base64Coz, github, GithubHatasi } from './oyunAyarlari';
 import { AJANS_DEPOSU } from './ajansDeposu';
 import { ajansaDosyaYaz } from './tepsiAjansa';
 import { istekEkle } from './kemalIstekleri';
+import { asamaYaz, type Asama } from './icerikAsamalari';
+
+export { ASAMALAR, AKIS, akisKomsulari, asamaAdi, beklemeyeAlinabilir, siraDonusu, videoListeleri, type Asama } from './icerikAsamalari';
 
 /**
  * İçerik → Profiller (12 Kasım, Kemal: "kanallar öncesi markalar veya profil
@@ -21,7 +24,6 @@ export const ICERIK_YOLU = 'kkm/icerik.json';
 
 export type Platform = 'youtube' | 'tiktok' | 'instagram' | 'x' | 'threads';
 export type IcerikTuru = 'video' | 'short' | 'gonderi' | 'hikaye';
-export type Asama = 'fikir' | 'taslak' | 'hazir' | 'paylasildi';
 
 export interface Kanal { platform: Platform; hesap: string; adres?: string; acik: boolean }
 export interface Profil { id: string; ad: string; /** marka kartının kimliği (Marka ve merch) */ marka?: string; kanallar: Kanal[] }
@@ -44,9 +46,6 @@ export interface IcerikDosyasi { profiller: Profil[]; icerikler: Icerik[] }
 
 export const PLATFORM_ADI: Record<Platform, string> = { youtube: 'YouTube', tiktok: 'TikTok', instagram: 'Instagram', x: 'X', threads: 'Threads' };
 export const TUR_ADI: Record<IcerikTuru, string> = { video: 'Video', short: 'Short / Reels', gonderi: 'Gönderi', hikaye: 'Hikâye' };
-export const ASAMALAR: Array<{ id: Asama; ad: string }> = [
-  { id: 'fikir', ad: 'Fikir' }, { id: 'taslak', ad: 'Taslak' }, { id: 'hazir', ad: 'Hazır' }, { id: 'paylasildi', ad: 'Paylaşıldı' }
-];
 
 /** Dosya yoksa: açık kanallar (docs/kaynak-haritasi.md), açılacaklar kapalı */
 export const VARSAYILAN: IcerikDosyasi = {
@@ -87,7 +86,7 @@ export async function icerikOku(anahtar: string): Promise<IcerikDosyasi> {
 
 function yaz(anahtar: string, d: IcerikDosyasi, mesaj: string) {
   const dosya = {
-    _aciklama: "İçerik profilleri ve aşama panosu (KKM → İçerik → Profiller). Ajan yeni fikri 'fikir' aşamasında ekler; Kemal KKM'den aşamayı değiştirir ya da siler. Aşamalar: fikir · taslak · hazir · paylasildi.",
+    _aciklama: "İçerik profilleri ve aşama panosu (KKM → İçerik → Profiller). Ajan yeni fikri 'fikir' aşamasında ekler; Kemal KKM'den aşamayı değiştirir ya da siler. Aşamalar: fikir · beklemede · taslak · hazir · paylasildi (beklemede: bekletilen fikir; Kemal 'Sıraya al' deyince yeniden fikir olur).",
     guncellendi: new Date().toISOString(),
     ...d,
   };
@@ -108,7 +107,7 @@ export async function icerikDegistir(anahtar: string, mesaj: string, f: (d: Icer
  */
 export async function asamaDegistir(anahtar: string, ic: Icerik, asama: Asama, profilAdi: string): Promise<IcerikDosyasi> {
   const d = await icerikDegistir(anahtar, `KKM içerik: "${ic.baslik}" → ${asama}`, x => ({
-    ...x, icerikler: x.icerikler.map(i => (i.id === ic.id ? { ...i, asama, guncellendi: new Date().toISOString() } : i)),
+    ...x, icerikler: asamaYaz(x.icerikler, ic.id, asama, new Date().toISOString()),
   }));
   if (asama === 'taslak' && ic.asama === 'fikir') {
     const ajan = ic.tur === 'video' || ic.tur === 'short' ? 'video-yapimcisi' : 'sosyal-medya-yapimcisi';
