@@ -6,6 +6,7 @@ Bakılanlar:
   - taslağın her değişikliği dosyada (taşınan yerinde, silinen yok, yeni yapı ve yol var, boyalı kare var,
     grubun alanı var)
   - viki bağlı ya da evinde oturan olan yapı silinmedi; viki bağlı yol silinmedi
+  - nokta bekleyenler (5 Aralık): her noktanın yapısı dosyada (`nokta` alanı), kişi bağı önerisi listede
   - yalnız KKM'nin modelleri (public/modeller/ altında)
   - grupların kırpması kuralın içinde (hazir-gruplar.json → kirpma; üreteç kırpılmış hâli kurabiliyor)
   - elle öğeler çıkınca dosyalar üreteçlerin çıktısıyla aynı yapı ve yollar (elle_cikar geri döner)
@@ -106,7 +107,20 @@ def main():
     for kim in t.get("gruplar", {}):
         if kim not in LF:
             eksik.append(f"grubun alanı yok: {kim}")
+    nokta_atlanan = {a[len("nokta "):].split(": ", 1)[0] for a in r2["atlanan"] if a.startswith("nokta ")}
+    for kim in t.get("noktalar", {}):
+        if kim not in nokta_atlanan and not any(f["properties"].get("nokta") == kim for f in yapilar["features"]):
+            eksik.append(f"noktanın yapısı yok: {kim}")
     yaz("taslağın her değişikliği dosyada", not eksik, eksik[:8] or "hepsi")
+    # nokta bekleyenler (5 Aralık): her noktanın önerisi listede; öneri yalnız haritaEvi, kayda yazılmaz
+    oneriler = {o["nokta"]: o for o in bir.get("noktaOnerileri", [])}
+    n_eksik = [k for k in t.get("noktalar", {}) if k not in nokta_atlanan and k not in oneriler]
+    n_yanlis = [k for k, o in oneriler.items() if any(b.get("alan") != "haritaEvi" or b.get("deger") != o["yapi"] for b in o.get("oneri", []))
+                or (k.startswith("ev:") and len(o.get("oneri", [])) != len(o.get("kisiler", [])))]
+    yaz("noktaların kişi bağı önerisi listede (kayda yazılmaz)", not n_eksik and not n_yanlis,
+        (n_eksik + n_yanlis)[:8] or f"{len(oneriler)} nokta, {sum(len(o['oneri']) for o in oneriler.values())} öneri")
+    if nokta_atlanan:
+        bilgi("işlenmeyen nokta", sorted(nokta_atlanan))
 
     # silinmemesi gerekenler
     sil_y = [k for k, d in t.get("yapilar", {}).items() if d.get("sil")]

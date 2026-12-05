@@ -38,6 +38,12 @@ Yumuşak kurallar (yol eğimi, üst üste binme, kıyı şeridi) engellemez; den
 KKM'nin Düzenle ekranı iskele koymaz, yalnız ajansın elle yazdığı ekleme taslağında (gen/taslaklar/) bulunur.
 Aynı taslakta yeni yapının isteğe bağlı `hat`ı (düz dizi [boylam0, enlem0, …]) yapının asıl çizgisidir (ör. halka biçimli
 kalıntı duvarı): dosyada `hat` nokta listesi olur; Blender modeli ve mahalle 2B resmi onu kullanır (taban yalnız kutusu).
+Nokta bekleyenler (5 Aralık; KKM #345, taslağın `noktalar`ı): Kemal'in Harita → Düzenle → nokta bekleyenler'de yerini seçtiği
+ev (`ev:…`) ya da yer (`yer:…`, ör. bakkal) yapı olur. Nokta var olan bir yapının tabanına düşüyorsa (2 m pay) o yapı
+noktanın yapısı olur (`nokta` alanı, `elle: "nokta"`; viki maddesine bağlı yapı kullanılmaz, atlanır); düşmüyorsa noktada
+yeni yapı açılır (`nokta_<anahtar>`; ev → tür ev, yer → dükkânlı; model o mahallede o türün en sık modeli, ölçüsü
+hazir-gruplar.json → modelOlcu, önü en yakın yola dönük; ölçüler DENEME). Ad konmaz. Kişilerin `haritaEvi` bağı kayda
+yazılmaz: betik yalnız öneri olarak listeler (çıktıda ve birikmiş dosyada `noktaOnerileri`); Kemal'in onayıyla ayrı iş.
 Kurallar: viki bağlı ya da evinde oturan olan yapı silinmez (atlanır, denetim yazar); ad Kemal'in
 (taslaktaki ad olduğu gibi, boşsa boş); yalnız KKM'nin modelleri. Ölçüler DENEME.
 """
@@ -417,7 +423,7 @@ def elle_cikar(fc, ad, birikmis=None):
         e = f["properties"].get("elle")
         if e == "yeni":
             continue
-        if e in ("tasindi", "duzenlendi"):
+        if e in ("tasindi", "duzenlendi", "nokta"):
             out.append(copy.deepcopy(onceki[f["properties"]["id"]]))
             continue
         out.append(f)
@@ -443,7 +449,9 @@ def taslak_birlestir(eski, yeni):
         t["zemin"] = zemin_birlestir(t.get("zemin"), yeni.get("zemin"), b["boy"], b["en"])
         if not t["zemin"]:
             t.pop("zemin")
-    for k in ("yapilar", "yeniYapilar", "yollar", "yeniYollar", "kareler", "gruplar"):
+    for k in ("yapilar", "yeniYapilar", "yollar", "yeniYollar", "kareler", "gruplar", "noktalar"):
+        if k == "noktalar" and not (yeni.get(k) or t.get(k)):
+            continue   # nokta yoksa alan da yok (KKM taslak.ts gibi)
         t.setdefault(k, {})
         for kim, v in (yeni.get(k) or {}).items():
             if k == "yollar" and kim in t[k] and not v.get("sil"):
@@ -638,6 +646,12 @@ def uygula(taslak_ham=None, yaz=True):
             yollar["features"][i] = None
     yollar["features"] = [f for f in yollar["features"] if f is not None]
 
+    # 3b. Nokta bekleyenler: seçilen yer yapı olur (var olan yapıya düşerse o), kişi bağları yalnız öneri
+    if t.get("noktalar"):
+        bir["noktaOnerileri"] = noktalari_isle(t["noktalar"], yapilar, yollar, Z, mahalle, ilk_hal, rapor)
+    else:
+        bir.pop("noktaOnerileri", None)
+
     # 4. Boyalı kareler
     kj = json.load(open(os.path.join(HARITA, "duzada-kareler.json"), encoding="utf-8"))
     kareler = _kareler(Z, kj)
@@ -734,6 +748,101 @@ def uygula(taslak_ham=None, yaz=True):
     return yapilar, yollar, bir, rapor
 
 
+NOKTA_PAYI = 2.0          # m; nokta var olan yapının tabanına bu kadar yakınsa o yapı kullanılır
+NOKTA_TURU = {"ev": "ev", "yer": "dukkanli"}
+
+
+def _nokta_kimligi(anahtar):
+    import re, unicodedata
+    sade = unicodedata.normalize("NFKD", anahtar.lower().replace("ı", "i")).encode("ascii", "ignore").decode()
+    return "nokta_" + re.sub(r"[^a-z0-9]+", "_", sade).strip("_")
+
+
+def noktalari_isle(noktalar, yapilar, yollar, Z, mahalle, ilk_hal, rapor):
+    """Taslağın `noktalar`ı → yapı (var olanı ya da yeni) ve kişi bağı önerileri (kayda yazılmaz).
+
+    Dönen liste birikmiş dosyaya `noktaOnerileri` olarak girer; Kems Kemal'e öneri olarak götürür."""
+    from shapely.geometry import LineString, Point, Polygon
+    from shapely.strtree import STRtree
+    olcu = json.load(open(os.path.join(HARITA, "hazir-gruplar.json"), encoding="utf-8"))["modelOlcu"]
+    yapi_f = [f for f in yapilar["features"] if f["properties"].get("katman") == "yapi" and f["geometry"]["type"] == "Polygon"]
+    tabanlar = [Polygon([Z.sahne(q) for q in f["geometry"]["coordinates"][0]]) for f in yapi_f]
+    agac = STRtree(tabanlar)
+    yol_c = [LineString([Z.sahne(q) for q in f["geometry"]["coordinates"]]) for f in yollar["features"]
+             if f["properties"].get("katman") == "yol" and f["geometry"]["type"] == "LineString" and len(f["geometry"]["coordinates"]) > 1]
+    yol_agac = STRtree(yol_c)
+    oneriler = []
+    for anahtar, n in sorted(noktalar.items()):
+        tur = anahtar.split(":", 1)[0]
+        if tur not in NOKTA_TURU or not n.get("m"):
+            rapor["atlanan"].append(f"nokta {anahtar}: tanınmayan nokta")
+            continue
+        m = Z.sahne(n["m"])
+        P = Point(m)
+        aday = [i for i in agac.query(P.buffer(NOKTA_PAYI)) if tabanlar[i].distance(P) <= NOKTA_PAYI]
+        aday.sort(key=lambda i: (tabanlar[i].distance(P), tabanlar[i].centroid.distance(P)))
+        bilgi = []
+        if aday:
+            f = yapi_f[aday[0]]
+            p = f["properties"]
+            if p.get("vikiId"):
+                rapor["atlanan"].append(f"nokta {anahtar}: seçilen yer viki maddesine bağlı yapıda ({p['id']}), işlenmedi")
+                continue
+            if p.get("nokta") and p["nokta"] != anahtar:
+                rapor["atlanan"].append(f"nokta {anahtar}: yapı {p['id']} başka noktanın ({p['nokta']}), işlenmedi")
+                continue
+            if not p.get("elle"):
+                ilk_hal("yapilar", f)
+                p["elle"] = "nokta"
+            p["nokta"] = anahtar
+            yapi, yeni = p["id"], False
+            if p.get("bag") == "oturan":
+                bilgi.append("bu yapıda haritada oturan kişi var")
+            if p.get("tur") != NOKTA_TURU[tur]:
+                bilgi.append(f"yapının türü {p.get('tur')}")
+        else:
+            yt = NOKTA_TURU[tur]
+            mh = mahalle(*m)
+            from collections import Counter
+            sayim = Counter(f["properties"]["dosya"] for f in yapi_f if f["properties"].get("tur") == yt
+                            and f["properties"].get("mahalle") == mh and f["properties"].get("dosya") in olcu)
+            if not sayim:
+                sayim = Counter(f["properties"]["dosya"] for f in yapi_f if f["properties"].get("tur") == yt and f["properties"].get("dosya") in olcu)
+            dosya = sorted(sayim.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
+            en, boy, yuk = olcu[dosya]
+            # önü en yakın yola dönük; yol yoksa güneye
+            on = (0.0, 1.0)
+            if yol_c:
+                yakin = list(yol_agac.query(P.buffer(200))) or range(len(yol_c))
+                y = yol_c[min(yakin, key=lambda i: yol_c[i].distance(P))]
+                q = y.interpolate(y.project(P))
+                d = math.dist(m, (q.x, q.y))
+                if d > 0.01:
+                    on = ((q.x - m[0]) / d, (q.y - m[1]) / d)
+            ex = (on[1], -on[0])
+            taban = dikdortgen(m, ex, en, boy)
+            kotlar = [Z.rakim(*q) for q in taban]
+            yapi, yeni = _nokta_kimligi(anahtar), True
+            p = {"katman": "yapi", "id": yapi, "tur": yt, "dosya": dosya, "vikiId": None, "ad": None, "mahalle": mh,
+                 "merkez": n["m"], "ex": [round(ex[0], 4), round(ex[1], 4)], "yol": [round(on[0], 4), round(on[1], 4)],
+                 "en": round(en, 2), "boy": round(boy, 2), "cepheYonu": _yon_pusula(on), "kotM": round(sum(kotlar) / 4, 1),
+                 "kotFarkiM": round(max(kotlar) - min(kotlar), 1), "modelOlcusu": [round(en, 2), round(boy, 2), round(yuk, 1)],
+                 "kareler": [], "nokta": anahtar, "elle": "yeni"}
+            yapilar["features"].append({"type": "Feature", "properties": p,
+                                        "geometry": {"type": "Polygon", "coordinates": [[Z.cog(*q) for q in taban + [taban[0]]]]}})
+        oneri = {"nokta": anahtar, "baslik": n.get("baslik", ""), "yapi": yapi, "yeniYapi": yeni, "kisiler": list(n.get("kisiler") or [])}
+        if tur == "ev":
+            oneri["oneri"] = [{"kisi": k, "alan": "haritaEvi", "deger": yapi} for k in oneri["kisiler"]]
+        else:
+            oneri["oneri"] = []
+            bilgi.append("düz yazı yer: maddesi yok, kişiye bağ önerilmez (künyedeki yazı kalır)")
+        if bilgi:
+            oneri["bilgi"] = bilgi
+        oneriler.append(oneri)
+    rapor["nokta"] = oneriler
+    return oneriler
+
+
 KORUNAN_HARF = set("MP#R")   # gen/hazir_gruplar.py ile aynı
 
 
@@ -817,6 +926,11 @@ def main():
     for g in rapor["grup"]:
         print(f"  grup {g['kimlik']} {g['sablon']} {g['boy'][0]}x{g['boy'][1]} kırpma {g['kirp']}: ekrandaki kırpma {g['ekrandaki']}, "
               f"taslakta {g['taslakta']} (Kemal tek tek değiştirmiş olabilir); üretecin kendi kırpması {g['uretecinKirpmasi']} (bilgi)")
+    for o in rapor.get("nokta", []):
+        print(f"  nokta {o['nokta']} → {'yeni yapı' if o['yeniYapi'] else 'var olan yapı'} {o['yapi']}"
+              f" ({o['baslik'] or 'başlıksız'}){'; ' + '; '.join(o['bilgi']) if o.get('bilgi') else ''}")
+        for b in o["oneri"]:
+            print(f"    öneri (kayda yazılmadı): kişi {b['kisi']} → {b['alan']} = {b['deger']}")
     print("Sonra: python gen/kompakt_agaclar.py && python gen/kompakt_taslak_denetim.py")
 
 
