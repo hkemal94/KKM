@@ -83,7 +83,14 @@ export const ESLEME: Record<string, KartEslemesi> = {
   // hattına dokununca açılır (tepenin ortası boş kalır, kule ayrıca seçilir).
   yapi_merkez_mezarligi: { ad: 'Mezarlık' },
   yapi_gozetleme_kulesi: { ad: 'Yangın gözetleme kulesi' },
-  yapi_antik_surlar: { ad: 'Antik yerleşim duvarları' }
+  yapi_antik_surlar: { ad: 'Antik yerleşim duvarları' },
+  // 5 Aralık gece, Kemal ("öneri geçsin"): Merkez çarşısının künyedeki adsız esnafı. Ajansın önerisi:
+  // mesai/harita-ajani/dirlik-kulup-ve-carsi-05-12.md (B). Vikide maddeleri yok; cins adla açılır.
+  ev_ara_merkez_81ccdf_sol_25: { ad: 'Bakkal' },
+  ev_sokak_merkez_177458_sol_17: { ad: 'Fırın' },
+  ev_ara_merkez_bcc326_sag_121: { ad: 'Terzi' },
+  ev_sokak_merkez_c7ab40_sol_122: { ad: 'Kasap' },
+  ev_sokak_merkez_631b4f_sag_19: { ad: 'Berber' }
 };
 
 /** Haritada dokununca kart açan yapı: viki bağı, evinde oturan ya da eşleme tablosunda kaydı var */

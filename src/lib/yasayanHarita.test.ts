@@ -56,7 +56,16 @@ test('Merkez, Stadyum, Çiftlik eşlemesi: maddesiz yerler cins adla, dokununca 
   // Eski, veride olmayan kimlik kalktı
   assert.equal(ESLEME.bina_fener_evi, undefined);
   assert.equal(kartMaddesi('yapi_merkez_camii', null), 'mekan_1791406290403_o0m2j');
-  // Eşlemede olmayan adsız dükkân kart açmaz (eşleştirme ayrı iş)
-  assert.ok(!kartAcar({ id: 'ev_ara_merkez_81ccdf_sol_25', vikiId: null }));
+  // Merkez çarşısı (Kemal, 5 Aralık gece): beş dükkân cins adla, maddesiz; eşlemede olmayan dükkân kart açmaz
+  const carsi: Record<string, string> = {
+    ev_ara_merkez_81ccdf_sol_25: 'Bakkal', ev_sokak_merkez_177458_sol_17: 'Fırın', ev_ara_merkez_bcc326_sag_121: 'Terzi',
+    ev_sokak_merkez_c7ab40_sol_122: 'Kasap', ev_sokak_merkez_631b4f_sag_19: 'Berber'
+  };
+  for (const [id, ad] of Object.entries(carsi)) {
+    assert.equal(ESLEME[id].ad, ad);
+    assert.equal(kartMaddesi(id, null), undefined);
+    assert.ok(kartAcar({ id, vikiId: null }));
+  }
+  assert.ok(!kartAcar({ id: 'ev_sokak_merkez_69028c_sag_88', vikiId: null }));
   assert.ok(kartAcar({ id: 'ev_x', vikiId: null, oturanli: true }));
 });

@@ -921,7 +921,12 @@ olmayanlar buraya yazıldı; KKM'nin ekranında ve kayıtlarında bu PR'la bir �
   Kemal'in). Antik duvarlarda yalnız duvar hattına dokununca açılır; kule ayrıca seçilir. Fener Evi'nin kartı haritadaki
   yapıya (`yapi_fener_bekci_evi`) bağlandı; eşlemedeki eski kimlik veride yoktu. Liman'daki öbür kafe ("Kafe") ve Kems
   Company'nin dükkânı ("Kems Company dükkânı") cins adla açılır. Cami, postane, sağlık ocağı, eczane ve Stadyum / Çiftlik
-  yapıları zaten açılıyordu. Merkez'deki adsız dükkânlar (bakkal, fırın…) eşleştirilmedi: ayrı iş, seçim Kemal'in.
+  yapıları zaten açılıyordu.
+- **Merkez çarşısı** (5 Aralık gece, Kemal: "öneri geçsin"; ajansın önerisi `mesai/harita-ajani/dirlik-kulup-ve-carsi-05-12.md`):
+  künyedeki adsız esnaf haritada beş dükkânlı yapıya bağlandı, kart cins adla açılır, "Vikide aç" yok: Bakkal
+  (`ev_ara_merkez_81ccdf_sol_25`), Fırın (`ev_sokak_merkez_177458_sol_17`; meydandan en uzak, en zayıf eşleşme),
+  Terzi (`ev_ara_merkez_bcc326_sag_121`), Kasap (`ev_sokak_merkez_c7ab40_sol_122`), Berber
+  (`ev_sokak_merkez_631b4f_sag_19`). Merkez'deki kalan üç dükkânlı yapı boş.
 - **İskambil ön yüzü:** tarz gerçek illüstrasyon. Kodla geometrik çizim beğenilmedi, bir daha yapılmaz.
 - **DK Lite:** Sürekli Mod bölümleri aylık "bölüm kazan" görevine sayılır; son bölüme gelen oyuncu Sürekli Mod oynar
   (DK-Lite belgesi 0.50). Ayın görevinin kodu henüz yok. KKM'deki oyun kartı ve İlerleme adımı ajansın "Uygula"
