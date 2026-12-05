@@ -55,7 +55,9 @@ export const MADDE_MODELLERI: Record<string, string> = {
   // 22 Kasım, Kemal: tek haritadaki üç yeni model vikide de (haritada `bina_surek`, `yapi_iskele_mescidi`, `yapi_rum_mezarligi`)
   marka_1782600611254_j7gg5: 'binalar/kucukcetmi-surek-kulubu.glb', // Küçükçetmi Sürek Kulübü
   madde_1794596168679_jaq4c: 'binalar/iskele-mescidi.glb', // İskele Mescidi
-  mekan_1791406292869_vkdn7: 'binalar/rum-mezarligi.glb' // Rum Mezarlığı
+  mekan_1791406292869_vkdn7: 'binalar/rum-mezarligi.glb', // Rum Mezarlığı
+  // 5 Aralık, Kemal: Dirlik Spor Kulübü'nün binası (haritada `kurucu_bina_muzkrwr7`; eskiden Belediye'nin kopyası)
+  marka_dirlik: 'binalar/dirlik-spor-kulubu.glb' // Dirlik Spor Kulübü
 };
 
 const BILINEN = new Set([IMPERIAL_VIKI_MODELI, ...BINA_MODELLERI.flatMap(m => [m.dosya, ...(m.renkler?.map(r => r.dosya) ?? [])])]);

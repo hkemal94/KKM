@@ -84,7 +84,8 @@
     "rum-mezarligi": "binalar/rum-mezarligi.glb",
     "yangin-gozetleme-kulesi": "binalar/yangin-gozetleme-kulesi.glb",
     "antik-sur-kalintisi": "binalar/antik-sur-kalintisi.glb",
-    "merkez-mezarligi": "binalar/merkez-mezarligi.glb"
+    "merkez-mezarligi": "binalar/merkez-mezarligi.glb",
+    "dirlik-spor-kulubu": "binalar/dirlik-spor-kulubu.glb"
   },
   "sokak": {
     "parcalar": [],
