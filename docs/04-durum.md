@@ -908,6 +908,9 @@ olmayanlar buraya yazıldı; KKM'nin ekranında ve kayıtlarında bu PR'la bir �
   haritadaki yeri: Kemal B'yi seçti (Merkez Meydanı'nın kuzeydoğu köşesi; ajansın adayları
   `oneriler/kahvehane-harita-yeri.md`); haritaya KKM #247 ile girdi (önü meydana). Yeni 3B haritada karakol ve kahvehane duzada-harita #6 ile.
 - **Yaşayan harita:** dört yapının (Fener Evi dahil) yeri kesin; uzaktan iğne yok. Haritaya konmaları ajansta sırada.
+- **Görsel arşivi** (5 Aralık, Kemal): Ajans → Görsel arşivi; gece turu (`kkm/gece-turu.json`) ve Mesai Modu
+  (`mesai-GG-AA-YYYY` dallarında `mesai/<ajan>/` altındaki görseller) tarihe göre. Yalnız okur. Mesai görsellerinin
+  önizlemesi dalda `onizleme/<yol>.jpg` varsa iner; yoksa asıl görsel (ekrana gelince).
 - **İskambil ön yüzü:** tarz gerçek illüstrasyon. Kodla geometrik çizim beğenilmedi, bir daha yapılmaz.
 - **DK Lite:** Sürekli Mod bölümleri aylık "bölüm kazan" görevine sayılır; son bölüme gelen oyuncu Sürekli Mod oynar
   (DK-Lite belgesi 0.50). Ayın görevinin kodu henüz yok. KKM'deki oyun kartı ve İlerleme adımı ajansın "Uygula"

@@ -40,6 +40,7 @@ import {
   LogOut,
   Megaphone,
   Stamp,
+  Images,
   Sparkles,
   ArrowLeft,
   Home,
@@ -107,6 +108,7 @@ const MarkaVeMerch = lazyYukle(() => import('./components/urunler/MarkaVeMerch')
 const Icerik = lazyYukle(() => import('./components/urunler/Icerik'));
 const IlhamVeKaynaklar = lazyYukle(() => import('./components/urunler/IlhamVeKaynaklar'));
 const Pullar = lazyYukle(() => import('./components/urunler/Pullar'));
+const GorselArsivi = lazyYukle(() => import('./components/ajans/GorselArsivi'));
 const Galeri = lazyYukle(() => import('./components/Galeri'));
 const Sosyal = lazyYukle(() => import('./components/sosyal/Sosyal'));
 const Takvim = lazyYukle(() => import('./components/takvim/Takvim'));
@@ -137,7 +139,7 @@ import { useBildirimler, KANON_YOKSAY, type Bildirim, type KanonSatiri } from '.
  * 'onay' 2 Kasım'dan 12 Kasım'a kadar açılıştı; eski Komuta Merkezi 'durum'.
  * 2 Kasım (yol haritası 1. adım): Ana sayfa ve Site kalktı; notlar 'notlar'da.
  */
-type Sayfa = 'ana' | 'onay' | 'notlar' | 'isler' | 'ajanlar' | 'durum' | 'duzada' | 'harita' | 'gorunumler' | 'oyun' | 'marka' | 'icerik' | 'pullar' | 'ilham';
+type Sayfa = 'ana' | 'onay' | 'notlar' | 'isler' | 'ajanlar' | 'gorselarsivi' | 'durum' | 'duzada' | 'harita' | 'gorunumler' | 'oyun' | 'marka' | 'icerik' | 'pullar' | 'ilham';
 /** Kalkan sayfalar: eski geçmişten ya da yenilemeden gelirse açılış ekranına gider */
 const KALKAN_SAYFALAR = new Set(['komuta', 'site', 'araclar', 'studyo']);
 const DURUM_SEKMELERI: DurumSekmesi[] = ['eksikler', 'bosluklar', 'boyut'];
@@ -930,6 +932,8 @@ export default function App() {
       { id: 'onay', ad: 'Onay bekleyenler', alt: 'öneriler, kararlar, tek seferlik işler', simge: Inbox, nokta: bildirimVar('aday') || bildirimVar('dugme') || bildirimVar('ajan') },
       { id: 'isler', ad: 'İşler ve takvim', alt: 'kimde ne var, takvim, yol haritası', simge: CalendarDays },
       { id: 'ajanlar', ad: 'Ajanlar ve otomasyonlar', alt: 'ajan kartları, zamanlayıcı, iş akışı, ajans bağlantısı', simge: Bot },
+      // 5 Aralık, Kemal: gece turu ve Mesai Modu görselleri tarihe göre
+      { id: 'gorselarsivi', ad: 'Görsel arşivi', alt: 'gece turu ve Mesai Modu görselleri, tarihe göre', simge: Images },
       { id: 'durum', ad: 'Eksikler ve ayarlar', alt: 'eksikler, boşluklar, boyut ve hız', simge: ListChecks }
     ] },
     { grup: 'Evren', simge: Compass, satirlar: [
@@ -953,7 +957,7 @@ export default function App() {
   const RAY_ADI = 'min-w-0 whitespace-nowrap opacity-0 group-hover/ray:opacity-100 group-has-[:focus-visible]/ray:opacity-100 transition-opacity duration-150';
 
   const SAYFA_ADI: Record<Sayfa, string> = {
-    ana: 'Ana sayfa', onay: 'Onay bekleyenler', notlar: 'Notlar', isler: 'İşler ve takvim', ajanlar: 'Ajanlar ve otomasyonlar', duzada: 'Viki',
+    ana: 'Ana sayfa', onay: 'Onay bekleyenler', notlar: 'Notlar', isler: 'İşler ve takvim', ajanlar: 'Ajanlar ve otomasyonlar', gorselarsivi: 'Görsel arşivi', duzada: 'Viki',
     harita: 'Harita', gorunumler: 'Görünümler',
     oyun: 'Oyunlar', marka: 'Marka ve merch', icerik: 'İçerik', pullar: 'Pullar', ilham: 'İlham ve kaynaklar', durum: 'Eksikler ve ayarlar'
   };
@@ -1330,6 +1334,8 @@ export default function App() {
                 fanzin={<FanzinSayfasi items={items} onUpdateItem={handleUpdateItem} onAddItem={handleAddItem} onOnay={() => git('onay')} onMaddeAc={id => { const k = items.find(i => i.id === id); if (k) maddeyiAc(k); }} />}
               />
             )}
+
+            {activeTab === 'gorselarsivi' && <GorselArsivi />}
 
             {activeTab === 'pullar' && <Pullar onAjans={() => git('ajans')} onOnay={() => git('onay')} />}
 
