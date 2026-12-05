@@ -225,7 +225,7 @@ function yuzeyEkle(hedef: { p: number[]; i: number[] }, z: Zemin, halkalar: numb
 }
 
 /** Düz üstlü blok (iskele, mendirek): üst yüz üçgenlenir, kenarlar `alt`a iner */
-function blokGeometrisi(z: Zemin, halkalar: number[][][], ust: number, alt: number): THREE.BufferGeometry | null {
+export function blokGeometrisi(z: Zemin, halkalar: number[][][], ust: number, alt: number): THREE.BufferGeometry | null {
   const dis = halkalar[0].map(q => sahneye(z.b, q));
   if (dis.length > 1 && dis[0][0] === dis[dis.length - 1][0] && dis[0][1] === dis[dis.length - 1][1]) dis.pop();
   if (dis.length < 3) return null;

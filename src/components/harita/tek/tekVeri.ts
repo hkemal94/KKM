@@ -284,3 +284,38 @@ export function yapilariOku(z: Zemin, k: Koleksiyon): Yapi[] {
   }
   return cikti;
 }
+
+/**
+ * Kıyı yapıları (iskele, mendirek; 5 Aralık, yaşayan harita): `katman: 'iskele' | 'mendirek'`
+ * öğeleri yalnız kart için Yapi biçimine çevrilir. Kutu çizilmez (modelleri `LimanModelleri`
+ * çizer); kartın adı ve mahallesi `lib/yasayanHarita.ts` → ESLEME'den gelir.
+ */
+export function kiyiYapilariOku(z: Zemin, k: Koleksiyon): Yapi[] {
+  const cikti: Yapi[] = [];
+  for (const f of k.features) {
+    const p = f.properties;
+    if ((p.katman !== 'iskele' && p.katman !== 'mendirek') || f.geometry.type !== 'Polygon') continue;
+    const halka = (f.geometry.coordinates as number[][][])[0].map(c => sahneye(z.b, c));
+    if (halka.length < 3) continue;
+    const merkez: Nokta = [halka.reduce((t, q) => t + q[0], 0) / halka.length, halka.reduce((t, q) => t + q[1], 0) / halka.length];
+    cikti.push({
+      id: String(p.id), tur: String(p.katman), dosya: null, vikiId: null, ad: null, mahalle: '',
+      merkez, ex: [1, 0], en: Number(p.genislik) || 4, boy: Number(p.uzunlukM) || 10,
+      yukseklik: 2, kot: 0, taban: halka
+    });
+  }
+  return cikti;
+}
+
+/** Noktanın tabana uzaklığı (m): içindeyse 0, dışındaysa en yakın kenara (ince iskelede dokunma payı için) */
+export function tabanaUzaklik(n: Nokta, taban: Nokta[]): number {
+  let ic = false, enAz = Infinity;
+  for (let i = 0, j = taban.length - 1; i < taban.length; j = i++) {
+    const [ax, az] = taban[i], [bx, bz] = taban[j];
+    if ((az > n[1]) !== (bz > n[1]) && n[0] < ((bx - ax) * (n[1] - az)) / (bz - az) + ax) ic = !ic;
+    const dx = bx - ax, dz = bz - az, l = dx * dx + dz * dz;
+    const t = l ? Math.max(0, Math.min(1, ((n[0] - ax) * dx + (n[1] - az) * dz) / l)) : 0;
+    enAz = Math.min(enAz, Math.hypot(n[0] - (ax + t * dx), n[1] - (az + t * dz)));
+  }
+  return ic ? 0 : enAz;
+}

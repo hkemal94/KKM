@@ -911,6 +911,11 @@ olmayanlar buraya yazıldı; KKM'nin ekranında ve kayıtlarında bu PR'la bir �
 - **Görsel arşivi** (5 Aralık, Kemal): Ajans → Görsel arşivi; gece turu (`kkm/gece-turu.json`) ve Mesai Modu
   (`mesai-GG-AA-YYYY` dallarında `mesai/<ajan>/` altındaki görseller) tarihe göre. Yalnız okur. Mesai görsellerinin
   önizlemesi dalda `onizleme/<yol>.jpg` varsa iner; yoksa asıl görsel (ekrana gelince).
+- **Yaşayan harita, Liman ve İskele** (5 Aralık, Kemal): kartta künyeden 2–3 satır (künyesi yoksa kısa giriş). Efendi
+  Kuruyemiş, İskele Mescidi, Rum Mezarlığı, dört iskele ve iki mendirek dokununca kart açar. İskele ve mendirekler cins
+  adla ("İskele", "Mendirek"; Dondurmacı Kızlar'ın önündeki de yalnız "İskele"), maddeleri yok, "Vikide aç" görünmez.
+  Telefonda görsel yoksa "Görsel yok" görünür. Liman'daki adsız üç dükkânlı yapı market / akaryakıt / araç kiralamaya
+  eşleştirilmedi (Kemal'in kararı).
 - **İskambil ön yüzü:** tarz gerçek illüstrasyon. Kodla geometrik çizim beğenilmedi, bir daha yapılmaz.
 - **DK Lite:** Sürekli Mod bölümleri aylık "bölüm kazan" görevine sayılır; son bölüme gelen oyuncu Sürekli Mod oynar
   (DK-Lite belgesi 0.50). Ayın görevinin kodu henüz yok. KKM'deki oyun kartı ve İlerleme adımı ajansın "Uygula"
