@@ -42,7 +42,7 @@ KAIDE_ESIGI = 0.15
 YAMAC_MODELLERI = {
     "binalar/kucukcetmi-surek-kulubu.glb", "binalar/iskele-mescidi.glb", "binalar/rum-mezarligi.glb",
     "binalar/yangin-gozetleme-kulesi.glb", "binalar/antik-sur-kalintisi.glb", "binalar/merkez-mezarligi.glb",
-    "binalar/the-imperial-kemskoy.glb",
+    "binalar/the-imperial-kemskoy.glb", "binalar/dirlik-spor-kulubu.glb",
 }
 TABANA_UYAR = {"ev", "dukkanli", "ciftlik", "yazlik", "depo"}
 MODEL_ESLEME = {
