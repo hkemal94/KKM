@@ -21,6 +21,8 @@ export type KartEslemesi = {
   ad?: string;
   /** Dokunma yarıçapı (metre; eski 3B haritadan kaldı, eşleme listesiyle uyum için) */
   yaricap?: number;
+  /** Haritada mahallesi olmayan kıyı yapısının (iskele, mendirek) mahallesi: kartın alt satırı */
+  mahalle?: string;
 };
 
 /** Yapı kimliği → kart. Kaynak: oneriler/gece-18-11/yasayan-harita-esleme.md (ajans) */
@@ -51,8 +53,25 @@ export const ESLEME: Record<string, KartEslemesi> = {
   ek_eski_kilise: { madde: 'mekan_1791406292605_gha8n' },
   // 18 Kasım, Kemal: vikide maddesi yok; yalnız ad ve boş görsel yeri, "Vikide aç" yok.
   // 3B'de henüz işareti yok; Blender'a eklenince kendiliğinden dokunulur olur.
-  bina_fener_evi: { ad: 'Fener Evi' }
+  bina_fener_evi: { ad: 'Fener Evi' },
+  // 5 Aralık, Kemal (yaşayan harita ilk adımı: Liman ve İskele). Eşleme listesi:
+  // mesai/harita-ajani/yasayan-harita-eslesme-05-12.md (ajans)
+  yapi_efendi_kuruyemis: { madde: 'madde_1791557701651' },
+  yapi_iskele_mescidi: { madde: 'madde_1794596168679_jaq4c' },
+  yapi_rum_mezarligi: { madde: 'mekan_1791406292869_vkdn7' },
+  // İskele ve mendirekler: vikide maddesi yok; künyedeki cins adla açılır (özel ad Kemal'in).
+  // Dondurmacı Kızlar'ın önündeki iskelenin adı da yalnız "İskele" (Kemal, 5 Aralık).
+  iskele_dondurmaci: { ad: 'İskele', mahalle: 'yer_liman' },
+  iskele_imperial: { ad: 'İskele', mahalle: 'yer_iskele' },
+  iskele_eski_feribot: { ad: 'İskele', mahalle: 'yer_iskele' },
+  iskele_su_sporlari: { ad: 'İskele', mahalle: 'yer_iskele' },
+  mendirek_liman: { ad: 'Mendirek', mahalle: 'yer_liman' },
+  mendirek_iskele: { ad: 'Mendirek', mahalle: 'yer_iskele' }
 };
+
+/** Kartın açtığı madde: yapının kendi viki bağı, yoksa eşleme tablosundaki */
+export const kartMaddesi = (yapiId: string, vikiId: string | null): string | undefined =>
+  vikiId ?? ESLEME[yapiId]?.madde;
 
 /** Rakım parçalarını çıkarır ("· 69 m rakım", "Rakım: 69 m") */
 export const rakimsiz = (s: string): string => s
@@ -76,4 +95,26 @@ export function kisaGiris(item: Item, enCok = 240): string {
   if (metin.length < 80 && alanlar.length) metin = [metin, alanlar[0]].filter(Boolean).join(' · ');
   if (!metin && alanlar.length) metin = alanlar.slice(0, 2).join(' · ');
   return metin.length > enCok ? `${metin.slice(0, enCok - 1).trimEnd()}…` : metin;
+}
+
+/** "Bilinmiyor" ve rakım satırı kartta yer kaplamaz */
+const bosDeger = (v: string) => !v.trim() || /^bilinmiyor\.?$/iu.test(v.trim());
+
+/**
+ * Kartın künye satırları (5 Aralık, Kemal: "künyeden 2–3 satır"): maddenin künye
+ * alanlarından ilk `enCok` tanesi, "Etiket: değer" biçiminde. Rakım, Mahalle (alt satırda) ve boş /
+ * "Bilinmiyor" alanlar atlanır. Hiçbir şey yazılmaz, yalnız mevcut metin okunur;
+ * künyesi olmayan maddede liste boş döner (kart o zaman kısa girişi gösterir).
+ */
+export function kunyeSatirlari(item: Item, enCok = 3, uzunluk = 90): string[] {
+  return parseKunye(item).fields
+    // Mahalle kartın alt satırında zaten yazıyor
+    .filter(f => !/rakım|^mahalle$/iu.test(f.label.trim()))
+    .map(f => ({ label: f.label, value: rakimsiz(f.value) }))
+    .filter(f => !bosDeger(f.value))
+    .slice(0, enCok)
+    .map(f => {
+      const s = `${f.label}: ${f.value}`;
+      return s.length > uzunluk ? `${s.slice(0, uzunluk - 1).trimEnd()}…` : s;
+    });
 }

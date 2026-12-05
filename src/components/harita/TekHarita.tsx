@@ -3,15 +3,15 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { BookOpen, Feather, Globe2, Image as GorselSimgesi, ImageOff, Map as HaritaSimgesi, Maximize2, Minimize2, Mountain, Pencil, X } from 'lucide-react';
 import type { Item } from '../../types';
-import { ESLEME, kisaGiris } from '../../lib/yasayanHarita';
+import { ESLEME, kartMaddesi, kisaGiris, kunyeSatirlari } from '../../lib/yasayanHarita';
 import { maddeGorseli } from '../../lib/maddeGorseli';
 import { isaretle } from '../../lib/olcumler';
 import { evdeOturanlar } from '../../lib/oturanGocu';
 import { GorselImg } from '../GorselImg';
 import { GOK } from './haritaStili';
-import { geoOku, indirme, kumIsaretle, rakim, yapilariOku, zeminOku, type Koleksiyon, type Nokta, type Yapi, type Zemin } from './tek/tekVeri';
+import { geoOku, indirme, kiyiYapilariOku, kumIsaretle, rakim, tabanaUzaklik, yapilariOku, zeminOku, type Koleksiyon, type Nokta, type Yapi, type Zemin } from './tek/tekVeri';
 import { ZeminKatmani } from './tek/zeminKatmani';
-import { YolKatmani } from './tek/yolKatmani';
+import { blokGeometrisi, YolKatmani } from './tek/yolKatmani';
 import { YapiKatmani } from './tek/yapiKatmani';
 import { SinirKatmani, type Etiket } from './tek/sinirKatmani';
 import { uzakModelleriOku } from './tek/uzakModeller';
@@ -122,14 +122,19 @@ export const TekHarita: React.FC<Props> = ({ className, items, onMaddeAc, taslak
   const kart = useMemo(() => {
     const y = secili ? yapilar.get(secili) : undefined;
     if (!y) return null;
-    const madde = y.vikiId ? items?.find(i => i.id === y.vikiId && !i.archived) : undefined;
-    const ikinci = (ESLEME[y.id]?.ikinci ?? []).map(id => items?.find(i => i.id === id)).filter((i): i is Item => !!i && i.id !== madde?.id);
-    // Mahalle ve tür satırı (21 Kasım, Kemal): mahalle haritadan, tür vikiden
-    const altSatir = [mahalleAdlari.get(y.mahalle), madde?.type].filter(Boolean).join(' · ');
+    const es = ESLEME[y.id];
+    const maddeId = kartMaddesi(y.id, y.vikiId);
+    const madde = maddeId ? items?.find(i => i.id === maddeId && !i.archived) : undefined;
+    const ikinci = (es?.ikinci ?? []).map(id => items?.find(i => i.id === id)).filter((i): i is Item => !!i && i.id !== madde?.id);
+    // Mahalle ve tür satırı (21 Kasım, Kemal): mahalle haritadan (kıyı yapısında eşlemeden), tür vikiden
+    const altSatir = [mahalleAdlari.get(y.mahalle || es?.mahalle || ''), madde?.type].filter(Boolean).join(' · ');
     // Evde oturanlar (11. adım, 23 Kasım): kişinin maddesindeki ev bağından (lib/oturanGocu.ts)
     const oturanlar = evdeOturanlar(items, y.id);
-    const ad = madde?.title ?? y.ad ?? (y.tur === 'ev' ? 'Ev' : '');
-    return { ad, madde, ikinci, giris: madde ? kisaGiris(madde) : '', altSatir, oturanlar, ev: !y.vikiId && !!y.oturanli };
+    const ad = madde?.title ?? y.ad ?? es?.ad ?? (y.tur === 'ev' ? 'Ev' : '');
+    // Künyeden 2–3 satır (5 Aralık, Kemal); künyesi yoksa maddenin kısa girişi
+    const satirlar = madde ? kunyeSatirlari(madde) : [];
+    const giris = madde && !satirlar.length ? kisaGiris(madde) : '';
+    return { ad, madde, ikinci, satirlar, giris, altSatir, oturanlar, ev: !maddeId && !!y.oturanli };
   }, [secili, yapilar, items, mahalleAdlari]);
   // Kart açılınca kamera yapıya yumuşakça yaklaşır (21 Kasım, Kemal)
   useEffect(() => {
@@ -189,6 +194,9 @@ export const TekHarita: React.FC<Props> = ({ className, items, onMaddeAc, taslak
     let agac: AgacKatmani | null = null;
     let zemin: ZeminKatmani | null = null, yol: YolKatmani | null = null, yapi: YapiKatmani | null = null, sinir: SinirKatmani | null = null;
     let liman: LimanModelleri | null = null;
+    // Kıyı yapıları (iskele, mendirek; 5 Aralık): yalnız ESLEME'deki olanlar dokunulur, kartı açılır
+    let kiyiYapilari: Yapi[] = [];
+    const kiyiSecim = new THREE.Group();
     let bahce: BahceKatmani | null = null;
     let ege: EgeKatmani | null = null;
     let cevreListesi: CevreEtiketi[] = [];
@@ -351,11 +359,19 @@ export const TekHarita: React.FC<Props> = ({ className, items, onMaddeAc, taslak
       const k = renderer.domElement.getBoundingClientRect();
       ekran.set(((e.clientX - k.left) / k.width) * 2 - 1, -((e.clientY - k.top) / k.height) * 2 + 1);
       isin.setFromCamera(ekran, kamera);
-      const v = isin.intersectObjects(yapi.secim.children, false)[0];
+      const v = isin.intersectObjects([...yapi.secim.children, ...kiyiSecim.children], false)[0];
       if (v) { setSecili(String(v.object.userData.yapi)); return; }
       const px = e.clientX - k.left, py = e.clientY - k.top;
       const ad = etiketKutulari.find(a => px >= a.x0 && px <= a.x1 && py >= a.y0 && py <= a.y1);
-      setSecili(ad ? ad.yapi : null);
+      if (ad) { setSecili(ad.yapi); return; }
+      // İskele ve mendirek ince: suda yakınına dokunmak da yeter (pay yakınlaştıkça küçülür, en çok 25 m)
+      const zn = kiyiYapilari.length ? zemineIsin(e.clientX, e.clientY) : null;
+      if (zn) {
+        const pay = THREE.MathUtils.clamp(kamera.position.distanceTo(kontrol.target) / 25, 5, 25);
+        const yakin = kiyiYapilari.map(y => ({ y, u: tabanaUzaklik(zn, y.taban) })).filter(a => a.u <= pay).sort((a, b) => a.u - b.u)[0];
+        if (yakin) { setSecili(yakin.y.id); return; }
+      }
+      setSecili(null);
     };
     renderer.domElement.addEventListener('pointerdown', basildi);
     renderer.domElement.addEventListener('pointerup', birakildi);
@@ -403,7 +419,7 @@ export const TekHarita: React.FC<Props> = ({ className, items, onMaddeAc, taslak
       olculer.length = 0;
       etiketListesi = sinir.etiketler;
       setEtiketler(sinir.etiketler);
-      setYapilar(new Map(b.yapilar.map(y => [y.id, y])));
+      setYapilar(new Map([...b.yapilar, ...kiyiYapilari].map(y => [y.id, y])));
       elle?.alanlar(b.alanlar); elle?.kucukler(b.kucukler); elle?.duvarlar(b.duvarlar);
       gizliAgac = b.gizli;
       if (agac) agac.gizli = { hucre: GIZLI_HUCRE, ...b.gizli };
@@ -450,6 +466,18 @@ export const TekHarita: React.FC<Props> = ({ className, items, onMaddeAc, taslak
         temel = { yapilar: liste, yollar, yapiVerisi, sinirlar, kucukler: verininKucukleri(z, yapiVerisi) };
         // İskele ve mendirek modelleri (veride varsa)
         liman = new LimanModelleri(z.b, [yapiVerisi], uzak, () => { /* model indi */ });
+        // Kıyı yapılarının görünmez dokunma blokları: suyun biraz altından üstüne
+        kiyiYapilari = kiyiYapilariOku(z, yapiVerisi).filter(y => ESLEME[y.id]);
+        const gorunmez = new THREE.MeshBasicMaterial({ visible: false });
+        for (const f of yapiVerisi.features) {
+          if (!kiyiYapilari.some(y => y.id === String(f.properties.id)) || f.geometry.type !== 'Polygon') continue;
+          const g = blokGeometrisi(z, f.geometry.coordinates as number[][][], 5, -1);
+          if (!g) continue;
+          const m = new THREE.Mesh(g, gorunmez);
+          m.userData.yapi = String(f.properties.id);
+          kiyiSecim.add(m);
+        }
+        sahne.add(kiyiSecim);
         // Verideki "elle" öğeler (ajansın işlediği taslaklar: alanlar, ağaç ve donatılar) ayrı katmanda
         elle = new TaslakKatmani(z, () => { /* model indi */ });
         sahne.add(zemin.grup, liman.grup, elle.grup);
@@ -641,6 +669,7 @@ export const TekHarita: React.FC<Props> = ({ className, items, onMaddeAc, taslak
       kontrol.dispose();
       setApi(null);
       ege?.dispose(); agac?.dispose(); zemin?.dispose(); yol?.dispose(); yapi?.dispose(); sinir?.dispose(); liman?.dispose(); elle?.dispose(); bahce?.dispose();
+      kiyiSecim.children.forEach(m => (m as THREE.Mesh).geometry.dispose());
       denizGeo.dispose();
       sahne.clear();
       renderer.dispose();
@@ -769,7 +798,18 @@ export const TekHarita: React.FC<Props> = ({ className, items, onMaddeAc, taslak
             )}
           </div>
           {kart.altSatir && <div className="text-[11px] font-medium text-[#8A7C66] dark:text-[#A6B0C9]">{kart.altSatir}</div>}
+          {kart.satirlar.length > 0 && (
+            <ul className="mt-0.5 space-y-px text-[12px] leading-[1.4] text-[#6A5E4C] dark:text-[#A6B0C9]">
+              {kart.satirlar.map(s => <li key={s} className="truncate" title={s}>{s}</li>)}
+            </ul>
+          )}
           {kart.giris && <p className="mt-0.5 text-[12px] leading-[1.45] text-[#6A5E4C] dark:text-[#A6B0C9] line-clamp-2 sm:line-clamp-3">{kart.giris}</p>}
+          {/* Telefonda görsel alanı kapalı: görsel yoksa boş olduğu yine görünsün (5 Aralık, Kemal) */}
+          {!kart.ev && !kartGorseli && (
+            <div className="sm:hidden mt-1.5 inline-flex items-center gap-1.5 px-2 py-1 rounded-md border border-dashed border-[#CFC5B4] dark:border-[#2C3C72] bg-[#F3EFE8] dark:bg-[#17345A] text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9]">
+              <ImageOff className="w-3.5 h-3.5" /> Görsel yok
+            </div>
+          )}
           {kart.madde && onMaddeAc && (
             <div className="mt-2 flex flex-wrap gap-1.5">
               <button type="button" onClick={() => onMaddeAc(kart.madde!.id)}

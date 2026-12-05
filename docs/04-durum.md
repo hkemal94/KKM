@@ -908,6 +908,11 @@ olmayanlar buraya yazıldı; KKM'nin ekranında ve kayıtlarında bu PR'la bir �
   haritadaki yeri: Kemal B'yi seçti (Merkez Meydanı'nın kuzeydoğu köşesi; ajansın adayları
   `oneriler/kahvehane-harita-yeri.md`); haritaya KKM #247 ile girdi (önü meydana). Yeni 3B haritada karakol ve kahvehane duzada-harita #6 ile.
 - **Yaşayan harita:** dört yapının (Fener Evi dahil) yeri kesin; uzaktan iğne yok. Haritaya konmaları ajansta sırada.
+- **Yaşayan harita, Liman ve İskele** (5 Aralık, Kemal): kartta künyeden 2–3 satır (künyesi yoksa kısa giriş). Efendi
+  Kuruyemiş, İskele Mescidi, Rum Mezarlığı, dört iskele ve iki mendirek dokununca kart açar. İskele ve mendirekler cins
+  adla ("İskele", "Mendirek"; Dondurmacı Kızlar'ın önündeki de yalnız "İskele"), maddeleri yok, "Vikide aç" görünmez.
+  Telefonda görsel yoksa "Görsel yok" görünür. Liman'daki adsız üç dükkânlı yapı market / akaryakıt / araç kiralamaya
+  eşleştirilmedi (Kemal'in kararı).
 - **İskambil ön yüzü:** tarz gerçek illüstrasyon. Kodla geometrik çizim beğenilmedi, bir daha yapılmaz.
 - **DK Lite:** Sürekli Mod bölümleri aylık "bölüm kazan" görevine sayılır; son bölüme gelen oyuncu Sürekli Mod oynar
   (DK-Lite belgesi 0.50). Ayın görevinin kodu henüz yok. KKM'deki oyun kartı ve İlerleme adımı ajansın "Uygula"

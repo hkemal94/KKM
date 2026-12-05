@@ -24,3 +24,22 @@ test('rakım kartta görünmez', () => {
   assert.ok(!/rakım|69/.test(kisaGiris(items[0])));
   assert.match(kisaGiris(items[0]), /Bekçilik/);
 });
+
+test('kartın künye satırları: en çok 3, rakımsız, "Bilinmiyor"suz', async () => {
+  const { kunyeSatirlari } = await import('./yasayanHarita');
+  const m = madde('madde_1791557701651', 'Efendi Kuruyemiş',
+    '* Tür: Dükkân\n* Mahalle: Liman Mahallesi\n* Rakım: 31 m\n* Kurucu: Bilinmiyor\n* Faaliyette: 2020\n* Sahibi: X\n\nKuruyemiş dükkânı.');
+  assert.deepEqual(kunyeSatirlari(m), ['Tür: Dükkân', 'Faaliyette: 2020', 'Sahibi: X']);
+  assert.deepEqual(kunyeSatirlari(madde('m', 'Künyesiz', 'Yalnız metin.')), []);
+});
+
+test('Liman ve İskele eşlemesi: iskele ve mendirek cins adla, maddesiz', async () => {
+  const { ESLEME, kartMaddesi } = await import('./yasayanHarita');
+  for (const id of ['iskele_dondurmaci', 'iskele_imperial', 'iskele_eski_feribot', 'iskele_su_sporlari']) {
+    assert.equal(ESLEME[id].ad, 'İskele');
+    assert.equal(kartMaddesi(id, null), undefined);
+  }
+  assert.equal(ESLEME.mendirek_liman.ad, 'Mendirek');
+  assert.equal(kartMaddesi('yapi_efendi_kuruyemis', null), 'madde_1791557701651');
+  assert.equal(kartMaddesi('yapi_rum_mezarligi', 'baska'), 'baska');
+});
