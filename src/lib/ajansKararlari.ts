@@ -629,6 +629,19 @@ export interface Uygulama { uygulanan: KararIslemi[]; atlanan: Array<{ islem: Ka
  * İşleri sırayla uygular. Aynı maddeye birden çok cevap yazılabilsin diye
  * her yazıştan sonra maddenin son hâli kullanılır.
  */
+/**
+ * Silinen kaydın bağları (5 Aralık, KKM #358 kalıbı): `yaz.sil` (App → `handleDeleteItem`) öbür kayıtlardaki
+ * bağı kayda yazarak temizler; burada yalnız bu turun bellekteki listesi de temizlenir. Yoksa aynı turda sonra
+ * yazılan bir kayıt (ör. `kitapBolumuSil`'den sonra `bolumTasi`nın kaydırdığı bölüm) silinen bölüme bağıyla geri
+ * yazılır. Kayda yazmaz.
+ */
+function silinenBaglariniCikar(guncel: Map<string, Item>, id: string) {
+  guncel.delete(id);
+  for (const k of [...guncel.values()]) {
+    if ((k.links || []).includes(id)) guncel.set(k.id, { ...k, links: (k.links || []).filter(l => l !== id) });
+  }
+}
+
 export async function kararlariUygula(
   items: Item[], islemler: KararIslemi[],
   yaz: {
@@ -647,7 +660,7 @@ export async function kararlariUygula(
         const k = guncel.get(islem.id);
         if (!k || k.type !== 'aday' || k.archived) { sonuc.atlanan.push({ islem, neden: 'öneri tepside yok' }); continue; }
         await yaz.sil(islem.id);
-        guncel.delete(islem.id);
+        silinenBaglariniCikar(guncel, islem.id);
       } else if (islem.tur === 'bagKur') {
         const liste = [...guncel.values()];
         const k = maddeBul(liste, islem.kaynak), h = maddeBul(liste, islem.hedef);
@@ -782,13 +795,13 @@ export async function kararlariUygula(
         const kalan = [...guncel.values()].filter(b => b.type === 'kitap_bolum' && !b.archived && b.metadata?.bookId === p.kaynak!.id);
         if (kalan.length) { sonuc.atlanan.push({ islem, neden: `"${p.kaynak.title}" kitabında hâlâ ${kalan.length} bölüm var; kayıt silinmedi` }); continue; }
         await yaz.sil(p.kaynak.id);
-        guncel.delete(p.kaynak.id);
+        silinenBaglariniCikar(guncel, p.kaynak.id);
       } else if (islem.tur === 'kitapBolumuSil') {
         const p = kitapBolumuSilPlani([...guncel.values()], islem);
         if (p.yapildi) { sonuc.uygulanan.push(islem); ilerleme?.(++n); continue; }
         if (p.cakisma || !p.bolum) { sonuc.atlanan.push({ islem, neden: p.cakisma || 'bölüm bulunamadı' }); continue; }
         await yaz.sil(p.bolum.id);
-        guncel.delete(p.bolum.id);
+        silinenBaglariniCikar(guncel, p.bolum.id);
       } else if (islem.tur === 'bolumTasi') {
         const p = bolumTasiPlani([...guncel.values()], islem);
         if (p.yapildi) { sonuc.uygulanan.push(islem); ilerleme?.(++n); continue; }

@@ -106,7 +106,9 @@ export function renkFarklari(
     const beklenen = k.urunRenkleri[u.title.trim()];
     if (!beklenen) continue;
     const mevcut = String(u.metadata?.variantColor || '').trim();
-    if (mevcut && beklenen.toLocaleLowerCase('tr').startsWith(
+    // Boş renk fark değildir (KKM #341): onu künyeyi işle düğmesi doldurur
+    if (!mevcut) continue;
+    if (beklenen.toLocaleLowerCase('tr').startsWith(
       mevcut.toLocaleLowerCase('tr')
     )) continue;
     fark.push({ item: u, mevcut, lookbook: beklenen });

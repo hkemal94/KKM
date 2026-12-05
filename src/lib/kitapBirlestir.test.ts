@@ -188,3 +188,18 @@ test('kitapBolumuSil: yazısı tutan bölüm silinir; tutmazsa çakışma; yoksa
   assert.match(u2.atlanan[0]?.neden || '', /değişmiş/);
   assert.deepEqual(gecerliIslemler(dizi(), [islem]), []);
 });
+
+test('kitapBolumuSil: aynı turda sonra yazılan kayıt silinen bölüme bağla geri yazılmaz (#358 kalıbı)', async () => {
+  const liste = [
+    ...dizi().map(i => (i.id === 'd5' ? { ...i, links: ['y', 'd4'] } : i)),
+    kayit('y', 'Bölüm 8: Karanlık gece 2', 'kitap_bolum', { bookId: 'd', chapterIndex: 8 }, { notes: 'yanlış kopya' }),
+  ];
+  const depo = new Map(liste.map(i => [i.id, i]));
+  const yaz = { guncelle: async (i: Item) => { depo.set(i.id, i); }, sil: async (id: string) => { depo.delete(id); } };
+  const sil = { kimlik: 's', tur: 'kitapBolumuSil', kitap: 'Resepsiyon dizisi · 1. sezon (taslak)', bolum: 'Bölüm 8: Karanlık gece 2', eski: 'yanlış kopya' } as KararIslemi;
+  const tasi: KararIslemi = { kimlik: 't', tur: 'bolumTasi', bolum: 'm', hedefKitap: 'Resepsiyon dizisi · 1. sezon (taslak)', sira: 5, baslik: 'Melek' };
+  const u = await kararlariUygula(liste, [sil, tasi], yaz);
+  assert.equal(u.uygulanan.length, 2);
+  assert.equal(depo.has('y'), false);
+  assert.deepEqual(depo.get('d5')?.links, ['d4']);
+});
