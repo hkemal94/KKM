@@ -15,6 +15,13 @@ import { ajansaDosyaYaz } from './tepsiAjansa';
  *   sayfada durumu ve Canva bağlantısını değiştirip "Kaydet"e basınca KKM
  *   yalnız o pulu yazar (dosyanın güncel hâlinin üstüne).
  * - Dosya yoksa hiçbir şey yazılmaz. KKM kayıtlarına hiçbir şey yazılmaz.
+ *
+ * Tur serisi (5 Aralık, Kemal: minigolfte "Her tur kendi pullarını versin"):
+ * oyun satırında `"duzen": "tur"` ve `turlar: [{ id, ad }]` varsa o oyunun
+ * pulları takvime bağlı değildir; her turun üç pulu (`<tur>-1…3`) ve büyük 4.
+ * pulu (`<tur>-buyuk`) vardır. Öbür oyunlar ay düzeninde kalır. Dosyanın
+ * `adaylar` alanında (oyun → anahtar → pul) seriye henüz bağlanmamış taslaklar
+ * durur; sayfa yalnız gösterir, KKM bu alana yazmaz.
  */
 
 export const PULLAR_YOLU = 'kkm/pullar.json';
@@ -37,23 +44,48 @@ export interface PulKaydi {
   not?: string;
 }
 
+/** Pul düzeni: `ay` (her ay bir pul, çeyreğe büyük pul) ya da `tur` (her turun kendi 3+1 serisi) */
+export type PulDuzeni = 'ay' | 'tur';
+export interface PulTuru { id: string; ad: string }
+
 export interface PulOyunu {
   id: string;
   ad: string;
-  /** İlk aktif ay, "YYYY-AA"; yoksa içinde bulunulan yıl */
+  /** İlk aktif ay, "YYYY-AA"; yoksa içinde bulunulan yıl (yalnız ay düzeninde) */
   baslangic: string | null;
   kosul?: string;
+  duzen: PulDuzeni;
+  /** Tur düzeninde turlar, ekrandaki sırasıyla; ay düzeninde boş */
+  turlar: PulTuru[];
 }
 
 export interface PullarDosyasi {
   guncellendi?: string;
   oyunlar: PulOyunu[];
   pullar: Record<string, Record<string, PulKaydi>>;
+  /** Seriye henüz bağlanmamış taslaklar, oyun oyun (yalnız gösterilir) */
+  adaylar: Record<string, Record<string, PulKaydi>>;
 }
 
 const AY_BICIMI = /^\d{4}-(0[1-9]|1[0-2])$/;
 const CEYREK_BICIMI = /^\d{4}-Q[1-4]$/;
 export const gecerliAnahtar = (a: string) => AY_BICIMI.test(a) || CEYREK_BICIMI.test(a);
+const TUR_KIMLIGI = /^[a-z0-9][a-z0-9-]*$/;
+const TUR_PULU = /^(.+)-(1|2|3|buyuk)$/;
+/** Bir turun serisi: üç pul ve büyük 4. pul */
+export const TUR_SERI_BOYU = 3;
+export const turPullari = (turId: string) => [1, 2, 3].map(n => `${turId}-${n}`);
+export const turBuyukPulu = (turId: string) => `${turId}-buyuk`;
+
+/** Anahtar bu oyunun düzenine uyuyor mu (tur düzeninde yalnız listedeki turların pulları) */
+export function oyunAnahtariGecerli(oyun: Pick<PulOyunu, 'duzen' | 'turlar'>, a: string): boolean {
+  if (oyun.duzen !== 'tur') return gecerliAnahtar(a);
+  const m = TUR_PULU.exec(a);
+  return !!m && oyun.turlar.some(t => t.id === m[1]);
+}
+
+/** Büyük 4. pul mu: çeyreğin büyük pulu ya da turun büyük pulu */
+export const buyukPulMu = (a: string) => CEYREK_BICIMI.test(a) || a.endsWith('-buyuk');
 const durumMu = (d: unknown): d is PulTasarimDurumu => d === 'tasarlanmadi' || d === 'taslak' || d === 'onayli';
 const metin = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
 
@@ -72,23 +104,39 @@ export function pullariCoz(ham: string): PullarDosyasi {
   const j = JSON.parse(ham) as Record<string, unknown>;
   const oyunlar = (Array.isArray(j.oyunlar) ? j.oyunlar : [])
     .filter((o): o is Record<string, unknown> => !!o && typeof o === 'object' && typeof (o as { id?: unknown }).id === 'string')
-    .map(o => ({
-      id: o.id as string,
-      ad: metin(o.ad) || (o.id as string),
-      baslangic: typeof o.baslangic === 'string' && AY_BICIMI.test(o.baslangic) ? o.baslangic : null,
-      ...(metin(o.kosul) ? { kosul: metin(o.kosul) } : {}),
-    }));
+    .map((o): PulOyunu => {
+      const duzen: PulDuzeni = o.duzen === 'tur' ? 'tur' : 'ay';
+      const turlar = duzen === 'tur' && Array.isArray(o.turlar)
+        ? o.turlar
+          .filter((t): t is Record<string, unknown> => !!t && typeof t === 'object' && typeof (t as { id?: unknown }).id === 'string' && TUR_KIMLIGI.test((t as { id: string }).id))
+          .map(t => ({ id: t.id as string, ad: metin(t.ad) || (t.id as string) }))
+        : [];
+      return {
+        id: o.id as string,
+        ad: metin(o.ad) || (o.id as string),
+        baslangic: duzen === 'ay' && typeof o.baslangic === 'string' && AY_BICIMI.test(o.baslangic) ? o.baslangic : null,
+        ...(metin(o.kosul) ? { kosul: metin(o.kosul) } : {}),
+        duzen,
+        turlar,
+      };
+    });
   const pullar: PullarDosyasi['pullar'] = {};
+  const adaylar: PullarDosyasi['adaylar'] = {};
   const hamPullar = j.pullar && typeof j.pullar === 'object' ? j.pullar as Record<string, unknown> : {};
+  const hamAdaylar = j.adaylar && typeof j.adaylar === 'object' ? j.adaylar as Record<string, unknown> : {};
+  const nesne = (v: unknown) => (v && typeof v === 'object' ? v as Record<string, unknown> : {});
   for (const o of oyunlar) {
-    const liste = hamPullar[o.id] && typeof hamPullar[o.id] === 'object' ? hamPullar[o.id] as Record<string, unknown> : {};
     pullar[o.id] = {};
-    for (const [a, v] of Object.entries(liste)) {
-      const p = gecerliAnahtar(a) ? pulCoz(v) : null;
+    for (const [a, v] of Object.entries(nesne(hamPullar[o.id]))) {
+      const p = oyunAnahtariGecerli(o, a) ? pulCoz(v) : null;
       if (p) pullar[o.id][a] = p;
     }
+    for (const [a, v] of Object.entries(nesne(hamAdaylar[o.id]))) {
+      const p = a.trim() ? pulCoz(v) : null;
+      if (p) (adaylar[o.id] ||= {})[a] = p;
+    }
   }
-  return { guncellendi: metin(j.guncellendi), oyunlar, pullar };
+  return { guncellendi: metin(j.guncellendi), oyunlar, pullar, adaylar };
 }
 
 /** Dosya yoksa null (sayfa "Pul kaydı henüz yok" der); başka hatada hata */
@@ -181,12 +229,27 @@ export function sonKayitYili(kayitlar?: Record<string, PulKaydi>): number {
     .reduce((en, [a]) => Math.max(en, Number(a.slice(0, 4))), 0);
 }
 
-/** "Ocak 2026 · aylık pul" ya da "Ocak–Mart 2026 · büyük pul" */
-export function pulAdi(anahtar: string): string {
+/**
+ * "Ocak 2026 · aylık pul" ya da "Ocak–Mart 2026 · büyük pul"; tur düzeninde
+ * "Stadyum Turu · 1. pul" ya da "Stadyum Turu · büyük pul"
+ */
+export function pulAdi(anahtar: string, oyun?: Pick<PulOyunu, 'duzen' | 'turlar'>): string {
+  if (oyun?.duzen === 'tur') {
+    const m = TUR_PULU.exec(anahtar);
+    const tur = m ? oyun.turlar.find(t => t.id === m[1]) : undefined;
+    if (m && tur) return `${tur.ad} · ${m[2] === 'buyuk' ? 'büyük pul' : `${m[2]}. pul`}`;
+    return anahtar;
+  }
+  if (!gecerliAnahtar(anahtar)) return anahtar;
   const yil = anahtar.slice(0, 4);
   if (CEYREK_BICIMI.test(anahtar)) {
     const c = Number(anahtar.slice(6));
     return `${AY_ADLARI[c * 3 - 3]}–${AY_ADLARI[c * 3 - 1]} ${yil} · büyük pul`;
   }
   return `${AY_ADLARI[Number(anahtar.slice(5, 7)) - 1]} ${yil} · aylık pul`;
+}
+
+/** Seriye bağlanmamış taslağın adı: eski takvim anahtarıysa hangi ay ya da çeyrekten geldiği */
+export function adayAdi(anahtar: string): string {
+  return gecerliAnahtar(anahtar) ? `Aday · eski ${pulAdi(anahtar).replace(' · aylık pul', '').replace(' · büyük pul', ' büyük pulu')} taslağı` : `Aday · ${anahtar}`;
 }
