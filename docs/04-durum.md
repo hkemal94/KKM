@@ -916,6 +916,12 @@ olmayanlar buraya yazıldı; KKM'nin ekranında ve kayıtlarında bu PR'la bir �
   adla ("İskele", "Mendirek"; Dondurmacı Kızlar'ın önündeki de yalnız "İskele"), maddeleri yok, "Vikide aç" görünmez.
   Telefonda görsel yoksa "Görsel yok" görünür. Liman'daki adsız üç dükkânlı yapı market / akaryakıt / araç kiralamaya
   eşleştirilmedi (Kemal'in kararı).
+- **Yaşayan harita, Merkez, Stadyum ve Çiftlik** (5 Aralık gece, Kemal): Mezarlık, Yangın gözetleme kulesi ve Antik
+  yerleşim duvarları dokununca kart açar; vikide maddeleri yok, künyedeki cins adla açılır, "Vikide aç" görünmez (özel ad
+  Kemal'in). Antik duvarlarda yalnız duvar hattına dokununca açılır; kule ayrıca seçilir. Fener Evi'nin kartı haritadaki
+  yapıya (`yapi_fener_bekci_evi`) bağlandı; eşlemedeki eski kimlik veride yoktu. Liman'daki öbür kafe ("Kafe") ve Kems
+  Company'nin dükkânı ("Kems Company dükkânı") cins adla açılır. Cami, postane, sağlık ocağı, eczane ve Stadyum / Çiftlik
+  yapıları zaten açılıyordu. Merkez'deki adsız dükkânlar (bakkal, fırın…) eşleştirilmedi: ayrı iş, seçim Kemal'in.
 - **İskambil ön yüzü:** tarz gerçek illüstrasyon. Kodla geometrik çizim beğenilmedi, bir daha yapılmaz.
 - **DK Lite:** Sürekli Mod bölümleri aylık "bölüm kazan" görevine sayılır; son bölüme gelen oyuncu Sürekli Mod oynar
   (DK-Lite belgesi 0.50). Ayın görevinin kodu henüz yok. KKM'deki oyun kartı ve İlerleme adımı ajansın "Uygula"

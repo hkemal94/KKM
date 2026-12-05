@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { modelYukle } from '../../../lib/modelYukle';
 import { hazirla, type HaritaModeli } from '../modelHazirla';
-import { KAIDE_ESIGI, type Yapi, type Zemin } from './tekVeri';
+import { KAIDE_ESIGI, rakim, type Yapi, type Zemin } from './tekVeri';
+import { kartAcar } from '../../../lib/yasayanHarita';
 import { KaideGeometrisi, type ZeminRengi } from './kaideGeometrisi';
 import { MODEL_KIRPMA } from './modelEsleme';
 import { AGAC_PAYI, HAFIF_SURUMLER, ORTA_UZAKLIK, TOPLAM_SINIR, YAPI_EN_AZ } from './ucgenSiniri';
@@ -38,6 +39,9 @@ const CATI = '#B8735A';
 /** Kaide tabanın bu oranı (model kutusu saçakları da kapsar; duvarın biraz dışında kalsın) */
 const KAIDE_PAYI = 0.94;
 
+/** Hat boyunca dokunma kutusunun eni (m): duvar ince, parmak payı */
+const HAT_PAYI = 12;
+
 /** Yapının modeli dosyasına göre mi ölçülür (ev türleri tabana uyar) */
 const TABANA_UYAR = new Set(['ev', 'dukkanli', 'ciftlik', 'yazlik', 'depo']);
 
@@ -65,7 +69,7 @@ const sinirla = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x))
 
 export class YapiKatmani {
   grup = new THREE.Group();
-  /** Dokunma için: viki bağlı ve evinde oturan olan yapıların görünmez kutuları (`userData.yapi`) */
+  /** Dokunma için: kart açan yapıların (viki bağı, evinde oturan, eşleme tablosu) görünmez kutuları (`userData.yapi`) */
   secim = new THREE.Group();
   ucgen = 0;
   modelli = 0;
@@ -121,7 +125,21 @@ export class YapiKatmani {
       const sifir = new THREE.Matrix4().makeScale(0, 0, 0);
       this.govde.setMatrixAt(i, uzakli ? sifir : m); this.cati.setMatrixAt(i, uzakli ? sifir : c);
       this.govde.setColorAt(i, renk.set(GOVDE[y.tur] ?? GOVDE.ev));
-      if (y.vikiId || y.oturanli) {
+      if (kartAcar(y) && y.hat && zemin) {
+        // Hat boyunca dokunma (antik duvarlar, 5 Aralık): her parça zeminin üstünde ince bir kutu; halkanın içi boş kalır
+        for (let k = 1; k < y.hat.length; k++) {
+          const [ax, az] = y.hat[k - 1], [bx, bz] = y.hat[k];
+          const uz = Math.hypot(bx - ax, bz - az);
+          if (uz < 0.5) continue;
+          const mx = (ax + bx) / 2, mz = (az + bz) / 2;
+          const s = new THREE.Mesh(kutu, new THREE.MeshBasicMaterial({ visible: false }));
+          s.applyMatrix4(new THREE.Matrix4().makeTranslation(mx, rakim(zemin.z, mx, mz) - 2, mz)
+            .multiply(new THREE.Matrix4().makeRotationY(-Math.atan2(bz - az, bx - ax)))
+            .multiply(new THREE.Matrix4().makeScale(uz + HAT_PAYI, 8, HAT_PAYI)));
+          s.userData.yapi = y.id;
+          this.secim.add(s);
+        }
+      } else if (kartAcar(y)) {
         const s = new THREE.Mesh(kutu, new THREE.MeshBasicMaterial({ visible: false }));
         s.applyMatrix4(new THREE.Matrix4().makeTranslation(y.merkez[0], y.kot, y.merkez[1]).multiply(r)
           .multiply(new THREE.Matrix4().makeScale(Math.max(8, y.en), Math.max(6, y.yukseklik), Math.max(8, y.boy))));

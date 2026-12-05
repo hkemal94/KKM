@@ -52,8 +52,8 @@ export const ESLEME: Record<string, KartEslemesi> = {
   ek_balik_lokantasi: { madde: 'mekan_1791406293432_jmrl9' },
   ek_eski_kilise: { madde: 'mekan_1791406292605_gha8n' },
   // 18 Kasım, Kemal: vikide maddesi yok; yalnız ad ve boş görsel yeri, "Vikide aç" yok.
-  // 3B'de henüz işareti yok; Blender'a eklenince kendiliğinden dokunulur olur.
-  bina_fener_evi: { ad: 'Fener Evi' },
+  // Haritadaki kimliği yapi_fener_bekci_evi (5 Aralık; eski "bina_fener_evi" veride yoktu)
+  yapi_fener_bekci_evi: { ad: 'Fener Evi' },
   // 5 Aralık, Kemal (yaşayan harita ilk adımı: Liman ve İskele). Eşleme listesi:
   // mesai/harita-ajani/yasayan-harita-eslesme-05-12.md (ajans)
   yapi_efendi_kuruyemis: { madde: 'madde_1791557701651' },
@@ -66,8 +66,29 @@ export const ESLEME: Record<string, KartEslemesi> = {
   iskele_eski_feribot: { ad: 'İskele', mahalle: 'yer_iskele' },
   iskele_su_sporlari: { ad: 'İskele', mahalle: 'yer_iskele' },
   mendirek_liman: { ad: 'Mendirek', mahalle: 'yer_liman' },
-  mendirek_iskele: { ad: 'Mendirek', mahalle: 'yer_iskele' }
+  mendirek_iskele: { ad: 'Mendirek', mahalle: 'yer_iskele' },
+  // Liman'daki öbür kafe ve Kems Company'nin Kemsköy Caddesi'ndeki dükkânı: künyede adsız,
+  // vikide maddeleri yok; cins adla açılır (özel ad Kemal'in). Dondurmacı Kızlar (bina_liman_kafe) ayrı yer.
+  yapi_liman_kordonu_kafe: { ad: 'Kafe' },
+  yapi_kems_dukkani: { ad: 'Kems Company dükkânı' },
+  // 5 Aralık, Kemal (yaşayan harita ikinci adım: Merkez, Stadyum, Çiftlik). Eşleme listesi:
+  // mesai/harita-ajani/yasayan-harita-eslesme-2-05-12.md (ajans). Bu dördünün haritada kendi
+  // viki bağı da var; eşleme yedek (veri yeniden üretilip bağ düşerse kart yine açılır).
+  yapi_merkez_camii: { madde: 'mekan_1791406290403_o0m2j' },
+  yapi_merkez_postanesi: { madde: 'mekan_1791406291758_f8hzx' },
+  yapi_saglik_ocagi: { madde: 'mekan_1791406292051_49pt1' },
+  yapi_merkez_eczanesi: { madde: 'mekan_1791406292321_vti5e' },
+  // Vikide maddesi yok: künyedeki cins adla açılır, "Vikide aç" görünmez (ad sonra Kemal'in).
+  // Rum Mezarlığı (İskele) ayrı yer. Antik duvarlar Ada Tepesi'ni saran halka: yalnız duvar
+  // hattına dokununca açılır (tepenin ortası boş kalır, kule ayrıca seçilir).
+  yapi_merkez_mezarligi: { ad: 'Mezarlık' },
+  yapi_gozetleme_kulesi: { ad: 'Yangın gözetleme kulesi' },
+  yapi_antik_surlar: { ad: 'Antik yerleşim duvarları' }
 };
+
+/** Haritada dokununca kart açan yapı: viki bağı, evinde oturan ya da eşleme tablosunda kaydı var */
+export const kartAcar = (y: { id: string; vikiId: string | null; oturanli?: boolean }): boolean =>
+  !!(y.vikiId || y.oturanli || ESLEME[y.id]);
 
 /** Kartın açtığı madde: yapının kendi viki bağı, yoksa eşleme tablosundaki */
 export const kartMaddesi = (yapiId: string, vikiId: string | null): string | undefined =>

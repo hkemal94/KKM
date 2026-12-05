@@ -246,6 +246,8 @@ export interface Yapi {
   grup?: string;
   /** Evinde oturan var (yapı dosyasında `bag: "oturan"`): dokununca kartı açılır, kart oturanları gösterir */
   oturanli?: boolean;
+  /** Halka ya da çizgi biçimli yapının hattı (sahne x, z; yapı dosyasındaki `hat`, ör. antik duvarlar): dokunma yalnız hat boyunca */
+  hat?: Nokta[];
   /**
    * Kendi kayalığıyla gelen model (The Imperial, 25 Kasım): modelin başlangıç noktası (sahne x, z) ve kotu
    * veriden (`modelBaslangic`, `modelKot`). Model ölçeksiz oraya oturur; taban yalnız seçim ve ad için.
@@ -279,6 +281,7 @@ export function yapilariOku(z: Zemin, k: Koleksiyon): Yapi[] {
       kot, zeminAlt,
       ...(Array.isArray(p.arsa) ? { arsa: (p.arsa as number[][]).map(c => sahneye(z.b, c)) } : {}),
       ...(p.bag === 'oturan' ? { oturanli: true } : {}),
+      ...(Array.isArray(p.hat) && (p.hat as number[][]).length > 1 ? { hat: (p.hat as number[][]).map(c => sahneye(z.b, c)) } : {}),
       ...(p.grup ? { grup: typeof p.grup === 'string' ? p.grup : String((p.grup as { kimlik?: unknown }).kimlik ?? 'grup') } : {})
     });
   }

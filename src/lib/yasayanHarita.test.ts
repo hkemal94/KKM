@@ -43,3 +43,20 @@ test('Liman ve İskele eşlemesi: iskele ve mendirek cins adla, maddesiz', async
   assert.equal(kartMaddesi('yapi_efendi_kuruyemis', null), 'madde_1791557701651');
   assert.equal(kartMaddesi('yapi_rum_mezarligi', 'baska'), 'baska');
 });
+
+test('Merkez, Stadyum, Çiftlik eşlemesi: maddesiz yerler cins adla, dokununca açılır', async () => {
+  const { ESLEME, kartMaddesi, kartAcar } = await import('./yasayanHarita');
+  assert.equal(ESLEME.yapi_merkez_mezarligi.ad, 'Mezarlık');
+  assert.equal(ESLEME.yapi_gozetleme_kulesi.ad, 'Yangın gözetleme kulesi');
+  assert.equal(ESLEME.yapi_antik_surlar.ad, 'Antik yerleşim duvarları');
+  for (const id of ['yapi_merkez_mezarligi', 'yapi_gozetleme_kulesi', 'yapi_antik_surlar', 'yapi_fener_bekci_evi']) {
+    assert.equal(kartMaddesi(id, null), undefined);
+    assert.ok(kartAcar({ id, vikiId: null }));
+  }
+  // Eski, veride olmayan kimlik kalktı
+  assert.equal(ESLEME.bina_fener_evi, undefined);
+  assert.equal(kartMaddesi('yapi_merkez_camii', null), 'mekan_1791406290403_o0m2j');
+  // Eşlemede olmayan adsız dükkân kart açmaz (eşleştirme ayrı iş)
+  assert.ok(!kartAcar({ id: 'ev_ara_merkez_81ccdf_sol_25', vikiId: null }));
+  assert.ok(kartAcar({ id: 'ev_x', vikiId: null, oturanli: true }));
+});
