@@ -2,6 +2,8 @@ import express from "express";
 import path from "path";
 import dotenv from "dotenv";
 import { GoogleGenAI } from "@google/genai";
+import { anahtarDurumu, istanbulBugun, SOSYAL_ADI_DAN, SOSYAL_PLATFORMLAR, type SosyalCevap, type SosyalPlatform } from "./src/lib/sosyalIstatistik";
+import { OKUYUCULAR } from "./src/lib/sosyalCekici";
 
 dotenv.config();
 
@@ -412,6 +414,52 @@ app.get("/api/ai-durum", async (_req, res) => {
     res.json({ anahtar: true, calisiyor: true, model: calisanModel });
   } catch (e: any) {
     res.json({ anahtar: true, calisiyor: false, mesaj: hatayiAcikla(e).mesaj, denenenler: MODEL_ADAYLARI });
+  }
+});
+
+/**
+ * Instagram ve Threads istatistiği, yalnız okuma (6 Aralık, Kemal). Anahtar
+ * ortam değişkeninden okunur; tarayıcıya gitmez, loglanmaz. Kısa önbellek
+ * Meta'nın okuma sınırını korur (başarılı cevap 10 dk, hatalı 1 dk). Hiçbir
+ * kayda yazılmaz. Biçim ve hesap `src/lib/sosyalIstatistik.ts`.
+ */
+const SOSYAL_ONBELLEK_MS = 10 * 60_000;
+const SOSYAL_HATA_ONBELLEK_MS = 60_000;
+const sosyalOnbellek = new Map<SosyalPlatform, { zaman: number; cevap: SosyalCevap }>();
+const sosyalSuren = new Map<SosyalPlatform, Promise<SosyalCevap>>();
+const SOSYAL_DEGISKEN: Record<SosyalPlatform, { anahtar: string; tarih: string }> = {
+  instagram: { anahtar: "INSTAGRAM_TOKEN", tarih: "INSTAGRAM_TOKEN_TARIH" },
+  threads: { anahtar: "THREADS_TOKEN", tarih: "THREADS_TOKEN_TARIH" },
+};
+
+app.get("/api/sosyal/:platform", async (req, res) => {
+  const platform = req.params.platform as SosyalPlatform;
+  if (!SOSYAL_PLATFORMLAR.includes(platform)) return res.status(404).json({ error: "Bilinmeyen platform." });
+  const d = SOSYAL_DEGISKEN[platform];
+  const anahtar = process.env[d.anahtar];
+  const tarih = process.env[d.tarih];
+  // Kalan gün her istekte yeniden hesaplanır (önbellekten gelse de)
+  const anahtarBilgisi = anahtarDurumu(tarih, istanbulBugun());
+  res.set("Cache-Control", "no-store");
+  if (!anahtar?.trim()) return res.json({ bagli: false, gonderiler: [], anahtar: {} } satisfies SosyalCevap);
+
+  const eski = sosyalOnbellek.get(platform);
+  if (eski && Date.now() - eski.zaman < (eski.cevap.hata ? SOSYAL_HATA_ONBELLEK_MS : SOSYAL_ONBELLEK_MS)) {
+    return res.json({ ...eski.cevap, anahtar: anahtarBilgisi });
+  }
+  try {
+    let is = sosyalSuren.get(platform);
+    if (!is) {
+      is = OKUYUCULAR[platform]({ anahtar, tarih }).finally(() => sosyalSuren.delete(platform));
+      sosyalSuren.set(platform, is);
+    }
+    const cevap = await is;
+    sosyalOnbellek.set(platform, { zaman: Date.now(), cevap });
+    res.json({ ...cevap, anahtar: anahtarBilgisi });
+  } catch {
+    // Hata yazısı loga ve ekrana alınmaz (içinde anahtarlı adres olabilir)
+    console.warn(`Sosyal istatistik okunamadı: ${platform}`);
+    res.json({ bagli: true, gonderiler: [], anahtar: anahtarBilgisi, hata: `${SOSYAL_ADI_DAN[platform]} okunamadı` } satisfies SosyalCevap);
   }
 });
 
