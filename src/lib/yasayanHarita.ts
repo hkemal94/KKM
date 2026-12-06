@@ -23,6 +23,12 @@ export type KartEslemesi = {
   yaricap?: number;
   /** Haritada mahallesi olmayan kıyı yapısının (iskele, mendirek) mahallesi: kartın alt satırı */
   mahalle?: string;
+  /**
+   * Maddesi olmayan yapının kart görseli (6 Aralık, Kemal: "yaşayan harita için çizilen görseller
+   * haritaya girsin"): sitedeki viki klasöründe (`/viki/…`) bir dosya. Maddesi olan yapıda görsel
+   * maddeden gelir (`maddeGorseli`); bu alan yalnız madde görseli yoksa kullanılır. Kayda yazılmaz.
+   */
+  gorsel?: string;
 };
 
 /** Yapı kimliği → kart. Kaynak: oneriler/gece-18-11/yasayan-harita-esleme.md (ajans) */
@@ -61,7 +67,7 @@ export const ESLEME: Record<string, KartEslemesi> = {
   yapi_rum_mezarligi: { madde: 'mekan_1791406292869_vkdn7' },
   // İskele ve mendirekler: vikide maddesi yok; künyedeki cins adla açılır (özel ad Kemal'in).
   // Dondurmacı Kızlar'ın önündeki iskelenin adı da yalnız "İskele" (Kemal, 5 Aralık).
-  iskele_dondurmaci: { ad: 'İskele', mahalle: 'yer_liman' },
+  iskele_dondurmaci: { ad: 'İskele', mahalle: 'yer_liman', gorsel: '/viki/harita-liman-dondurmaci-kizlar-iskelesi.jpg' },
   iskele_imperial: { ad: 'İskele', mahalle: 'yer_iskele' },
   iskele_eski_feribot: { ad: 'İskele', mahalle: 'yer_iskele' },
   iskele_su_sporlari: { ad: 'İskele', mahalle: 'yer_iskele' },
@@ -81,12 +87,14 @@ export const ESLEME: Record<string, KartEslemesi> = {
   // Vikide maddesi yok: künyedeki cins adla açılır, "Vikide aç" görünmez (ad sonra Kemal'in).
   // Rum Mezarlığı (İskele) ayrı yer. Antik duvarlar Ada Tepesi'ni saran halka: yalnız duvar
   // hattına dokununca açılır (tepenin ortası boş kalır, kule ayrıca seçilir).
-  yapi_merkez_mezarligi: { ad: 'Mezarlık' },
-  yapi_gozetleme_kulesi: { ad: 'Yangın gözetleme kulesi' },
-  yapi_antik_surlar: { ad: 'Antik yerleşim duvarları' },
+  // Görseller (6 Aralık): İllüstratör'ün gece turu çizimleri, yapay zekâ taslağı (public/viki/README.md)
+  yapi_merkez_mezarligi: { ad: 'Mezarlık', gorsel: '/viki/harita-merkez-mezarlik.jpg' },
+  yapi_gozetleme_kulesi: { ad: 'Yangın gözetleme kulesi', gorsel: '/viki/harita-ada-tepesi-yangin-gozetleme-kulesi.jpg' },
+  yapi_antik_surlar: { ad: 'Antik yerleşim duvarları', gorsel: '/viki/harita-ada-tepesi-antik-yerlesim-duvarlari.jpg' },
   // 5 Aralık gece, Kemal ("öneri geçsin"): Merkez çarşısının künyedeki adsız esnafı. Ajansın önerisi:
   // mesai/harita-ajani/dirlik-kulup-ve-carsi-05-12.md (B). Vikide maddeleri yok; cins adla açılır.
-  ev_ara_merkez_81ccdf_sol_25: { ad: 'Bakkal' },
+  // 6 Aralık, Kemal: çarşı çizimi yalnız Bakkal kartına
+  ev_ara_merkez_81ccdf_sol_25: { ad: 'Bakkal', gorsel: '/viki/harita-merkez-carsi-dukkanlari.jpg' },
   ev_sokak_merkez_177458_sol_17: { ad: 'Fırın' },
   ev_ara_merkez_bcc326_sag_121: { ad: 'Terzi' },
   ev_sokak_merkez_c7ab40_sol_122: { ad: 'Kasap' },
@@ -100,6 +108,16 @@ export const kartAcar = (y: { id: string; vikiId: string | null; oturanli?: bool
 /** Kartın açtığı madde: yapının kendi viki bağı, yoksa eşleme tablosundaki */
 export const kartMaddesi = (yapiId: string, vikiId: string | null): string | undefined =>
   vikiId ?? ESLEME[yapiId]?.madde;
+
+/**
+ * Kartın görseli: önce maddenin görseli (çağıran verir), yoksa eşlemedeki görsel. Eşlemedeki yol yalnız
+ * sitenin viki klasöründeyse kabul edilir.
+ */
+export const kartGorseliSec = (yapiId: string, maddeninGorseli: string | undefined): string | undefined => {
+  if (maddeninGorseli) return maddeninGorseli;
+  const g = ESLEME[yapiId]?.gorsel;
+  return g && g.startsWith('/viki/') && !g.includes('..') ? g : undefined;
+};
 
 /** Rakım parçalarını çıkarır ("· 69 m rakım", "Rakım: 69 m") */
 export const rakimsiz = (s: string): string => s

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { BookOpen, Feather, Globe2, Image as GorselSimgesi, ImageOff, Map as HaritaSimgesi, Maximize2, Minimize2, Mountain, Pencil, X } from 'lucide-react';
 import type { Item } from '../../types';
-import { ESLEME, kartMaddesi, kisaGiris, kunyeSatirlari } from '../../lib/yasayanHarita';
+import { ESLEME, kartGorseliSec, kartMaddesi, kisaGiris, kunyeSatirlari } from '../../lib/yasayanHarita';
 import { maddeGorseli } from '../../lib/maddeGorseli';
 import { isaretle } from '../../lib/olcumler';
 import { evdeOturanlar } from '../../lib/oturanGocu';
@@ -134,7 +134,7 @@ export const TekHarita: React.FC<Props> = ({ className, items, onMaddeAc, taslak
     // Künyeden 2–3 satır (5 Aralık, Kemal); künyesi yoksa maddenin kısa girişi
     const satirlar = madde ? kunyeSatirlari(madde) : [];
     const giris = madde && !satirlar.length ? kisaGiris(madde) : '';
-    return { ad, madde, ikinci, satirlar, giris, altSatir, oturanlar, ev: !maddeId && !!y.oturanli };
+    return { id: y.id, ad, madde, ikinci, satirlar, giris, altSatir, oturanlar, ev: !maddeId && !!y.oturanli };
   }, [secili, yapilar, items, mahalleAdlari]);
   // Kart açılınca kamera yapıya yumuşakça yaklaşır (21 Kasım, Kemal)
   useEffect(() => {
@@ -142,7 +142,10 @@ export const TekHarita: React.FC<Props> = ({ className, items, onMaddeAc, taslak
     const y = secili ? yapilar.get(secili) : undefined;
     if (y) sahneRef.current?.yapiyaUc(y);
   }, [secili, yapilar]);
-  const kartGorseli = useMemo(() => (kart?.madde ? maddeGorseli(kart.madde, items ?? []) : undefined), [kart, items]);
+  // Maddesi olmayan yapıda görsel eşleme tablosundan gelir (6 Aralık)
+  const kartGorseli = useMemo(() => (kart
+    ? kartGorseliSec(kart.id, kart.madde ? maddeGorseli(kart.madde, items ?? []) : undefined)
+    : undefined), [kart, items]);
 
   useEffect(() => {
     const kab = kap.current;
@@ -810,19 +813,19 @@ export const TekHarita: React.FC<Props> = ({ className, items, onMaddeAc, taslak
               <ImageOff className="w-3.5 h-3.5" /> Görsel yok
             </div>
           )}
-          {kart.madde && onMaddeAc && (
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              <button type="button" onClick={() => onMaddeAc(kart.madde!.id)}
+          {((kart.madde && onMaddeAc) || (!gorselAcik && kartGorseli)) && (
+            <div className={`${kart.madde && onMaddeAc ? '' : 'sm:hidden '}mt-2 flex flex-wrap gap-1.5`}>
+              {kart.madde && onMaddeAc && <button type="button" onClick={() => onMaddeAc(kart.madde!.id)}
                 className="inline-flex items-center gap-1.5 min-h-9 px-3 py-1.5 rounded-lg text-[12px] font-semibold bg-[#0E1C4F] dark:bg-[#2C3C72] text-white cursor-pointer">
                 <BookOpen className="w-3.5 h-3.5" /> Vikide aç
-              </button>
+              </button>}
               {!gorselAcik && kartGorseli && (
                 <button type="button" onClick={() => setGorselAcik(true)}
                   className="sm:hidden inline-flex items-center gap-1.5 min-h-9 px-3 py-1.5 rounded-lg text-[12px] font-semibold border border-[#CFC5B4] dark:border-[#2C3C72] cursor-pointer">
                   <GorselSimgesi className="w-3.5 h-3.5" /> Görsel
                 </button>
               )}
-              {kart.ikinci.map(m => (
+              {onMaddeAc && kart.ikinci.map(m => (
                 <button key={m.id} type="button" onClick={() => onMaddeAc(m.id)} title={`${m.title}: vikide aç`}
                   className="inline-flex items-center min-h-9 px-3 py-1.5 rounded-lg text-[12px] font-semibold border border-[#CFC5B4] dark:border-[#2C3C72] cursor-pointer hover:border-[#F26B6F]">
                   {m.title}

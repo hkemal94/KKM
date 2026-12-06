@@ -170,3 +170,14 @@ Kalan 11 eski tarz portre Kemal'in kararıyla olduğu gibi kalır. Yapay zekâ t
 dış görünüş (giriş katı + 4 oda katı, iki köşe kulesi, kiremit çatı, kayalık yamaç; kalem-suluboya, yapay zekâ taslağı).
 Kaynak: Kems Ajans `gece-turu-gorseller` dalı, `gorseller/2026-11-29/imperial-dis-5-kat.jpg` (1920×960'tan 1200×600'e).
 Dosya adı aynı; madde değişmeden yeni resmi gösterir. Eski çizim git geçmişinde.
+
+## 6 Aralık 2026 (yaşayan harita kartları)
+
+İllüstratör'ün 6 Aralık gece turu çizimleri (kalem-suluboya, yapay zekâ taslağı, kanon değil). Kaynak: Kems Ajans
+`gece-turu-gorseller` dalı, `gorseller/2026-12-06/`; uzun kenar en çok 1200 piksel, JPG. Maddeye girmezler: haritadaki
+maddesiz yapının kartında eşleme tablosundan (`src/lib/yasayanHarita.ts`, `gorsel`) okunurlar.
+- `harita-liman-dondurmaci-kizlar-iskelesi.jpg` → İskele (Dondurmacı Kızlar'ın önü, Liman; 960×1280'den 900×1200'e)
+- `harita-merkez-mezarlik.jpg` → Mezarlık (Merkez'in dışı)
+- `harita-ada-tepesi-yangin-gozetleme-kulesi.jpg` → Yangın gözetleme kulesi (Ada Tepesi)
+- `harita-ada-tepesi-antik-yerlesim-duvarlari.jpg` → Antik yerleşim duvarları (Ada Tepesi)
+- `harita-merkez-carsi-dukkanlari.jpg` → Bakkal (Merkez çarşısı; 960×1280'den 900×1200'e; Kemal, 6 Aralık: yalnız Bakkal kartı)
