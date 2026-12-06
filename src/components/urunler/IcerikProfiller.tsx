@@ -13,6 +13,7 @@ import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/s
 import type { Olcum, SayiDosyasi } from '../../lib/profilSayilari';
 import { olcumKaydet, profilSayilariOku } from '../../lib/profilSayilariDeposu';
 import { ProfilSayilariKutusu, type SayiDurumu } from './ProfilSayilariKutusu';
+import { SosyalIstatistikKutusu } from './SosyalIstatistik';
 
 /**
  * İçerik → Profiller (12 Kasım, Kemal). Önce profil kartları (Kems Company,
@@ -24,9 +25,13 @@ import { ProfilSayilariKutusu, type SayiDurumu } from './ProfilSayilariKutusu';
  * (`lib/profilSayilari.ts`, dosyası ajansın `kkm/profil-sayilari.json`'u).
  * 3 Aralık (not 21, 5. adım): Kems Company kartında "Bu hafta: n/3 taslak"
  * (`lib/icerikHaftalik.ts`) ve Zamanlayıcı'ya "Günleri seç" bağlantısı.
+ * 6 Aralık (Kemal): Kems Company kartında Instagram ve Threads hesaptan canlı,
+ * yalnız okuma (`SosyalIstatistik.tsx`); kayda yazılmaz.
  */
 
 const cip = (on: boolean) => `min-h-9 px-2.5 rounded-full text-[11px] font-semibold border cursor-pointer ${on ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] border-transparent text-[#F3EFE8]' : `border-[#CFC5B4] dark:border-[#2C3C72] ${YAZI}`}`;
+/** Instagram ve Threads istatistiği yalnız bu profilde (6 Aralık) */
+const SOSYAL_PROFIL = 'kems-company';
 const hata = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 const KanalCipi: React.FC<{ k: Profil['kanallar'][number] }> = ({ k }) => {
@@ -107,6 +112,7 @@ export const ProfilKartlari: React.FC<{
         {p.id === HAFTALIK_PROFIL && <HaftalikTaslak icerikler={veri.icerikler} onZamanlayici={onZamanlayici} />}
         <ProfilSayilariKutusu profil={p} olcumler={sayilar?.profiller[p.id]} durum={sayiDurumu}
           onKaydet={onSayiKaydet ? (k, o) => onSayiKaydet(p, k, o) : undefined} />
+        {p.id === SOSYAL_PROFIL && <SosyalIstatistikKutusu />}
         </div>
       );
     })}

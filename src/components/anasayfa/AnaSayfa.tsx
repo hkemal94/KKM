@@ -1,6 +1,6 @@
 import { kararlariOku, type OneriKarari } from '../../lib/ajanOnerileri';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Bell, Bot, CalendarDays, Gamepad2, Image as GorselSimgesi, Inbox, Moon, NotebookPen, X } from 'lucide-react';
+import { ArrowRight, BarChart3, Bell, Bot, CalendarDays, Gamepad2, Image as GorselSimgesi, Inbox, Moon, NotebookPen, X } from 'lucide-react';
 import type { Item } from '../../types';
 import type { Bildirim } from '../../lib/bildirimler';
 import { anahtariOku } from '../../lib/oyunAyarlari';
@@ -14,6 +14,7 @@ import { OyunLogosu } from '../oyun/DurumOzeti';
 import { NotDefteri } from './NotDefteri';
 import { AracHaklariKutusu } from '../ajans/AracHaklari';
 import { SayfaBasi } from '../kabuk/SayfaBasi';
+import { SosyalOzeti } from '../urunler/SosyalIstatistik';
 import { ETIKET, IKINCIL, KART, YAZI } from './stil';
 
 /**
@@ -31,11 +32,13 @@ import { ETIKET, IKINCIL, KART, YAZI } from './stil';
  *   Bu gece            — zamanlayıcıdan sıradaki turun ajanları
  *   Projeler           — oyunların logosu (yoksa kapağı) ve durum özeti,
  *                        ajansta çalışılan işler
+ *   Sosyal medya       — Kems Company'nin Instagram ve Threads takipçisi ve son
+ *                        gönderisi, hesaptan canlı (6 Aralık); "İçerik'te ayrıntı"
  *
  * Hepsi okunur; kayda ve depoya hiçbir şey yazılmaz.
  */
 
-type Hedef = 'onay' | 'notlar' | 'isler' | 'sendenbeklenen' | 'ajanlar' | 'oyun';
+type Hedef = 'onay' | 'notlar' | 'isler' | 'sendenbeklenen' | 'ajanlar' | 'oyun' | 'profiller';
 
 interface Props {
   items: Item[];
@@ -315,6 +318,11 @@ export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onIsAc, o
                   ))}
                 </ul>
               )}
+          </Kart>
+
+          {/* Sosyal medya (6 Aralık): yalnız okuma */}
+          <Kart baslik="Sosyal medya · Kems Company" simge={BarChart3} git={() => onGit('profiller')} gitAdi="İçerik'te ayrıntı">
+            <SosyalOzeti />
           </Kart>
         </div>
       </div>
