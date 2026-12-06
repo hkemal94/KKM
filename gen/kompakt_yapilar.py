@@ -96,6 +96,9 @@ KIYI_EN_AZ = {"liman": 3.0, "diger": 10.0}   # DENEME: tabanın kıyı çizgisin
 # Kulübü'ne daha yakın yeni yol kenarları açıldı; yapı 400 m öteye atlıyordu. Kemal'in haritada gördüğü yeri kalsın:
 # aday puanı bu noktaya (25 Kasım'a kadarki yerinin ortası) uzaklıkla; Kurucu hedefi kayıtta aynı (tasima.hedef).
 YER_SABIT = {"bina_surek": (25.9123224, 39.5835043)}
+# Kendi modeli olan viki yapısı (Kurucu türünün ortak modeli yerine). Dirlik Spor Kulübü (5 Aralık, Kemal: Harita
+# Ajanı'nın 1. adayı, klasik taş kulüp evi; `gen/blender_dirlik_kulup.py`). Taban eskisi gibi kayıttaki ölçüden (22 x 15 m).
+MODEL_SABIT = {"kurucu_bina_muzkrwr7": "binalar/dirlik-spor-kulubu.glb"}
 MEYDAN_BAKAR_M = 30.0    # eski haritada Merkez Meydanı'na bu kadar yakın olan meydana bakar
 KIYI_BAGLI_M = 60.0      # eski haritada kıyıya bu kadar yakın olan kıyıda kalır
 
@@ -679,6 +682,7 @@ def viki_yapilari():
         dosya = e["dosya"]
         if e["bag"] == "oturan" or (not dosya and e.get("kurucuTur") in KURUCU and e["bag"] == "viki"):
             dosya = sabit_sec(e["id"], KURUCU[e["kurucuTur"] or "ev"])    # bugünkü haritanın seçtiği model
+        dosya = MODEL_SABIT.get(e["id"], dosya)
         if e["olcu"] is None:
             me, mb, _ = olcu(dosya)
             e = {**e, "olcu": {"en": me, "boy": mb}}

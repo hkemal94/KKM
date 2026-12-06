@@ -87,6 +87,8 @@ const BASLIKLAR: Record<string, string> = {
   'kucukcetmi-surek-kulubu': 'Küçükçetmi Sürek Kulübü', 'iskele-mescidi': 'İskele Mescidi', 'rum-mezarligi': 'Rum Mezarlığı',
   // 23 Kasım: tek harita eklemelerinin modeli (gen/blender_tek_eklemeler.py); künyede adı yok, yalnız türü
   'yangin-gozetleme-kulesi': 'Yangın gözetleme kulesi', 'antik-sur-kalintisi': 'Antik duvar kalıntısı', 'merkez-mezarligi': 'Mezarlık',
+  // 5 Aralık: Dirlik Spor Kulübü'nün binası, klasik taş kulüp evi (gen/blender_dirlik_kulup.py); kurumun kayıttaki adı
+  'dirlik-spor-kulubu': 'Dirlik Spor Kulübü',
   // künyede adı yok: adsız, yalnız türü (Kemal, 18 Kasım)
   'zeytinyagi-fabrikasi': 'Zeytinyağı fabrikası', 'saglik-ocagi': 'Sağlık ocağı',
   'merkez-postanesi': 'Postane'
