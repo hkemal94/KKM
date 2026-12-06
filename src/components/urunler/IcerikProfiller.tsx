@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, CalendarDays, ExternalLink, Pause, Play, Plus, Trash2, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarDays, CalendarRange, ExternalLink, Pause, Play, Plus, Trash2, X } from 'lucide-react';
 import { anahtariOku } from '../../lib/oyunAyarlari';
 import {
   akisKomsulari, ASAMALAR, asamaAdi, asamaDegistir, beklemeyeAlinabilir, icerikDegistir, icerikOku, PLATFORM_ADI, TUR_ADI, yeniIcerikKimligi,
   type Asama, type Icerik, type IcerikDosyasi, type IcerikTuru, type Platform, type Profil
 } from '../../lib/icerikProfilleri';
-import { ajanAdi } from '../../lib/geceTuru';
+import { ajanAdi, yazilarHazir } from '../../lib/geceTuru';
 import { gunYazisi, paylasimGunu, profilSonGonderi } from '../../lib/icerikSonGonderi';
 import { ajaninSiradakiTuru, turGecesiYazisi, zamanlayiciOku } from '../../lib/ajanlar';
 import { HAFTALIK_HEDEF, HAFTALIK_PROFIL, haftaTaslakSayisi } from '../../lib/icerikHaftalik';
@@ -14,6 +14,9 @@ import type { Olcum, SayiDosyasi } from '../../lib/profilSayilari';
 import { olcumKaydet, profilSayilariOku } from '../../lib/profilSayilariDeposu';
 import { ProfilSayilariKutusu, type SayiDurumu } from './ProfilSayilariKutusu';
 import { SosyalIstatistikKutusu } from './SosyalIstatistik';
+import { onizlemeYollari } from '../../lib/icerikTakvimi';
+import { OnizlemeBuyuk, OnizlemeSeridi } from './IcerikOnizleme';
+import { IcerikTakvimi } from './IcerikTakvimi';
 
 /**
  * İçerik → Profiller (12 Kasım, Kemal). Önce profil kartları (Kems Company,
@@ -27,6 +30,10 @@ import { SosyalIstatistikKutusu } from './SosyalIstatistik';
  * (`lib/icerikHaftalik.ts`) ve Zamanlayıcı'ya "Günleri seç" bağlantısı.
  * 6 Aralık (Kemal): Kems Company kartında Instagram ve Threads hesaptan canlı,
  * yalnız okuma (`SosyalIstatistik.tsx`); kayda yazılmaz.
+ * 6 Aralık (Kemal: "Görmüyorum ki bunları"; "Diğer haftaları bilmiyorum"):
+ * kartta taslağın önizleme resmi (dokununca büyür, çok sayfalıda kaydırılır;
+ * `IcerikOnizleme.tsx`) ve profilde Pano · Takvim; Takvim hafta hafta
+ * (`IcerikTakvimi.tsx`). Haftalık sayaç `hafta` alanına bakar.
  */
 
 const cip = (on: boolean) => `min-h-9 px-2.5 rounded-full text-[11px] font-semibold border cursor-pointer ${on ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] border-transparent text-[#F3EFE8]' : `border-[#CFC5B4] dark:border-[#2C3C72] ${YAZI}`}`;
@@ -66,12 +73,17 @@ const SonGonderi: React.FC<{ icerikler: Icerik[]; profilId: string }> = ({ iceri
 };
 
 /** Haftada 3 taslak gönderi (yalnız Kems Company); günleri Kemal Zamanlayıcı'dan seçer */
-const HaftalikTaslak: React.FC<{ icerikler: Icerik[]; onZamanlayici?: () => void }> = ({ icerikler, onZamanlayici }) => {
+const HaftalikTaslak: React.FC<{ icerikler: Icerik[]; onZamanlayici?: () => void; onTakvim?: () => void }> = ({ icerikler, onZamanlayici, onTakvim }) => {
   const n = haftaTaslakSayisi(icerikler, HAFTALIK_PROFIL);
   return (
     <div className="flex items-center gap-2 rounded-lg bg-[#F3EFE8] dark:bg-[#0B132B] px-2.5 py-1.5"
       title="Bu hafta (Pazartesi–Pazar) ajansın açtığı taslak gönderiler; hedef haftada 3">
       <span className={`flex-1 min-w-0 text-[12px] ${YAZI}`}>Bu hafta: <b className="tabular-nums">{Math.min(n, 99)}/{HAFTALIK_HEDEF}</b> taslak</span>
+      {onTakvim && (
+        <button type="button" onClick={onTakvim} className={`inline-flex items-center gap-1 min-h-8 text-[11px] font-semibold underline cursor-pointer ${YAZI}`}>
+          <CalendarRange className="w-3.5 h-3.5" /> Takvim
+        </button>
+      )}
       {onZamanlayici && (
         <button type="button" onClick={onZamanlayici} className={`inline-flex items-center gap-1 min-h-8 text-[11px] font-semibold underline cursor-pointer ${YAZI}`}>
           <CalendarDays className="w-3.5 h-3.5" /> Günleri seç
@@ -87,7 +99,9 @@ export const ProfilKartlari: React.FC<{
   sayilar?: SayiDosyasi | null; sayiDurumu?: SayiDurumu;
   onSayiKaydet?: (profil: Profil, kanal: Platform, o: Olcum) => Promise<string | null>;
   onZamanlayici?: () => void;
-}> = ({ veri, onSec, sayilar, sayiDurumu = 'hazir', onSayiKaydet, onZamanlayici }) => (
+  /** profili Takvim görünümünde açar */
+  onTakvim?: (id: string) => void;
+}> = ({ veri, onSec, sayilar, sayiDurumu = 'hazir', onSayiKaydet, onZamanlayici, onTakvim }) => (
   <div className="grid gap-3 sm:grid-cols-2 items-start">
     {veri.profiller.map(p => {
       const ic = veri.icerikler.filter(i => i.profil === p.id);
@@ -109,7 +123,7 @@ export const ProfilKartlari: React.FC<{
           </span>
           <SonGonderi icerikler={veri.icerikler} profilId={p.id} />
         </button>
-        {p.id === HAFTALIK_PROFIL && <HaftalikTaslak icerikler={veri.icerikler} onZamanlayici={onZamanlayici} />}
+        {p.id === HAFTALIK_PROFIL && <HaftalikTaslak icerikler={veri.icerikler} onZamanlayici={onZamanlayici} onTakvim={onTakvim ? () => onTakvim(p.id) : undefined} />}
         <ProfilSayilariKutusu profil={p} olcumler={sayilar?.profiller[p.id]} durum={sayiDurumu}
           onKaydet={onSayiKaydet ? (k, o) => onSayiKaydet(p, k, o) : undefined} />
         {p.id === SOSYAL_PROFIL && <SosyalIstatistikKutusu />}
@@ -133,11 +147,15 @@ export const IcerikProfiller: React.FC<{ onAjans: () => void; onZamanlayici?: ()
   const [yeni, setYeni] = useState<{ baslik: string; tur: IcerikTuru; kanallar: Platform[] } | null>(null);
   const [sayilar, setSayilar] = useState<SayiDosyasi | null>(null);
   const [sayiDurumu, setSayiDurumu] = useState<SayiDurumu>('okunuyor');
+  const [gorunum, setGorunum] = useState<'pano' | 'takvim'>('pano');
+  /** büyük görünümde açık önizleme */
+  const [buyuk, setBuyuk] = useState<{ yollar: string[]; baslik: string; sira: number } | null>(null);
 
   useEffect(() => {
     if (!anahtar) return;
     let iptal = false;
-    icerikOku(anahtar).then(d => { if (!iptal) setVeri(d); }).catch(e => { if (!iptal) setOkumaHatasi(hata(e)); });
+    // Yazılar okununca önizleme resimleri inmeye başlar (gece turu görselleriyle aynı kuyruk)
+    icerikOku(anahtar).then(d => { if (!iptal) setVeri(d); }).catch(e => { if (!iptal) setOkumaHatasi(hata(e)); }).finally(yazilarHazir);
     // Sayılar ayrı okunur; okunamazsa yalnız o kutu uyarır, yazma kapanır
     profilSayilariOku(anahtar).then(d => { if (!iptal) { setSayilar(d); setSayiDurumu('hazir'); } }).catch(() => { if (!iptal) setSayiDurumu('hata'); });
     return () => { iptal = true; };
@@ -188,7 +206,8 @@ export const IcerikProfiller: React.FC<{ onAjans: () => void; onZamanlayici?: ()
   if (!veri) return <p className={`text-[13px] ${IKINCIL}`}>Profiller okunuyor…</p>;
 
   // ---------------------------------------------------------------- profil kartları
-  if (!profil) return <ProfilKartlari veri={veri} onSec={id => { setProfilId(id); setTur('hepsi'); setKanal('hepsi'); }}
+  const profilAc = (id: string, g: 'pano' | 'takvim') => { setProfilId(id); setTur('hepsi'); setKanal('hepsi'); setGorunum(g); };
+  if (!profil) return <ProfilKartlari veri={veri} onSec={id => profilAc(id, 'pano')} onTakvim={id => profilAc(id, 'takvim')}
     sayilar={sayilar} sayiDurumu={sayiDurumu} onSayiKaydet={sayiKaydet} onZamanlayici={onZamanlayici} />;
 
   // ---------------------------------------------------------------- profil sayfası
@@ -198,6 +217,7 @@ export const IcerikProfiller: React.FC<{ onAjans: () => void; onZamanlayici?: ()
     return (
       <li key={i.id} className="rounded-xl border border-[#CFC5B4]/80 dark:border-[#2C3C72] bg-[#FAF8F5] dark:bg-[#13204A] p-2.5 space-y-1.5">
         <div className={`text-[13px] font-semibold leading-snug ${YAZI}`}>{i.baslik}</div>
+        <OnizlemeSeridi anahtar={anahtar} yollar={onizlemeYollari(i)} baslik={i.baslik} onAc={sira => setBuyuk({ yollar: onizlemeYollari(i), baslik: i.baslik, sira })} />
         <div className={`text-[11px] ${IKINCIL}`}>{TUR_ADI[i.tur]} · {i.kanallar.map(k => PLATFORM_ADI[k]).join(', ')}{i.kaynak ? ` · ${i.kaynak === 'kemal' ? 'senin' : ajanAdi(i.kaynak)}` : ''}</div>
         {i.ozet && <p className={`text-[12px] leading-snug ${YAZI} line-clamp-3`}>{i.ozet}</p>}
         {i.baglanti && <a href={i.baglanti} target="_blank" rel="noreferrer" className={`inline-flex items-center gap-1 text-[11px] font-semibold ${YAZI} underline`}>Taslağı aç <ExternalLink className="w-3 h-3" /></a>}
@@ -243,6 +263,11 @@ export const IcerikProfiller: React.FC<{ onAjans: () => void; onZamanlayici?: ()
             <button key={k} type="button" onClick={() => setKanal(k)} aria-pressed={kanal === k} className={cip(kanal === k)}>{k === 'hepsi' ? 'Hepsi' : PLATFORM_ADI[k]}</button>
           ))}
         </div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className={ETIKET}>Görünüm</span>
+          <button type="button" onClick={() => setGorunum('pano')} aria-pressed={gorunum === 'pano'} className={cip(gorunum === 'pano')}>Pano</button>
+          <button type="button" onClick={() => setGorunum('takvim')} aria-pressed={gorunum === 'takvim'} className={`${cip(gorunum === 'takvim')} inline-flex items-center gap-1`}><CalendarRange className="w-3.5 h-3.5" /> Takvim</button>
+        </div>
       </section>
 
       {yeni && (
@@ -272,6 +297,12 @@ export const IcerikProfiller: React.FC<{ onAjans: () => void; onZamanlayici?: ()
 
       {mesaj && <p className={`px-3 py-2 rounded-lg bg-[#F3EFE8] dark:bg-[#17345A] text-[12px] ${YAZI}`}>{mesaj} <button type="button" onClick={() => setMesaj(null)} className="underline cursor-pointer">tamam</button></p>}
 
+      {buyuk && <OnizlemeBuyuk anahtar={anahtar} yollar={buyuk.yollar} baslik={buyuk.baslik} ilk={buyuk.sira} onKapat={() => setBuyuk(null)} />}
+
+      {gorunum === 'takvim' ? (
+        <IcerikTakvimi anahtar={anahtar} liste={liste} hepsi={veri.icerikler} profilId={profil.id}
+          onAc={(i, sira) => setBuyuk({ yollar: onizlemeYollari(i), baslik: i.baslik, sira })} />
+      ) : (<>
       {/* Telefonda aşama sekmeleri, masaüstünde beş sütun */}
       <div className="flex gap-1.5 overflow-x-auto lg:hidden">
         {ASAMALAR.map(a => (
@@ -292,6 +323,7 @@ export const IcerikProfiller: React.FC<{ onAjans: () => void; onZamanlayici?: ()
           );
         })}
       </div>
+      </>)}
     </div>
   );
 };

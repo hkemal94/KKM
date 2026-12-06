@@ -41,6 +41,12 @@ export interface Icerik {
   baglanti?: string;
   tarih: string;
   guncellendi?: string;
+  /** ISO hafta, "2026-W50" (6 Aralık; ajans yazar, takvim ve haftalık sayaç okur) */
+  hafta?: string;
+  /** ajans deposunda resim yolu, ör. "icerik-onizleme/ic-abc.jpg" (6 Aralık) */
+  onizleme?: string;
+  /** çok sayfalı gönderide sayfaların resim yolları, sırayla (varsa `onizleme` yerine) */
+  onizlemeler?: string[];
 }
 export interface IcerikDosyasi { profiller: Profil[]; icerikler: Icerik[] }
 
@@ -86,7 +92,7 @@ export async function icerikOku(anahtar: string, secenek?: OkumaSecenegi): Promi
 
 function yaz(anahtar: string, d: IcerikDosyasi, mesaj: string) {
   const dosya = {
-    _aciklama: "İçerik profilleri ve aşama panosu (KKM → İçerik → Profiller). Ajan yeni fikri 'fikir' aşamasında ekler; Kemal KKM'den aşamayı değiştirir ya da siler. Aşamalar: fikir · beklemede · taslak · hazir · paylasildi (beklemede: bekletilen fikir; Kemal 'Sıraya al' deyince yeniden fikir olur).",
+    _aciklama: "İçerik profilleri ve aşama panosu (KKM → İçerik → Profiller). Ajan yeni fikri 'fikir' aşamasında ekler; Kemal KKM'den aşamayı değiştirir ya da siler. Aşamalar: fikir · beklemede · taslak · hazir · paylasildi (beklemede: bekletilen fikir; Kemal 'Sıraya al' deyince yeniden fikir olur). İsteğe bağlı alanlar: hafta (ISO hafta, '2026-W50'), onizleme (ajans deposunda resim yolu, ör. 'icerik-onizleme/<id>.jpg'; önce gece-turu-gorseller dalında, yoksa ana dalda aranır), onizlemeler (çok sayfalı gönderide yolların dizisi).",
     guncellendi: new Date().toISOString(),
     ...d,
   };
