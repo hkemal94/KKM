@@ -93,7 +93,8 @@ export const ESLEME: Record<string, KartEslemesi> = {
   yapi_antik_surlar: { ad: 'Antik yerleşim duvarları', gorsel: '/viki/harita-ada-tepesi-antik-yerlesim-duvarlari.jpg' },
   // 5 Aralık gece, Kemal ("öneri geçsin"): Merkez çarşısının künyedeki adsız esnafı. Ajansın önerisi:
   // mesai/harita-ajani/dirlik-kulup-ve-carsi-05-12.md (B). Vikide maddeleri yok; cins adla açılır.
-  ev_ara_merkez_81ccdf_sol_25: { ad: 'Bakkal' },
+  // 6 Aralık, Kemal: çarşı çizimi yalnız Bakkal kartına
+  ev_ara_merkez_81ccdf_sol_25: { ad: 'Bakkal', gorsel: '/viki/harita-merkez-carsi-dukkanlari.jpg' },
   ev_sokak_merkez_177458_sol_17: { ad: 'Fırın' },
   ev_ara_merkez_bcc326_sag_121: { ad: 'Terzi' },
   ev_sokak_merkez_c7ab40_sol_122: { ad: 'Kasap' },

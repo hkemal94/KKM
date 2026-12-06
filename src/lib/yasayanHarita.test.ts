@@ -77,7 +77,8 @@ test('maddesiz yerin kart görseli eşlemeden; maddenin görseli önce gelir (6 
     iskele_dondurmaci: '/viki/harita-liman-dondurmaci-kizlar-iskelesi.jpg',
     yapi_merkez_mezarligi: '/viki/harita-merkez-mezarlik.jpg',
     yapi_gozetleme_kulesi: '/viki/harita-ada-tepesi-yangin-gozetleme-kulesi.jpg',
-    yapi_antik_surlar: '/viki/harita-ada-tepesi-antik-yerlesim-duvarlari.jpg'
+    yapi_antik_surlar: '/viki/harita-ada-tepesi-antik-yerlesim-duvarlari.jpg',
+    ev_ara_merkez_81ccdf_sol_25: '/viki/harita-merkez-carsi-dukkanlari.jpg'
   };
   for (const [id, yol] of Object.entries(beklenen)) {
     assert.equal(kartGorseliSec(id, undefined), yol);
@@ -87,5 +88,7 @@ test('maddesiz yerin kart görseli eşlemeden; maddenin görseli önce gelir (6 
   for (const [id, e] of Object.entries(ESLEME)) if (e.gorsel) assert.ok(existsSync(`public${e.gorsel}`), id);
   assert.equal(kartGorseliSec('yapi_efendi_kuruyemis', '/viki/cizim-efendi-kuruyemis.jpg'), '/viki/cizim-efendi-kuruyemis.jpg');
   assert.equal(kartGorseliSec('iskele_imperial', undefined), undefined);
-  assert.equal(kartGorseliSec('ev_ara_merkez_81ccdf_sol_25', undefined), undefined);
+  // Çarşı çizimi yalnız Bakkal'da (Kemal, 6 Aralık); öbür dört dükkân görselsiz
+  for (const id of ['ev_sokak_merkez_177458_sol_17', 'ev_ara_merkez_bcc326_sag_121', 'ev_sokak_merkez_c7ab40_sol_122', 'ev_sokak_merkez_631b4f_sag_19'])
+    assert.equal(kartGorseliSec(id, undefined), undefined);
 });

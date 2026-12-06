@@ -180,3 +180,4 @@ maddesiz yapının kartında eşleme tablosundan (`src/lib/yasayanHarita.ts`, `g
 - `harita-merkez-mezarlik.jpg` → Mezarlık (Merkez'in dışı)
 - `harita-ada-tepesi-yangin-gozetleme-kulesi.jpg` → Yangın gözetleme kulesi (Ada Tepesi)
 - `harita-ada-tepesi-antik-yerlesim-duvarlari.jpg` → Antik yerleşim duvarları (Ada Tepesi)
+- `harita-merkez-carsi-dukkanlari.jpg` → Bakkal (Merkez çarşısı; 960×1280'den 900×1200'e; Kemal, 6 Aralık: yalnız Bakkal kartı)
