@@ -69,3 +69,23 @@ test('Merkez, Stadyum, Çiftlik eşlemesi: maddesiz yerler cins adla, dokununca 
   assert.ok(!kartAcar({ id: 'ev_sokak_merkez_69028c_sag_88', vikiId: null }));
   assert.ok(kartAcar({ id: 'ev_x', vikiId: null, oturanli: true }));
 });
+
+test('maddesiz yerin kart görseli eşlemeden; maddenin görseli önce gelir (6 Aralık)', async () => {
+  const { kartGorseliSec, ESLEME } = await import('./yasayanHarita');
+  const { existsSync } = await import('node:fs');
+  const beklenen: Record<string, string> = {
+    iskele_dondurmaci: '/viki/harita-liman-dondurmaci-kizlar-iskelesi.jpg',
+    yapi_merkez_mezarligi: '/viki/harita-merkez-mezarlik.jpg',
+    yapi_gozetleme_kulesi: '/viki/harita-ada-tepesi-yangin-gozetleme-kulesi.jpg',
+    yapi_antik_surlar: '/viki/harita-ada-tepesi-antik-yerlesim-duvarlari.jpg'
+  };
+  for (const [id, yol] of Object.entries(beklenen)) {
+    assert.equal(kartGorseliSec(id, undefined), yol);
+    assert.ok(existsSync(`public${yol}`), `${yol} dosyası yok`);
+  }
+  // Her eşleme görseli sitede var
+  for (const [id, e] of Object.entries(ESLEME)) if (e.gorsel) assert.ok(existsSync(`public${e.gorsel}`), id);
+  assert.equal(kartGorseliSec('yapi_efendi_kuruyemis', '/viki/cizim-efendi-kuruyemis.jpg'), '/viki/cizim-efendi-kuruyemis.jpg');
+  assert.equal(kartGorseliSec('iskele_imperial', undefined), undefined);
+  assert.equal(kartGorseliSec('ev_ara_merkez_81ccdf_sol_25', undefined), undefined);
+});
