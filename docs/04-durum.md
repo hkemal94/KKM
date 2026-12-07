@@ -52,6 +52,19 @@ Kemal (6 Aralık): "Görmüyorum ki bunları (Instagram taslaklarını), KKM'de 
   `gece_turu.py hafta-taslak`'ı da aynısını yapmalı (ajans işi). Saf iş `src/lib/icerikHaftalik.ts`,
   `src/lib/icerikTakvimi.ts` (testli).
 
+## 7 Aralık: yaşayan harita, yedi kartta daha görsel (H, `yasayan-harita-gorselleri-3`)
+
+Kemal (7 Aralık): kalan yedi çizim haritaya girsin; fırın, terzi, kasap, berberin yerini ajans önersin. Yalnız ekran;
+kayda bir şey yazılmaz.
+- **Görsel gelen kartlar:** İskele'nin üç iskelesi (`iskele_imperial`, `iskele_eski_feribot`, `iskele_su_sporlari`) ve
+  Merkez çarşısında Fırın, Terzi, Kasap, Berber. Kaynak: Kems Ajans `gece-turu-gorseller`, `gorseller/2026-12-07/`
+  (İllüstratör, yapay zekâ taslağı); 900×1200, JPG.
+- **Dükkân yerleri ajansın önerisi** (5 Aralık yerleri korundu; Kemal birleştirince onay sayılır). Künye: terzi, kasap,
+  berber "eczanenin yanında"; üçü eczanenin güneybatısındaki öbekte: Terzi `ev_ara_merkez_bcc326_sag_121` (eczaneye en
+  yakın, ~130 m), Kasap `ev_sokak_merkez_c7ab40_sol_122` (~140 m), Berber `ev_sokak_merkez_631b4f_sag_19` (~165 m).
+  Fırın `ev_sokak_merkez_177458_sol_17`: künyede meydan çevresinde; dört adaydan eczane öbeğinin dışında kalan tek yapı,
+  meydanın kuzeydoğusunda (zayıf eşleşme; Kemal isterse meydana yakın başka yapıya alınır).
+
 ## 6 Aralık: yaşayan harita, beş yerin kartında görsel (H, `yasayan-harita-gorselleri`)
 
 Kemal (6 Aralık): yaşayan harita için çizilen taslak görseller haritaya girsin. Yalnız ekran; kayda bir şey yazılmaz.

@@ -68,9 +68,9 @@ export const ESLEME: Record<string, KartEslemesi> = {
   // İskele ve mendirekler: vikide maddesi yok; künyedeki cins adla açılır (özel ad Kemal'in).
   // Dondurmacı Kızlar'ın önündeki iskelenin adı da yalnız "İskele" (Kemal, 5 Aralık).
   iskele_dondurmaci: { ad: 'İskele', mahalle: 'yer_liman', gorsel: '/viki/harita-liman-dondurmaci-kizlar-iskelesi.jpg' },
-  iskele_imperial: { ad: 'İskele', mahalle: 'yer_iskele' },
-  iskele_eski_feribot: { ad: 'İskele', mahalle: 'yer_iskele' },
-  iskele_su_sporlari: { ad: 'İskele', mahalle: 'yer_iskele' },
+  iskele_imperial: { ad: 'İskele', mahalle: 'yer_iskele', gorsel: '/viki/harita-iskele-otel-iskelesi.jpg' },
+  iskele_eski_feribot: { ad: 'İskele', mahalle: 'yer_iskele', gorsel: '/viki/harita-iskele-eski-feribot-iskelesi.jpg' },
+  iskele_su_sporlari: { ad: 'İskele', mahalle: 'yer_iskele', gorsel: '/viki/harita-iskele-su-sporlari-iskelesi.jpg' },
   mendirek_liman: { ad: 'Mendirek', mahalle: 'yer_liman' },
   mendirek_iskele: { ad: 'Mendirek', mahalle: 'yer_iskele' },
   // Liman'daki öbür kafe ve Kems Company'nin Kemsköy Caddesi'ndeki dükkânı: künyede adsız,
@@ -95,10 +95,14 @@ export const ESLEME: Record<string, KartEslemesi> = {
   // mesai/harita-ajani/dirlik-kulup-ve-carsi-05-12.md (B). Vikide maddeleri yok; cins adla açılır.
   // 6 Aralık, Kemal: çarşı çizimi yalnız Bakkal kartına
   ev_ara_merkez_81ccdf_sol_25: { ad: 'Bakkal', gorsel: '/viki/harita-merkez-carsi-dukkanlari.jpg' },
-  ev_sokak_merkez_177458_sol_17: { ad: 'Fırın' },
-  ev_ara_merkez_bcc326_sag_121: { ad: 'Terzi' },
-  ev_sokak_merkez_c7ab40_sol_122: { ad: 'Kasap' },
-  ev_sokak_merkez_631b4f_sag_19: { ad: 'Berber' }
+  // 7 Aralık (Kemal: dört dükkânın yerini ajans önersin): ajansın önerisi 5 Aralık'taki yerleri korur.
+  // Künye: terzi, kasap, berber "eczanenin yanında"; üçü eczanenin güneybatısındaki öbekte, terzi
+  // eczaneye en yakını (yaklaşık 130 m), kasap 140 m, berber 165 m. Fırın künyede meydan çevresinde
+  // (kahvehane, bakkal); aday yapılardan meydan tarafında kalan tek yapı (kuzeydoğu, zayıf eşleşme).
+  ev_sokak_merkez_177458_sol_17: { ad: 'Fırın', gorsel: '/viki/harita-merkez-firin.jpg' },
+  ev_ara_merkez_bcc326_sag_121: { ad: 'Terzi', gorsel: '/viki/harita-merkez-terzi.jpg' },
+  ev_sokak_merkez_c7ab40_sol_122: { ad: 'Kasap', gorsel: '/viki/harita-merkez-kasap.jpg' },
+  ev_sokak_merkez_631b4f_sag_19: { ad: 'Berber', gorsel: '/viki/harita-merkez-berber.jpg' }
 };
 
 /** Haritada dokununca kart açan yapı: viki bağı, evinde oturan ya da eşleme tablosunda kaydı var */

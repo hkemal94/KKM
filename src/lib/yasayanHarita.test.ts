@@ -78,7 +78,15 @@ test('maddesiz yerin kart görseli eşlemeden; maddenin görseli önce gelir (6 
     yapi_merkez_mezarligi: '/viki/harita-merkez-mezarlik.jpg',
     yapi_gozetleme_kulesi: '/viki/harita-ada-tepesi-yangin-gozetleme-kulesi.jpg',
     yapi_antik_surlar: '/viki/harita-ada-tepesi-antik-yerlesim-duvarlari.jpg',
-    ev_ara_merkez_81ccdf_sol_25: '/viki/harita-merkez-carsi-dukkanlari.jpg'
+    ev_ara_merkez_81ccdf_sol_25: '/viki/harita-merkez-carsi-dukkanlari.jpg',
+    // 7 Aralık: İskele'nin üç iskelesi ve çarşının dört dükkânı
+    iskele_imperial: '/viki/harita-iskele-otel-iskelesi.jpg',
+    iskele_eski_feribot: '/viki/harita-iskele-eski-feribot-iskelesi.jpg',
+    iskele_su_sporlari: '/viki/harita-iskele-su-sporlari-iskelesi.jpg',
+    ev_sokak_merkez_177458_sol_17: '/viki/harita-merkez-firin.jpg',
+    ev_ara_merkez_bcc326_sag_121: '/viki/harita-merkez-terzi.jpg',
+    ev_sokak_merkez_c7ab40_sol_122: '/viki/harita-merkez-kasap.jpg',
+    ev_sokak_merkez_631b4f_sag_19: '/viki/harita-merkez-berber.jpg'
   };
   for (const [id, yol] of Object.entries(beklenen)) {
     assert.equal(kartGorseliSec(id, undefined), yol);
@@ -87,8 +95,10 @@ test('maddesiz yerin kart görseli eşlemeden; maddenin görseli önce gelir (6 
   // Her eşleme görseli sitede var
   for (const [id, e] of Object.entries(ESLEME)) if (e.gorsel) assert.ok(existsSync(`public${e.gorsel}`), id);
   assert.equal(kartGorseliSec('yapi_efendi_kuruyemis', '/viki/cizim-efendi-kuruyemis.jpg'), '/viki/cizim-efendi-kuruyemis.jpg');
-  assert.equal(kartGorseliSec('iskele_imperial', undefined), undefined);
-  // Çarşı çizimi yalnız Bakkal'da (Kemal, 6 Aralık); öbür dört dükkân görselsiz
-  for (const id of ['ev_sokak_merkez_177458_sol_17', 'ev_ara_merkez_bcc326_sag_121', 'ev_sokak_merkez_c7ab40_sol_122', 'ev_sokak_merkez_631b4f_sag_19'])
-    assert.equal(kartGorseliSec(id, undefined), undefined);
+  // Görseli olmayan maddesiz yer görselsiz açılır
+  assert.equal(kartGorseliSec('mendirek_iskele', undefined), undefined);
+  // Çarşı çizimi yalnız Bakkal'da (Kemal, 6 Aralık); dört dükkânın her biri kendi çizimiyle (7 Aralık)
+  const dukkanGorselleri = ['ev_ara_merkez_81ccdf_sol_25', 'ev_sokak_merkez_177458_sol_17', 'ev_ara_merkez_bcc326_sag_121',
+    'ev_sokak_merkez_c7ab40_sol_122', 'ev_sokak_merkez_631b4f_sag_19'].map(id => ESLEME[id].gorsel);
+  assert.equal(new Set(dukkanGorselleri).size, 5);
 });
