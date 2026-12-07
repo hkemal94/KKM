@@ -694,6 +694,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Senden beklenenler: "sonra / beklesin" dediğin işler sayıya girmez, altta kapalı "Bekletilen" kutusunda durur', not: 'Yalnız okuma; kayda bir şey yazılmaz. Ajansın iş dosyasında konusu "bekletilen" olan işler. Ana sayfadaki sayı da aynı.' },
   { id: 'profil-pinterest', paket: 'K', kimde: 'claude', nereden: '7 Aralık · Kemal (Kems Company için Pinterest işletme hesabı açıldı)', bitti: true,
     ad: 'İçerik → Profiller: Kems Company kanallarına Pinterest (pinterest.com/kemscompany)', not: 'Yalnız okuma; kayda bir şey yazılmaz. Ajansın profil dosyasına Pinterest satırı birleşince eklenir.' },
+  { id: 'pul-onay-panosu', paket: 'K', kimde: 'claude', nereden: '7 Aralık · Kemal (Ajan Kolu: taslak pulları hızlı onaylasın)', bitti: true,
+    ad: 'Pullar → Onay panosu: taslak pullar ızgarada, kartta "Onayla" ve "Yeniden yap"; sayaç, onaylananlar listesi ve düz metni; küçük resimlerde önce önizleme', not: 'Kayıt yalnız düğmeyle değişir; yazılan yer ajansın kkm/pullar.json\'u (KKM kayıtlarına bir şey yazılmaz). Onayla: durum onaylı ve onay anı. Yeniden yap: durum taslak kalır, "yeniden" işaretlenir, İllüstratör\'e istek düşer. Art arda basışlar 3 sn biriktirilip tek yazmada gider.' },
   { id: 'buffer', uzak: true, paket: 'M', ad: 'Sosyal medyada Buffer bağlantısı (ücretli plan)', nereden: '1 Ekim', kimde: 'kemal', not: 'Kemal planı alınca bağlantı kurulur.' },
   { id: 'site-ingilizce', paket: 'K', ad: 'Sitenin İngilizcesi', nereden: 'yapisal-4, 19', kimde: 'claude', not: 'Yayından sonra.' },
   { id: 'magaza', uzak: true, paket: 'M', ad: 'Mağaza: Shopify (sitedeki Dükkân bağlanır)', nereden: '1 Ekim', kimde: 'claude', not: 'Mağaza henüz yok; Kemal ileriye attı (21 Ekim).' },

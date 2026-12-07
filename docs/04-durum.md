@@ -1131,6 +1131,17 @@ görünümde açar; resim kendi dosyasının tam boyutuyla gelir. Yakınlaştır
 +/−. Aynı çeyreğin resmi olan öbür pulları ←/→, ekrandaki oklar ya da telefonda yana kaydırmayla. Kapatma:
 X, Esc, boşluğa tıklama. Yalnız gösterir, bir şey yazmaz (`components/urunler/YakinlasanGorsel.tsx`).
 
+**Onay panosu** (7 Aralık, Kemal; Ajan Kolu: "taslak pulları hızlı onaylasın"): Pullar'ın üstünde iki sekme, "Onay
+panosu" ve "Koleksiyon" (bekleyen taslak varsa sayfa panoda açılır). Panoda yalnız durumu `taslak` olan, yeniden
+istenmemiş pullar ızgarada: büyük önizleme, oyun, ay ("Ekim 2028") ya da çeyrek, büyük pul mu; turlu oyunda tur ve
+sırası. "Onayla": `durum: onayli`, `onayTarihi` (ISO). "Yeniden yap": durum taslak kalır, `yeniden: true` ve
+`yenidenTarihi`; kart düşer, İllüstratör'e `kkm/istekler.json`'a istek gider ("Pul yeniden yapılsın: <oyun>
+<anahtar> …"). Art arda basışlar 3 sn biriktirilip tek yazmada gider; yazarken dosya yeniden okunur, yalnız hâlâ
+taslak olan pul değişir; yazma düşerse kartlar geri gelir. Üstte sayaç (kalan taslak, bu oturumda / bugün
+onaylanan, yeniden istenen); altta "Onaylananlar" (onay anı olanlar, en yeni üstte, Canva bağlantısıyla) ve
+kopyalanabilir düz metni. Panelden onaylanınca da `onayTarihi` yazılır. Küçük resimlerde önce `onizleme` (480 px),
+yoksa `gorsel`. Ajans yeni taslağı koyunca `yeniden` alanlarını kaldırır (`lib/pulOnayPanosu.ts`).
+
 ## DK Lite paneli (10 Kasım, Kemal)
 
 Kemal (9 Kasım): DK Lite'ın bölümlerini, arka planlarını, hediyelerini "sürükle bırakla" değiştirebileceği
