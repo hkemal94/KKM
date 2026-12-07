@@ -5,6 +5,7 @@ import { DURUM_ADI, isleriOku, kimdeAdi, type AjansIsi } from '../../lib/isler';
 import { istekEkle, istekleriOku, type KemalIstegi } from '../../lib/kemalIstekleri';
 import { onerileriOku, type AjanOnerisi } from '../../lib/ajanOnerileri';
 import { ajansOnbelleginiTemizle } from '../../lib/ajansOkuma';
+import { kemaldeBekletilenler } from '../../lib/ajansBaglantisi';
 import {
   KAPATMA_ADI, bekleyisSuresi, enEskiUstte, ilgiliAjan, kapatmaMetni, kaynakAdi, sendenBekleyenler, type KapatmaSonucu
 } from '../../lib/sendenBeklenen';
@@ -85,6 +86,7 @@ export const SendenBeklenenler: React.FC<{ onAjans: () => void }> = ({ onAjans }
   }, [gonder]);
 
   const liste = useMemo(() => (veri && typeof veri === 'object' && 'isler' in veri ? enEskiUstte(sendenBekleyenler(veri.isler, veri.istekler, gizli)) : []), [veri, gizli]);
+  const bekletilenler = useMemo(() => (veri && typeof veri === 'object' && 'isler' in veri ? kemaldeBekletilenler(veri.isler) : []), [veri]);
   const kapatilanlar = useMemo(() => {
     if (!(veri && typeof veri === 'object' && 'isler' in veri)) return [];
     const isler = new Map(veri.isler.map(i => [i.id, i]));
@@ -166,6 +168,20 @@ export const SendenBeklenenler: React.FC<{ onAjans: () => void }> = ({ onAjans }
           ? <ul className="mt-1">{liste.map(satir)}</ul>
           : <p className={`mt-2 text-[12px] ${IKINCIL}`}>Senden beklenen iş yok.</p>)}
       </section>
+
+      {bekletilenler.length > 0 && (
+        <details className={`${KART} p-4`}>
+          <summary className={`${ETIKET} cursor-pointer`}>Bekletilen · {bekletilenler.length} · sayıya girmez</summary>
+          <p className={`mt-1 text-[11px] ${IKINCIL}`}>"Sonra", "beklesin" dediğin işler. Açmak istediğini Kems'e söyle; Kems yeniden senin listene alır.</p>
+          <ul className="mt-1">
+            {bekletilenler.map(i => (
+              <li key={i.id} className="py-1.5 border-t border-[#CFC5B4]/70 dark:border-[#2C3C72] first:border-t-0">
+                <span className={`text-[12px] leading-snug ${YAZI} line-clamp-2`}>{i.metin}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
 
       {kapatilanlar.length > 0 && (
         <section className={`${KART} p-4`}>

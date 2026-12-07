@@ -25,8 +25,17 @@ export function kunyeGruplari(satirlar: KunyeSatiri[]): KunyeGrubu[] {
   return [...gruplar.values()].sort((a, b) => b.alanlar.length - a.alanlar.length || a.baslik.localeCompare(b.baslik, 'tr'));
 }
 
-/** Ajansın iş dosyasında Kemal'de duran açık işler; en yeni üstte */
+/** Kemal'in "sonra / beklesin" dediği iş (7 Aralık, Kemal: Senden beklenenler şişmesin): konusu `bekletilen` */
+export const bekletilenMi = (i: Pick<AjansIsi, 'konu'>) => (i.konu || '').trim().toLocaleLowerCase('tr') === 'bekletilen';
+
+/** Ajansın iş dosyasında Kemal'de duran açık işler; en yeni üstte. Bekletilenler sayılmaz. */
 export function kemaldekiIsler(isler: AjansIsi[]): AjansIsi[] {
   const zaman = (i: AjansIsi) => Date.parse(i.guncellendi || i.tarih || '') || 0;
-  return isler.filter(i => i.kimde === 'Kemal' && i.durum !== 'bitti').sort((a, b) => zaman(b) - zaman(a));
+  return isler.filter(i => i.kimde === 'Kemal' && i.durum !== 'bitti' && !bekletilenMi(i)).sort((a, b) => zaman(b) - zaman(a));
+}
+
+/** Kemal'de duran ama bekletilen açık işler; en yeni üstte */
+export function kemaldeBekletilenler(isler: AjansIsi[]): AjansIsi[] {
+  const zaman = (i: AjansIsi) => Date.parse(i.guncellendi || i.tarih || '') || 0;
+  return isler.filter(i => i.kimde === 'Kemal' && i.durum !== 'bitti' && bekletilenMi(i)).sort((a, b) => zaman(b) - zaman(a));
 }
