@@ -92,10 +92,14 @@ export const cevreYoluKaydi = (): YeniKayit => ({
 // ---------------------------------------------------------------- tekrarlar
 
 /**
- * Mahallede bölümlerin sırası (Kemal, 8 Ekim: "bölüm başlıkları sabit";
- * sıra soru turunda onaylandı). Listede olmayan başlıklar sona gelir.
+ * Mahallede bölümlerin sırası: 24 Kasım viki madde standardı (Kemal, 6 Aralık: "mahalle maddelerinde
+ * bölüm sırası standarda çekilsin"). 8 Ekim'in iki bölümü ("Kamu binaları", "Çarşı ve işletmeler")
+ * tek bölüm oldu: "Yapılar ve işletmeler". Türe özgü ek bölümler (Liman işleyişi, Tarım ve üretim,
+ * Adı…) ve listede olmayan her başlık listedekilerin arkasına, kendi aralarındaki sırayla gelir.
+ * Yalnız sıralar; kayıttaki bölüm başlıklarını değiştirmez (eski başlıkların birleşmesi ajansın
+ * `bolumYaz` / `bolumSil` kararlarıyla, Kemal "Uygula"ya basınca).
  */
-export const MAHALLE_BOLUM_SIRASI = ['Konum ve sınırlar', 'Tarihçe', 'Gündelik hayat', 'Kamu binaları', 'Çarşı ve işletmeler'];
+export const MAHALLE_BOLUM_SIRASI = ['Konum ve sınırlar', 'Tarihçe', 'Gündelik hayat', 'Yapılar ve işletmeler'];
 
 const baslikAnahtari = (s: string) => trKucuk(s).replace(/\s+/g, ' ');
 
