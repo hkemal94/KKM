@@ -4,9 +4,12 @@ Künyede olup haritada olmayan öğelerden üçü için KKM'de uygun model yoktu
 `docs/03-duzada-kunyesi.md`; ad, yazı, tabela, arma yok):
 
 - Yangın gözetleme kulesi (`yapi_gozetleme_kulesi`, Ada Tepesi'nin zirvesinin yanı, 6 x 6 m): künye "tepede
-  yangın gözetleme kulesi", belediyede çalışan orman memurları nöbet tutar. Model: beton ayak kaideleri,
-  yukarı doğru daralan dört çelik ayak ve çapraz bağlar, zikzak çelik merdiven, üstte dört yanı camlı
-  gözetleme kabini, dar balkon ve korkuluk, sac piramit dam, ince anten direği. Ölçüler DENEME.
+  yangın gözetleme kulesi", belediyede çalışan orman memurları nöbet tutar. Model (6 Aralık 2026, Kemal: yaşayan
+  harita çizimindeki taş ve ahşap kule doğru; 23 Kasım'ın çelik kafes kulesi kalktı): yere uyan taş kaide, kesme
+  taş kare gövde (dipte ahşap kapı, iki üç mazgal pencere, köşe taşları, üstte taş silme), ahşap payandalara oturan
+  taşkın ahşap döşeme ve korkuluk, üstünde ahşap gözetleme odası (tahta alt duvar, açık pencere bandı), kiremit kırma
+  çatı; dışta sahanlıklı iki kollu ahşap merdiven odaya çıkar. Toplam yükseklik ~14 m (harita dosyasındaki ölçü).
+  Ölçüler DENEME.
 - Antik duvar kalıntısı (`yapi_antik_surlar`, zirveyi saran ~200 x 200 m halka): künye "antik kalıntılar,
   Bizans ağırlıklı, yer yer Antik Yunan izleri". Model: halka boyunca alçak, yer yer kopuk, kalın taş duvar
   (yükseklik 0,2–1,8 m); yüksek kalan yerlerde Bizans usulü tuğla hatıl; köşelerde üç kule temeli; içeride
@@ -97,81 +100,148 @@ def levha(p0, p1, en, kal, renk):
 
 # ------------------------------------------------------------------ yangın gözetleme kulesi
 def gozetleme_kulesi():
+    """Taş ve ahşap kule (6 Aralık 2026, Kemal: yaşayan harita çizimindeki kule doğru; eski çelik kafes kalktı).
+
+    Taş gövde, üstünde ahşap gözetleme odası, dışta iki kollu ahşap merdiven, kiremit kırma çatı. Ölçüler DENEME.
+    Model ön = -Y; toplam yükseklik harita dosyasındaki 14 m'ye (modelOlcusu) yakın tutuldu.
+    """
+    r = random.Random(1956)
     B.temizle()
     h = yer("yapi_gozetleme_kulesi")
-    E = h.en / 2   # 3
-    alt, ust = 2.3, 1.45          # ayakların yarı açıklığı: dipte, kabin altında (DENEME)
-    Hk = 11.0                     # kabin tabanı (DENEME)
-    zt = max(h(x, y) for x in (-alt, alt) for y in (-alt, alt))
-    # beton kaideler: her ayak yerin içinden çıkar
+    S = 1.9                       # taş gövdenin yarı genişliği (DENEME)
+    Hs = 9.4                      # taş gövdenin boyu, oda tabanı (DENEME)
+    zt = max(h(x, y) for x in (-S - 0.3, S + 0.3) for y in (-S - 0.3, S + 0.3))
+    z0 = zt + 0.25
+    # yere uyan taş kaide (yamaçta altı gömülü)
+    zmin = min(h(x, y) for x in (-S - 0.3, 0, S + 0.3) for y in (-S - 0.3, 0, S + 0.3))
+    kutu(-S - 0.3, -S - 0.3, zmin - 0.6, S + 0.3, S + 0.3, z0, "tas_koyu")
+    # taş gövde: harç çekirdek, tek tek taşlar, köşe taşları, dipte kapı, iki küçük mazgal pencere
+    B.OFSET[:] = [-S, -S, z0]
+    kutu(0.02, 0.02, 0, 2 * S - 0.02, 2 * S - 0.02, Hs - z0, "harc")
+    C = B.dort_cephe(2 * S, 2 * S)
+    kapi_c = C["on"]
+    kapi_c.bosluk.append((S + 0.2 - 0.6, S + 0.2 + 0.6, -0.1, 2.3))
+    kapi_c.kutu(S + 0.2 - 0.45, S + 0.2 + 0.45, 0, 2.0, 0.0, 0.04, "ahsap_koyu")
+    for (a, b) in ((S + 0.2 - 0.6, S + 0.2 - 0.45), (S + 0.2 + 0.45, S + 0.2 + 0.6)):
+        kapi_c.kutu(a, b, 0, 2.0, 0.0, 0.08, "tas2")
+    kapi_c.kutu(S + 0.2 - 0.6, S + 0.2 + 0.6, 2.0, 2.2, 0.0, 0.08, "tas2")
+    for ad, u, z in (("sol", S, 3.4), ("arka", S, 5.6), ("sag", S, 6.2), ("on", 0.7, 4.6)):
+        c = C[ad]
+        c.bosluk.append((u - 0.35, u + 0.35, z - 0.2, z + 0.95))
+        c.kutu(u - 0.32, u + 0.32, z - 0.12, z + 0.9, 0.0, 0.06, "tas2")
+        c.kutu(u - 0.2, u + 0.2, z, z + 0.75, 0.0, 0.065, "cam")
+    yuk = Hs - z0
+    for c in C.values():
+        B.kose_taslari(c, yuk - 0.3, r)
+        B.tas_orgu(c, yuk - 0.3, r, yogun=0.8)
+    # gövdenin üstünde çıkıntılı taş silme
+    kutu(-0.12, -0.12, yuk - 0.3, 2 * S + 0.12, 2 * S + 0.12, yuk, "tas_koyu")
+    B.OFSET[:] = [0.0, 0.0, 0.0]
+    # ahşap oda tabanı: dört yana taşan döşeme, altında ahşap payandalar
+    D = 2.35
+    kutu(-D, -D, Hs - 0.05, D, D, Hs + 0.2, "ahsap")
+    for sx in (-1, 1):
+        for t in (-0.6, 0.6):
+            cubuk((sx * S, t * S, Hs - 1.1), (sx * (D - 0.15), t * S, Hs - 0.05), 0.07, "ahsap_koyu")
+            cubuk((t * S, sx * S, Hs - 1.1), (t * S, sx * (D - 0.15), Hs - 0.05), 0.07, "ahsap_koyu")
+    # oda: köşe dikmeleri, alt tahta korkuluk duvarı, açık pencere bandı, üst kuşak
+    K = 2.0
+    zo = Hs + 0.2
+    kutu(-K + 0.1, -K + 0.1, zo, K - 0.1, K - 0.1, zo + 0.05, "ahsap_koyu")   # oda döşemesi
     for sx in (-1, 1):
         for sy in (-1, 1):
-            x, y = sx * alt, sy * alt
-            kutu(x - 0.45, y - 0.45, h(x, y) - 0.6, x + 0.45, y + 0.45, zt + 0.35, "beton")
-    z0 = zt + 0.35
-    # ayaklar ve çapraz bağlar
-    ayak = lambda sx, sy, t: (sx * (alt + (ust - alt) * t), sy * (alt + (ust - alt) * t), z0 + (Hk - z0) * t)  # noqa: E731
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            cubuk(ayak(sx, sy, 0), ayak(sx, sy, 1), 0.1, "celik")
-    kat = [0.0, 0.3, 0.58, 0.8, 1.0]
-    yuzler = [((-1, -1), (1, -1)), ((1, -1), (1, 1)), ((1, 1), (-1, 1)), ((-1, 1), (-1, -1))]
-    for (a, b) in yuzler:
-        for i in range(len(kat) - 1):
-            t0, t1 = kat[i], kat[i + 1]
-            cubuk(ayak(*a, t0), ayak(*b, t1), 0.045, "celik_koyu")
-            cubuk(ayak(*b, t0), ayak(*a, t1), 0.045, "celik_koyu")
-            cubuk(ayak(*a, t1), ayak(*b, t1), 0.05, "celik")
-    # zikzak çelik merdiven (önde, -Y yüzünde, ayakların dışında): kollar ve sahanlıklar
-    kol = 4
-    yd = -alt - 0.9
-    for i in range(kol):
-        za, zb = z0 + (Hk - z0) * i / kol, z0 + (Hk - z0) * (i + 1) / kol
-        xa, xb = (-1.6, 1.6) if i % 2 == 0 else (1.6, -1.6)
-        t_a, t_b = za, zb
-        yk = yd + (0.55 * (i / kol)) + (alt - ust) * ((i + 0.5) / kol) * 0.0
-        levha((xa, yk, t_a), (xb, yk, t_b), 0.85, 0.08, "celik")
-        for xx, zz in ((xa, t_a), (xb, t_b)):
-            kutu(xx - 0.55, yk - 0.5, zz - 0.08, xx + 0.55, yk + 0.5, zz, "celik")   # sahanlık
-        # korkuluk: dış kenarda çubuk
-        cubuk((xa, yk - 0.45, t_a + 0.9), (xb, yk - 0.45, t_b + 0.9), 0.025, "celik_koyu")
-        for xx, zz in ((xa, t_a), (xb, t_b)):
-            cubuk((xx, yk - 0.45, zz), (xx, yk - 0.45, zz + 0.95), 0.025, "celik_koyu")
-            # sahanlıktan kuleye bağ
-            cubuk((xx, yk + 0.5, zz - 0.05), (max(-ust, min(ust, xx)), -alt + (alt - ust) * (zz - z0) / (Hk - z0), zz - 0.05), 0.035, "celik_koyu")
-    # merdivenin dibi: iki basamak yerden çıkar
-    xa = -1.6
-    zg = h(xa, yd)
-    kutu(xa - 0.55, yd - 0.5, zg - 0.3, xa + 0.55, yd + 0.5, z0, "beton")
-    # kabin: balkon tabanı, alt duvar, cam bant, üst kuşak, piramit dam
-    b = 2.15   # balkon yarı genişliği
-    kutu(-b, -b, Hk - 0.18, b, b, Hk, "beton")
-    for sx in (-1, 1):
-        cubuk((sx * b, -b, Hk + 1.0), (sx * b, b, Hk + 1.0), 0.03, "celik_koyu")
-        cubuk((-b, sx * b, Hk + 1.0), (b, sx * b, Hk + 1.0), 0.03, "celik_koyu")
-        for t in range(-2, 3):
-            cubuk((sx * b, t * b / 2.2, Hk), (sx * b, t * b / 2.2, Hk + 1.0), 0.022, "celik_koyu")
-            cubuk((t * b / 2.2, sx * b, Hk), (t * b / 2.2, sx * b, Hk + 1.0), 0.022, "celik_koyu")
-    k = 1.55   # kabin yarı genişliği
-    kutu(-k, -k, Hk, k, k, Hk + 0.95, "kabin")
-    kutu(-k + 0.03, -k + 0.03, Hk + 0.95, k - 0.03, k - 0.03, Hk + 2.05, "cam")
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            kutu(sx * k - 0.07, sy * k - 0.07, Hk + 0.95, sx * k + 0.07, sy * k + 0.07, Hk + 2.05, "kabin")
-        for t in (-0.5, 0.5):
-            kutu(t * k - 0.04, sx * k - 0.05, Hk + 0.95, t * k + 0.04, sx * k + 0.05, Hk + 2.05, "kabin")
-            kutu(sx * k - 0.05, t * k - 0.04, Hk + 0.95, sx * k + 0.05, t * k + 0.04, Hk + 2.05, "kabin")
-    kutu(-k, -k, Hk + 2.05, k, k, Hk + 2.35, "kabin")
-    # kapı (önde, balkona)
-    kutu(0.35, -k - 0.04, Hk, 1.05, -k + 0.02, Hk + 2.0, "ahsap_koyu")
-    # piramit dam
-    s = k + 0.35
-    zd, zu = Hk + 2.35, Hk + 3.35
-    ekle([(-s, -s, zd), (s, -s, zd), (s, s, zd), (-s, s, zd), (0, 0, zu)],
-         [(0, 3, 2, 1), (0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], "sac")
-    # anten direği
-    cubuk((0.0, 0.0, zu - 0.1), (0.0, 0.0, zu + 2.2), 0.03, "celik_koyu")
-    cubuk((-0.35, 0.0, zu + 1.6), (0.35, 0.0, zu + 1.6), 0.015, "celik_koyu")
+            kutu(sx * K - 0.1, sy * K - 0.1, zo, sx * K + 0.1, sy * K + 0.1, zo + 2.6, "ahsap_koyu")
+    # alt duvar: yatay tahtalar (kapı aralığı önde, solda)
+    kapi_x = (-1.45, -0.65)
+    for i in range(5):
+        za, zb = zo + i * 0.2, zo + i * 0.2 + 0.18
+        renk = "ahsap" if i % 2 == 0 else "ahsap_koyu"
+        kutu(-K, K - 0.08, za, K, K, zb, renk)                     # arka
+        kutu(-K, -K, za, -K + 0.08, K, zb, renk)                   # sol
+        kutu(K - 0.08, -K, za, K, K, zb, renk)                     # sağ
+        kutu(-K, -K, za, kapi_x[0], -K + 0.08, zb, renk)           # ön, kapının iki yanı
+        kutu(kapi_x[1], -K, za, K, -K + 0.08, zb, renk)
+    # pencere bandı: orta dikmeler, içeride koyu gölge (odanın içi), arkada camlı kapalı bölüm
+    for t in (-0.67, 0.67):
+        kutu(t - 0.05, K - 0.08, zo + 1.0, t + 0.05, K, zo + 2.1, "ahsap_koyu")
+        kutu(-K, t - 0.05, zo + 1.0, -K + 0.08, t + 0.05, zo + 2.1, "ahsap_koyu")
+        kutu(K - 0.08, t - 0.05, zo + 1.0, K, t + 0.05, zo + 2.1, "ahsap_koyu")
+        if t > 0:
+            kutu(t - 0.05, -K, zo + 1.0, t + 0.05, -K + 0.08, zo + 2.1, "ahsap_koyu")
+    kutu(-K + 0.4, -K + 0.4, zo + 0.05, K - 0.4, K - 0.4, zo + 2.1, "cam")      # odanın içi (gölge)
+    kutu(-K, -K, zo + 0.98, K, K, zo + 1.04, "ahsap")                           # pencere denizliği
+    # kapı: önde, merdivenin çıktığı yanda
+    kutu(kapi_x[0], -K - 0.02, zo, kapi_x[1], -K + 0.04, zo + 2.05, "ahsap_koyu")
+    kutu(kapi_x[0] + 0.06, -K - 0.05, zo + 0.1, kapi_x[1] - 0.06, -K - 0.01, zo + 1.95, "ahsap")
+    # üst kuşak: yatay tahtalar
+    for i in range(3):
+        za = zo + 2.1 + i * 0.17
+        renk = "ahsap" if i % 2 == 0 else "ahsap_koyu"
+        kutu(-K - 0.02, -K - 0.02, za, K + 0.02, K + 0.02, za + 0.16, renk)
+    # balkon korkuluğu döşemenin kenarında (merdivenin çıktığı yer açık)
+    zk = Hs + 0.2
+    for (a, b) in (((-D, D), (D, D)), ((D, -D), (D, D)), ((-D, -D), (-D, D))):
+        cubuk((a[0], a[1], zk + 0.95), (b[0], b[1], zk + 0.95), 0.04, "ahsap")
+    cubuk((-D + 0.95, -D, zk + 0.95), (D, -D, zk + 0.95), 0.04, "ahsap")
+    for t in range(-4, 5):
+        v = t * D / 4.5
+        cubuk((v, D, zk), (v, D, zk + 0.95), 0.03, "ahsap_koyu")
+        cubuk((D, v, zk), (D, v, zk + 0.95), 0.03, "ahsap_koyu")
+        cubuk((-D, v, zk), (-D, v, zk + 0.95), 0.03, "ahsap_koyu")
+        if v > -D + 0.9:
+            cubuk((v, -D, zk), (v, -D, zk + 0.95), 0.03, "ahsap_koyu")
+    # kiremit kırma çatı
+    B.OFSET[:] = [-K, -K, 0.0]
+    B.cati(2 * K, 2 * K, zo + 2.6, r, tip="kirma", sacak=0.55, adim=0.32)
+    B.OFSET[:] = [0.0, 0.0, 0.0]
+    # dış ahşap merdiven: sağ yanda arkadan öne çıkan 1. kol, ön köşede sahanlık, önde sola çıkan 2. kol
+    m0, m1 = S + 0.4, S + 1.05                   # sağ yandaki merdivenin x aralığı
+    n0, n1 = -S - 1.05, -S - 0.4                 # öndeki merdivenin y aralığı
+    zs = z0 + (Hs - z0) / 2                       # sahanlık
+    ya, yb = S - 0.1, n1                         # 1. kol: y boyunca
+    xa, xb = m0, -D + 0.75                        # 2. kol: x boyunca, balkonun ön sol açıklığına
+    zg = h(m0 + 0.3, ya)
+
+    def kol(p0, p1, en_ekseni):
+        """iki yan tahta (kiriş) ve basamaklar; en_ekseni 'x' ya da 'y': merdivenin eni"""
+        (x0_, y0_, z0_), (x1_, y1_, z1_) = p0, p1
+        n = max(4, round((z1_ - z0_) / 0.3))
+        for k in (0, 1):
+            if en_ekseni == "x":
+                xx = (m0, m1)[k]
+                cubuk((xx, y0_, z0_), (xx, y1_, z1_), 0.06, "ahsap_koyu")
+                cubuk((xx, y0_, z0_ + 0.95), (xx, y1_, z1_ + 0.95), 0.03, "ahsap")
+            else:
+                yy = (n0, n1)[k]
+                cubuk((x0_, yy, z0_), (x1_, yy, z1_), 0.06, "ahsap_koyu")
+                cubuk((x0_, yy, z0_ + 0.95), (x1_, yy, z1_ + 0.95), 0.03, "ahsap")
+        for i in range(1, n):
+            t = i / n
+            x, y, z = x0_ + (x1_ - x0_) * t, y0_ + (y1_ - y0_) * t, z0_ + (z1_ - z0_) * t
+            if en_ekseni == "x":
+                kutu(m0, y - 0.13, z - 0.04, m1, y + 0.13, z + 0.02, "ahsap")
+            else:
+                kutu(x - 0.13, n0, z - 0.04, x + 0.13, n1, z + 0.02, "ahsap")
+        # korkuluk dikmeleri (dış yanda)
+        for i in range(0, n + 1, 3):
+            t = i / n
+            x, y, z = x0_ + (x1_ - x0_) * t, y0_ + (y1_ - y0_) * t, z0_ + (z1_ - z0_) * t
+            if en_ekseni == "x":
+                cubuk((m1, y, z), (m1, y, z + 0.95), 0.025, "ahsap_koyu")
+            else:
+                cubuk((x, n0, z), (x, n0, z + 0.95), 0.025, "ahsap_koyu")
+    kol((0, ya, zg), (0, n1, zs), "x")
+    kutu(m0 - 0.05, n0, zs - 0.12, m1, n1 + 0.05, zs, "ahsap")                  # sahanlık
+    for (x, y) in ((m1 - 0.08, n0 + 0.08), (m1 - 0.08, n1), (m0, n0 + 0.08)):  # sahanlık dikmeleri yere
+        kutu(x - 0.07, y - 0.07, h(x, y) - 0.3, x + 0.07, y + 0.07, zs - 0.1, "ahsap_koyu")
+    cubuk((m1, n0, zs + 0.95), (m1, n1, zs + 0.95), 0.03, "ahsap")
+    kol((xa, 0, zs), (xb, 0, Hs + 0.2), "y")
+    # merdiven dibinde taş basamak
+    kutu(m0 - 0.1, ya - 0.1, zg - 0.4, m1 + 0.1, ya + 0.5, zg + 0.12, "tas_koyu")
+    # tepede birkaç kaya
+    for (x, y, w) in ((-2.7, 2.4, 0.5), (2.6, 2.7, 0.4), (-2.8, -2.6, 0.35)):
+        g = h(x, y)
+        kutu(x - w, y - w * 0.8, g - 0.3, x + w, y + w * 0.8, g + w * 0.7, r.choice(["tas_koyu", "tas3"]))
     B.disari("yangin-gozetleme-kulesi")
 
 
