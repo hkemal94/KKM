@@ -46,7 +46,7 @@ test('anahtar ve ad', () => {
 
 test('tur pulunu onaylamak yalnız o pulu değiştirir, öbür alanlar kalır', () => {
   const yeni = JSON.parse(pulDegistir(ham, 'mg', 'stadyum-1', { durum: 'onayli', canva: '' }, new Date('2026-12-05T00:00:00Z')));
-  assert.deepEqual(yeni.pullar.mg['stadyum-1'], { durum: 'onayli', gorsel: 'a.jpg' });
+  assert.deepEqual(yeni.pullar.mg['stadyum-1'], { durum: 'onayli', gorsel: 'a.jpg', onayTarihi: '2026-12-05T00:00:00.000Z' });
   assert.deepEqual(yeni.adaylar, JSON.parse(ham).adaylar);
   assert.equal(yeni.ozel, 'kalır');
   assert.equal(yeni.oyunlar[1].duzen, 'tur');

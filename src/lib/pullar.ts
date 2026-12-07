@@ -42,7 +42,18 @@ export interface PulKaydi {
   gorev?: string;
   /** Ajansın ya da Kemal'in notu (yalnız gösterilir; KKM bu alanı yazmaz) */
   not?: string;
+  /** 480 px küçük kopya (7 Aralık; ajans üretir, gece-turu-gorseller dalında): küçük resimde önce bu */
+  onizleme?: string;
+  /** Kemal'in onayladığı an, ISO (KKM yazar; Onay panosu ve paneldeki "Onaylı") */
+  onayTarihi?: string;
+  /** Onay panosunda "Yeniden yap" (7 Aralık): durum taslak kalır, pul panodan düşer; ajans yeni taslağı koyunca kaldırır */
+  yeniden?: boolean;
+  /** "Yeniden yap"a basıldığı an, ISO */
+  yenidenTarihi?: string;
 }
+
+/** Küçük resimde önce 480 px önizleme, yoksa asıl görsel (1 MB üstü dosyalar küçükte boş görünüyordu, 7 Aralık) */
+export const kucukResim = (p?: Pick<PulKaydi, 'onizleme' | 'gorsel'>) => p?.onizleme || p?.gorsel;
 
 /** Pul düzeni: `ay` (her ay bir pul, çeyreğe büyük pul) ya da `tur` (her turun kendi 3+1 serisi) */
 export type PulDuzeni = 'ay' | 'tur';
@@ -93,9 +104,12 @@ function pulCoz(v: unknown): PulKaydi | null {
   if (!v || typeof v !== 'object') return null;
   const o = v as Record<string, unknown>;
   const gorsel = metin(o.gorsel), canva = metin(o.canva), gorev = metin(o.gorev), not = metin(o.not);
+  const onizleme = metin(o.onizleme), onayTarihi = metin(o.onayTarihi), yenidenTarihi = metin(o.yenidenTarihi);
   return {
     durum: durumMu(o.durum) ? o.durum : 'tasarlanmadi',
     ...(gorsel ? { gorsel } : {}), ...(canva ? { canva } : {}), ...(gorev ? { gorev } : {}), ...(not ? { not } : {}),
+    ...(onizleme ? { onizleme } : {}), ...(onayTarihi ? { onayTarihi } : {}),
+    ...(o.yeniden === true ? { yeniden: true } : {}), ...(yenidenTarihi ? { yenidenTarihi } : {}),
   };
 }
 
@@ -164,6 +178,11 @@ export function pulDegistir(ham: string, oyunId: string, anahtar: string, yeni: 
   const canva = yeni.canva.trim();
   const pul: Record<string, unknown> = { ...eski, durum: yeni.durum };
   if (canva) pul.canva = canva; else delete pul.canva;
+  // 7 Aralık: panelden onaylanınca da onay anı yazılır (Onay panosundaki "Onaylananlar" listesi bunu okur)
+  if (yeni.durum === 'onayli') {
+    if (eski.durum !== 'onayli') pul.onayTarihi = zaman.toISOString();
+    delete pul.yeniden; delete pul.yenidenTarihi;
+  } else delete pul.onayTarihi;
   const bosMu = yeni.durum === 'tasarlanmadi' && Object.keys(pul).every(k => k === 'durum');
   if (bosMu) delete oyun[anahtar]; else oyun[anahtar] = pul;
   pullar[oyunId] = oyun;

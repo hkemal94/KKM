@@ -1,11 +1,13 @@
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, ExternalLink, Inbox, Maximize2, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { YakinlasanGorsel, type YakinlasanGorselTutamagi } from './YakinlasanGorsel';
 import { anahtariOku } from '../../lib/oyunAyarlari';
-import { gorselAdresi } from '../../lib/geceTuru';
+import { PulCizimi, useResim } from './pulOrtak';
+import PulOnayPanosu from './PulOnayPanosu';
+import { onayPanosu } from '../../lib/pulOnayPanosu';
 import { SayfaBasi } from '../kabuk/SayfaBasi';
 import {
-  AY_ADLARI, PUL_DURUMLARI, adayAdi, buyukPulMu, pulAdi, pulKaydet, pulOzeti, pullariOku, pulSerisi, turBuyukPulu, turPullari,
+  AY_ADLARI, PUL_DURUMLARI, adayAdi, buyukPulMu, kucukResim, pulAdi, pulKaydet, pulOzeti, pullariOku, pulSerisi, turBuyukPulu, turPullari,
   type PulKaydi, type PullarDosyasi, type PulOyunu, type PulTasarimDurumu, type SeriYili,
 } from '../../lib/pullar';
 import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/stil';
@@ -27,6 +29,9 @@ import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/s
  * takvim yerine tur tur görünür: her turun üç pulu ve büyük 4. pulu; onaylama
  * ve Canva aynı panelden. Seriye bağlanmamış taslaklar (`adaylar`) bölümün
  * altında katlı durur; yalnız gösterilir.
+ * Onay panosu (7 Aralık, Kemal; Ajan Kolu): ayrı sekmede yalnız taslak pullar,
+ * kartta "Onayla" ve "Yeniden yap" (`PulOnayPanosu.tsx`). Küçük resimlerde önce
+ * 480 px önizleme, yoksa asıl görsel (`kucukResim`).
  */
 
 const hata = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -43,80 +48,12 @@ const durumAdi = (d: PulTasarimDurumu) => PUL_DURUMLARI.find(x => x.id === d)?.a
 /** Taslak ya da onaylı pul gelecek bir ayda da soluk çizilmez (19 Kasım: onaylı 2027 pulları silik görünmesin) */
 const tasarli = (p?: PulKaydi) => !!p && p.durum !== 'tasarlanmadi';
 
-/**
- * Ajansın taslak görselleri ana dala girmez, bu dalda durur (gece turuyla aynı dal).
- * Pulun resmi önce burada, yoksa ana dalda aranır (17 Kasım, Kemal: "KKM o daldan da okusun").
- */
-const PUL_GORSEL_DALLARI = ['gece-turu-gorseller', 'main'];
-
-/** Pulun küçük resmi: tam adres olduğu gibi; ajansın deposundaki yol anahtarla indirilir */
-function useResim(anahtar: string | null, gorsel?: string): string | null {
-  const [adres, setAdres] = useState<string | null>(null);
-  useEffect(() => {
-    setAdres(null);
-    if (!gorsel) return;
-    if (/^https?:\/\//.test(gorsel)) { setAdres(gorsel); return; }
-    if (!anahtar) return;
-    let iptal = false;
-    const yol = gorsel.replace(/^\/+/, '');
-    PUL_GORSEL_DALLARI.reduce<Promise<string>>(
-      (onceki, dal) => onceki.catch(() => gorselAdresi(anahtar, dal, yol)),
-      Promise.reject(new Error('dal yok')),
-    ).then(a => { if (!iptal) setAdres(a); }).catch(() => undefined);
-    return () => { iptal = true; };
-  }, [anahtar, gorsel]);
-  return adres;
-}
-
-// Ölçüler pul biriminde; ekrandaki boyutu sınıf verir
-const OLCU = { kucuk: { en: 50, boy: 60, pay: 6.5 }, buyuk: { en: 66, boy: 80, pay: 7 } };
-
-function tirtiklar(en: number, boy: number, r = 2.1, aralik = 6.2) {
-  const d: Array<[number, number]> = [];
-  const yatay = Math.max(2, Math.round(en / aralik)), dikey = Math.max(2, Math.round(boy / aralik));
-  for (let i = 0; i < yatay; i++) { const x = ((i + 0.5) * en) / yatay; d.push([x, 0], [x, boy]); }
-  for (let i = 0; i < dikey; i++) { const y = ((i + 0.5) * boy) / dikey; d.push([0, y], [en, y]); }
-  return d.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={r} fill="#000" />);
-}
-
-/** Kodla çizilen pul: tırtıklı kenar, ince çerçeve; resim varsa içinde */
-const PulCizimi: React.FC<{ durum: PulTasarimDurumu; buyuk?: boolean; resim?: string | null; soluk?: boolean; className?: string }> = ({ durum, buyuk, resim, soluk, className = '' }) => {
-  const id = useId().replace(/:/g, '');
-  const o = buyuk ? OLCU.buyuk : OLCU.kucuk;
-  const ic = { x: o.pay, y: o.pay, w: o.en - 2 * o.pay, h: o.boy - 2 * o.pay };
-  const tasarli = durum !== 'tasarlanmadi';
-  const zemin = tasarli ? '#F3EFE8' : '#4A5478';
-  const cizgi = tasarli ? '#0E1C4F' : '#7983A6';
-  const sus = 3.2;
-  return (
-    <svg viewBox={`0 0 ${o.en} ${o.boy}`} className={`${className} ${soluk ? 'opacity-45' : ''}`} aria-hidden="true">
-      <defs>
-        <mask id={`t-${id}`}>
-          <rect width={o.en} height={o.boy} fill="#fff" />
-          {tirtiklar(o.en, o.boy)}
-        </mask>
-      </defs>
-      <rect width={o.en} height={o.boy} fill={zemin} mask={`url(#t-${id})`} />
-      {resim && <image href={resim} x={ic.x} y={ic.y} width={ic.w} height={ic.h} preserveAspectRatio="xMidYMid slice" />}
-      <rect x={ic.x} y={ic.y} width={ic.w} height={ic.h} fill="none" stroke={cizgi} strokeWidth={0.8} />
-      {buyuk && (
-        <>
-          <rect x={ic.x + sus} y={ic.y + sus} width={ic.w - 2 * sus} height={ic.h - 2 * sus} fill="none" stroke={cizgi} strokeWidth={0.6} />
-          {[[ic.x, ic.y], [ic.x + ic.w, ic.y], [ic.x, ic.y + ic.h], [ic.x + ic.w, ic.y + ic.h]].map(([x, y], i) => (
-            <path key={i} d={`M${x} ${y - 2.2} L${x + 2.2} ${y} L${x} ${y + 2.2} L${x - 2.2} ${y} Z`} fill={cizgi} />
-          ))}
-        </>
-      )}
-    </svg>
-  );
-};
-
 /** Seri içindeki pul düğmesi: çizim + köşede durumun rengi */
 const PulDugmesi: React.FC<{
   anahtar: string | null; ad: string; kayit?: PulKaydi; buyuk?: boolean; soluk?: boolean; secili: boolean; onSec: () => void;
 }> = ({ anahtar, ad, kayit, buyuk, soluk, secili, onSec }) => {
   const durum = kayit?.durum || 'tasarlanmadi';
-  const resim = useResim(anahtar, kayit?.gorsel);
+  const resim = useResim(anahtar, kucukResim(kayit));
   return (
     <button type="button" onClick={onSec} title={`${ad} · ${durumAdi(durum)}`}
       aria-label={`${ad}, ${durumAdi(durum)}`}
@@ -139,11 +76,13 @@ export default function Pullar({ onAjans, onOnay }: { onAjans: () => void; onOna
   const [okumaHatasi, setOkumaHatasi] = useState<string | null>(null);
   const [secili, setSecili] = useState<Secim | null>(null);
   const [buyukPul, setBuyukPul] = useState<Secim | null>(null);
+  const [sekme, setSekme] = useState<'pano' | 'koleksiyon'>('koleksiyon');
 
   useEffect(() => {
     if (!anahtar) return;
     let iptal = false;
-    pullariOku(anahtar).then(d => { if (!iptal) setVeri(d); }).catch(e => { if (!iptal) setOkumaHatasi(hata(e)); });
+    // Açılışta bekleyen taslak varsa Onay panosu, yoksa koleksiyon (yalnız ekran; kayda dokunmaz)
+    pullariOku(anahtar).then(d => { if (!iptal) { setVeri(d); setSekme(d && onayPanosu(d).length ? 'pano' : 'koleksiyon'); } }).catch(e => { if (!iptal) setOkumaHatasi(hata(e)); });
     return () => { iptal = true; };
   }, [anahtar]);
 
@@ -153,6 +92,8 @@ export default function Pullar({ onAjans, onOnay }: { onAjans: () => void; onOna
     for (const o of veri?.oyunlar || []) if (o.duzen === 'ay') s[o.id] = pulSerisi(o.baslangic, new Date(), veri?.pullar[o.id]);
     return s;
   }, [veri]);
+
+  const panoSayisi = useMemo(() => (veri ? onayPanosu(veri).length : 0), [veri]);
 
   const seciliOyun = secili ? veri?.oyunlar.find(o => o.id === secili.oyunId) || null : null;
   const buyukOyun = buyukPul ? veri?.oyunlar.find(o => o.id === buyukPul.oyunId) || null : null;
@@ -174,8 +115,21 @@ export default function Pullar({ onAjans, onOnay }: { onAjans: () => void; onOna
   } else {
     govde = (
       <div className="space-y-3">
-        <UstSerit veri={veri} />
-        {veri.oyunlar.map(o => (
+        <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Pullar">
+          <button type="button" role="tab" aria-selected={sekme === 'pano'} className={cip(sekme === 'pano')} onClick={() => setSekme('pano')}>
+            Onay panosu <span className="font-normal tabular-nums opacity-80">{panoSayisi}</span>
+          </button>
+          <button type="button" role="tab" aria-selected={sekme === 'koleksiyon'} className={cip(sekme === 'koleksiyon')} onClick={() => setSekme('koleksiyon')}>
+            Koleksiyon
+          </button>
+        </div>
+
+        {sekme === 'pano' && (
+          <PulOnayPanosu anahtar={anahtar} veri={veri} setVeri={setVeri} onBuyut={(oyunId, pul) => setBuyukPul({ oyunId, pul })} />
+        )}
+
+        {sekme === 'koleksiyon' && <UstSerit veri={veri} />}
+        {sekme === 'koleksiyon' && veri.oyunlar.map(o => (
           <OyunBolumu key={o.id} anahtar={anahtar} oyun={o} kayitlar={veri.pullar[o.id] || {}} seri={seriler[o.id] || []}
             adaylar={veri.adaylar[o.id] || {}}
             secili={secili?.oyunId === o.id ? secili.pul : null} onSec={pul => setSecili({ oyunId: o.id, pul })} onOnay={onOnay}
@@ -192,7 +146,12 @@ export default function Pullar({ onAjans, onOnay }: { onAjans: () => void; onOna
               const eski = oyunPullari[secili.pul];
               const yeni: PulKaydi = { ...(eski || {}), durum };
               if (canva) yeni.canva = canva; else delete yeni.canva;
-              if (durum === 'tasarlanmadi' && !yeni.canva && !yeni.gorsel && !yeni.gorev && !yeni.not) delete oyunPullari[secili.pul];
+              // pulDegistir ile aynı: onaya geçince onay anı, onaydan çıkınca silinir
+              if (durum === 'onayli') {
+                if (eski?.durum !== 'onayli') yeni.onayTarihi = new Date().toISOString();
+                delete yeni.yeniden; delete yeni.yenidenTarihi;
+              } else delete yeni.onayTarihi;
+              if (durum === 'tasarlanmadi' && Object.keys(yeni).every(k => k === 'durum')) delete oyunPullari[secili.pul];
               else oyunPullari[secili.pul] = yeni;
               return { ...v, guncellendi: new Date().toISOString(), pullar: { ...v.pullar, [secili.oyunId]: oyunPullari } };
             })} />
@@ -362,7 +321,7 @@ const PulPaneli: React.FC<{
   const [canva, setCanva] = useState(kayit?.canva || '');
   const [mesgul, setMesgul] = useState(false);
   const [mesaj, setMesaj] = useState<string | null>(null);
-  const resim = useResim(anahtar, kayit?.gorsel);
+  const resim = useResim(anahtar, kucukResim(kayit));
   const buyuk = buyukPulMu(pulAnahtari);
   const ad = pulAdi(pulAnahtari, oyun);
   const tur = oyun.duzen === 'tur';
