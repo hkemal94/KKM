@@ -15,6 +15,7 @@ import { olcumKaydet, profilSayilariOku } from '../../lib/profilSayilariDeposu';
 import { ProfilSayilariKutusu, type SayiDurumu } from './ProfilSayilariKutusu';
 import { SosyalIstatistikKutusu } from './SosyalIstatistik';
 import { onizlemeYollari } from '../../lib/icerikTakvimi';
+import { onizlemeYokGoster } from '../../lib/icerikOnizleme';
 import { OnizlemeBuyuk, OnizlemeSeridi } from './IcerikOnizleme';
 import { IcerikTakvimi } from './IcerikTakvimi';
 
@@ -34,6 +35,8 @@ import { IcerikTakvimi } from './IcerikTakvimi';
  * kartta taslağın önizleme resmi (dokununca büyür, çok sayfalıda kaydırılır;
  * `IcerikOnizleme.tsx`) ve profilde Pano · Takvim; Takvim hafta hafta
  * (`IcerikTakvimi.tsx`). Haftalık sayaç `hafta` alanına bakar.
+ * 8 Aralık (Kemal): büyük görünümde kartın tam bilgisi ve "Taslağı aç";
+ * taslağı beklenen kartta resim yoksa küçük "Önizleme yok".
  */
 
 const cip = (on: boolean) => `min-h-9 px-2.5 rounded-full text-[11px] font-semibold border cursor-pointer ${on ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] border-transparent text-[#F3EFE8]' : `border-[#CFC5B4] dark:border-[#2C3C72] ${YAZI}`}`;
@@ -149,7 +152,7 @@ export const IcerikProfiller: React.FC<{ onAjans: () => void; onZamanlayici?: ()
   const [sayiDurumu, setSayiDurumu] = useState<SayiDurumu>('okunuyor');
   const [gorunum, setGorunum] = useState<'pano' | 'takvim'>('pano');
   /** büyük görünümde açık önizleme */
-  const [buyuk, setBuyuk] = useState<{ yollar: string[]; baslik: string; sira: number } | null>(null);
+  const [buyuk, setBuyuk] = useState<{ icerik: Icerik; sira: number } | null>(null);
 
   useEffect(() => {
     if (!anahtar) return;
@@ -214,10 +217,12 @@ export const IcerikProfiller: React.FC<{ onAjans: () => void; onZamanlayici?: ()
   const platformlar = profil.kanallar.map(k => k.platform);
   const kart = (i: Icerik) => {
     const { onceki, sonraki } = akisKomsulari(i.asama);
+    const yollar = onizlemeYollari(i);
     return (
       <li key={i.id} className="rounded-xl border border-[#CFC5B4]/80 dark:border-[#2C3C72] bg-[#FAF8F5] dark:bg-[#13204A] p-2.5 space-y-1.5">
         <div className={`text-[13px] font-semibold leading-snug ${YAZI}`}>{i.baslik}</div>
-        <OnizlemeSeridi anahtar={anahtar} yollar={onizlemeYollari(i)} baslik={i.baslik} onAc={sira => setBuyuk({ yollar: onizlemeYollari(i), baslik: i.baslik, sira })} />
+        <OnizlemeSeridi anahtar={anahtar} yollar={yollar} baslik={i.baslik} onAc={sira => setBuyuk({ icerik: i, sira })} />
+        {onizlemeYokGoster(i.asama, yollar.length) && <div className={`text-[10.5px] ${IKINCIL}`}>Önizleme yok</div>}
         <div className={`text-[11px] ${IKINCIL}`}>{TUR_ADI[i.tur]} · {i.kanallar.map(k => PLATFORM_ADI[k]).join(', ')}{i.kaynak ? ` · ${i.kaynak === 'kemal' ? 'senin' : ajanAdi(i.kaynak)}` : ''}</div>
         {i.ozet && <p className={`text-[12px] leading-snug ${YAZI} line-clamp-3`}>{i.ozet}</p>}
         {i.baglanti && <a href={i.baglanti} target="_blank" rel="noreferrer" className={`inline-flex items-center gap-1 text-[11px] font-semibold ${YAZI} underline`}>Taslağı aç <ExternalLink className="w-3 h-3" /></a>}
@@ -297,11 +302,11 @@ export const IcerikProfiller: React.FC<{ onAjans: () => void; onZamanlayici?: ()
 
       {mesaj && <p className={`px-3 py-2 rounded-lg bg-[#F3EFE8] dark:bg-[#17345A] text-[12px] ${YAZI}`}>{mesaj} <button type="button" onClick={() => setMesaj(null)} className="underline cursor-pointer">tamam</button></p>}
 
-      {buyuk && <OnizlemeBuyuk anahtar={anahtar} yollar={buyuk.yollar} baslik={buyuk.baslik} ilk={buyuk.sira} onKapat={() => setBuyuk(null)} />}
+      {buyuk && <OnizlemeBuyuk anahtar={anahtar} yollar={onizlemeYollari(buyuk.icerik)} baslik={buyuk.icerik.baslik} icerik={buyuk.icerik} ilk={buyuk.sira} onKapat={() => setBuyuk(null)} />}
 
       {gorunum === 'takvim' ? (
         <IcerikTakvimi anahtar={anahtar} liste={liste} hepsi={veri.icerikler} profilId={profil.id}
-          onAc={(i, sira) => setBuyuk({ yollar: onizlemeYollari(i), baslik: i.baslik, sira })} />
+          onAc={(i, sira) => setBuyuk({ icerik: i, sira })} />
       ) : (<>
       {/* Telefonda aşama sekmeleri, masaüstünde beş sütun */}
       <div className="flex gap-1.5 overflow-x-auto lg:hidden">

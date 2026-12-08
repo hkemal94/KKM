@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, ImageOff, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ExternalLink, ImageOff, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { gorselAdresi } from '../../lib/geceTuru';
+import { asamaAdi, PLATFORM_ADI, TUR_ADI, type Icerik } from '../../lib/icerikProfilleri';
+import { onizlemeAdimi, onizlemeAdimiMi, sayfaGec, sayfaSirasi, taslakBaglantisi } from '../../lib/icerikOnizleme';
 import { YakinlasanGorsel, type YakinlasanGorselTutamagi } from './YakinlasanGorsel';
 
 /**
@@ -9,6 +11,9 @@ import { YakinlasanGorsel, type YakinlasanGorselTutamagi } from './YakinlasanGor
  * deposunda (`lib/icerikTakvimi.ts` → `onizlemeYollari`); resim anahtarla
  * indirilir, önce gece turu görsellerinin dalında, yoksa ana dalda aranır
  * (pullardaki gibi). Yalnız okuma; kayda ve dosyaya bir şey yazılmaz.
+ * 8 Aralık (Kemal: taslağı Canva'ya gitmeden görmek): büyük görünümün altında
+ * kartın tam başlığı, türü, kanalları, aşaması ve tam açıklaması, "Taslağı aç";
+ * telefonun geri hareketi pencereyi kapatır (`lib/icerikOnizleme.ts`).
  */
 
 const RESIM_DALLARI = ['gece-turu-gorseller', 'main'];
@@ -76,22 +81,39 @@ export const KucukOnizleme: React.FC<{ anahtar: string; yollar: string[]; baslik
   </button>
 );
 
-/** Büyük görünüm: yakınlaşır, çok sayfalıda yana kaydırılır (pul görünümüyle aynı el) */
-export const OnizlemeBuyuk: React.FC<{ anahtar: string; yollar: string[]; baslik: string; ilk: number; onKapat: () => void }> = ({ anahtar, yollar, baslik, ilk, onKapat }) => {
-  const [sira, setSira] = useState(() => Math.min(Math.max(0, ilk), yollar.length - 1));
+/** Büyük görünüm: yakınlaşır, çok sayfalıda yana kaydırılır (pul görünümüyle aynı el); altında kartın bilgisi */
+export const OnizlemeBuyuk: React.FC<{ anahtar: string; yollar: string[]; baslik: string; ilk: number; icerik?: Icerik; onKapat: () => void }> = ({ anahtar, yollar, baslik, ilk, icerik, onKapat }) => {
+  const [sira, setSira] = useState(() => sayfaSirasi(ilk, yollar.length));
   const [olcek, setOlcek] = useState(1);
   const gorsel = useRef<YakinlasanGorselTutamagi>(null);
   const coklu = yollar.length > 1;
-  const gec = (yon: 1 | -1) => { if (coklu) setSira(i => (i + yon + yollar.length) % yollar.length); };
+  const gec = (yon: 1 | -1) => setSira(i => sayfaGec(i, yon, yollar.length));
   const gecRef = useRef(gec);
   gecRef.current = gec;
   const kapatRef = useRef(onKapat);
   kapatRef.current = onKapat;
   const { adres, hata } = useAjansResmi(anahtar, yollar[sira]);
+  const baglanti = taslakBaglantisi(icerik?.baglanti);
+
+  /** Kapatma tek yoldan: geçmişte pencerenin adımı varsa geri gidilir, kapanışı geri olayı yapar */
+  const kapat = () => {
+    if (typeof history !== 'undefined' && onizlemeAdimiMi(history.state)) history.back();
+    else kapatRef.current();
+  };
+  const kapatIcin = useRef(kapat);
+  kapatIcin.current = kapat;
+
+  // Telefonun geri hareketi pencereyi kapatsın: açılınca geçmişe işaretli bir adım eklenir
+  useEffect(() => {
+    if (!onizlemeAdimiMi(history.state)) history.pushState(onizlemeAdimi(history.state), '', location.pathname + location.search);
+    const geri = () => kapatRef.current();
+    window.addEventListener('popstate', geri);
+    return () => window.removeEventListener('popstate', geri);
+  }, []);
 
   useEffect(() => {
     const tus = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { e.stopPropagation(); kapatRef.current(); }
+      if (e.key === 'Escape') { e.stopPropagation(); kapatIcin.current(); }
       else if (e.key === 'ArrowRight') gecRef.current(1);
       else if (e.key === 'ArrowLeft') gecRef.current(-1);
     };
@@ -105,6 +127,12 @@ export const OnizlemeBuyuk: React.FC<{ anahtar: string; yollar: string[]; baslik
       {yon === 1 ? <ChevronRight className="w-5 h-5" /> : <ChevronLeft className="w-5 h-5" />}
     </button>
   );
+  const taslakDugmesi = baglanti && (
+    <a href={baglanti} target="_blank" rel="noreferrer" title="Taslağı Canva'da düzenlemek için aç"
+      className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-full bg-[#F3EFE8] text-[#0E1C4F] text-[12.5px] font-semibold hover:bg-[#F26B6F] shrink-0">
+      Taslağı aç <ExternalLink className="w-3.5 h-3.5" />
+    </a>
+  );
 
   return (
     <div className="fixed inset-0 z-[60] flex flex-col bg-[#0E1C4F]/95 dark:bg-[#0B132B]/95 backdrop-blur-md text-[#F3EFE8]"
@@ -116,26 +144,45 @@ export const OnizlemeBuyuk: React.FC<{ anahtar: string; yollar: string[]; baslik
         </div>
         <button type="button" onClick={() => gorsel.current?.yakinlastir(1 / 1.4)} disabled={olcek <= 1} aria-label="Uzaklaştır" className={`${yuvarlak} hidden sm:inline-flex`}><ZoomOut className="w-5 h-5" /></button>
         <button type="button" onClick={() => gorsel.current?.yakinlastir(1.4)} disabled={olcek >= 6} aria-label="Yakınlaştır" className={`${yuvarlak} hidden sm:inline-flex`}><ZoomIn className="w-5 h-5" /></button>
-        <button type="button" onClick={onKapat} aria-label="Kapat" className={yuvarlak}><X className="w-5 h-5" /></button>
+        <button type="button" onClick={kapat} aria-label="Kapat" className={yuvarlak}><X className="w-5 h-5" /></button>
       </div>
       <div className="flex-1 min-h-0 flex items-center gap-2 px-2 sm:px-4">
         {coklu && <span className="hidden sm:inline-flex">{ok(-1)}</span>}
         {adres ? (
-          <YakinlasanGorsel ref={gorsel} adres={adres} alt={`${baslik} (${sira + 1}/${yollar.length})`} onKaydir={gec} onBosTik={onKapat} onOlcek={setOlcek}
+          <YakinlasanGorsel ref={gorsel} adres={adres} alt={`${baslik} (${sira + 1}/${yollar.length})`} onKaydir={gec} onBosTik={kapat} onOlcek={setOlcek}
             className="flex-1 h-full min-w-0" />
         ) : (
-          <div className="flex-1 h-full flex items-center justify-center text-[13px] text-[#F3EFE8]/70" onClick={onKapat}>{hata ? 'Resim okunamadı.' : 'Resim yükleniyor…'}</div>
+          <div className="flex-1 h-full flex items-center justify-center text-[13px] text-[#F3EFE8]/70" onClick={kapat}>{hata ? 'Resim okunamadı.' : 'Resim yükleniyor…'}</div>
         )}
         {coklu && <span className="hidden sm:inline-flex">{ok(1)}</span>}
       </div>
-      <div className="flex items-center justify-center gap-3 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+      <div className="flex items-center justify-center gap-3 px-3 pt-2">
         {coklu && <span className="sm:hidden">{ok(-1)}</span>}
         <span className="text-[11px] text-[#F3EFE8]/55 text-center">
+          {coklu && <b className="block sm:hidden text-[12px] font-semibold tabular-nums text-[#F3EFE8]/80">{sira + 1} / {yollar.length}</b>}
           <span className="hidden sm:inline">Tekerlek ya da çift tıklama: yakınlaştır{coklu ? ' · ← →: öbür sayfalar' : ''} · Esc: kapat</span>
           <span className="sm:hidden">İki parmak ya da çift dokunuş: yakınlaştır{coklu ? ' · yana kaydır: öbür sayfa' : ''}</span>
         </span>
         {coklu && <span className="sm:hidden">{ok(1)}</span>}
       </div>
+      {icerik ? (
+        <div className="mx-auto w-full max-w-3xl max-h-[38vh] overflow-y-auto px-4 sm:px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-[#F3EFE8]/15 mt-2 space-y-2">
+          <div className="flex items-start gap-3">
+            <div className="min-w-0 flex-1 space-y-1">
+              <h2 className="text-[15px] font-semibold leading-snug break-words">{icerik.baslik}</h2>
+              <div className="flex flex-wrap items-center gap-1.5 text-[11.5px]">
+                <span className="px-2 py-0.5 rounded-full bg-[#F3EFE8]/10">{TUR_ADI[icerik.tur] ?? icerik.tur}</span>
+                {icerik.kanallar.map(k => <span key={k} className="px-2 py-0.5 rounded-full border border-[#F3EFE8]/25">{PLATFORM_ADI[k] ?? k}</span>)}
+                <span className="px-2 py-0.5 rounded-full bg-[#F26B6F] text-[#0E1C4F] font-semibold">{asamaAdi(icerik.asama)}</span>
+              </div>
+            </div>
+            {taslakDugmesi}
+          </div>
+          {icerik.ozet
+            ? <p className="text-[13px] leading-relaxed whitespace-pre-line break-words text-[#F3EFE8]/90">{icerik.ozet}</p>
+            : <p className="text-[12px] text-[#F3EFE8]/55">Açıklama yok.</p>}
+        </div>
+      ) : <div className="pb-[max(0.5rem,env(safe-area-inset-bottom))]" />}
     </div>
   );
 };
