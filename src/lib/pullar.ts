@@ -274,3 +274,52 @@ export function pulAdi(anahtar: string, oyun?: Pick<PulOyunu, 'duzen' | 'turlar'
 export function adayAdi(anahtar: string): string {
   return gecerliAnahtar(anahtar) ? `Aday · eski ${pulAdi(anahtar).replace(' · aylık pul', '').replace(' · büyük pul', ' büyük pulu')} taslağı` : `Aday · ${anahtar}`;
 }
+
+// ---------------------------------------------------------------- oyun sayfasındaki özet
+
+/**
+ * Oyunun deposundan pul kaydındaki oyun kimliği (8 Aralık, Kemal: oyun sayfasının
+ * durum özetinde pullar da görünsün). Depo adı küçük harfle; bulunmazsa null.
+ */
+const PUL_OYUNU_DEPOLARI: Record<string, string> = {
+  'kart-oyunu': 'kart-oyunu',
+  'dk-lite': 'dk-lite',
+  dondurmacikizlar: 'dondurmaci-kizlar',
+  dondumacikizlar: 'dondurmaci-kizlar',
+  minigolf: 'minigolf',
+  theimperialkemskoy: 'imperial',
+};
+export const pulOyunuKimligi = (depo: string): string | null =>
+  PUL_OYUNU_DEPOLARI[(depo.trim().replace(/\.git$/, '').split('/').filter(Boolean).pop() || '').toLowerCase()] || null;
+
+/**
+ * Oyun sayfasındaki "Pullar" satırları (saf iş; sayılar yalnız kayıttan):
+ *   tur düzeni: her tur için "Stadyum Turu: 4/4 onaylı" (taslak varsa "· 1 taslak"),
+ *   ay düzeni: "Onaylı 12 · taslak 2" ve başlangıç ayı,
+ *   ikisinde de seri dışı jenerik pullar ve seriye bağlanmamış adaylar.
+ * Oyun kayıtta yoksa boş liste.
+ */
+export function pulDurumu(dosya: PullarDosyasi, oyunId: string): string[] {
+  const oyun = dosya.oyunlar.find(o => o.id === oyunId);
+  if (!oyun) return [];
+  const kayit = dosya.pullar[oyunId] || {};
+  const satirlar: string[] = [];
+  const say = (anahtarlar: string[], durum: PulTasarimDurumu) => anahtarlar.filter(a => kayit[a]?.durum === durum).length;
+  if (oyun.duzen === 'tur') {
+    for (const t of oyun.turlar) {
+      const hepsi = [...turPullari(t.id), turBuyukPulu(t.id)];
+      const taslak = say(hepsi, 'taslak');
+      satirlar.push(`${t.ad}: ${say(hepsi, 'onayli')}/${hepsi.length} onaylı${taslak ? ` · ${taslak} taslak` : ''}`);
+    }
+  } else {
+    const o = pulOzeti(kayit);
+    satirlar.push(o.tasarlandi ? `Onaylı ${o.onayli}${o.bekliyor ? ` · taslak ${o.bekliyor}` : ''}` : 'Henüz pul tasarlanmadı');
+    if (oyun.baslangic) satirlar.push(`Başlangıç: ${AY_ADLARI[Number(oyun.baslangic.slice(5, 7)) - 1]} ${oyun.baslangic.slice(0, 4)}`);
+  }
+  const adaylar = Object.values(dosya.adaylar[oyunId] || {});
+  const jenerik = adaylar.filter(p => p.jenerik).length;
+  const bagsiz = adaylar.length - jenerik;
+  if (jenerik) satirlar.push(`Jenerik pul (seri dışı): ${jenerik}`);
+  if (bagsiz) satirlar.push(`Seriye bağlanmamış taslak: ${bagsiz}`);
+  return satirlar;
+}
