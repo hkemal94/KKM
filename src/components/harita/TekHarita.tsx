@@ -1,9 +1,9 @@
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { BookOpen, Feather, Globe2, Image as GorselSimgesi, ImageOff, Map as HaritaSimgesi, Maximize2, Minimize2, Mountain, Pencil, X } from 'lucide-react';
+import { BookOpen, Feather, Gamepad2, Globe2, Image as GorselSimgesi, ImageOff, Map as HaritaSimgesi, Maximize2, Minimize2, Mountain, Pencil, X } from 'lucide-react';
 import type { Item } from '../../types';
-import { ESLEME, kartGorseliSec, kartMaddesi, kisaGiris, kunyeSatirlari } from '../../lib/yasayanHarita';
+import { ESLEME, kartGorseliSec, kartMaddesi, kisaGiris, kunyeSatirlari, mekaninOyunu } from '../../lib/yasayanHarita';
 import { maddeGorseli } from '../../lib/maddeGorseli';
 import { isaretle } from '../../lib/olcumler';
 import { evdeOturanlar } from '../../lib/oturanGocu';
@@ -134,7 +134,9 @@ export const TekHarita: React.FC<Props> = ({ className, items, onMaddeAc, taslak
     // Künyeden 2–3 satır (5 Aralık, Kemal); künyesi yoksa maddenin kısa girişi
     const satirlar = madde ? kunyeSatirlari(madde) : [];
     const giris = madde && !satirlar.length ? kisaGiris(madde) : '';
-    return { id: y.id, ad, madde, ikinci, satirlar, giris, altSatir, oturanlar, ev: !maddeId && !!y.oturanli };
+    // Oyunu olan mekânda "Oyunu aç" (5 Aralık gece, Kemal); adres Oyunlar ekranının verisinden
+    const oyun = madde ? mekaninOyunu(madde, items ?? []) : null;
+    return { id: y.id, ad, madde, ikinci, satirlar, giris, altSatir, oturanlar, oyun, ev: !maddeId && !!y.oturanli };
   }, [secili, yapilar, items, mahalleAdlari]);
   // Kart açılınca kamera yapıya yumuşakça yaklaşır (21 Kasım, Kemal)
   useEffect(() => {
@@ -813,12 +815,18 @@ export const TekHarita: React.FC<Props> = ({ className, items, onMaddeAc, taslak
               <ImageOff className="w-3.5 h-3.5" /> Görsel yok
             </div>
           )}
-          {((kart.madde && onMaddeAc) || (!gorselAcik && kartGorseli)) && (
-            <div className={`${kart.madde && onMaddeAc ? '' : 'sm:hidden '}mt-2 flex flex-wrap gap-1.5`}>
+          {((kart.madde && onMaddeAc) || kart.oyun || (!gorselAcik && kartGorseli)) && (
+            <div className={`${(kart.madde && onMaddeAc) || kart.oyun ? '' : 'sm:hidden '}mt-2 flex flex-wrap gap-1.5`}>
               {kart.madde && onMaddeAc && <button type="button" onClick={() => onMaddeAc(kart.madde!.id)}
                 className="inline-flex items-center gap-1.5 min-h-9 px-3 py-1.5 rounded-lg text-[12px] font-semibold bg-[#0E1C4F] dark:bg-[#2C3C72] text-white cursor-pointer">
                 <BookOpen className="w-3.5 h-3.5" /> Vikide aç
               </button>}
+              {kart.oyun && (
+                <a href={kart.oyun.adres} target="_blank" rel="noreferrer" title={`${kart.oyun.ad || 'Oyun'} yeni sekmede açılır`}
+                  className="inline-flex items-center gap-1.5 min-h-9 px-3 py-1.5 rounded-lg text-[12px] font-semibold bg-[#0E1C4F] dark:bg-[#2C3C72] text-white cursor-pointer">
+                  <Gamepad2 className="w-3.5 h-3.5" /> Oyunu aç
+                </a>
+              )}
               {!gorselAcik && kartGorseli && (
                 <button type="button" onClick={() => setGorselAcik(true)}
                   className="sm:hidden inline-flex items-center gap-1.5 min-h-9 px-3 py-1.5 rounded-lg text-[12px] font-semibold border border-[#CFC5B4] dark:border-[#2C3C72] cursor-pointer">

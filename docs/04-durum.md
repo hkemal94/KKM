@@ -1062,6 +1062,10 @@ olmayanlar buraya yazıldı; KKM'nin ekranında ve kayıtlarında bu PR'la bir �
   (`ev_ara_merkez_81ccdf_sol_25`), Fırın (`ev_sokak_merkez_177458_sol_17`; meydandan en uzak, en zayıf eşleşme),
   Terzi (`ev_ara_merkez_bcc326_sag_121`), Kasap (`ev_sokak_merkez_c7ab40_sol_122`), Berber
   (`ev_sokak_merkez_631b4f_sag_19`). Merkez'deki kalan üç dükkânlı yapı boş.
+- **Yaşayan harita, oyunu aç** (5 Aralık gece, Kemal): oyunu olan mekânın kartında "Oyunu aç", oyun yeni sekmede:
+  Dondurmacı Kızlar → Dondurmacı Kızlar, Sade Meyhane → DK Lite, Dirlik Stadı → Düzada Minigolf Club, The Imperial
+  Kemsköy → The Imperial Kemskoy ("Yapım aşamasında" sayfası). Eşleme tek tabloda (`src/lib/yasayanHarita.ts` →
+  `MEKAN_OYUNLARI`); adres Oyunlar ekranındaki "Oyna" düğmesinin adresi. Kayda bir şey yazılmaz.
 - **İskambil ön yüzü:** tarz gerçek illüstrasyon. Kodla geometrik çizim beğenilmedi, bir daha yapılmaz.
 - **DK Lite:** Sürekli Mod bölümleri aylık "bölüm kazan" görevine sayılır; son bölüme gelen oyuncu Sürekli Mod oynar
   (DK-Lite belgesi 0.50). Ayın görevinin kodu henüz yok. KKM'deki oyun kartı ve İlerleme adımı ajansın "Uygula"

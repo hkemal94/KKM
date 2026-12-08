@@ -102,3 +102,19 @@ test('maddesiz yerin kart görseli eşlemeden; maddenin görseli önce gelir (6 
     'ev_sokak_merkez_c7ab40_sol_122', 'ev_sokak_merkez_631b4f_sag_19'].map(id => ESLEME[id].gorsel);
   assert.equal(new Set(dukkanGorselleri).size, 5);
 });
+
+test('oyunu olan mekânın kartında "Oyunu aç": adres Oyunlar ekranının verisinden', async () => {
+  const { mekaninOyunu } = await import('./yasayanHarita');
+  const oyun = (id: string, title: string, depo: string): Item => ({ ...madde(id, title, '', { depo }), type: 'oyun_tanitim' } as Item);
+  const kayitlar = [oyun('o1', 'Dondurmacı Kızlar', 'hkemal94/DondumaciKizlar'), oyun('o2', 'DK Lite', 'https://github.com/hkemal94/dk-lite')];
+  assert.deepEqual(mekaninOyunu({ id: 'viki_mekan_liman_kafe', title: 'Dondurmacı Kızlar' }, kayitlar),
+    { ad: 'Dondurmacı Kızlar', adres: 'https://hkemal94.github.io/DondurmaciKizlar/' });
+  assert.equal(mekaninOyunu({ id: 'viki_mekan_meyhane', title: 'Sade Meyhane' }, kayitlar)?.adres, 'https://hkemal94.github.io/DK-Lite/');
+  // Oyun kartı yoksa bilinen adresler tablosu (Oyna düğmesiyle aynı)
+  assert.equal(mekaninOyunu({ id: 'viki_mekan_dirlik_stadi', title: 'Dirlik Stadı' }, [])?.adres, 'https://hkemal94.github.io/minigolf/?oyna=1');
+  assert.equal(mekaninOyunu({ id: 'kemskoy_hotel', title: 'The Imperial Kemsköy' }, [])?.adres, 'https://hkemal94.github.io/TheImperialKemskoy/');
+  // Kimlik tutmazsa adıyla
+  assert.equal(mekaninOyunu({ id: 'baska_id', title: 'sade meyhane' }, [])?.adres, 'https://hkemal94.github.io/DK-Lite/');
+  // Oyunu olmayan mekân: düğme yok
+  assert.equal(mekaninOyunu({ id: 'viki_mekan_fener', title: 'Deniz Feneri' }, kayitlar), null);
+});

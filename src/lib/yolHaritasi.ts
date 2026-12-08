@@ -722,6 +722,8 @@ export const YOL_HARITASI: YolIsi[] = [
   { id: 'dirlik-forma', uzak: true, paket: 'M', ad: 'Dirlik forması: Merch\'te Dirlik kurumu altında Konsept ürün', nereden: '1 Ekim', kimde: 'kemal' },
   { id: 'ciftlik-yeri', uzak: true, paket: 'H', ad: 'Küçükçetmi Çiftliği\'ni Kurucuda yerleştirmek (yol temizliğinden sonra)', nereden: '1 Ekim', kimde: 'kemal' },
   { id: 'ibareler', uzak: true, paket: 'M', ad: 'İngilizce / Türkçe ibareler', nereden: 'yapisal-2, 14', kimde: 'kemal', not: 'Sonra (1 Ekim).' },
+  { id: 'yasayan-harita-oyunu-ac', paket: 'H', kimde: 'claude', nereden: '5 Aralık gece · Kemal (oyunu olan mekânların kartında oyuna geçiş)', bitti: true,
+    ad: 'Yaşayan harita: oyunu olan mekânın kartında "Oyunu aç" düğmesi, oyun yeni sekmede açılır: Dondurmacı Kızlar → Dondurmacı Kızlar, Sade Meyhane → DK Lite, Dirlik Stadı → Düzada Minigolf Club, The Imperial Kemsköy → The Imperial Kemskoy ("Yapım aşamasında" sayfası)', not: 'Yalnız okuma; kayda bir şey yazılmaz. Mekân ile oyun eşlemesi tek tabloda (`src/lib/yasayanHarita.ts` → MEKAN_OYUNLARI). Adres Oyunlar ekranındaki "Oyna" düğmesiyle aynı: oyun kartındaki depodan, kart yoksa bilinen adresler tablosundan. Tek seferlik düğme yok.' },
 ];
 
 /** Kemal'in ekrandan eklediği iş (kkm_ayar → isler) */
