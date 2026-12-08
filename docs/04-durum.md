@@ -10,6 +10,22 @@
 Bu belge sık değişir. Brief "bu proje nedir"i anlatır ve aylarca durur;
 burası "şu an neredeyiz"i söyler. Kısa tutulur.
 
+## 8 Aralık: Oyun sayfaları güncel (K, `oyun-sayfalari-guncel`)
+
+Kemal (8 Aralık; Ajan Kolu iletti): oyun sayfalarındaki bilgiler eski kalmıştı.
+- **Nereden geliyor:** "Neredeyiz / Sırada / Senden beklenen" oyunun deposundaki `docs/yol-haritasi.md`'den canlı
+  (`lib/oyunKimligi.ts`). Oyunlar listesindeki özet, açıklama, depo ve künye satırları Kemal'in kayıtlarında
+  (`oyun_tanitim`, `gdd_bolum`); kod değiştiremez, ajansın kararlarıyla (`oyunKarti`, `gddBolumu`) Uygula'yla gelir.
+- **Minigolf:** depo yeni işleri "Neredeyiz"e değil dosyanın başına tarihli başlık olarak yazıyor; "Neredeyiz" 1 Aralık'ta
+  kalmış. Özet artık "Neredeyiz"den yeni olan tarihli başlıkları başa alır (en çok 5), en yenisinin "Sıradaki" satırını
+  "Sırada"ya koyar; "Son güncelleme" yoksa en yeni başlığın tarihi. Öbür oyunlarda: çok satırlı maddeler ilk satırda
+  kesilmez (Cards Club), Dondurmacı'da "Sırada" Neredeyiz tablosundaki "Sıradaki" satırından, Imperial'de numaralı sıra
+  (bitenler atlanır). Denemesi `lib/oyunKimligi.test.ts`.
+- **Pullar:** oyun sayfasının durum özetinde pul durumu (`lib/pullar.ts` → `pulDurumu`): turlu oyunda tur tur onaylı sayısı,
+  jenerik ve seriye bağlanmamış pullar. Ajansın pul kaydından okunur; Ajans bağlantısı yoksa görünmez.
+- **Ana sayfa → Projeler:** ilk üç oyun sınırı kalktı; Cards Club ve DK Lite en üstte (`lib/projeOyunlari.ts`), kartında
+  depo yazılmamış olsa da bilinen deposundan. Ad, onaylı uygulama ikonlarının listesinden.
+
 ## 6 Aralık: Viki, mahalle bölüm sırası standarda çekildi (W, `viki-bolum-sirasi`)
 
 Kemal (6 Aralık): mahalle maddelerinde bölüm sırası 24 Kasım viki madde standardına çekilsin.

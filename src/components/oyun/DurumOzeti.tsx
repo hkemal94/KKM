@@ -2,12 +2,17 @@ import React, { useEffect, useState } from 'react';
 import { ExternalLink, Gamepad2 } from 'lucide-react';
 import { durumOzetiniOku, oyunKimliginiOku, oyunLogosunuOku, type DurumOzeti as Ozet, type OyunKimligi } from '../../lib/oyunKimligi';
 import { DUGME_LAC, IKINCIL, KART, YAZI } from '../anasayfa/stil';
+import { anahtariOku } from '../../lib/oyunAyarlari';
+import { pulDurumu, pullariOku, pulOyunuKimligi } from '../../lib/pullar';
 
 /**
  * Oyun sayfasının başındaki durum özeti (11 Kasım, Kemal: "benim de işime
  * yaramalı"). Sayfa açılınca on saniyede: kapak, son güncelleme, neredeyiz,
  * sırada ne var, Kemal'den ne bekleniyor, oyunu aç. Hepsi oyunun deposundan
  * okunur (`lib/oyunKimligi.ts`); okunamayan bölüm görünmez.
+ * 8 Aralık (Kemal: Fener Turu'nun pulları ve jenerik pullar sayfada yoktu): pul
+ * durumu ajansın pul kaydından (`kkm/pullar.json`, Ürünler → Pullar'ın okuduğu);
+ * bu tarayıcıda Ajans bağlantısı yoksa görünmez. Hiçbir yere yazılmaz.
  */
 
 /** Oyunun kapağı: depodaki `kapak` işaretli ekran görüntüsü; yoksa yedek görsel, o da yoksa simge */
@@ -60,11 +65,16 @@ const Liste: React.FC<{ baslik: string; maddeler: string[] }> = ({ baslik, madde
 export const DurumOzeti: React.FC<{ depo: string }> = ({ depo }) => {
   const [ozet, setOzet] = useState<Ozet | null | undefined>(undefined);
   const [kimlik, setKimlik] = useState<OyunKimligi>({});
+  const [pullar, setPullar] = useState<string[]>([]);
   useEffect(() => {
     let iptal = false;
     setOzet(undefined);
+    setPullar([]);
     void durumOzetiniOku(depo).then(o => { if (!iptal) setOzet(o); });
     void oyunKimliginiOku(depo).then(k => { if (!iptal) setKimlik(k); });
+    const anahtar = anahtariOku();
+    const pulOyunu = pulOyunuKimligi(depo);
+    if (anahtar && pulOyunu) void pullariOku(anahtar).then(d => { if (!iptal && d) setPullar(pulDurumu(d, pulOyunu)); }).catch(() => { /* okunamazsa satır görünmez */ });
     return () => { iptal = true; };
   }, [depo]);
 
@@ -91,6 +101,7 @@ export const DurumOzeti: React.FC<{ depo: string }> = ({ depo }) => {
           <Liste baslik="Senden beklenen" maddeler={ozet.bekleyen} />
         </div>
       )}
+      <Liste baslik="Pullar" maddeler={pullar} />
     </section>
   );
 };

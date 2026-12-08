@@ -75,38 +75,111 @@ const duzYazi = (s: string) => s
 const kisalt = (s: string, n = 170) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 
 /**
- * Bir bölümün maddeleri: "- " ile başlayan satırlar ya da tablo satırları.
- * İki sütunlu tablo "Aşama: …" olur; çok sütunlu tabloda başlık satırı ve
- * son sütunu "Bitti" olan satır atlanır, "İş: İçerik" gösterilir.
+ * Bir bölümün maddeleri: "- " ya da "1. " ile başlayan satırlar ya da tablo satırları.
+ * Maddenin girintili alt satırları maddeye eklenir (8 Aralık: Cards Club'ın
+ * çok satırlı maddeleri ilk satırda kesiliyordu). İki sütunlu tablo "Aşama: …"
+ * olur; çok sütunlu tabloda başlık satırı ve son sütunu "Bitti" olan satır
+ * atlanır, "İş: İçerik" gösterilir. `bitenleriAt`: "**bitti**" yazan madde atlanır.
  */
-function maddeler(govde: string, enFazla: number): string[] {
-  const sonuc: string[] = [];
+function maddeler(govde: string, enFazla: number, bitenleriAt = false): string[] {
+  const ham: string[] = [];
   const satirlar = govde.split('\n');
+  let acik = false;
   satirlar.forEach((satir, i) => {
-    const m = satir.match(/^[-*] (.+)$/);
-    if (m) { sonuc.push(kisalt(duzYazi(m[1]))); return; }
+    const m = satir.match(/^(?:[-*]|\d+[.)]) (.+)$/);
+    if (m) { ham.push(m[1]); acik = true; return; }
+    if (acik && /^\s{2,}\S/.test(satir)) { ham[ham.length - 1] += ` ${satir.trim()}`; return; }
+    acik = false;
     if (!/^\|.*\|\s*$/.test(satir)) return;
     const hucre = satir.trim().slice(1, -1).split('|').map(h => duzYazi(h));
     if (hucre.every(h => /^-*$/.test(h))) return;                      // ayraç ya da boş başlık
     if (/^\|[\s|:-]+\|\s*$/.test(satirlar[i + 1] || '')) return;       // başlık satırı
-    if (hucre.length === 2) { sonuc.push(kisalt(`${hucre[0]}: ${hucre[1]}`)); return; }
+    if (hucre.length === 2) { ham.push(`${hucre[0]}: ${hucre[1]}`); return; }
     if (/^bitti/i.test(hucre[hucre.length - 1])) return;
-    sonuc.push(kisalt(`${hucre[1]}: ${hucre[2] || ''}`.replace(/: $/, '')));
+    ham.push(`${hucre[1]}: ${hucre[2] || ''}`.replace(/: $/, ''));
   });
-  return sonuc.slice(0, enFazla);
+  return ham
+    .filter(h => !(bitenleriAt && /\*\*bitti\*\*/i.test(h)))
+    .map(h => kisalt(duzYazi(h)))
+    .filter(Boolean)
+    .slice(0, enFazla);
 }
 
+const AYLAR = ['ocak', 'şubat', 'mart', 'nisan', 'mayıs', 'haziran', 'temmuz', 'ağustos', 'eylül', 'ekim', 'kasım', 'aralık'];
+const TARIH = new RegExp(`(\\d{1,2})\\s+(${AYLAR.join('|')})(?:\\s+(\\d{4}))?`, 'giu');
+const TARIH_TEK = new RegExp(`\\d{1,2}\\s+(?:${AYLAR.join('|')})(?:\\s+\\d{4})?`, 'iu');
+
+/** Yazıdaki Türkçe tarihler ("7 Aralık 2026", "1 Aralık") sıralanabilir sayı olarak (yyyyaagg); yılı yazmayana `yilYoksa` */
+export function tarihleriBul(metin: string, yilYoksa: number): number[] {
+  const sonuc: number[] = [];
+  for (const m of metin.matchAll(TARIH)) {
+    const ay = AYLAR.indexOf(m[2].toLocaleLowerCase('tr')) + 1;
+    const gun = Number(m[1]);
+    if (ay < 1 || gun < 1 || gun > 31) continue;
+    sonuc.push((m[3] ? Number(m[3]) : yilYoksa) * 10000 + ay * 100 + gun);
+  }
+  return sonuc;
+}
+
+/**
+ * Tarihli başlık: "Fener turu · adım 2: … (6 Aralık 2026; öneri, `ajans/…`)" →
+ * "Fener turu · adım 2: … (6 Aralık 2026)". Parantezde ";"den sonrası iş notudur, atılır.
+ */
+function tarihliBaslik(baslik: string): { metin: string; tarih: string } | null {
+  const m = baslik.match(/^(.*?)\s*\(([^()]*)\)\s*$/);
+  if (!m) return null;
+  const ilk = m[2].split(';')[0].trim();
+  const t = ilk.match(TARIH_TEK);
+  if (!t) return null;
+  return { metin: kisalt(duzYazi(`${m[1]} (${ilk})`)), tarih: t[0] };
+}
+
+/**
+ * Yol haritasının özeti: "Neredeyiz", "Sıra / Sıradaki" ve "…bekleyenler"
+ * bölümlerinin ilk maddeleri.
+ *
+ * 8 Aralık (Kemal: minigolf sayfasının "Neredeyiz"i 1 Aralık'ta kalmıştı): bazı
+ * oyunlar yeni işleri "Neredeyiz"e değil, dosyanın başına tarihli başlık olarak
+ * yazıyor ("## Fener turu · adım 2 … (6 Aralık 2026; …)"). "Neredeyiz"den önce
+ * gelen ve oradaki en yeni tarihten yeni olan bu başlıklar özetin başına girer
+ * (en çok 5 madde); en yenisinin "**Sıradaki:**" satırı "Sırada" olur. "Son
+ * güncelleme" yazmayan dosyada en yeni başlığın tarihi gösterilir. Böyle başlığı
+ * olmayan dosyanın özeti eskisi gibidir.
+ */
 export function yolHaritasiniOzetle(md: string): DurumOzeti {
   const bolumler = md.split(/^## /m).slice(1).map(b => {
     const i = b.indexOf('\n');
-    return { baslik: b.slice(0, i).trim(), govde: b.slice(i + 1) };
+    return { baslik: (i < 0 ? b : b.slice(0, i)).trim(), govde: i < 0 ? '' : b.slice(i + 1) };
   });
   const bul = (sinama: RegExp) => bolumler.find(b => sinama.test(b.baslik));
+  const nerede = bolumler.findIndex(b => /^Neredeyiz/i.test(b.baslik));
   const g = md.match(/Son güncelleme:\s*\*\*([^*]+)\*\*/);
+
+  // Neredeyiz'den önceki tarihli başlıklar, en yenisi önde (aynı günde dosyadaki sıra)
+  const yil = Number(md.match(/\b(20\d{2})\b/)?.[1]) || new Date().getFullYear();
+  const tarihli = (nerede >= 0 ? bolumler.slice(0, nerede) : bolumler)
+    .map((b, sira) => {
+      const t = tarihliBaslik(b.baslik);
+      return t ? { ...t, govde: b.govde, sira, deger: tarihleriBul(t.tarih, yil)[0] } : null;
+    })
+    .filter((x): x is NonNullable<typeof x> => !!x)
+    .sort((a, b) => b.deger - a.deger || a.sira - b.sira);
+  const neredeyizGovde = nerede >= 0 ? bolumler[nerede].govde : '';
+  const enYeni = Math.max(0, ...tarihleriBul(neredeyizGovde, tarihli[0] ? Math.floor(tarihli[0].deger / 10000) : yil));
+  const taze = tarihli.filter(t => t.deger > enYeni);
+  const tazeSiradaki = taze[0]?.govde.match(/^\*\*S[ıi]radaki:\*\*\s*(.+)$/m)?.[1];
+  const sirada = tazeSiradaki ? kisalt(duzYazi(tazeSiradaki)) : '';
+  // Neredeyiz tablosunda "Sıradaki" satırı varsa (Dondurmacı Kızlar) eski "Sıra" tablosundan güncel
+  const tablodaSiradaki = maddeler(neredeyizGovde, 50).filter(m => /^S[ıi]radaki: /.test(m)).map(m => m.replace(/^S[ıi]radaki: /, '')).slice(0, 1);
+
   return {
-    guncelleme: g ? g[1].trim() : undefined,
-    neredeyiz: maddeler(bul(/^Neredeyiz/i)?.govde || '', 3),
-    siradaki: maddeler(bul(/^S[ıi]ra(daki)?\b/i)?.govde || '', 3),
+    guncelleme: g ? g[1].trim() : tarihli[0]?.tarih,
+    neredeyiz: taze.length
+      ? [...taze.map(t => t.metin), ...maddeler(neredeyizGovde, 5)].slice(0, 5)
+      : maddeler(neredeyizGovde, 3),
+    siradaki: sirada ? [sirada]
+      : tablodaSiradaki.length ? tablodaSiradaki
+      : maddeler(bul(/^S[ıi]ra(daki)?\b/i)?.govde || '', 3, true),
     bekleyen: maddeler(bul(/bekleyen/i)?.govde || '', 4),
   };
 }

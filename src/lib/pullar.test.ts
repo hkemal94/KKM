@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { adayAdi, buyukPulMu, oyunAnahtariGecerli, pulAdi, pulDegistir, pullariCoz, pulOzeti } from './pullar';
+import { adayAdi, buyukPulMu, oyunAnahtariGecerli, pulAdi, pulDegistir, pulDurumu, pullariCoz, pulOyunuKimligi, pulOzeti } from './pullar';
 
 // Tur serisi (5 Aralık, Kemal: minigolfte "Her tur kendi pullarını versin")
 const ham = JSON.stringify({
@@ -57,4 +57,24 @@ test('jenerik: adaylardaki seri dışı pul işareti okunur', () => {
   const d = pullariCoz(JSON.stringify({ oyunlar: [{ id: 'minigolf', ad: 'M', duzen: 'tur', turlar: [{ id: 'fener', ad: 'F' }] }], pullar: {}, adaylar: { minigolf: { '2027-05': { durum: 'taslak', gorsel: 'a.jpg', jenerik: true }, '2027-06': { durum: 'taslak', gorsel: 'b.jpg' } } } }));
   assert.equal(d.adaylar.minigolf['2027-05'].jenerik, true);
   assert.equal(d.adaylar.minigolf['2027-06'].jenerik, undefined);
+});
+
+test('oyun sayfasındaki pul özeti: tur düzeni, jenerik ve bağsız adaylar; ay düzeni', () => {
+  const d = pullariCoz(JSON.stringify({
+    oyunlar: [
+      { id: 'minigolf', ad: 'M', duzen: 'tur', turlar: [{ id: 'stadyum', ad: 'Stadyum Turu' }, { id: 'fener', ad: 'Fener' }] },
+      { id: 'kart-oyunu', ad: 'K', baslangic: '2027-01' },
+    ],
+    pullar: {
+      minigolf: { 'stadyum-1': { durum: 'onayli' }, 'stadyum-2': { durum: 'onayli' }, 'stadyum-3': { durum: 'onayli' }, 'stadyum-buyuk': { durum: 'onayli' }, 'fener-1': { durum: 'onayli' }, 'fener-2': { durum: 'taslak' } },
+      'kart-oyunu': { '2027-01': { durum: 'onayli' }, '2027-02': { durum: 'taslak' } },
+    },
+    adaylar: { minigolf: { '2027-05': { durum: 'taslak', jenerik: true }, '2027-06': { durum: 'taslak', jenerik: true }, '2027-07': { durum: 'taslak' } } },
+  }));
+  assert.deepEqual(pulDurumu(d, 'minigolf'), ['Stadyum Turu: 4/4 onaylı', 'Fener: 1/4 onaylı · 1 taslak', 'Jenerik pul (seri dışı): 2', 'Seriye bağlanmamış taslak: 1']);
+  assert.deepEqual(pulDurumu(d, 'kart-oyunu'), ['Onaylı 1 · taslak 1', 'Başlangıç: Ocak 2027']);
+  assert.deepEqual(pulDurumu(d, 'yok'), []);
+  assert.equal(pulOyunuKimligi('hkemal94/DondurmaciKizlar'), 'dondurmaci-kizlar');
+  assert.equal(pulOyunuKimligi('https://github.com/hkemal94/DK-Lite'), 'dk-lite');
+  assert.equal(pulOyunuKimligi('hkemal94/baska'), null);
 });

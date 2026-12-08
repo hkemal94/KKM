@@ -10,7 +10,9 @@ import { sendenBekleyenler } from '../../lib/sendenBeklenen';
 import { bugunSirada, siradakiTurGunu, VARSAYILAN_TUR_SAATI, zamanlayiciOku, type AjanZamani, type Zamanlayici } from '../../lib/ajanlar';
 import { ajanAdi, geceTurunuOku, gorselAdresi, gorselYolu, turGunuYazi, yazilarHazir, type GeceTuruDosyasi, type TurGorseli } from '../../lib/geceTuru';
 import { durumOzetiniOku, type DurumOzeti } from '../../lib/oyunKimligi';
+import { projeOyunlari } from '../../lib/projeOyunlari';
 import { OyunLogosu } from '../oyun/DurumOzeti';
+import { oyunIkonuBul } from '../oyun/OyunIkonlari';
 import { NotDefteri } from './NotDefteri';
 import { AracHaklariKutusu } from '../ajans/AracHaklari';
 import { SayfaBasi } from '../kabuk/SayfaBasi';
@@ -31,7 +33,9 @@ import { ETIKET, IKINCIL, KART, YAZI } from './stil';
  *                        görünmez, "Tümünü gör" İşler ve takvim → Senden beklenenler (3 Aralık)
  *   Bu gece            — zamanlayıcıdan sıradaki turun ajanları
  *   Projeler           — oyunların logosu (yoksa kapağı) ve durum özeti,
- *                        ajansta çalışılan işler
+ *                        ajansta çalışılan işler; 8 Aralık (Kemal: Cards Club ve
+ *                        DK Lite yoktu, odak bu ikisi): bütün oyunlar, ikisi en üstte
+ *                        (`lib/projeOyunlari.ts`)
  *   Sosyal medya       — Kems Company'nin Instagram ve Threads takipçisi ve son
  *                        gönderisi, hesaptan canlı (6 Aralık); "İçerik'te ayrıntı"
  *
@@ -169,9 +173,8 @@ export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onIsAc, o
     return () => { iptal = true; };
   }, [anahtar]);
 
-  // Oyunlar: künyesinde deposu yazılı olanlar
-  const oyunlar = useMemo(() => items.filter(i => !i.archived && String((i.metadata as { depo?: string } | undefined)?.depo || '').trim())
-    .map(i => ({ ad: i.title, depo: String((i.metadata as { depo?: string }).depo).trim() })).slice(0, 3), [items]);
+  // Oyunlar: künyesinde deposu yazılı olanlar, odaktaki oyunlar en üstte
+  const oyunlar = useMemo(() => projeOyunlari(items), [items]);
   const [ozetler, setOzetler] = useState<Record<string, DurumOzeti | null>>({});
   useEffect(() => {
     let iptal = false;
@@ -276,7 +279,7 @@ export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onIsAc, o
                 <button key={o.depo} type="button" onClick={() => onGit('oyun')} className="flex gap-2.5 text-left min-w-0 cursor-pointer group">
                   <OyunLogosu depo={o.depo} className="w-12 h-12 rounded-lg shrink-0" />
                   <span className="min-w-0">
-                    <span className={`block text-[13px] font-semibold ${YAZI} group-hover:text-[#F26B6F] truncate`}>{o.ad}</span>
+                    <span className={`block text-[13px] font-semibold ${YAZI} group-hover:text-[#F26B6F] truncate`}>{oyunIkonuBul(o.depo)?.ad || o.ad}</span>
                     {d?.guncelleme && <span className={`block text-[11px] ${IKINCIL}`}>{d.guncelleme}</span>}
                     {d?.neredeyiz[0] && <span className={`block text-[11.5px] ${YAZI} line-clamp-2`}>{d.neredeyiz[0]}</span>}
                   </span>
