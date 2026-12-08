@@ -20,6 +20,7 @@ import { alaniBosaltPlani, alaniDegistirDegeri, bolumSilPlani, bolumYazPlani, ge
 import { basliklarEslesir } from '../components/wiki/wikiSchema';
 import { baslikDegistirPlani } from './baslikKarari';
 import { bolumTasiPlani, kitapBirlestirPlani } from './kitapBirlestir';
+import { ilhamEklePlani, ilhamYapilmis, type IlhamEkleIslemi } from './ilhamKarari';
 
 /**
  * Ajansın kararlarını uygula (22 Ekim, Kemal: "Ajans kendi uygulasın ama ben
@@ -129,6 +130,12 @@ import { bolumTasiPlani, kitapBirlestirPlani } from './kitapBirlestir';
  *     Aynı gün `kitapBolumu`na isteğe bağlı `durum` (bölümün durumu, ör. `taslak`) ve `kitapBolumuSil` (`kitap`,
  *     `bolum` tam başlık, `eski` yazısı birebir; tutmazsa çakışma, bölüm yoksa yapılmış).
  *     Zaten oradaysa uygulanmış sayılır; bölüm ya da kitap bulunamazsa çakışma. Saf iş `kitapBirlestir.ts`.
+ *   - 8 Aralık (Kemal: "İlham kısmına konuştuklarımızdan örnek ilhamlar hazırlar mısın"): `ilhamEkle`
+ *     (`baslik`, `ilhamTuru` `ilham` | `kaynak`, isteğe bağlı `baglanti`, `not`, `etiketler`, `bolum`
+ *     ilhamın bölümü (`ilhamBolumleri.ts`), `baglar` marka, kurum, drop, ürün ya da viki maddesinin adı ya da
+ *     kimliği). Ürünler → İlham ve kaynaklar'da ekranın "Kaydet"inin açtığı `ilham_madde`nin aynısını açar
+ *     (görsel yok). Bulunamayan bağ atlanır, listede not olarak görünür. Aynı başlıkta canlı ilham kaydı varsa
+ *     uygulanmış sayılır; tür ya da bölüm geçersizse çakışma. Saf iş `ilhamKarari.ts`.
  *
  * Uygulanınca ajansın deposuna `kkm/uygulananlar/` altına bir makbuz yazılır;
  * ajansın akşam ve sabah raporu neyin işlendiğini oradan listeler.
@@ -166,7 +173,8 @@ export type KararIslemi =
   | { kimlik: string; tur: 'alaniBosalt'; madde: string; alan: string; eski: string; baslik: string; neden?: string }
   | { kimlik: string; tur: 'baslikDegistir'; madde: string; eski: string; yeni: string; baslik: string; neden?: string }
   | { kimlik: string; tur: 'kitapBirlestir'; kitap: string; hedefKitap: string; sonraBolum?: string; baslik: string; neden?: string }
-  | { kimlik: string; tur: 'bolumTasi'; bolum: string; hedefKitap: string; sira: number; baslik: string; yeniAd?: string; neden?: string };
+  | { kimlik: string; tur: 'bolumTasi'; bolum: string; hedefKitap: string; sira: number; baslik: string; yeniAd?: string; neden?: string }
+  | IlhamEkleIslemi;
 
 type BaslikDegistirIslemi = Extract<KararIslemi, { tur: 'baslikDegistir' }>;
 
@@ -575,6 +583,7 @@ function yapilmis(items: Item[], i: KararIslemi): boolean {
       && (!i.durum?.trim() || bolum.status === i.durum.trim());
   }
   if (i.tur === 'kitapBolumuSil') return kitapBolumuSilPlani(items, i).yapildi;
+  if (i.tur === 'ilhamEkle') return ilhamYapilmis(items, i);
   return false;
 }
 
@@ -633,6 +642,8 @@ export function gecerliIslemler(items: Item[], islemler: KararIslemi[]): KararIs
     if (i.tur === 'baslikDegistir') return !yapilmis(items, i);
     // Kitap birleştirme (3 Aralık): çakışan karar listede "çakışma" diye kalır, Uygula atlar
     if (i.tur === 'kitapBirlestir' || i.tur === 'bolumTasi' || i.tur === 'kitapBolumuSil') return !yapilmis(items, i);
+    // İlham (8 Aralık): başlığı boş karar listede durmaz; geçersiz tür ya da bölüm "çakışma" diye kalır
+    if (i.tur === 'ilhamEkle') return typeof i.baslik === 'string' && !!i.baslik.trim() && !yapilmis(items, i);
     // Sitedeki viki klasöründe olmayan yol listede durmaz
     if (i.tur === 'gorselEkle') return vikiGorseliMi(i.deger?.trim()) && !yapilmis(items, i);
     if (i.tur === 'eskiAlan') return typeof i.alan === 'string' && !!i.alan.trim() && !KORUNAN_ALANLAR.has(i.alan.split('.')[0]) && typeof i.deger === 'string' && !yapilmis(items, i);
@@ -729,6 +740,15 @@ export async function kararlariUygula(
         } as unknown as Omit<Item, 'createdAt' | 'updatedAt' | 'userId'> & { id: string };
         await yaz.ekle(yeni);
         guncel.set(id, { ...yeni, createdAt: Date.now(), updatedAt: Date.now(), userId: '' } as Item);
+      } else if (islem.tur === 'ilhamEkle') {
+        if (!yaz.ekle) { sonuc.atlanan.push({ islem, neden: 'bu ekrandan ilham kaydı açılamıyor; Onay bekleyenler\'den uygula' }); continue; }
+        // Ekrandaki "Kaydet"in kimliği gibi (App → handleAddItem: tür_zaman_ek)
+        const id = `ilham_madde_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        const p = ilhamEklePlani([...guncel.values()], islem, id);
+        if (p.engel) { sonuc.atlanan.push({ islem, neden: p.engel }); continue; }
+        await yaz.ekle(p.kayit);
+        guncel.set(id, { ...p.kayit, createdAt: Date.now(), updatedAt: Date.now(), userId: '' } as Item);
+        for (const neden of p.atlanan) sonuc.atlanan.push({ islem, neden });
       } else if (islem.tur === 'kitapBolumu') {
         if (!kitapBolumuGecerli(islem)) { sonuc.atlanan.push({ islem, neden: 'kitap, bölüm adı, metin ya da sıra eksik' }); continue; }
         const liste = [...guncel.values()];

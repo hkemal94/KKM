@@ -712,6 +712,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Özel günler: Temmuz\'daki "Deniz şenliği" Kabotaj Bayramı oldu: yalnız 1 Temmuz, resmi gün (2027, 2028)', not: 'Liste DK Lite\'ın takviminden yeniden üretildi (DK Lite PR ile aynı ad).' },
   { id: 'cikisa-hazirlik', paket: 'K', kimde: 'claude', nereden: '8 Aralık · Kemal (oyunlarda çıkışa hazırlık tablosu)', bitti: true,
     ad: 'Oyun sayfasında "Çıkışa hazırlık" sekmesi: var / yarım / yok sayacı ve çubuk, grup grup maddeler (notu uzunsa açılır), oyunun topladığı veri; Oyunlar listesinde "Çıkış: x/31" rozeti', not: 'Oyunun deposundaki docs/cikis-hazirlik.json canlı okunur; dosya yoksa "henüz yok" yazar. Kayda bir şey yazılmaz.' },
+  { id: 'ilham-ekle-karari', paket: 'K', kimde: 'claude', nereden: '8 Aralık · Kemal (ilham ekranına örnek ilhamlar)', bitti: true,
+    ad: 'Ajans İlham ve kaynaklar\'a kayıt önerebilir: Onay bekleyenler\'deki karar listesinde "İlham" satırı (tür, bölüm, bağlantı, etiketler, bağlar, not); Uygula ekranın "Kaydet"inin açtığı kaydın aynısını açar', not: 'Kayıt yalnız Kemal "Uygula"ya basınca açılır. Bulunamayan bağ atlanır, listede yazar. Görsel yok.' },
   { id: 'harf-duzeltmesi-karari', paket: 'K', kimde: 'claude', nereden: '8 Aralık · ajans (İskele Koyu "Adın kökeni" kararı görünmüyordu)', bitti: true,
     ad: 'Yalnız büyük / küçük harfi düzelten ajans kararı Onay bekleyenler\'de görünür ve uygulanır', not: 'Önce harf farkı görülmediği için karar "zaten yapılmış" sanılıyordu. Künye alanı, eski alan ve marka kartı kararlarında. Kayda kendiliğinden bir şey yazılmaz.' },
   { id: 'buffer', uzak: true, paket: 'M', ad: 'Sosyal medyada Buffer bağlantısı (ücretli plan)', nereden: '1 Ekim', kimde: 'kemal', not: 'Kemal planı alınca bağlantı kurulur.' },

@@ -177,6 +177,9 @@ terimsiz olur. Kodu değil, **ekranda ne değiştiğini** anlat.
   tek bölüm o kitaba, o sıraya bağlanır, arkadakiler kayar; isteğe bağlı `yeniAd` başlığı "Bölüm N: yeniAd" yapar. Saf iş ikisinin de `src/lib/kitapBirlestir.ts`.
   Aynı gün `kitapBolumu`na isteğe bağlı `durum` (ör. `taslak`) ve `kitapBolumuSil` (`kitap`, `bolum` tam başlık, `eski`
   yazısı birebir; tutmazsa çakışma, bölüm yoksa yapılmış).
+  8 Aralık (Kemal: ilham ekranına örnek ilhamlar): `ilhamEkle` (`baslik`, `ilhamTuru` ilham | kaynak, isteğe bağlı
+  `baglanti`, `not`, `etiketler`, `bolum`, `baglar` ad ya da kimlik); İlham ve kaynaklar'da ekranın "Kaydet"inin açtığı
+  kaydın aynısı açılır, görsel yok; bulunamayan bağ atlanır, aynı başlıkta ilham varsa yapılmış. Saf iş `src/lib/ilhamKarari.ts`.
 - Belge ile uygulama ayrıdır: karar belgeye yazıldıysa "uygulamada henüz
   yok" diye açıkça söylenir (30 Eylül'de karışmıştı).
 

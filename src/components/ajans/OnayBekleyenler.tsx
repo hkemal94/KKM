@@ -20,6 +20,7 @@ import { useBekleyenIsler } from '../anasayfa/BekleyenIsler';
 import { EksikOzeti } from '../anasayfa/EksikOzeti';
 import { CakismaKutusu, ISLEM_ADI, useAjansKararlari } from '../anasayfa/AjansKararlariKarti';
 import { kitapBolumuOnizleme, maddeTuru, oyunKarariOnizleme, vikiKarariOnizleme, baslikKarariOnizleme } from '../../lib/ajansKararlari';
+import { ilhamKarariOnizleme } from '../../lib/ilhamKarari';
 import { donemleriOku } from '../../lib/zamanCizgisi';
 import { donemOnizleme } from '../../lib/donemKarari';
 import { bolumTasiOnizleme, kitapBirlestirOnizleme } from '../../lib/kitapBirlestir';
@@ -322,19 +323,19 @@ export const OnayBekleyenler: React.FC<Props> = ({
     if (anahtar && d && typeof d === 'object' && 'islemler' in d && kararlar.islemler.length && !kararlar.sonuc) {
       const k = `karar:${d.olusturuldu || 'dosya'}`;
       const zaman = Date.parse(d.olusturuldu) || simdi;
-      const { silSayisi, yazSayisi, kitapSayisi, oyunSayisi, donemSayisi } = kararlar;
+      const { silSayisi, yazSayisi, kitapSayisi, oyunSayisi, donemSayisi, ilhamSayisi } = kararlar;
       liste.push({
         anahtar: k, kaynak: 'karar', etiket: 'KARAR', zaman, zamanYazi: neZaman(zaman),
         baslik: `Ajansın kararları: ${kararlar.islemler.length} iş`,
         ozet: [
-          [silSayisi ? `${silSayisi} öneri silinecek` : '', yazSayisi ? `${yazSayisi} düzeltme vikiye` : '', kitapSayisi ? `${kitapSayisi} bölüm Kitap'a` : '', oyunSayisi ? `${oyunSayisi} yazı Oyunlar'a` : '', donemSayisi ? `${donemSayisi} dönem zaman çizgisine` : ''].filter(Boolean).join(', '),
+          [silSayisi ? `${silSayisi} öneri silinecek` : '', yazSayisi ? `${yazSayisi} düzeltme vikiye` : '', kitapSayisi ? `${kitapSayisi} bölüm Kitap'a` : '', oyunSayisi ? `${oyunSayisi} yazı Oyunlar'a` : '', donemSayisi ? `${donemSayisi} dönem zaman çizgisine` : '', ilhamSayisi ? `${ilhamSayisi} ilham İlham ve kaynaklar'a` : ''].filter(Boolean).join(', '),
           cakismali.length ? `${cakismali.length} çakışma, çözüm bekliyor` : '',
           kararlar.islemler.slice(0, 3).map(i => i.baslik).join(' · ')
         ].filter(Boolean).join(' · '),
         govde: (
           <>
             <p className={`text-[12px] ${IKINCIL}`}>
-              {[silSayisi ? `${silSayisi} öneri tepsiden silinecek` : '', yazSayisi ? `${yazSayisi} düzeltme vikiye işlenecek` : '', kitapSayisi ? `${kitapSayisi} bölüm Kitap'a yazılacak` : '', oyunSayisi ? `${oyunSayisi} yazı Oyunlar'a işlenecek` : '', donemSayisi ? `${donemSayisi} dönem zaman çizgisine işlenecek` : ''].filter(Boolean).join(', ')}.
+              {[silSayisi ? `${silSayisi} öneri tepsiden silinecek` : '', yazSayisi ? `${yazSayisi} düzeltme vikiye işlenecek` : '', kitapSayisi ? `${kitapSayisi} bölüm Kitap'a yazılacak` : '', oyunSayisi ? `${oyunSayisi} yazı Oyunlar'a işlenecek` : '', donemSayisi ? `${donemSayisi} dönem zaman çizgisine işlenecek` : '', ilhamSayisi ? `${ilhamSayisi} kayıt İlham ve kaynaklar'a eklenecek` : ''].filter(Boolean).join(', ')}.
               {' '}{cakismali.length
                 ? `Uygula bu ${kararlar.islemler.length} kararı işler; çakışmalı ${cakismali.length} karar atlanır. Makbuz ajansın deposuna düşer.`
                 : 'Uygula hepsini birden işler; makbuz ajansın deposuna düşer.'}
@@ -359,6 +360,7 @@ export const OnayBekleyenler: React.FC<Props> = ({
                   {i.tur === 'kitapBirlestir' && <> → <b>{kitapBirlestirOnizleme(items, i)}</b></>}
                   {i.tur === 'bolumTasi' && <> → <b>{bolumTasiOnizleme(items, i)}</b></>}
                   {i.tur === 'kitapBolumuSil' && <> → <b>{kitapBolumuSilOnizleme(items, i)}</b></>}
+                  {i.tur === 'ilhamEkle' && <> → <b>{ilhamKarariOnizleme(items, i)}</b></>}
                   <span className={`block text-[11px] ${IKINCIL}`}>{i.neden}</span>
                 </li>
               ))}
