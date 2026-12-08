@@ -41,6 +41,8 @@ const OYUN_ADRESLERI: Record<string, string> = {
   dondumacikizlar: 'https://hkemal94.github.io/DondurmaciKizlar/',
   theimperialkemskoy: 'https://hkemal94.github.io/TheImperialKemskoy/'
 };
+/** Bilinen oyunun adresi, deponun kısa adıyla ("dk-lite"); tabloda yoksa null (adres tahmin edilmez) */
+export const bilinenOyunAdresi = (depoKisa: string): string | null => OYUN_ADRESLERI[depoKisa.toLowerCase()] ?? null;
 export function oyunAdresi(depo: string): string | null {
   const ad = depoAdi(depo);
   if (!ad) return null;

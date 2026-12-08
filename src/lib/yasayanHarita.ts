@@ -1,5 +1,6 @@
 import type { Item } from '../types';
 import { parseKunye } from '../components/wiki/kunyeParser';
+import { bilinenOyunAdresi, depoAdi, oyunAdresi } from './depoBelgesi';
 
 /**
  * Yaşayan harita (16 Kasım, Kemal öne aldı; 18 Kasım kararları): haritada bir
@@ -104,6 +105,36 @@ export const ESLEME: Record<string, KartEslemesi> = {
   ev_sokak_merkez_c7ab40_sol_122: { ad: 'Kasap', gorsel: '/viki/harita-merkez-kasap.jpg' },
   ev_sokak_merkez_631b4f_sag_19: { ad: 'Berber', gorsel: '/viki/harita-merkez-berber.jpg' }
 };
+
+/**
+ * Oyunu olan mekânlar (5 Aralık gece, Kemal): kartta "Oyunu aç" düğmesi, oyun yeni sekmede açılır.
+ * Mekân viki kimliğiyle, bulunamazsa adıyla eşlenir; oyun deposunun kısa adıyla (küçük harf).
+ * Adres Oyunlar ekranının verisinden: oyun kartında (`oyun_tanitim`) bu depo yazılıysa ondan, yoksa
+ * "Oyna" düğmesinin bilinen adresler tablosundan (`depoBelgesi.ts`). İkisinde de yoksa düğme çıkmaz.
+ */
+export const MEKAN_OYUNLARI: { madde: string; adlar: string[]; depolar: string[] }[] = [
+  { madde: 'viki_mekan_liman_kafe', adlar: ['Dondurmacı Kızlar'], depolar: ['dondurmacikizlar', 'dondumacikizlar'] },
+  { madde: 'viki_mekan_meyhane', adlar: ['Sade Meyhane'], depolar: ['dk-lite'] },
+  { madde: 'viki_mekan_dirlik_stadi', adlar: ['Dirlik Stadı'], depolar: ['minigolf'] },
+  // Oyunun kodu 8 Aralık'ta sıfırlandı; adresinde "Yapım aşamasında" sayfası açılır
+  { madde: 'kemskoy_hotel', adlar: ['The Imperial Kemsköy', 'The Imperial Kemskoy'], depolar: ['theimperialkemskoy'] }
+];
+
+const adNormal = (s: string) => s.trim().toLocaleLowerCase('tr');
+
+/** Kartın "Oyunu aç" düğmesi: oyunun adı ve adresi; mekânın oyunu yoksa ya da adresi bulunamazsa null */
+export function mekaninOyunu(madde: Pick<Item, 'id' | 'title'>, items: Item[]): { ad: string; adres: string } | null {
+  const satir = MEKAN_OYUNLARI.find(m => m.madde === madde.id)
+    ?? MEKAN_OYUNLARI.find(m => m.adlar.some(a => adNormal(a) === adNormal(madde.title || '')));
+  if (!satir) return null;
+  const kisa = (depo: string) => (depoAdi(depo)?.split('/')[1] ?? '').toLowerCase();
+  const kayit = items.find(i => i.type === 'oyun_tanitim' && !i.archived
+    && satir.depolar.includes(kisa(String((i.metadata as { depo?: string } | undefined)?.depo || ''))));
+  const m = (kayit?.metadata || {}) as { depo?: string; ad?: string };
+  const adres = kayit ? oyunAdresi(String(m.depo)) : satir.depolar.map(bilinenOyunAdresi).find(Boolean) ?? null;
+  if (!adres) return null;
+  return { ad: kayit ? String(m.ad || '').trim() || kayit.title : '', adres };
+}
 
 /** Haritada dokununca kart açan yapı: viki bağı, evinde oturan ya da eşleme tablosunda kaydı var */
 export const kartAcar = (y: { id: string; vikiId: string | null; oturanli?: boolean }): boolean =>
