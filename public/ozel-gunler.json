@@ -1,0 +1,336 @@
+{
+  "_aciklama": "Ortak özel günler listesi (Kemal, 8 Aralık 2026): resmi bayramlar, dini bayramlar, özel günler ve Düzada evreninin günleri (ada). Oyunlara bağlı değildir; oyunlar ve KKM buradan okuyabilir. gen/ozel_gunler.py üretir (kaynak: DK Lite etkinlik takvimi); elle düzenlenmez. baslangic–bitis günün kendisidir (tek günse aynı); bayramlarda arife ayrı alandadır. Oyunların açılış pencereleri bu listeye girmez.",
+  "guncellendi": "2026-12-08",
+  "gunler": [
+    {
+      "id": "zeytin-hasadi-2026",
+      "ad": "Zeytin hasadı",
+      "tur": "ada",
+      "baslangic": "2026-10-01",
+      "bitis": "2026-11-30",
+      "not": "künye: zeytin hasadı ekim–kasım; günü yazmıyor, bütün dönem"
+    },
+    {
+      "id": "cumhuriyet-bayrami-2026",
+      "ad": "Cumhuriyet Bayramı",
+      "tur": "resmi",
+      "baslangic": "2026-10-29",
+      "bitis": "2026-10-29"
+    },
+    {
+      "id": "ogretmenler-gunu-2026",
+      "ad": "Öğretmenler Günü",
+      "tur": "ozel",
+      "baslangic": "2026-11-24",
+      "bitis": "2026-11-24"
+    },
+    {
+      "id": "surek-gelenegi-2026",
+      "ad": "Sürek geleneği",
+      "tur": "ada",
+      "baslangic": "2026-12-01",
+      "bitis": "2026-12-31",
+      "not": "künye: sürek geleneği kış başı; günü yazmıyor, aralık (onaylı, Kemal 7 Aralık 2026)"
+    },
+    {
+      "id": "yilbasi-2027",
+      "ad": "Yılbaşı",
+      "tur": "ozel",
+      "baslangic": "2027-01-01",
+      "bitis": "2027-01-01",
+      "not": "31 Aralık gecesi"
+    },
+    {
+      "id": "sevgililer-gunu-2027",
+      "ad": "Sevgililer Günü",
+      "tur": "ozel",
+      "baslangic": "2027-02-14",
+      "bitis": "2027-02-14"
+    },
+    {
+      "id": "kadinlar-gunu-2027",
+      "ad": "Dünya Kadınlar Günü",
+      "tur": "ozel",
+      "baslangic": "2027-03-08",
+      "bitis": "2027-03-08"
+    },
+    {
+      "id": "ramazan-bayrami-2027",
+      "ad": "Ramazan Bayramı",
+      "tur": "dini",
+      "baslangic": "2027-03-09",
+      "bitis": "2027-03-11",
+      "arife": "2027-03-08",
+      "not": "9–11 Mart 2027, arife 8 Mart; Diyanet takvimiyle teyit edildi (8 Aralık 2026)"
+    },
+    {
+      "id": "cocuk-bayrami-2027",
+      "ad": "23 Nisan",
+      "tur": "resmi",
+      "baslangic": "2027-04-23",
+      "bitis": "2027-04-23"
+    },
+    {
+      "id": "emek-gunu-2027",
+      "ad": "1 Mayıs",
+      "tur": "ozel",
+      "baslangic": "2027-05-01",
+      "bitis": "2027-05-01"
+    },
+    {
+      "id": "hidirellez-2027",
+      "ad": "Hıdırellez",
+      "tur": "ozel",
+      "baslangic": "2027-05-06",
+      "bitis": "2027-05-06",
+      "not": "5 Mayıs gecesi"
+    },
+    {
+      "id": "anneler-gunu-2027",
+      "ad": "Anneler Günü",
+      "tur": "ozel",
+      "baslangic": "2027-05-09",
+      "bitis": "2027-05-09",
+      "not": "Mayıs'ın 2. pazarı"
+    },
+    {
+      "id": "dirlik-kulup-gunu-2027",
+      "ad": "Dirlik kulüp günü",
+      "tur": "ada",
+      "baslangic": "2027-05-12",
+      "bitis": "2027-05-12",
+      "not": "künye: her 12 Mayıs kulüp günü"
+    },
+    {
+      "id": "kurban-bayrami-2027",
+      "ad": "Kurban Bayramı",
+      "tur": "dini",
+      "baslangic": "2027-05-16",
+      "bitis": "2027-05-19",
+      "arife": "2027-05-15",
+      "not": "16–19 Mayıs 2027, arife 15 Mayıs; Diyanet takvimiyle teyit edildi (8 Aralık 2026)"
+    },
+    {
+      "id": "genclik-bayrami-2027",
+      "ad": "19 Mayıs",
+      "tur": "resmi",
+      "baslangic": "2027-05-19",
+      "bitis": "2027-05-19"
+    },
+    {
+      "id": "babalar-gunu-2027",
+      "ad": "Babalar Günü",
+      "tur": "ozel",
+      "baslangic": "2027-06-20",
+      "bitis": "2027-06-20",
+      "not": "Haziran'ın 3. pazarı"
+    },
+    {
+      "id": "deniz-senligi-2027",
+      "ad": "Deniz şenliği",
+      "tur": "ada",
+      "baslangic": "2027-07-01",
+      "bitis": "2027-07-31",
+      "not": "künye: deniz şenliği temmuz; günü yazmıyor, bütün ay"
+    },
+    {
+      "id": "zafer-bayrami-2027",
+      "ad": "Zafer Bayramı",
+      "tur": "resmi",
+      "baslangic": "2027-08-30",
+      "bitis": "2027-08-30"
+    },
+    {
+      "id": "bag-bozumu-2027",
+      "ad": "Bağ bozumu",
+      "tur": "ada",
+      "baslangic": "2027-09-01",
+      "bitis": "2027-09-30",
+      "not": "künye: bağ bozumu eylül; günü yazmıyor, bütün ay"
+    },
+    {
+      "id": "zeytin-hasadi-2027",
+      "ad": "Zeytin hasadı",
+      "tur": "ada",
+      "baslangic": "2027-10-01",
+      "bitis": "2027-11-30",
+      "not": "künye: zeytin hasadı ekim–kasım; günü yazmıyor, bütün dönem"
+    },
+    {
+      "id": "cumhuriyet-bayrami-2027",
+      "ad": "Cumhuriyet Bayramı",
+      "tur": "resmi",
+      "baslangic": "2027-10-29",
+      "bitis": "2027-10-29"
+    },
+    {
+      "id": "ogretmenler-gunu-2027",
+      "ad": "Öğretmenler Günü",
+      "tur": "ozel",
+      "baslangic": "2027-11-24",
+      "bitis": "2027-11-24"
+    },
+    {
+      "id": "surek-gelenegi-2027",
+      "ad": "Sürek geleneği",
+      "tur": "ada",
+      "baslangic": "2027-12-01",
+      "bitis": "2027-12-31",
+      "not": "künye: sürek geleneği kış başı; günü yazmıyor, aralık (onaylı, Kemal 7 Aralık 2026)"
+    },
+    {
+      "id": "yilbasi-2028",
+      "ad": "Yılbaşı",
+      "tur": "ozel",
+      "baslangic": "2028-01-01",
+      "bitis": "2028-01-01",
+      "not": "31 Aralık gecesi"
+    },
+    {
+      "id": "sevgililer-gunu-2028",
+      "ad": "Sevgililer Günü",
+      "tur": "ozel",
+      "baslangic": "2028-02-14",
+      "bitis": "2028-02-14"
+    },
+    {
+      "id": "ramazan-bayrami-2028",
+      "ad": "Ramazan Bayramı",
+      "tur": "dini",
+      "baslangic": "2028-02-26",
+      "bitis": "2028-02-28",
+      "arife": "2028-02-25",
+      "not": "26–28 Şubat 2028, arife 25 Şubat; hesaplama, Diyanet ilanıyla kesinleşir"
+    },
+    {
+      "id": "kadinlar-gunu-2028",
+      "ad": "Dünya Kadınlar Günü",
+      "tur": "ozel",
+      "baslangic": "2028-03-08",
+      "bitis": "2028-03-08"
+    },
+    {
+      "id": "cocuk-bayrami-2028",
+      "ad": "23 Nisan",
+      "tur": "resmi",
+      "baslangic": "2028-04-23",
+      "bitis": "2028-04-23"
+    },
+    {
+      "id": "emek-gunu-2028",
+      "ad": "1 Mayıs",
+      "tur": "ozel",
+      "baslangic": "2028-05-01",
+      "bitis": "2028-05-01"
+    },
+    {
+      "id": "kurban-bayrami-2028",
+      "ad": "Kurban Bayramı",
+      "tur": "dini",
+      "baslangic": "2028-05-05",
+      "bitis": "2028-05-08",
+      "arife": "2028-05-04",
+      "not": "5–8 Mayıs 2028, arife 4 Mayıs; hesaplama, Diyanet ilanıyla kesinleşir"
+    },
+    {
+      "id": "hidirellez-2028",
+      "ad": "Hıdırellez",
+      "tur": "ozel",
+      "baslangic": "2028-05-06",
+      "bitis": "2028-05-06",
+      "not": "5 Mayıs gecesi"
+    },
+    {
+      "id": "dirlik-kulup-gunu-2028",
+      "ad": "Dirlik kulüp günü",
+      "tur": "ada",
+      "baslangic": "2028-05-12",
+      "bitis": "2028-05-12",
+      "not": "künye: her 12 Mayıs kulüp günü"
+    },
+    {
+      "id": "anneler-gunu-2028",
+      "ad": "Anneler Günü",
+      "tur": "ozel",
+      "baslangic": "2028-05-14",
+      "bitis": "2028-05-14",
+      "not": "Mayıs'ın 2. pazarı"
+    },
+    {
+      "id": "genclik-bayrami-2028",
+      "ad": "19 Mayıs",
+      "tur": "resmi",
+      "baslangic": "2028-05-19",
+      "bitis": "2028-05-19"
+    },
+    {
+      "id": "babalar-gunu-2028",
+      "ad": "Babalar Günü",
+      "tur": "ozel",
+      "baslangic": "2028-06-18",
+      "bitis": "2028-06-18",
+      "not": "Haziran'ın 3. pazarı"
+    },
+    {
+      "id": "deniz-senligi-2028",
+      "ad": "Deniz şenliği",
+      "tur": "ada",
+      "baslangic": "2028-07-01",
+      "bitis": "2028-07-31",
+      "not": "künye: deniz şenliği temmuz; günü yazmıyor, bütün ay"
+    },
+    {
+      "id": "zafer-bayrami-2028",
+      "ad": "Zafer Bayramı",
+      "tur": "resmi",
+      "baslangic": "2028-08-30",
+      "bitis": "2028-08-30"
+    },
+    {
+      "id": "bag-bozumu-2028",
+      "ad": "Bağ bozumu",
+      "tur": "ada",
+      "baslangic": "2028-09-01",
+      "bitis": "2028-09-30",
+      "not": "künye: bağ bozumu eylül; günü yazmıyor, bütün ay"
+    },
+    {
+      "id": "zeytin-hasadi-2028",
+      "ad": "Zeytin hasadı",
+      "tur": "ada",
+      "baslangic": "2028-10-01",
+      "bitis": "2028-11-30",
+      "not": "künye: zeytin hasadı ekim–kasım; günü yazmıyor, bütün dönem"
+    },
+    {
+      "id": "cumhuriyet-bayrami-2028",
+      "ad": "Cumhuriyet Bayramı",
+      "tur": "resmi",
+      "baslangic": "2028-10-29",
+      "bitis": "2028-10-29"
+    },
+    {
+      "id": "ogretmenler-gunu-2028",
+      "ad": "Öğretmenler Günü",
+      "tur": "ozel",
+      "baslangic": "2028-11-24",
+      "bitis": "2028-11-24"
+    },
+    {
+      "id": "surek-gelenegi-2028",
+      "ad": "Sürek geleneği",
+      "tur": "ada",
+      "baslangic": "2028-12-01",
+      "bitis": "2028-12-31",
+      "not": "künye: sürek geleneği kış başı; günü yazmıyor, aralık (onaylı, Kemal 7 Aralık 2026)"
+    },
+    {
+      "id": "yilbasi-2029",
+      "ad": "Yılbaşı",
+      "tur": "ozel",
+      "baslangic": "2029-01-01",
+      "bitis": "2029-01-01",
+      "not": "31 Aralık gecesi"
+    }
+  ]
+}
