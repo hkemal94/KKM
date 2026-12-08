@@ -61,12 +61,18 @@ export function haftaKaydir(kod: string, n: number): string {
   return isoHaftaKodu(new Date(p.getFullYear(), p.getMonth(), p.getDate() + n * 7));
 }
 
-/** "7–13 Aralık", ay değişirse "28 Aralık – 3 Ocak" */
-export function haftaAraligiYazisi(kod: string): string {
+/**
+ * Kemal'in gördüğü hafta adı (8 Aralık, Kemal: "49. hafta" gibi numara yazılmaz):
+ * "7–13 Aralık haftası", ay değişirse "30 Kasım–6 Aralık haftası"; haftanın
+ * Pazar'ı bu yıldan değilse sonuna yıl ("28 Aralık–3 Ocak haftası 2027").
+ * Kod içindeki anahtar ISO kalır ("2026-W50").
+ */
+export function haftaAraligiYazisi(kod: string, simdi: Date = new Date()): string {
   const p = haftaPazartesi(kod);
   const z = new Date(p.getFullYear(), p.getMonth(), p.getDate() + 6);
   const ay = (d: Date) => d.toLocaleDateString('tr-TR', { month: 'long' });
-  return p.getMonth() === z.getMonth() ? `${p.getDate()}–${z.getDate()} ${ay(z)}` : `${p.getDate()} ${ay(p)} – ${z.getDate()} ${ay(z)}`;
+  const aralik = p.getMonth() === z.getMonth() ? `${p.getDate()}–${z.getDate()} ${ay(z)}` : `${p.getDate()} ${ay(p)}–${z.getDate()} ${ay(z)}`;
+  return `${aralik} haftası${z.getFullYear() !== simdi.getFullYear() ? ` ${z.getFullYear()}` : ''}`;
 }
 
 interface HaftalikSatir { profil: string; tur: string; kaynak?: string; tarih: string; hafta?: unknown }

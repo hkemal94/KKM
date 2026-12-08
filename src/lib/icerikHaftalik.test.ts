@@ -35,8 +35,9 @@ test('icerikHaftalik: Pazartesi, kaydırma ve aralık yazısı', () => {
   assert.equal(haftaKaydir('2026-W53', 1), '2027-W01');
   assert.equal(haftaKaydir('2027-W01', -1), '2026-W53');
   assert.equal(haftaKaydir('2026-W49', 0), '2026-W49');
-  assert.equal(haftaAraligiYazisi('2026-W50'), '7–13 Aralık');
-  assert.equal(haftaAraligiYazisi('2026-W53'), '28 Aralık – 3 Ocak');
+  assert.equal(haftaAraligiYazisi('2026-W50', new Date(2026, 11, 8)), '7–13 Aralık haftası');
+  assert.equal(haftaAraligiYazisi('2026-W49', new Date(2026, 11, 8)), '30 Kasım–6 Aralık haftası');
+  assert.equal(haftaAraligiYazisi('2026-W53', new Date(2026, 11, 8)), '28 Aralık–3 Ocak haftası 2027');
 });
 
 test('icerikHaftalik: yalnız bu hafta ajansın açtığı gönderiler sayılır', () => {
