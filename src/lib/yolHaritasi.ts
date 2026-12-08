@@ -714,6 +714,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Oyun sayfasında "Çıkışa hazırlık" sekmesi: var / yarım / yok sayacı ve çubuk, grup grup maddeler (notu uzunsa açılır), oyunun topladığı veri; Oyunlar listesinde "Çıkış: x/31" rozeti', not: 'Oyunun deposundaki docs/cikis-hazirlik.json canlı okunur; dosya yoksa "henüz yok" yazar. Kayda bir şey yazılmaz.' },
   { id: 'ilham-ekle-karari', paket: 'K', kimde: 'claude', nereden: '8 Aralık · Kemal (ilham ekranına örnek ilhamlar)', bitti: true,
     ad: 'Ajans İlham ve kaynaklar\'a kayıt önerebilir: Onay bekleyenler\'deki karar listesinde "İlham" satırı (tür, bölüm, bağlantı, etiketler, bağlar, not); Uygula ekranın "Kaydet"inin açtığı kaydın aynısını açar', not: 'Kayıt yalnız Kemal "Uygula"ya basınca açılır. Bulunamayan bağ atlanır, listede yazar. Görsel yok.' },
+  { id: 'kunye-ic-saha', paket: 'W', kimde: 'claude', nereden: '8 Aralık · Kemal (soru turu: "ada stada taşınır" cümlesi çıksın)', bitti: true,
+    ad: 'Künye: Dirlik iç saha maçları cümlesi sadeleşti (Öykü 3\'teki sakin maçla uyum)', not: 'Yalnız belge; vikideki aynı cümle ajansın kararıyla değişir.' },
   { id: 'harf-duzeltmesi-karari', paket: 'K', kimde: 'claude', nereden: '8 Aralık · ajans (İskele Koyu "Adın kökeni" kararı görünmüyordu)', bitti: true,
     ad: 'Yalnız büyük / küçük harfi düzelten ajans kararı Onay bekleyenler\'de görünür ve uygulanır', not: 'Önce harf farkı görülmediği için karar "zaten yapılmış" sanılıyordu. Künye alanı, eski alan ve marka kartı kararlarında. Kayda kendiliğinden bir şey yazılmaz.' },
   { id: 'sade-isler-onay', paket: 'K', kimde: 'claude', nereden: '8 Aralık · Kemal (soru turu: "işler listesi uzun", "Onay bekleyenler kalabalık")', bitti: true,

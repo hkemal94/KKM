@@ -147,8 +147,8 @@ yazılır ("Faaliyette: 1988"); "–" ve "beri" yazılmaz (Kemal, 2 Aralık 2026
 - **Dirlik** — hep amatör (W3 52. tur: "profesyonel alt lig" geçmişi
   kalktı); yakın dönemde bölgesel amatör ligden profesyonel lige (3. Lig)
   çıkmak için iddialı. Stat iki
-  tribünlü. İç saha maçlarında ada stada taşınır, deplasmanda Merkez
-  kahvehanesinde izlenir.
+  tribünlü. İç saha maçları Dirlik Stadı'nda; deplasmanda Merkez
+  kahvehanesinde izlenir (Kemal, 8 Aralık).
 - **İskele** — eğlence: meyhane ve bar tarzı birkaç mekân. Kemsköy Caddesi
   yazlık bir beldenin ana caddesi; zamanla daha üst segmente yaklaşıyor.
 - **Liman** — çekek yeri, balık hali, balık lokantası; market, akaryakıt,
