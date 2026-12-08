@@ -1,6 +1,7 @@
 import { base64Coz, dosyaYoksa, github } from './oyunAyarlari';
 import { AJANS_DEPOSU } from './ajansDeposu';
 import { ajansDosyasiOku } from './ajansOkuma';
+import { bekletilenMi } from './ajansBaglantisi';
 
 /**
  * Kimde ne var (2 Kasım, yol haritası 3. adım; 9. adımdan beri işlerin tek
@@ -95,12 +96,17 @@ export const DURUM_ADI: Record<IsDurumu, string> = { yeni: 'Yeni', goruldu: 'Gö
 /** Tarih son `gun` gün içinde mi (tarih yoksa hayır) */
 export const sonGunlerde = (iso: string | undefined, gun: number) => !!iso && Date.now() - Date.parse(iso) < gun * 86_400_000;
 
-/** Ekrandaki üç öbek: sende bekleyenler, ajansta olanlar, bitenler */
+/**
+ * Ekrandaki öbekler: sende bekleyenler, bekletilenler, ajansta olanlar, bitenler.
+ * 8 Aralık (Kemal: "işler listesi uzun"): Kemal'in "sonra / beklesin" dediği işler
+ * (`konu: 'bekletilen'`) sendekilere girmez, kendi öbeğinde durur.
+ */
 export function oebekle(isler: AjansIsi[], birlesen: Set<string>) {
   const bittiMi = (i: AjansIsi) => i.durum === 'bitti' || birlesen.has(i.id);
   const acik = isler.filter(i => !bittiMi(i));
   return {
-    sende: acik.filter(i => i.kimde === 'Kemal'),
+    sende: acik.filter(i => i.kimde === 'Kemal' && !bekletilenMi(i)),
+    bekletilen: acik.filter(i => i.kimde === 'Kemal' && bekletilenMi(i)),
     ajansta: acik.filter(i => i.kimde !== 'Kemal'),
     // 3 Kasım (Kemal): biten işlerin hepsi, en yeni üstte (ekranda açılır-kapanır kutuda)
     biten: isler.filter(bittiMi).sort((a, b) => bitisZamani(b) - bitisZamani(a))
