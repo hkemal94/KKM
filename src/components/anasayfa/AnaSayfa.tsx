@@ -1,6 +1,6 @@
 import { kararlariOku, type OneriKarari } from '../../lib/ajanOnerileri';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowRight, BarChart3, Bell, Bot, CalendarDays, Gamepad2, Image as GorselSimgesi, Inbox, Moon, NotebookPen, X } from 'lucide-react';
+import { AlertTriangle, ArrowRight, BarChart3, Bell, Bot, CalendarDays, ChevronDown, Gamepad2, Image as GorselSimgesi, Inbox, Moon, NotebookPen, X } from 'lucide-react';
 import type { Item } from '../../types';
 import type { Bildirim } from '../../lib/bildirimler';
 import { anahtariOku } from '../../lib/oyunAyarlari';
@@ -8,7 +8,8 @@ import { isleriOku, type IsDosyasi } from '../../lib/isler';
 import { istekleriOku, type KemalIstegi } from '../../lib/kemalIstekleri';
 import { sendenBekleyenler } from '../../lib/sendenBeklenen';
 import { bugunSirada, siradakiTurGunu, VARSAYILAN_TUR_SAATI, zamanlayiciOku, type AjanZamani, type Zamanlayici } from '../../lib/ajanlar';
-import { ajanAdi, geceTurunuOku, gorselAdresi, gorselYolu, turGunuYazi, yazilarHazir, type GeceTuruDosyasi, type TurGorseli } from '../../lib/geceTuru';
+import { ajanAdi, geceTurunuOku, gorselAdresi, gorselYolu, turGunuYazi, yazilarHazir, type GeceTuruDosyasi, type TurAjani, type TurGorseli } from '../../lib/geceTuru';
+import { onemliSonuclar, tekSatirUyari } from '../../lib/sabahTepsisi';
 import { durumOzetiniOku, type DurumOzeti } from '../../lib/oyunKimligi';
 import { projeOyunlari } from '../../lib/projeOyunlari';
 import { OyunLogosu } from '../oyun/DurumOzeti';
@@ -24,13 +25,14 @@ import { ETIKET, IKINCIL, KART, YAZI } from './stil';
  * gördüğüm böyle bir ekran istiyorum. Notlarım bir yerde olsun.").
  * Kompakt ve dolu (DK Lite kuralıyla aynı: boş delik yok, ekrana yayılmaz).
  *
- *   Sabah tepsisi      — gece turunun getirdikleri (`lib/geceTuru.ts`); araç
- *                        hakları varsa üstte kiremit kutu (2 Aralık);
- *                        günün görsellerine basınca galeri o günde açılır
+ *   Sabah tepsisi      — 8 Aralık (Kemal: "daha kısa olsun"; en çok telefondan):
+ *                        ilk bakışta araç hakları tek satır, senden beklenenlerin
+ *                        sayısı ve ilk 3'ü, gece turunun en önemli 3 sonucu
+ *                        (`lib/sabahTepsisi.ts`, onaya düşenler önce). Kalan sonuçlar,
+ *                        boş geçen ajanlar ve görseller "Ayrıntılar"da (varsayılan
+ *                        kapalı; görseller yalnız açılınca iner)
  *   Onaylar            — zildeki bekleyenler; Onay bekleyenler'e götürür
  *   Notlarım           — not defteri (Notlar sayfasının aynısı, kısa)
- *   Senden beklenenler — ajansın iş listesinde Kemal'in üzerindekiler; kapattıkları
- *                        görünmez, "Tümünü gör" İşler ve takvim → Senden beklenenler (3 Aralık)
  *   Bu gece            — zamanlayıcıdan sıradaki turun ajanları
  *   Projeler           — oyunların logosu (yoksa kapağı) ve durum özeti,
  *                        ajansta çalışılan işler; 8 Aralık (Kemal: Cards Club ve
@@ -155,6 +157,8 @@ export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onIsAc, o
   const [zaman, setZaman] = useState<Zamanlayici | null>(null);
   const [kararlar, setKararlar] = useState<Record<string, OneriKarari>>({});
   const [galeriGunu, setGaleriGunu] = useState<string | null>(null);
+  // Tepsinin Ayrıntılar bölümü; varsayılan kapalı, yalnız bu sayfada (kayda yazılmaz)
+  const [ayrintiAcik, setAyrintiAcik] = useState(false);
   const galeriKapat = useCallback(() => setGaleriGunu(null), []);
 
   useEffect(() => {
@@ -183,8 +187,33 @@ export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onIsAc, o
   }, [oyunlar]);
 
   const sonTur = tur?.turlar[0];
-  const uretenler = sonTur?.ajanlar.filter(a => a.durum === 'uretti') || [];
-  const bosGecenler = sonTur?.ajanlar.filter(a => a.durum !== 'uretti') || [];
+  const { one, kalan } = onemliSonuclar(sonTur?.ajanlar || [], kararlar);
+  const isYok = sonTur?.ajanlar.filter(a => a.durum === 'is-yok') || [];
+  const atlananlar = sonTur?.ajanlar.filter(a => a.durum === 'atlandi') || [];
+  const uyari = tekSatirUyari(sonTur?.aracHaklari);
+  const gorselSayisi = anahtar ? sonTur?.gorseller.length || 0 : 0;
+  const ayrintiSayisi = kalan.length + isYok.length + atlananlar.length + gorselSayisi + (uyari ? 1 : 0);
+  const ayrintiOzeti = [
+    kalan.length ? `${kalan.length} sonuç daha` : '',
+    gorselSayisi ? `${gorselSayisi} görsel` : '',
+    isYok.length + atlananlar.length ? `${isYok.length + atlananlar.length} ajan boş` : '',
+  ].filter(Boolean).join(' · ');
+  // Turun bir sonucu: basınca o iş Onay bekleyenler'de açılır
+  const sonucSatiri = (a: TurAjani) => {
+    // 13 Kasım, Kemal: cevapladığın iş bir bakışta görünsün
+    const k = a.oneri ? kararlar[a.oneri] : undefined;
+    const yazi = !k ? null : k.durum === 'duzenle' ? (k.cevaplar ? 'Cevapladın · ajanda' : 'Yorum yazdın · ajanda')
+      : k.durum === 'uygula' ? 'Onayladın' : k.durum === 'silindi' ? 'Sildin' : k.durum === 'arsiv' ? 'Arşivledin' : 'Bekletiyorsun';
+    return (
+      <button type="button" onClick={() => (a.oneri && onIsAc ? onIsAc(`ajan:${a.oneri}`) : onGit('onay'))}
+        className={`w-full min-h-11 py-1 text-left text-[14px] leading-snug ${YAZI} hover:text-[#F26B6F] cursor-pointer`}>
+        <span className="line-clamp-2"><b>{ajanAdi(a.ajan)}</b>{a.ozet ? ` · ${a.ozet}` : ''}</span>
+        {a.oneri && (yazi
+          ? <span className="block text-[12px] font-semibold text-[#3C8D5A] dark:text-[#7BC49A]">✓ {yazi}</span>
+          : <span className="block text-[12px] font-semibold text-[#D6484C] dark:text-[#F26B6F]">Onayına düştü · oku ve karar ver →</span>)}
+      </button>
+    );
+  };
   const bekleyenler = sendenBekleyenler(isler?.isler || [], istekler);
   const calisilan = (isler?.isler || []).filter(i => i.kimde !== 'Kemal' && i.durum === 'calisiyor');
   const turSaati = zaman?.turSaati || VARSAYILAN_TUR_SAATI;
@@ -220,48 +249,76 @@ export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onIsAc, o
       )}
       <div className="grid gap-3 lg:grid-cols-3 items-start">
         <div className="grid gap-3 lg:col-span-2 min-w-0">
-        {/* Sabah tepsisi */}
-        <Kart baslik={sonTur ? `Sabah tepsisi · ${turGunuYazi(sonTur.tarih)}` : 'Sabah tepsisi'} simge={Moon} git={() => onGit('onay')} gitAdi="Onaylara git">
-          {tur === undefined && anahtar ? <p className={`${satir} ${IKINCIL}`}>Gece turu okunuyor…</p>
-            : !sonTur ? <p className={`${satir} ${IKINCIL}`}>Gece turu henüz çalışmadı. İlk tur gece {turSaati}'de; sabah burada olur.</p>
-            : (
-              <div className="space-y-2">
-                <AracHaklariKutusu yazi={sonTur.aracHaklari} />
-                {uretenler.length ? (
-                  <ul className="space-y-1">
-                    {uretenler.map(a => (
-                      <li key={a.ajan}>
-                        <button type="button" onClick={() => (a.oneri && onIsAc ? onIsAc(`ajan:${a.oneri}`) : onGit('onay'))}
-                          className={`w-full text-left ${satir} ${YAZI} hover:text-[#F26B6F] cursor-pointer`}>
-                          <b>{ajanAdi(a.ajan)}</b>{a.ozet ? ` · ${a.ozet}` : ''} {(() => {
-                            // 13 Kasım, Kemal: cevapladığın iş bir bakışta görünsün
-                            const k = a.oneri ? kararlar[a.oneri] : undefined;
-                            const yazi = !k ? null : k.durum === 'duzenle' ? (k.cevaplar ? 'Cevapladın · ajanda' : 'Yorum yazdın · ajanda')
-                              : k.durum === 'uygula' ? 'Onayladın' : k.durum === 'silindi' ? 'Sildin' : k.durum === 'arsiv' ? 'Arşivledin' : 'Bekletiyorsun';
-                            return yazi
-                              ? <span className="text-[11px] font-semibold text-[#3C8D5A] dark:text-[#7BC49A] whitespace-nowrap">✓ {yazi}</span>
-                              : <span className="text-[11px] font-semibold text-[#F26B6F] whitespace-nowrap">Oku ve karar ver →</span>;
-                          })()}
-                        </button>
-                      </li>
-                    ))}
+        {/* Sabah tepsisi (8 Aralık, kısa): senden beklenenler, en önemli 3 sonuç, tek satır uyarı; gerisi Ayrıntılar'da */}
+        <Kart baslik={sonTur ? `Sabah tepsisi · ${turGunuYazi(sonTur.tarih)}` : 'Sabah tepsisi'} simge={Moon} git={() => onGit('onay')} gitAdi="Onaylar">
+          <div className="space-y-2.5">
+            {uyari && (
+              <p title={uyari} className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-[#F26B6F] bg-[#F26B6F]/10 text-[13px] ${YAZI}`}>
+                <AlertTriangle className="w-4 h-4 shrink-0 text-[#F26B6F]" />
+                <span className="min-w-0 truncate">{uyari}</span>
+              </p>
+            )}
+            {/* Senden beklenen: sayı ve en fazla 3 satır */}
+            <div>
+              <button type="button" onClick={() => onGit('sendenbeklenen')} className="w-full min-h-11 flex items-center gap-2 text-left cursor-pointer group">
+                <Bell className="w-4 h-4 shrink-0 text-[#F26B6F]" />
+                <span className={`flex-1 text-[14px] font-semibold ${YAZI} group-hover:text-[#F26B6F]`}>
+                  Senden beklenen{isler ? ` · ${bekleyenler.length}` : ''}
+                </span>
+                <span className={`inline-flex items-center gap-1 text-[12px] font-semibold ${IKINCIL}`}>Tümü <ArrowRight className="w-3.5 h-3.5" /></span>
+              </button>
+              {bekleyenler.length ? (
+                <ul>
+                  {bekleyenler.slice(0, 3).map(i => (
+                    <li key={i.id}>
+                      <button type="button" onClick={() => onGit('sendenbeklenen')} className={`w-full min-h-11 text-left text-[14px] leading-snug ${YAZI} hover:text-[#F26B6F] cursor-pointer`}><span className="line-clamp-2">· {i.metin}</span></button>
+                    </li>
+                  ))}
+                </ul>
+              ) : <p className={`text-[13px] ${IKINCIL}`}>{isler ? 'Senden beklenen bir şey yok.' : '—'}</p>}
+            </div>
+            {/* Gece turunun en önemli 3 sonucu */}
+            <div className="pt-1 border-t border-[#CFC5B4]/60 dark:border-[#2C3C72]">
+              {tur === undefined && anahtar ? <p className={`py-2 text-[13px] ${IKINCIL}`}>Gece turu okunuyor…</p>
+                : !sonTur ? <p className={`py-2 text-[13px] ${IKINCIL}`}>Gece turu henüz çalışmadı. İlk tur gece {turSaati}'de; sabah burada olur.</p>
+                : one.length ? (
+                  <ul>
+                    {one.map(a => <li key={a.ajan}>{sonucSatiri(a)}</li>)}
                   </ul>
-                ) : <p className={`${satir} ${IKINCIL}`}>Bu gece kimse iş getirmedi.</p>}
-                {bosGecenler.length > 0 && (
-                  <p className={`text-[11px] ${IKINCIL}`}>İş bulamadı: {bosGecenler.map(a => ajanAdi(a.ajan)).join(' · ')}</p>
-                )}
-                {sonTur.gorseller.length > 0 && anahtar && (
-                  <div className="flex gap-2 overflow-x-auto pt-1">
-                    {sonTur.gorseller.map(g => (
-                      <button key={g.yol} type="button" onClick={() => setGaleriGunu(sonTur.tarih)} title={g.baslik || 'Günün görseli'} className="shrink-0 cursor-pointer">
-                        <DepoGorseli anahtar={anahtar} dal={tur!.gorselDali} g={g} className="h-20 w-auto max-w-40 rounded-lg block" />
-                      </button>
-                    ))}
-                    <button type="button" onClick={() => setGaleriGunu(sonTur.tarih)} className={`shrink-0 w-20 h-20 rounded-lg border border-dashed border-[#CFC5B4] dark:border-[#2C3C72] text-[11px] font-semibold ${YAZI} cursor-pointer`}>Galeri</button>
+                ) : <p className={`py-2 text-[13px] ${IKINCIL}`}>Bu gece kimse iş getirmedi.</p>}
+            </div>
+            {/* Ayrıntılar: varsayılan kapalı; görseller yalnız açılınca iner */}
+            {sonTur && ayrintiSayisi > 0 && (
+              <div>
+                <button type="button" aria-expanded={ayrintiAcik} onClick={() => setAyrintiAcik(a => !a)}
+                  className={`w-full min-h-11 flex items-center gap-2 px-3 rounded-lg border border-[#CFC5B4] dark:border-[#2C3C72] text-[13px] font-semibold ${YAZI} hover:border-[#F26B6F] cursor-pointer`}>
+                  <ChevronDown className={`w-4 h-4 shrink-0 transition-transform ${ayrintiAcik ? 'rotate-180' : ''}`} />
+                  <span className="flex-1 text-left">Ayrıntılar</span>
+                  <span className={`text-[12px] font-normal ${IKINCIL}`}>{ayrintiOzeti}</span>
+                </button>
+                {ayrintiAcik && (
+                  <div className="mt-2 space-y-2">
+                    {sonTur.aracHaklari && <AracHaklariKutusu yazi={sonTur.aracHaklari} />}
+                    {kalan.length > 0 && (
+                      <ul>{kalan.map(a => <li key={a.ajan}>{sonucSatiri(a)}</li>)}</ul>
+                    )}
+                    {isYok.length > 0 && <p className={`text-[13px] ${IKINCIL}`}>İş bulamadı: {isYok.map(a => ajanAdi(a.ajan)).join(' · ')}</p>}
+                    {atlananlar.length > 0 && <p className={`text-[13px] ${IKINCIL}`}>Atlandı: {atlananlar.map(a => ajanAdi(a.ajan)).join(' · ')}</p>}
+                    {sonTur.gorseller.length > 0 && anahtar && (
+                      <div className="flex gap-2 overflow-x-auto pt-1">
+                        {sonTur.gorseller.map(g => (
+                          <button key={g.yol} type="button" onClick={() => setGaleriGunu(sonTur.tarih)} title={g.baslik || 'Günün görseli'} className="shrink-0 cursor-pointer">
+                            <DepoGorseli anahtar={anahtar} dal={tur!.gorselDali} g={g} className="h-20 w-auto max-w-40 rounded-lg block" />
+                          </button>
+                        ))}
+                        <button type="button" onClick={() => setGaleriGunu(sonTur.tarih)} className={`shrink-0 w-20 h-20 rounded-lg border border-dashed border-[#CFC5B4] dark:border-[#2C3C72] text-[12px] font-semibold ${YAZI} cursor-pointer`}>Galeri</button>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
             )}
+          </div>
         </Kart>
 
         {onaylar('lg:hidden')}
@@ -298,16 +355,6 @@ export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onIsAc, o
         </div>
         <div className="grid gap-3 min-w-0">
           {onaylar('hidden lg:block')}
-          {/* Senden beklenenler */}
-          <Kart baslik={`Senden beklenenler${bekleyenler.length ? ` · ${bekleyenler.length}` : ''}`} simge={Bell} git={() => onGit('sendenbeklenen')} gitAdi="Tümünü gör">
-            {bekleyenler.length ? (
-              <ul className="space-y-1">
-                {bekleyenler.slice(0, 5).map(i => <li key={i.id} className={`${satir} ${YAZI} line-clamp-2`}>· {i.metin}</li>)}
-                {bekleyenler.length > 5 && <li className={`text-[11px] ${IKINCIL}`}>+{bekleyenler.length - 5} iş daha</li>}
-              </ul>
-            ) : <p className={`${satir} ${IKINCIL}`}>{isler ? 'Senden beklenen bir şey yok.' : '—'}</p>}
-          </Kart>
-
           {/* Bu gece */}
           <Kart baslik={`Bu gece · ${turSaati}`} simge={Bot} git={() => onGit('ajanlar')} gitAdi="Zamanlayıcı">
             {!zaman ? <p className={`${satir} ${IKINCIL}`}>—</p>
