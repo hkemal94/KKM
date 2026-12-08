@@ -22,9 +22,9 @@ CIKTI = KOK / 'public' / 'ozel-gunler.json'
 
 # Oyundaki tür kimliği → listedeki tür (resmi | dini | ozel | ada)
 TURLER = {
-    'cocuk-bayrami': 'resmi', 'genclik-bayrami': 'resmi', 'zafer-bayrami': 'resmi', 'cumhuriyet-bayrami': 'resmi',
+    'cocuk-bayrami': 'resmi', 'deniz-senligi': 'resmi', 'genclik-bayrami': 'resmi', 'zafer-bayrami': 'resmi', 'cumhuriyet-bayrami': 'resmi',
     'ramazan-bayrami': 'dini', 'kurban-bayrami': 'dini',
-    'dirlik-kulup-gunu': 'ada', 'deniz-senligi': 'ada', 'bag-bozumu': 'ada', 'zeytin-hasadi': 'ada', 'surek-gelenegi': 'ada',
+    'dirlik-kulup-gunu': 'ada', 'bag-bozumu': 'ada', 'zeytin-hasadi': 'ada', 'surek-gelenegi': 'ada',
     'yilbasi': 'ozel', 'sevgililer-gunu': 'ozel', 'kadinlar-gunu': 'ozel', 'emek-gunu': 'ozel', 'hidirellez': 'ozel',
     'anneler-gunu': 'ozel', 'babalar-gunu': 'ozel', 'ogretmenler-gunu': 'ozel',
 }

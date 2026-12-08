@@ -128,10 +128,10 @@
     {
       "id": "deniz-senligi-2027",
       "ad": "Kabotaj Bayramı",
-      "tur": "ada",
+      "tur": "resmi",
       "baslangic": "2027-07-01",
-      "bitis": "2027-07-31",
-      "not": "1 Temmuz Kabotaj Bayramı; Düzada'da Temmuz boyu (Kemal 8 Aralık)"
+      "bitis": "2027-07-01",
+      "not": "1 Temmuz Kabotaj Bayramı (Kemal 8 Aralık: yalnız 1 Temmuz)"
     },
     {
       "id": "zafer-bayrami-2027",
@@ -274,10 +274,10 @@
     {
       "id": "deniz-senligi-2028",
       "ad": "Kabotaj Bayramı",
-      "tur": "ada",
+      "tur": "resmi",
       "baslangic": "2028-07-01",
-      "bitis": "2028-07-31",
-      "not": "1 Temmuz Kabotaj Bayramı; Düzada'da Temmuz boyu (Kemal 8 Aralık)"
+      "bitis": "2028-07-01",
+      "not": "1 Temmuz Kabotaj Bayramı (Kemal 8 Aralık: yalnız 1 Temmuz)"
     },
     {
       "id": "zafer-bayrami-2028",
