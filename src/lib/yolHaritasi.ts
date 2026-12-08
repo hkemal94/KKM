@@ -712,6 +712,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Özel günler: Temmuz\'daki "Deniz şenliği" Kabotaj Bayramı oldu: yalnız 1 Temmuz, resmi gün (2027, 2028)', not: 'Liste DK Lite\'ın takviminden yeniden üretildi (DK Lite PR ile aynı ad).' },
   { id: 'cikisa-hazirlik', paket: 'K', kimde: 'claude', nereden: '8 Aralık · Kemal (oyunlarda çıkışa hazırlık tablosu)', bitti: true,
     ad: 'Oyun sayfasında "Çıkışa hazırlık" sekmesi: var / yarım / yok sayacı ve çubuk, grup grup maddeler (notu uzunsa açılır), oyunun topladığı veri; Oyunlar listesinde "Çıkış: x/31" rozeti', not: 'Oyunun deposundaki docs/cikis-hazirlik.json canlı okunur; dosya yoksa "henüz yok" yazar. Kayda bir şey yazılmaz.' },
+  { id: 'ilham-ekle-karari', paket: 'K', kimde: 'claude', nereden: '8 Aralık · Kemal (ilham ekranına örnek ilhamlar)', bitti: true,
+    ad: 'Ajans İlham ve kaynaklar\'a kayıt önerebilir: Onay bekleyenler\'deki karar listesinde "İlham" satırı (tür, bölüm, bağlantı, etiketler, bağlar, not); Uygula ekranın "Kaydet"inin açtığı kaydın aynısını açar', not: 'Kayıt yalnız Kemal "Uygula"ya basınca açılır. Bulunamayan bağ atlanır, listede yazar. Görsel yok.' },
   { id: 'buffer', uzak: true, paket: 'M', ad: 'Sosyal medyada Buffer bağlantısı (ücretli plan)', nereden: '1 Ekim', kimde: 'kemal', not: 'Kemal planı alınca bağlantı kurulur.' },
   { id: 'site-ingilizce', paket: 'K', ad: 'Sitenin İngilizcesi', nereden: 'yapisal-4, 19', kimde: 'claude', not: 'Yayından sonra.' },
   { id: 'magaza', uzak: true, paket: 'M', ad: 'Mağaza: Shopify (sitedeki Dükkân bağlanır)', nereden: '1 Ekim', kimde: 'claude', not: 'Mağaza henüz yok; Kemal ileriye attı (21 Ekim).' },
