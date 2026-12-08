@@ -17,6 +17,7 @@ import { OyunIkonlari, oyunIkonuBul, KLASOR as IKON_KLASORU } from './OyunIkonla
 import { GddBolumu } from './GddBolumu';
 import { DepoBelgesi } from './DepoBelgesi';
 import { OyunAyarlari } from './OyunAyarlari';
+import { CikisHazirlik, CikisRozeti } from './CikisHazirlik';
 import { KartKozmetikleri } from './KartKozmetikleri';
 import { kartDeposuBul } from '../../lib/kartKozmetikleri';
 import { DkLitePaneli } from './DkLitePaneli';
@@ -49,6 +50,8 @@ import { DUGME_BOS, DUGME_LAC, DUGME_VURGU, IKINCIL, KART, YAZI } from '../anasa
  *                        belgesi canlı okunur (14 Ekim; yalnız gösterir)
  *   Yol haritası       — aynı depodan docs/yol-haritasi.md: neredeyiz,
  *                        paketler, bitenler, sırada olanlar (14 Ekim gece)
+ *   Çıkışa hazırlık    — aynı depodan docs/cikis-hazirlik.json: mağazaya çıkış
+ *                        maddeleri var / yarım / yok (8 Aralık)
  *   Bina ve kat planları — yalnız The Imperial Kemskoy'da: ajansın 3B
  *                        taslakları (dış görünüş, kat planları, iç görünümler; 4 Kasım)
  *   Ayarlar            — oyunun ayar dosyası (fiyat, süre, oran); değişiklik
@@ -59,7 +62,7 @@ import { DUGME_BOS, DUGME_LAC, DUGME_VURGU, IKINCIL, KART, YAZI } from '../anasa
  * ayrı depoda; oraya yalnız Ayarlar sekmesinin "Oyuna gönder" düğmesi PR açar.
  */
 
-type Sekme = 'kunye' | 'surec' | 'mekanik' | 'ekran' | 'asset' | 'bina' | 'plan' | 'depo' | 'yol' | 'ayar' | 'kozmetik';
+type Sekme = 'kunye' | 'surec' | 'mekanik' | 'ekran' | 'asset' | 'bina' | 'plan' | 'depo' | 'yol' | 'cikis' | 'ayar' | 'kozmetik';
 type YeniKayit = Omit<Item, 'id' | 'createdAt' | 'updatedAt' | 'userId'> & { id?: string };
 
 export interface OyunStudyoProps {
@@ -219,6 +222,7 @@ export const OyunStudyo: React.FC<OyunStudyoProps> = (p) => {
               <span className="flex-1 min-w-0 w-full space-y-1.5 break-words [overflow-wrap:anywhere]">
                 <span className="flex flex-wrap gap-1.5">
                   {asama ? <Rozet renk="dikkat">{asama.ad}</Rozet> : <Rozet renk="bekliyor">başlamadı</Rozet>}
+                  {kapakDeposu && <CikisRozeti depo={kapakDeposu} />}
                 </span>
                 <span className={`block text-[18px] font-bold leading-tight ${gorunenAd ? YAZI : IKINCIL}`}>{gorunenAd || 'Adsız oyun · adı künyede yazılır'}</span>
                 {!ad && ikon && <span className={`block text-[12px] ${IKINCIL}`}>Künyede ad boş; ikonun adı gösteriliyor</span>}
@@ -272,7 +276,7 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
   const [sekme, setSekme] = useState<Sekme>(ilkSekme ?? 'kunye');
 
   useEffect(() => {
-    if (!depo && (sekme === 'ekran' || sekme === 'asset' || sekme === 'depo' || sekme === 'yol' || sekme === 'ayar')) {
+    if (!depo && (sekme === 'ekran' || sekme === 'asset' || sekme === 'depo' || sekme === 'yol' || sekme === 'cikis' || sekme === 'ayar')) {
       setSekme('kunye');
     }
     if (!imperial && sekme === 'bina') setSekme('kunye');
@@ -592,7 +596,7 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
           ...(imperial ? [{ id: 'bina', label: 'Bina ve kat planları' }] : []),
           ...(minigolfDeposu ? [{ id: 'plan', label: 'Planlar ve çizimler' }] : []),
           ...(kartDeposu ? [{ id: 'kozmetik', label: 'Kozmetik ve ödüller' }] : []),
-          ...(depo ? [{ id: 'depo', label: 'Depodaki belge' }, { id: 'yol', label: 'Yol haritası' }, { id: 'ayar', label: 'Ayarlar' }] : [])
+          ...(depo ? [{ id: 'depo', label: 'Depodaki belge' }, { id: 'yol', label: 'Yol haritası' }, { id: 'cikis', label: 'Çıkışa hazırlık' }, { id: 'ayar', label: 'Ayarlar' }] : [])
         ]}
         aktifId={sekme}
         onSec={id => { if (!ayrilmayaIzinVar()) return; setSekme(id as Sekme); window.scrollTo({ top: 0 }); }}
@@ -610,6 +614,7 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
       {sekme === 'depo' && depo && <DepoBelgesi key="depo" depo={depo} oyunDeposu />}
       {sekme === 'yol' && depo && <DepoBelgesi key="yol" depo={depo} oyunDeposu yollar={YOL_HARITASI_YOLLARI}
         bulunamazsa="Bu oyunun deposunda henüz yol haritası yok (docs/yol-haritasi.md). Oyun ajanı yazınca burada görünür." />}
+      {sekme === 'cikis' && depo && <CikisHazirlik depo={depo} />}
       {/* DK Lite'ın ayarları kendi panelinde (9 Kasım, Kemal: hediyeler, lokasyonlar, mağaza, bölümler) */}
       {sekme === 'ayar' && depo && (dkLiteMi(depo) ? <DkLitePaneli depo={depo} /> : <OyunAyarlari depo={depo} />)}
 

@@ -1,0 +1,246 @@
+{
+ "oyun": "The Imperial Kemskoy",
+ "denetim": "2026-12-08",
+ "gruplar": [
+  {
+   "id": "menuler",
+   "ad": "Menüler",
+   "maddeler": [
+    {
+     "id": "anaEkran",
+     "ad": "Ana ekran",
+     "durum": "yok",
+     "not": "src/App.tsx: yalnız tek sahne (Lobi/Misafir/Masa SVG); menü ya da başlangıç ekranı yok. Oyun baştan ele alınıyor (16 Kasım); depoda yalnız eski tek ekranlık iskelet var (README), oyun mantığı kodu yazılmadı"
+    },
+    {
+     "id": "ayarlar",
+     "ad": "Ayarlar",
+     "durum": "yok",
+     "not": "Ayarlar ekranı yok"
+    },
+    {
+     "id": "duraklat",
+     "ad": "Duraklat",
+     "durum": "yok",
+     "not": "Oyun döngüsü yok, duraklat yok"
+    },
+    {
+     "id": "nasilOynanir",
+     "ad": "Nasıl oynanır",
+     "durum": "yok",
+     "not": "Yok"
+    },
+    {
+     "id": "hakkinda",
+     "ad": "Hakkında / künye",
+     "durum": "yok",
+     "not": "Yok"
+    }
+   ]
+  },
+  {
+   "id": "sesler",
+   "ad": "Sesler",
+   "maddeler": [
+    {
+     "id": "muzik",
+     "ad": "Müzik",
+     "durum": "yok",
+     "not": "Kodda ses yok; tasarım belgesi: \"ortam sesi ve az efekt; müzik seyrek\" (satır 76), uygulanmadı"
+    },
+    {
+     "id": "dokunmaSesi",
+     "ad": "Dokunma / kart sesi",
+     "durum": "yok",
+     "not": "Kodda ses yok; tasarım belgesi: \"ortam sesi ve az efekt; müzik seyrek\" (satır 76), uygulanmadı"
+    },
+    {
+     "id": "kazanmaSesi",
+     "ad": "Kazanma / ödül sesi",
+     "durum": "yok",
+     "not": "Kodda ses yok; tasarım belgesi: \"ortam sesi ve az efekt; müzik seyrek\" (satır 76), uygulanmadı"
+    },
+    {
+     "id": "ayarMuzikEfektAyri",
+     "ad": "Müzik ve efekt ayrı aç-kapa",
+     "durum": "yok",
+     "not": "Kodda ses yok; tasarım belgesi: \"ortam sesi ve az efekt; müzik seyrek\" (satır 76), uygulanmadı"
+    },
+    {
+     "id": "sesSeviyesi",
+     "ad": "Ses seviyesi",
+     "durum": "yok",
+     "not": "Kodda ses yok; tasarım belgesi: \"ortam sesi ve az efekt; müzik seyrek\" (satır 76), uygulanmadı"
+    }
+   ]
+  },
+  {
+   "id": "titresim",
+   "ad": "Titreşim",
+   "maddeler": [
+    {
+     "id": "dokunma",
+     "ad": "Dokunma titreşimi",
+     "durum": "yok",
+     "not": "Yok"
+    },
+    {
+     "id": "eslesme",
+     "ad": "Eşleşme titreşimi",
+     "durum": "yok",
+     "not": "Yok"
+    },
+    {
+     "id": "kazanma",
+     "ad": "Kazanma titreşimi",
+     "durum": "yok",
+     "not": "Yok"
+    },
+    {
+     "id": "ayardanKapatma",
+     "ad": "Ayardan kapatma",
+     "durum": "yok",
+     "not": "Yok"
+    }
+   ]
+  },
+  {
+   "id": "erisilebilirlik",
+   "ad": "Erişilebilirlik",
+   "maddeler": [
+    {
+     "id": "yaziBoyu",
+     "ad": "Yazı boyu",
+     "durum": "yok",
+     "not": "Yok"
+    },
+    {
+     "id": "renkKorlugu",
+     "ad": "Renk körlüğüne uygun",
+     "durum": "yok",
+     "not": "Oynanış olmadığı için uygulanamaz/yok"
+    },
+    {
+     "id": "animasyonAzalt",
+     "ad": "Animasyonları azalt",
+     "durum": "yok",
+     "not": "prefers-reduced-motion kullanımı yok"
+    }
+   ]
+  },
+  {
+   "id": "kayit",
+   "ad": "Kayıt",
+   "maddeler": [
+    {
+     "id": "yerel",
+     "ad": "Yerel kayıt",
+     "durum": "yok",
+     "not": "localStorage kullanımı yok; kayıt sistemi yok"
+    },
+    {
+     "id": "bulut",
+     "ad": "Bulut kayıt",
+     "durum": "yok",
+     "not": "Yok"
+    }
+   ]
+  },
+  {
+   "id": "dil",
+   "ad": "Dil",
+   "maddeler": [
+    {
+     "id": "tr",
+     "ad": "Türkçe",
+     "durum": "yarim",
+     "not": "src/i18n/tr.json yalnız 16 anahtar (lobi, masa ve monitör etiketleri); src/data/days, dialogues, guests JSON dosyaları ~120 bayt boş iskelet, rooms.json yalnız oda numaraları"
+    },
+    {
+     "id": "en",
+     "ad": "İngilizce",
+     "durum": "yok",
+     "not": "en.json yok; i18n/index.ts yalnız tr yükler (yeni dil için en.json eklemek yeterli diye yorum var); eksik anahtar denetimi yok (eksik anahtarda anahtarın kendisi görünür)"
+    }
+   ]
+  },
+  {
+   "id": "hukuki",
+   "ad": "Hukuki",
+   "maddeler": [
+    {
+     "id": "gizlilikPolitikasi",
+     "ad": "Gizlilik politikası",
+     "durum": "yok",
+     "not": "Yok"
+    },
+    {
+     "id": "kvkk",
+     "ad": "KVKK aydınlatma metni",
+     "durum": "yok",
+     "not": "Yok"
+    },
+    {
+     "id": "kullanimKosullari",
+     "ad": "Kullanım koşulları",
+     "durum": "yok",
+     "not": "Yok"
+    },
+    {
+     "id": "lisanslarEmegiGecenler",
+     "ad": "Lisanslar ve emeği geçenler",
+     "durum": "yarim",
+     "not": "docs/lisanslar.md yalnız yazı tipleri (Nunito, IBM Plex Mono OFL), ikon ve three.js (maket aracı) için; yeni çizim ve kukla karakterler (yapay zekâ/Canva) eklendikçe yazılacak; oyunda ekran yok"
+    }
+   ]
+  },
+  {
+   "id": "magaza",
+   "ad": "Mağaza hazırlığı",
+   "maddeler": [
+    {
+     "id": "veriGuvenligiFormu",
+     "ad": "Veri güvenliği formu / gizlilik etiketleri",
+     "durum": "yok",
+     "not": "Yok"
+    },
+    {
+     "id": "yasDerecelendirme",
+     "ad": "Yaş derecelendirmesi",
+     "durum": "yok",
+     "not": "Yok"
+    },
+    {
+     "id": "magazaGorselleri",
+     "ad": "Mağaza görselleri",
+     "durum": "yarim",
+     "not": "docs/gorseller/mekan ve maket çizim taslakları var (Kemal onayı bekliyor); oyundan alınmış mağaza görseli yok (oyun yok)"
+    },
+    {
+     "id": "aciklama",
+     "ad": "Mağaza açıklaması",
+     "durum": "yok",
+     "not": "Yok"
+    },
+    {
+     "id": "ikon",
+     "ad": "İkon",
+     "durum": "var",
+     "not": "public/ikon/ (1024, 512, 192, apple-touch, 32, 16, favicon.ico); Kemal onaylı 30 Kasım-1 Aralık; manifest.webmanifest var"
+    },
+    {
+     "id": "destekEposta",
+     "ad": "Destek e-postası",
+     "durum": "yok",
+     "not": "Yok"
+    }
+   ]
+  }
+ ],
+ "veriler": [
+  "Hiçbir veri toplanmıyor ya da saklanmıyor: kodda localStorage, IndexedDB, fetch, Firebase, analitik, reklam SDK'sı yok (git grep src index.html public boş; src/ yalnız App.tsx, 4 bileşen, i18n ve boş iskelet JSON)",
+  "Yazı tipleri @fontsource/nunito ve @fontsource/ibm-plex-mono paketlerinden, dış istek yok",
+  "Dolaylı: GitHub Pages barındırması IP/tarayıcı bilgisini sunucu günlüğüne düşürür",
+  "Not: oyun baştan ele alınıyor, bu yüzden bu envanter yalnız bugünkü iskeleti kapsar; kod yazıldıkça yeniden yapılmalı"
+ ]
+}
