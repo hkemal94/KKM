@@ -32,6 +32,7 @@ import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI, neZaman } from '../a
 import { ASAMALAR, takipListesi, useAjansta, type TakipSatiri } from '../../lib/ajansta';
 import { TakipGovdesi } from './AsamaSeridi';
 import { ajansOnbelleginiTemizle } from '../../lib/ajansOkuma';
+import { KONU_ADI, KONU_SIRASI, ajanOnerisiKonusu, kararKonulari, konuSayilari, sekmeOku, sekmeYaz, type OnayKonusu } from '../../lib/onayKonusu';
 
 /**
  * Ajans → Onay bekleyenler (2 Kasım, Kemal'in yeni yerleşimi).
@@ -70,7 +71,17 @@ import { ajansOnbelleginiTemizle } from '../../lib/ajansOkuma';
  * işlerde yok (KKM'nin kendi düğmeleri, ajans yapmıyor).
  */
 
-type Suzgec = 'hepsi' | 'isler' | 'oneriler' | 'ajanlar' | 'kararlar' | 'ajansta' | 'bekletilen' | 'arsiv' | 'eksikler';
+/**
+ * 8 Aralık (Kemal'in soru turu: "Onay bekleyenler kalabalık"): sekmeler konuya göre
+ * (Hepsi · Oyun · Merch · Sosyal · Viki · Kitap · Diğer; `lib/onayKonusu.ts`); kaynağa
+ * göre süzgeçler (tek seferlik işler, öneriler, ajanların işleri, kararlar) kalktı.
+ * Ajansta, Bekletilen, Arşiv ve Eksikler ikinci sırada. Seçili sekme tarayıcıda hatırlanır.
+ */
+type DurumSuzgeci = 'ajansta' | 'bekletilen' | 'arsiv' | 'eksikler';
+type Suzgec = 'hepsi' | OnayKonusu | DurumSuzgeci;
+const DURUM_SUZGECLERI: readonly DurumSuzgeci[] = ['ajansta', 'bekletilen', 'arsiv', 'eksikler'];
+const TUM_SUZGECLER: readonly Suzgec[] = ['hepsi', ...KONU_SIRASI, ...DURUM_SUZGECLERI];
+const durumSuzgeciMi = (s: Suzgec): s is DurumSuzgeci => (DURUM_SUZGECLERI as readonly string[]).includes(s);
 type Kaynak = 'is' | 'oneri' | 'ajan' | 'karar';
 
 interface Satir {
@@ -78,6 +89,8 @@ interface Satir {
   kaynak: Kaynak;
   etiket: string;
   baslik: string;
+  /** Konu sekmeleri (8 Aralık); karar dosyası birden çok konuda olabilir */
+  konular: OnayKonusu[];
   /** Sıralama için (ms); tek seferlik işlerde şimdi */
   zaman: number;
   zamanYazi?: string;
@@ -125,18 +138,22 @@ const hataYazi = (e: unknown) => (e instanceof Error ? e.message : String(e));
 /** Bağlantı doğrudan bir görsel mi (önizleme için) */
 const GORSEL_ADRESI = /\.(png|jpe?g|webp|gif|avif)(\?.*)?$/i;
 const KUTU = `rounded-lg bg-white dark:bg-[#17345A] border border-[#CFC5B4] dark:border-[#2C3C72] p-2.5 text-[12px] leading-relaxed ${YAZI}`;
+const CIP_KUCUK = (aktif: boolean) => `shrink-0 min-h-8 px-2.5 rounded-full text-[11px] font-semibold flex items-center gap-1 cursor-pointer border ${aktif ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] border-transparent text-[#F3EFE8]' : 'border-transparent text-[#6A5E4C] dark:text-[#A6B0C9] hover:border-[#CFC5B4]'}`;
 const CIP = (aktif: boolean) => `shrink-0 min-h-9 px-3 rounded-full text-[12px] font-semibold flex items-center gap-1.5 cursor-pointer border ${aktif ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] border-transparent text-[#F3EFE8]' : 'border-[#CFC5B4] dark:border-[#2C3C72] text-[#0E1C4F] dark:text-[#F3EFE8] hover:border-[#F26B6F]'}`;
 
 export const OnayBekleyenler: React.FC<Props> = ({
   items, studyo, dugmeler, onUpdateItem, onAddItem, onDeleteItem, onAlanSil, onEksikler, onAjans, ilkAcik
 }) => {
-  const [suzgec, setSuzgec] = useState<Suzgec>('hepsi');
+  const [suzgec, setSuzgecDurumu] = useState<Suzgec>(() => (ilkAcik ? null : sekmeOku(TUM_SUZGECLER)) ?? 'hepsi');
+  /** Sekme değişince tarayıcıda hatırlanır (yalnız bu tarayıcı; kayda yazılmaz) */
+  const setSuzgec = (s: Suzgec) => { setSuzgecDurumu(s); sekmeYaz(s); };
   /** "Yenile": ajansın kararları depodan yeniden okunur */
   const [tur, setTur] = useState(0);
   const [acik, setAcik] = useState<string | null>(ilkAcik ?? null);
   useEffect(() => {
     if (!ilkAcik) return;
     setAcik(ilkAcik);
+    setSuzgecDurumu('hepsi'); // açılacak satır her konuda görünsün; hatırlanan sekme değişmez
     const z = setTimeout(() => document.getElementById(`onay-${ilkAcik}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 400);
     return () => clearTimeout(z);
   }, [ilkAcik]);
@@ -234,7 +251,7 @@ export const OnayBekleyenler: React.FC<Props> = ({
 
     for (const is of isler.bekleyen) {
       liste.push({
-        anahtar: `is:${is.id}:${is.ad}`, kaynak: 'is', etiket: 'İŞ', baslik: is.ad, zaman: simdi,
+        anahtar: `is:${is.id}:${is.ad}`, kaynak: 'is', etiket: 'İŞ', baslik: is.ad, konular: ['diger'], zaman: simdi,
         ozet: isler.raporlar[is.id] ?? is.aciklama,
         govde: <p className={`text-[12px] leading-snug ${IKINCIL}`}>{isler.raporlar[is.id] ?? is.aciklama}</p>,
         uygula: { ad: 'Yap', calistir: async () => { await isler.calistir(is); } },
@@ -246,7 +263,7 @@ export const OnayBekleyenler: React.FC<Props> = ({
     for (const a of adaylar) {
       const oz = oneri.ozet(a);
       liste.push({
-        anahtar: oneriAnahtari(a.id), kaynak: 'oneri', etiket: oneriTuru(a), baslik: a.title,
+        anahtar: oneriAnahtari(a.id), kaynak: 'oneri', etiket: oneriTuru(a), baslik: a.title, konular: ['viki'],
         zaman: a.createdAt, zamanYazi: neZaman(a.createdAt),
         ozet: oz.metin || undefined, gorsel: oz.gorsel,
         govde: oneri.govde(a, true),
@@ -262,7 +279,7 @@ export const OnayBekleyenler: React.FC<Props> = ({
       if (karar?.durum === 'uygula') continue;
       const zaman = Date.parse(o.tarih) || simdi;
       liste.push({
-        anahtar: k, kaynak: 'ajan', etiket: TUR_ETIKETI[o.tur], baslik: o.baslik, zaman, zamanYazi: neZaman(zaman),
+        anahtar: k, kaynak: 'ajan', etiket: TUR_ETIKETI[o.tur], baslik: o.baslik, konular: [ajanOnerisiKonusu(o)], zaman, zamanYazi: neZaman(zaman),
         ozet: `${kimdeAdi(o.ajan)}${o.ozet ? ` · ${o.ozet}` : ''}`,
         gorsel: o.baglanti && GORSEL_ADRESI.test(o.baglanti) ? o.baglanti : undefined,
         pr: o.tur === 'pr' && !!o.baglanti,
@@ -312,6 +329,7 @@ export const OnayBekleyenler: React.FC<Props> = ({
       const zaman = Date.parse(d.olusturuldu) || simdi;
       liste.push({
         anahtar: k, kaynak: 'karar', etiket: 'KARAR', zaman, zamanYazi: neZaman(zaman), cozumBekliyor: true,
+        konular: kararKonulari(cakismali.map(c => c.islem.tur)),
         baslik: `Ajansın kararları: ${cakismali.length} çakışma, ajans çözecek`,
         ozet: `Çakışma · çözüm bekliyor · ${cakismali.slice(0, 2).map(c => c.neden).join(' · ')}`,
         govde: <CakismaKutusu cakismali={cakismali} tek />,
@@ -326,6 +344,7 @@ export const OnayBekleyenler: React.FC<Props> = ({
       const { silSayisi, yazSayisi, kitapSayisi, oyunSayisi, donemSayisi, ilhamSayisi } = kararlar;
       liste.push({
         anahtar: k, kaynak: 'karar', etiket: 'KARAR', zaman, zamanYazi: neZaman(zaman),
+        konular: kararKonulari([...kararlar.islemler, ...cakismali.map(c => c.islem)].map(i => i.tur)),
         baslik: `Ajansın kararları: ${kararlar.islemler.length} iş`,
         ozet: [
           [silSayisi ? `${silSayisi} öneri silinecek` : '', yazSayisi ? `${yazSayisi} düzeltme vikiye` : '', kitapSayisi ? `${kitapSayisi} bölüm Kitap'a` : '', oyunSayisi ? `${oyunSayisi} yazı Oyunlar'a` : '', donemSayisi ? `${donemSayisi} dönem zaman çizgisine` : '', ilhamSayisi ? `${ilhamSayisi} ilham İlham ve kaynaklar'a` : ''].filter(Boolean).join(', '),
@@ -386,23 +405,22 @@ export const OnayBekleyenler: React.FC<Props> = ({
   const ajanstaSayisi = ajanstaki.length + takipIstekler.length;
   /** Sayılarda yalnız uygulanabilir iş: çakışması ajansta çözülecek karar satırı sayılmaz (3 Aralık) */
   const sayilan = listede.filter(s => !s.cozumBekliyor);
-  const say = (k: Kaynak) => sayilan.filter(s => s.kaynak === k).length || undefined;
+  const konuSayisi = konuSayilari(sayilan);
 
   const gorunen = suzgec === 'bekletilen' ? bekletilen
     : suzgec === 'arsiv' ? arsivde
     : suzgec === 'ajansta' ? ajanstaki
     : suzgec === 'eksikler' ? []
     : suzgec === 'hepsi' ? listede
-    : listede.filter(s => s.kaynak === ({ isler: 'is', oneriler: 'oneri', ajanlar: 'ajan', kararlar: 'karar' } as const)[suzgec]);
+    : listede.filter(s => s.konular.includes(suzgec));
   const listeGorunumu = suzgec !== 'bekletilen' && suzgec !== 'arsiv' && suzgec !== 'ajansta';
   const seciliSatirlar = gorunen.filter(s => secili.has(s.anahtar));
 
-  const SUZGECLER: Array<{ id: Suzgec; ad: string; sayi?: number }> = [
+  const KONU_SEKMELERI: Array<{ id: Suzgec; ad: string; sayi?: number }> = [
     { id: 'hepsi', ad: 'Hepsi', sayi: sayilan.length || undefined },
-    { id: 'isler', ad: 'Tek seferlik işler', sayi: say('is') },
-    { id: 'oneriler', ad: 'Öneriler', sayi: say('oneri') },
-    { id: 'ajanlar', ad: 'Ajanların işleri', sayi: say('ajan') },
-    { id: 'kararlar', ad: 'Ajansın kararları', sayi: say('karar') },
+    ...KONU_SIRASI.map(k => ({ id: k, ad: KONU_ADI[k], sayi: konuSayisi[k] || undefined }))
+  ];
+  const DURUM_SEKMELERI: Array<{ id: Suzgec; ad: string; sayi?: number }> = [
     { id: 'ajansta', ad: 'Ajansta', sayi: ajanstaSayisi || undefined },
     { id: 'bekletilen', ad: 'Bekletilen', sayi: bekletilen.length || undefined },
     { id: 'arsiv', ad: 'Arşiv', sayi: arsivde.length || undefined },
@@ -723,7 +741,18 @@ export const OnayBekleyenler: React.FC<Props> = ({
     );
   };
 
-  const kararlarGorunur = suzgec === 'hepsi' || suzgec === 'kararlar' || suzgec === 'ajanlar';
+  const kararlarGorunur = !durumSuzgeciMi(suzgec);
+  const sekmeDugmesi = (s: { id: Suzgec; ad: string; sayi?: number }, kucukMu = false) => {
+    const aktif = suzgec === s.id;
+    return (
+      <button key={s.id} type="button" role={kucukMu ? undefined : 'tab'} aria-selected={kucukMu ? undefined : aktif} aria-pressed={kucukMu ? aktif : undefined}
+        onClick={() => { setSuzgec(s.id); setSecili(new Set()); setPanel(null); }}
+        className={kucukMu ? CIP_KUCUK(aktif) : CIP(aktif)}>
+        {s.ad}
+        {s.sayi ? <span className={`px-1.5 rounded-full text-[10px] font-bold ${aktif ? 'bg-[#F26B6F] text-white' : 'bg-[#F3EFE8] dark:bg-[#0B132B]'}`}>{s.sayi}</span> : null}
+      </button>
+    );
+  };
   const d = kararlar.dosya;
   /**
    * Ajansın dosyaları okunamadıysa (3 Aralık, Kemal: liste boş görünüyordu, GitHub okuma sınırı ya da izin):
@@ -744,17 +773,14 @@ export const OnayBekleyenler: React.FC<Props> = ({
         </button>
       </div>
 
-      {/* Süzgeç: telefonda yana kayar */}
-      <div className="-mx-4 px-4 lg:mx-0 lg:px-0 flex gap-2 overflow-x-auto [scrollbar-width:none]">
-        {SUZGECLER.map(s => {
-          const aktif = suzgec === s.id;
-          return (
-            <button key={s.id} type="button" onClick={() => { setSuzgec(s.id); setSecili(new Set()); setPanel(null); }} aria-pressed={aktif} className={CIP(aktif)}>
-              {s.ad}
-              {s.sayi ? <span className={`px-1.5 rounded-full text-[10px] font-bold ${aktif ? 'bg-[#F26B6F] text-white' : 'bg-[#F3EFE8] dark:bg-[#0B132B]'}`}>{s.sayi}</span> : null}
-            </button>
-          );
-        })}
+      {/* Konu sekmeleri: telefonda yana kayar; altında durum süzgeçleri (küçük) */}
+      <div className="space-y-2">
+        <div role="tablist" aria-label="Konuya göre" className="-mx-4 px-4 lg:mx-0 lg:px-0 flex gap-2 overflow-x-auto [scrollbar-width:none]">
+          {KONU_SEKMELERI.map(s => sekmeDugmesi(s))}
+        </div>
+        <div className="-mx-4 px-4 lg:mx-0 lg:px-0 flex gap-1.5 overflow-x-auto [scrollbar-width:none]">
+          {DURUM_SEKMELERI.map(s => sekmeDugmesi(s, true))}
+        </div>
       </div>
 
       {(mesaj || oneri.rapor) && (
@@ -791,7 +817,7 @@ export const OnayBekleyenler: React.FC<Props> = ({
             {kararlar.sonuc.makbuz && <a href={kararlar.sonuc.makbuz} target="_blank" rel="noreferrer" className={DUGME_BOS}><ExternalLink className="w-3.5 h-3.5" /> Makbuz</a>}
             {kararlar.sonuc.makbuzHata && <p className={`text-[12px] ${YAZI}`}>Makbuz yazılamadı ({kararlar.sonuc.makbuzHata}); ajansa "uyguladım" diye haber ver.</p>}
           </section>
-        ) : suzgec === 'kararlar' && d === 'yukleniyor' ? (
+        ) : suzgec !== 'hepsi' && d === 'yukleniyor' ? (
           <p className={`${KART} p-4 text-[12px] ${IKINCIL}`}>Ajansın kararları okunuyor…</p>
         ) : null
       )}

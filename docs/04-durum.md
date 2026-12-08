@@ -10,6 +10,19 @@
 Bu belge sık değişir. Brief "bu proje nedir"i anlatır ve aylarca durur;
 burası "şu an neredeyiz"i söyler. Kısa tutulur.
 
+## 8 Aralık: İşler ve Onay bekleyenler sadeleşti (K, `sade-isler-onay`)
+
+Kemal (8 Aralık soru turu): "işler listesi uzun", "Onay bekleyenler kalabalık".
+
+- **İşler ve takvim → Kimde ne var:** açıkta yalnız senden beklenenler. Bekletilenler (`konu: 'bekletilen'`)
+  oraya girmez, kendi kapalı kutusunda. Ajansın işleri (Ajansta takibi ve kategoriye göre açık işler) ve biten
+  işler kapalı kutularda; tıklayınca açılır. "Kategoriye göre / Kimde" düğmeleri kalktı.
+- **Onay bekleyenler:** konu sekmeleri Hepsi · Oyun · Merch · Sosyal · Viki · Kitap · Diğer, her birinde sayı.
+  Konu ajanın adından ve kararın türünden çıkar (`src/lib/onayKonusu.ts`); başlığında "kitap" geçen iş Kitap.
+  Birden çok konulu karar dosyası her konusunun sekmesinde görünür (Uygula yine dosyanın hepsini işler).
+  Kaynağa göre süzgeçler (tek seferlik işler, öneriler, ajanların işleri, kararlar) kalktı; Ajansta, Bekletilen,
+  Arşiv, Eksikler ikinci sırada küçük. Seçili sekme yalnız bu tarayıcıda hatırlanır; kayda bir şey yazılmaz.
+
 ## 8 Aralık: Özel günler takvimde, ortak liste (K, `ozel-gunler`)
 
 Kemal (8 Aralık; Ajan Kolu iletti): özel günler oyundan bağımsız tek listede dursun, İşler ve takvim'de görünsün.

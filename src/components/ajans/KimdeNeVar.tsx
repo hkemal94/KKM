@@ -17,9 +17,10 @@ import { kapatilanIsIdleri } from '../../lib/sendenBeklenen';
  * Ajansta (3 Kasım): Kemal'in istekleri ve Düzenle notları aşamasıyla en üstte
  * (`lib/ajansta.ts`); bağlı işleri "Kems ve ajanlarda"da ikinci kez görünmez.
  *
- * 3 Kasım (Kemal): açık işler varsayılan olarak kategoriye (`konu`) göre;
- * "Kimde" düğmesiyle eski öbekler. Biten işlerin hepsi altta açılır-kapanır
- * kutuda, varsayılan kapalı.
+ * 8 Aralık (Kemal'in soru turu: "işler listesi uzun"): ana görünümde yalnız
+ * senden beklenenler açık. Bekletilenler (`konu: 'bekletilen'`) oraya girmez,
+ * kendi kutusunda. Ajansın işleri (Ajansta takibi ve kategoriye göre açık işler)
+ * ve biten işler açılır-kapanır kutularda, varsayılan kapalı.
  */
 interface Props {
   /** Düzenle notları ve öneri başlıkları için */
@@ -37,8 +38,8 @@ export const KimdeNeVar: React.FC<Props> = ({ items, onAjans }) => {
   const [dosya, setDosya] = useState<IsDosyasi | null | 'yukleniyor' | { hata: string }>('yukleniyor');
   const [birlesen, setBirlesen] = useState<Set<string>>(new Set());
   const [acik, setAcik] = useState<string | null>(null);
-  const [gorunum, setGorunum] = useState<'konu' | 'kimde'>('konu');
-  const [bitenAcik, setBitenAcik] = useState(false);
+  /** Açık katlanır kutular (8 Aralık, Kemal: ana görünümde yalnız senden beklenenler açık) */
+  const [katliAcik, setKatliAcik] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     if (!anahtar) return;
@@ -67,7 +68,7 @@ export const KimdeNeVar: React.FC<Props> = ({ items, onAjans }) => {
     const o = oebekle(dosya.isler.filter(i => !kapatilan.has(i.id)), birlesen);
     const takipte = takiptekiIsler(takip);
     const ajansta = o.ajansta.filter(i => !takipte.has(i.id));
-    return { ...o, ajansta, konular: konulara([...o.sende, ...ajansta]) };
+    return { ...o, ajansta, konular: konulara(ajansta) };
   }, [dosya, birlesen, takip, istekler]);
 
   if (!anahtar) {
@@ -125,12 +126,21 @@ export const KimdeNeVar: React.FC<Props> = ({ items, onAjans }) => {
     );
   };
 
-  const obekGoster = (baslik: string, liste: AjansIsi[], bos: string) => (
-    <section className={`${KART} p-4`}>
-      <div className={ETIKET}>{baslik} · {liste.length}</div>
-      {liste.length ? <ul className="mt-1">{liste.map(satir)}</ul> : <p className={`mt-2 text-[12px] ${IKINCIL}`}>{bos}</p>}
-    </section>
-  );
+  /** Açılır-kapanır kutu (varsayılan kapalı) */
+  const katlanir = (id: string, baslik: string, icerik: React.ReactNode) => {
+    const buAcik = katliAcik.has(id);
+    return (
+      <section className={`${KART} p-4`}>
+        <button type="button" onClick={() => setKatliAcik(a => { const y = new Set(a); if (y.has(id)) y.delete(id); else y.add(id); return y; })}
+          aria-expanded={buAcik} className="w-full min-h-9 flex items-center gap-2 text-left cursor-pointer">
+          <span className={`flex-1 ${ETIKET}`}>{baslik}</span>
+          {buAcik ? <ChevronDown className="w-4 h-4 text-[#F26B6F] shrink-0" /> : <ChevronRight className="w-4 h-4 text-[#CFC5B4] shrink-0" />}
+        </button>
+        {buAcik && icerik}
+      </section>
+    );
+  };
+  const ajansSayisi = (obek?.ajansta.length || 0) + (ajansta.veri ? takip.length : 0);
 
   return (
     <div className="space-y-3 lg:space-y-4">
@@ -145,37 +155,36 @@ export const KimdeNeVar: React.FC<Props> = ({ items, onAjans }) => {
       {dosya && typeof dosya === 'object' && 'hata' in dosya && (
         <p className={`${KART} p-4 text-[12px] ${YAZI}`}>Okunamadı ({dosya.hata}). <button type="button" onClick={onAjans} className="underline cursor-pointer">Ajans bağlantısı</button></p>
       )}
-      {ajansta.veri && (
-        <section className={`${KART} p-4`}>
-          <div className={ETIKET}>Ajansta · {takip.length}</div>
-          <p className={`mt-1 text-[11px] ${IKINCIL}`}>Ajana verdiğin istekler ve Düzenle notların: Sırada → Kems aldı → Ajanda → Onayına düştü. Yeni hâli onayına düşünce buradan kalkar.</p>
-          {takip.length ? <ul className="mt-1">{takip.map(takipSatiri)}</ul> : <p className={`mt-2 text-[12px] ${IKINCIL}`}>Ajansta bekleyen isteğin ya da notun yok.</p>}
-        </section>
-      )}
       {obek && (<>
-        <div className="flex items-center gap-1.5" role="group" aria-label="Açık işleri sırala">
-          {([['konu', 'Kategoriye göre'], ['kimde', 'Kimde']] as const).map(([id, ad]) => (
-            <button key={id} type="button" onClick={() => setGorunum(id)} aria-pressed={gorunum === id}
-              className={`min-h-9 px-3 rounded-full text-[12px] font-semibold border cursor-pointer ${gorunum === id ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8] border-transparent' : `bg-[#FAF8F5] dark:bg-[#13204A] border-[#CFC5B4] dark:border-[#2C3C72] ${IKINCIL}`}`}>
-              {ad}
-            </button>
-          ))}
-        </div>
-        {gorunum === 'konu'
-          ? (obek.konular.length
-            ? obek.konular.map(k => <React.Fragment key={k.konu}>{obekGoster(k.konu, k.isler, '')}</React.Fragment>)
-            : <p className={`${KART} p-4 text-[12px] ${IKINCIL}`}>Açık iş yok.</p>)
-          : (<>
-            {obekGoster('Senden beklenenler', obek.sende, 'Senden beklenen iş yok.')}
-            {obekGoster('Kems ve ajanlarda', obek.ajansta, 'Ajansta açık iş yok.')}
-          </>)}
         <section className={`${KART} p-4`}>
-          <button type="button" onClick={() => setBitenAcik(a => !a)} aria-expanded={bitenAcik} className="w-full min-h-9 flex items-center gap-2 text-left cursor-pointer">
-            <span className={`flex-1 ${ETIKET}`}>Biten işler ({obek.biten.length})</span>
-            {bitenAcik ? <ChevronDown className="w-4 h-4 text-[#F26B6F] shrink-0" /> : <ChevronRight className="w-4 h-4 text-[#CFC5B4] shrink-0" />}
-          </button>
-          {bitenAcik && (obek.biten.length ? <ul className="mt-1">{obek.biten.map(satir)}</ul> : <p className={`mt-2 text-[12px] ${IKINCIL}`}>Biten iş yok.</p>)}
+          <div className={ETIKET}>Senden beklenenler · {obek.sende.length}</div>
+          <p className={`mt-1 text-[11px] ${IKINCIL}`}>Ajansın senden beklediği işler. Bitirdiğini İşler ve takvim → Senden beklenenler'de kapatırsın.</p>
+          {obek.sende.length ? <ul className="mt-1">{obek.sende.map(satir)}</ul> : <p className={`mt-2 text-[12px] ${IKINCIL}`}>Senden beklenen iş yok.</p>}
         </section>
+        {obek.bekletilen.length > 0 && katlanir('bekletilen', `Bekletilen · ${obek.bekletilen.length} · sayıya girmez`, (
+          <ul className="mt-1">{obek.bekletilen.map(satir)}</ul>
+        ))}
+        {katlanir('ajans', `Ajansın işleri · ${ajansSayisi}`, (<>
+          <p className={`mt-1 text-[11px] ${IKINCIL}`}>Kems ve ajanlardaki açık işler; senden bir şey beklemiyorlar.</p>
+          {ajansta.veri && takip.length > 0 && (
+            <div className="mt-2">
+              <div className={ETIKET}>Ajansta · {takip.length}</div>
+              <p className={`mt-1 text-[11px] ${IKINCIL}`}>Ajana verdiğin istekler ve Düzenle notların: Sırada → Kems aldı → Ajanda → Onayına düştü. Yeni hâli onayına düşünce buradan kalkar.</p>
+              <ul className="mt-1">{takip.map(takipSatiri)}</ul>
+            </div>
+          )}
+          {obek.konular.length
+            ? obek.konular.map(k => (
+              <div key={k.konu} className="mt-3">
+                <div className={ETIKET}>{k.konu} · {k.isler.length}</div>
+                <ul className="mt-1">{k.isler.map(satir)}</ul>
+              </div>
+            ))
+            : !takip.length && <p className={`mt-2 text-[12px] ${IKINCIL}`}>Ajansta açık iş yok.</p>}
+        </>))}
+        {katlanir('biten', `Biten işler (${obek.biten.length})`, (
+          obek.biten.length ? <ul className="mt-1">{obek.biten.map(satir)}</ul> : <p className={`mt-2 text-[12px] ${IKINCIL}`}>Biten iş yok.</p>
+        ))}
       </>)}
     </div>
   );
