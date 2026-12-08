@@ -1,0 +1,248 @@
+{
+ "oyun": "Düzada Cards Club",
+ "denetim": "2026-12-08",
+ "gruplar": [
+  {
+   "id": "menuler",
+   "ad": "Menüler",
+   "maddeler": [
+    {
+     "id": "anaEkran",
+     "ad": "Ana ekran",
+     "durum": "var",
+     "not": "src/ekranlar/AnaEkran.tsx + Sekmeler.tsx: Ana ekran, Günlük, Etkinlik, Ben sekmeleri; Devam et / Yeni oyun"
+    },
+    {
+     "id": "ayarlar",
+     "ad": "Ayarlar",
+     "durum": "var",
+     "not": "src/ekranlar/Ayarlar.tsx: sol el, sayaçları gizle, puan, koyulaştır, masa rengi, tema, dil, Özelleştirme kısayolu"
+    },
+    {
+     "id": "duraklat",
+     "ad": "Duraklat",
+     "durum": "yarim",
+     "not": "Ayrı duraklat ekranı yok; masadaki küçük düğme Ayarlar panelini açar, kapanınca el sürer; yarım el cihazda saklanır (masaOrtak.tsx yarimElYaz, visibilitychange). Panel açıkken süre sayacının durup durmadığı doğrulanmadı"
+    },
+    {
+     "id": "nasilOynanir",
+     "ad": "Nasıl oynanır",
+     "durum": "var",
+     "not": "Ben → Nasıl oynanır (tr.json nasil.spider.*, nasil.klasik.*, nasil.ortak.*)"
+    },
+    {
+     "id": "hakkinda",
+     "ad": "Hakkında / künye",
+     "durum": "yarim",
+     "not": "Ben → Oyun hakkında iki cümlelik düz metin (ben.hakkinda); künye, sürüm numarası ve emeği geçenler listesi yok (Ayarlar'da yalnız Sürüm satırı)"
+    }
+   ]
+  },
+  {
+   "id": "sesler",
+   "ad": "Sesler",
+   "maddeler": [
+    {
+     "id": "muzik",
+     "ad": "Müzik",
+     "durum": "yok",
+     "not": "Kodda AudioContext/Audio yok, depoda ses dosyası yok; yol haritası 12. paket (Sesler) yapılmadı"
+    },
+    {
+     "id": "dokunmaSesi",
+     "ad": "Dokunma / kart sesi",
+     "durum": "yok",
+     "not": "Kodda AudioContext/Audio yok, depoda ses dosyası yok; yol haritası 12. paket (Sesler) yapılmadı"
+    },
+    {
+     "id": "kazanmaSesi",
+     "ad": "Kazanma / ödül sesi",
+     "durum": "yok",
+     "not": "Kodda AudioContext/Audio yok, depoda ses dosyası yok; yol haritası 12. paket (Sesler) yapılmadı"
+    },
+    {
+     "id": "ayarMuzikEfektAyri",
+     "ad": "Müzik ve efekt ayrı aç-kapa",
+     "durum": "yarim",
+     "not": "Ayar alanları ayrı (ses, mahalleSesi) ve kodda duruyor ama Ayarlar.tsx SES_GORUNUR=false ile ekranda gizli; çalacak ses olmadığı için işlevsiz"
+    },
+    {
+     "id": "sesSeviyesi",
+     "ad": "Ses seviyesi",
+     "durum": "yok",
+     "not": "Kodda AudioContext/Audio yok, depoda ses dosyası yok; yol haritası 12. paket (Sesler) yapılmadı"
+    }
+   ]
+  },
+  {
+   "id": "titresim",
+   "ad": "Titreşim",
+   "maddeler": [
+    {
+     "id": "dokunma",
+     "ad": "Dokunma titreşimi",
+     "durum": "yok",
+     "not": "Kodda navigator.vibrate çağrısı yok"
+    },
+    {
+     "id": "eslesme",
+     "ad": "Eşleşme titreşimi",
+     "durum": "yok",
+     "not": "Kodda navigator.vibrate çağrısı yok"
+    },
+    {
+     "id": "kazanma",
+     "ad": "Kazanma titreşimi",
+     "durum": "yok",
+     "not": "Kodda navigator.vibrate çağrısı yok"
+    },
+    {
+     "id": "ayardanKapatma",
+     "ad": "Ayardan kapatma",
+     "durum": "yarim",
+     "not": "OyuncuAyarlari.titresim alanı ve kaydı var, Ayarlar.tsx'te gizli (SES_GORUNUR=false); titreşim kodu olmadığı için işlevsiz"
+    }
+   ]
+  },
+  {
+   "id": "erisilebilirlik",
+   "ad": "Erişilebilirlik",
+   "maddeler": [
+    {
+     "id": "yaziBoyu",
+     "ad": "Yazı boyu",
+     "durum": "yok",
+     "not": "Uygulama içi yazı boyu seçeneği yok; index.html viewport yakınlaştırmayı kapatıyor (maximum-scale=1, user-scalable=no)"
+    },
+    {
+     "id": "renkKorlugu",
+     "ad": "Renk körlüğüne uygun",
+     "durum": "var",
+     "not": "Takımlar şekille de ayrışıyor (kartOnu.ts kodla çizilen maça/kupa/karo/sinek); \"Dört renkli\" ve \"İri köşeli\" kart önü seçenekleri; etkinlik karelerinde zorluk için 1-2-3 nokta (Etkinlik.tsx etkinlik-nokta). Gerçek renk körü testi yapılmadı"
+    },
+    {
+     "id": "animasyonAzalt",
+     "ad": "Animasyonları azalt",
+     "durum": "var",
+     "not": "prefers-reduced-motion izleniyor: masaOrtak.tsx hareketAzMi, KartYuzu.tsx, stil.css; kart hareketleri ve kazanma hareketi atlanır. Uygulama içinde ayrı anahtar yok, sistem ayarını izler"
+    }
+   ]
+  },
+  {
+   "id": "kayit",
+   "ad": "Kayıt",
+   "maddeler": [
+    {
+     "id": "yerel",
+     "ad": "Yerel kayıt",
+     "durum": "var",
+     "not": "localStorage kartOyunu.* (ayarlar, yarım el, puan, istatistik, günlük, etkinlik, pul)"
+    },
+    {
+     "id": "bulut",
+     "ad": "Bulut kayıt",
+     "durum": "yok",
+     "not": "Hesap, Firebase ya da sunucu yok; kayıt tarayıcıda, cihaz değişince taşınmaz"
+    }
+   ]
+  },
+  {
+   "id": "dil",
+   "ad": "Dil",
+   "maddeler": [
+    {
+     "id": "tr",
+     "ad": "Türkçe",
+     "durum": "var",
+     "not": "src/metinler/tr.json; yer tutucu yazısı kalmadığını testler/yerTutucu.test.ts denetliyor"
+    },
+    {
+     "id": "en",
+     "ad": "İngilizce",
+     "durum": "var",
+     "not": "src/metinler/en.json; metinler/index.ts en: Record<MetinAnahtari,string> ile eksik anahtarda derleme hatası verir (yalnız eksik yönü; fazla anahtar denetimi yok)"
+    }
+   ]
+  },
+  {
+   "id": "hukuki",
+   "ad": "Hukuki",
+   "maddeler": [
+    {
+     "id": "gizlilikPolitikasi",
+     "ad": "Gizlilik politikası",
+     "durum": "yarim",
+     "not": "Uygulama içi kısa metin var (Ben → Gizlilik: hesap yok, veriler cihazda); herkese açık bir adres yok (yalnız oyun adresi); mağaza için yeniden yazılacağı belgede not edilmiş (tasarim-belgesi.md 1.0 notu)"
+    },
+    {
+     "id": "kvkk",
+     "ad": "KVKK aydınlatma metni",
+     "durum": "yok",
+     "not": "KVKK aydınlatma metni yok; arama (kvkk) sıfır sonuç"
+    },
+    {
+     "id": "kullanimKosullari",
+     "ad": "Kullanım koşulları",
+     "durum": "yok",
+     "not": "Kullanım koşulları metni ya da ekranı yok"
+    },
+    {
+     "id": "lisanslarEmegiGecenler",
+     "ad": "Lisanslar ve emeği geçenler",
+     "durum": "yarim",
+     "not": "docs/lisanslar.md güncel (Poppins OFL, uygulama ikonu, yapay zekâ pul görselleri, React/Vite/TypeScript) ama oyunun içinde lisans ya da emeği geçenler ekranı yok"
+    }
+   ]
+  },
+  {
+   "id": "magaza",
+   "ad": "Mağaza hazırlığı",
+   "maddeler": [
+    {
+     "id": "veriGuvenligiFormu",
+     "ad": "Veri güvenliği formu / gizlilik etiketleri",
+     "durum": "yok",
+     "not": "Form ya da taslağı yok; mağaza adımı 1.0 sonrasına bırakılmış (yol-haritasi.md)"
+    },
+    {
+     "id": "yasDerecelendirme",
+     "ad": "Yaş derecelendirmesi",
+     "durum": "yok",
+     "not": "Derecelendirme anketi / notu yok"
+    },
+    {
+     "id": "magazaGorselleri",
+     "ad": "Mağaza görselleri",
+     "durum": "yarim",
+     "not": "docs/ekran-goruntuleri altında 390x844 çok sayıda ekran görüntüsü var; mağaza boyutlarında (öne çıkan görsel, mağaza ekran seti) hazırlanmış görsel yok"
+    },
+    {
+     "id": "aciklama",
+     "ad": "Mağaza açıklaması",
+     "durum": "yok",
+     "not": "Mağaza açıklaması yazılmamış (manifest.webmanifest'te açıklama alanı yok)"
+    },
+    {
+     "id": "ikon",
+     "ad": "İkon",
+     "durum": "var",
+     "not": "public/ikon/ (1024, 512, 192, apple-touch, 32, 16, favicon.ico); Kemal onaylı, lisanslar.md'de kayıtlı"
+    },
+    {
+     "id": "destekEposta",
+     "ad": "Destek e-postası",
+     "durum": "yok",
+     "not": "Depoda destek e-postası yok"
+    }
+   ]
+  }
+ ],
+ "veriler": [
+  "localStorage (tarayıcıda, cihazdan çıkmaz): kartOyunu.ayarlar (ayarlar, dil, tema, seçili deste/masa), kartOyunu.yarimEl, kartOyunu.puan.a (puan ve seri), kartOyunu.istatistik, kartOyunu.etkinlik ve etkinlikYarimEl, kartOyunu.gunluk, gunlukYarimEl ve gunlukSecim (günlük mücadele ve takvim), kartOyunu.secim (son oyun seçimi), kartOyunu.pulAcilislari, kartOyunu.denemeModu (gizli deneme anahtarı). Kanıt: src/oyun/*.ts, src/kart/puan.ts",
+  "Ağ isteği yok: kodda fetch/XMLHttpRequest ve dış adres yok; yazı tipi paketten gelir (@fontsource/poppins). Kanıt: git grep fetch(|https:// src index.html boş",
+  "Analitik, reklam SDK'sı, Firebase, hesap, kimlik: yok. Reklam yalnız yer tutucu kutu (masaOrtak.tsx ReklamKutusu: 'burada reklam olacak', gerçek reklam çağrısı yok); satın alma yok",
+  "Cihazdan okunanlar: navigator.language (ilk dil seçimi), matchMedia (koyu tema ve hareketi azalt); URL parametresi ?geriAlHak deneme için okunur",
+  "Dolaylı: GitHub Pages barındırması ziyaretçinin IP ve tarayıcı bilgisini sunucu günlüğüne düşürür (oyun toplamaz); mağaza sürümünde barındırma değişecek",
+  "Yaş/kişisel veri alanı (ad, e-posta, konum, mikrofon, kamera) yok"
+ ]
+}
