@@ -17,6 +17,8 @@ import { OyunIkonlari, oyunIkonuBul, KLASOR as IKON_KLASORU } from './OyunIkonla
 import { GddBolumu } from './GddBolumu';
 import { DepoBelgesi } from './DepoBelgesi';
 import { OyunAyarlari } from './OyunAyarlari';
+import { KartKozmetikleri } from './KartKozmetikleri';
+import { kartDeposuBul } from '../../lib/kartKozmetikleri';
 import { DkLitePaneli } from './DkLitePaneli';
 import { dkLiteMi } from '../../lib/dkLiteAyarlari';
 import { AjansaGonder } from './AjansaGonder';
@@ -57,7 +59,7 @@ import { DUGME_BOS, DUGME_LAC, DUGME_VURGU, IKINCIL, KART, YAZI } from '../anasa
  * ayrı depoda; oraya yalnız Ayarlar sekmesinin "Oyuna gönder" düğmesi PR açar.
  */
 
-type Sekme = 'kunye' | 'surec' | 'mekanik' | 'ekran' | 'asset' | 'bina' | 'plan' | 'depo' | 'yol' | 'ayar';
+type Sekme = 'kunye' | 'surec' | 'mekanik' | 'ekran' | 'asset' | 'bina' | 'plan' | 'depo' | 'yol' | 'ayar' | 'kozmetik';
 type YeniKayit = Omit<Item, 'id' | 'createdAt' | 'updatedAt' | 'userId'> & { id?: string };
 
 export interface OyunStudyoProps {
@@ -256,6 +258,8 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
   const imperial = /imperial/i.test(depo) || /imperial/i.test(oyunAdi(oyunKaydi) || '');
   /** Minigolf (19 Kasım): "Planlar ve çizimler" sekmesi, oyun deposundaki docs/galeri.json'dan */
   const minigolfDeposu = minigolfDeposuBul(oyunKaydi);
+  /** Düzada Cards Club (8 Aralık): "Kozmetik ve ödüller" sekmesi, oyun deposundaki src/oyun/kozmetikler.json'dan */
+  const kartDeposu = kartDeposuBul(depo, oyunAdi(oyunKaydi) || '');
   const gddSayim = useMemo(() => {
     let dolu = 0, toplam = 0;
     for (const [bolumId, secimler] of Object.entries(GDD_SECIMLERI)) {
@@ -273,7 +277,8 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
     }
     if (!imperial && sekme === 'bina') setSekme('kunye');
     if (!minigolfDeposu && sekme === 'plan') setSekme('kunye');
-  }, [depo, sekme, imperial, minigolfDeposu]);
+    if (!kartDeposu && sekme === 'kozmetik') setSekme('kunye');
+  }, [depo, sekme, imperial, minigolfDeposu, kartDeposu]);
   const [pdfDurumu, setPdfDurumu] = useState<'' | 'hazirlaniyor' | 'hata'>('');
   const [yeniIs, setYeniIs] = useState<string | null>(null);
   const [yeniBaslik, setYeniBaslik] = useState('');
@@ -586,6 +591,7 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
           ...(depo ? [{ id: 'ekran', label: 'Ekran görüntüleri' }, { id: 'asset', label: 'Assetler' }] : []),
           ...(imperial ? [{ id: 'bina', label: 'Bina ve kat planları' }] : []),
           ...(minigolfDeposu ? [{ id: 'plan', label: 'Planlar ve çizimler' }] : []),
+          ...(kartDeposu ? [{ id: 'kozmetik', label: 'Kozmetik ve ödüller' }] : []),
           ...(depo ? [{ id: 'depo', label: 'Depodaki belge' }, { id: 'yol', label: 'Yol haritası' }, { id: 'ayar', label: 'Ayarlar' }] : [])
         ]}
         aktifId={sekme}
@@ -600,6 +606,7 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
         bosYazi="Bu oyunun deposunda görsel ya da 3B model dosyası yok; çizimleri kodla yapılıyor olabilir." />}
       {sekme === 'bina' && imperial && <BinaPlanlari />}
       {sekme === 'plan' && minigolfDeposu && <PlanGalerisi depo={minigolfDeposu} />}
+      {sekme === 'kozmetik' && kartDeposu && <KartKozmetikleri depo={kartDeposu} />}
       {sekme === 'depo' && depo && <DepoBelgesi key="depo" depo={depo} oyunDeposu />}
       {sekme === 'yol' && depo && <DepoBelgesi key="yol" depo={depo} oyunDeposu yollar={YOL_HARITASI_YOLLARI}
         bulunamazsa="Bu oyunun deposunda henüz yol haritası yok (docs/yol-haritasi.md). Oyun ajanı yazınca burada görünür." />}
