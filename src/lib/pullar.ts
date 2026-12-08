@@ -47,6 +47,8 @@ export interface PulKaydi {
   /** Kemal'in onayladığı an, ISO (KKM yazar; Onay panosu ve paneldeki "Onaylı") */
   onayTarihi?: string;
   /** Onay panosunda "Yeniden yap" (7 Aralık): durum taslak kalır, pul panodan düşer; ajans yeni taslağı koyunca kaldırır */
+  /** Seri dışı kalıcı pul (8 Aralık, Kemal): silinmez, oyuna girmez; Pul Pazarı gibi yerlerde kullanılır */
+  jenerik?: boolean;
   yeniden?: boolean;
   /** "Yeniden yap"a basıldığı an, ISO */
   yenidenTarihi?: string;
@@ -109,7 +111,7 @@ function pulCoz(v: unknown): PulKaydi | null {
     durum: durumMu(o.durum) ? o.durum : 'tasarlanmadi',
     ...(gorsel ? { gorsel } : {}), ...(canva ? { canva } : {}), ...(gorev ? { gorev } : {}), ...(not ? { not } : {}),
     ...(onizleme ? { onizleme } : {}), ...(onayTarihi ? { onayTarihi } : {}),
-    ...(o.yeniden === true ? { yeniden: true } : {}), ...(yenidenTarihi ? { yenidenTarihi } : {}),
+    ...(o.yeniden === true ? { yeniden: true } : {}), ...(o.jenerik === true ? { jenerik: true } : {}), ...(yenidenTarihi ? { yenidenTarihi } : {}),
   };
 }
 

@@ -265,20 +265,24 @@ const OyunBolumu: React.FC<{
           </div>
         ))}
 
-      {Object.keys(adaylar).length > 0 && (
-        <details className="rounded-xl bg-[#F3EFE8]/5 px-2.5 py-2">
-          <summary className="cursor-pointer text-[12px] font-semibold text-[#F3EFE8]/75">
-            Seriye bağlanmamış taslaklar · {Object.keys(adaylar).length}
-            <span className="font-normal text-[#F3EFE8]/50"> (yalnız gösterilir; bir seriye ajans bağlar)</span>
-          </summary>
-          <div className="mt-2 flex flex-wrap items-end gap-2">
-            {Object.entries(adaylar).map(([k, p]: [string, PulKaydi]) => (
-              <PulDugmesi key={k} anahtar={anahtar} ad={adayAdi(k)} kayit={p} buyuk={buyukPulMu(k)} secili={false}
-                onSec={() => { if (p.gorsel) onAday(k); }} />
-            ))}
-          </div>
-        </details>
-      )}
+      {([['bagsiz', 'Seriye bağlanmamış taslaklar', 'yalnız gösterilir; bir seriye ajans bağlar'], ['jenerik', 'Jenerik pullar', 'seri dışı, silinmez; Pul Pazarı gibi yerlerde kullanılır']] as const).map(([tur, baslik, aciklama]) => {
+        const liste = Object.entries(adaylar).filter(([, p]: [string, PulKaydi]) => (tur === 'jenerik') === !!p.jenerik);
+        if (!liste.length) return null;
+        return (
+          <details key={tur} className="rounded-xl bg-[#F3EFE8]/5 px-2.5 py-2">
+            <summary className="cursor-pointer text-[12px] font-semibold text-[#F3EFE8]/75">
+              {baslik} · {liste.length}
+              <span className="font-normal text-[#F3EFE8]/50"> ({aciklama})</span>
+            </summary>
+            <div className="mt-2 flex flex-wrap items-end gap-2">
+              {liste.map(([k, p]: [string, PulKaydi]) => (
+                <PulDugmesi key={k} anahtar={anahtar} ad={adayAdi(k)} kayit={p} buyuk={buyukPulMu(k)} secili={false}
+                  onSec={() => { if (p.gorsel) onAday(k); }} />
+              ))}
+            </div>
+          </details>
+        );
+      })}
 
       {oyun.duzen === 'ay' && [...seri].reverse().map(y => (
         <div key={y.yil}>

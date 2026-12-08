@@ -52,3 +52,9 @@ test('tur pulunu onaylamak yalnız o pulu değiştirir, öbür alanlar kalır', 
   assert.equal(yeni.oyunlar[1].duzen, 'tur');
   assert.equal(yeni.guncellendi, '2026-12-05T00:00:00.000Z');
 });
+
+test('jenerik: adaylardaki seri dışı pul işareti okunur', () => {
+  const d = pullariCoz(JSON.stringify({ oyunlar: [{ id: 'minigolf', ad: 'M', duzen: 'tur', turlar: [{ id: 'fener', ad: 'F' }] }], pullar: {}, adaylar: { minigolf: { '2027-05': { durum: 'taslak', gorsel: 'a.jpg', jenerik: true }, '2027-06': { durum: 'taslak', gorsel: 'b.jpg' } } } }));
+  assert.equal(d.adaylar.minigolf['2027-05'].jenerik, true);
+  assert.equal(d.adaylar.minigolf['2027-06'].jenerik, undefined);
+});
