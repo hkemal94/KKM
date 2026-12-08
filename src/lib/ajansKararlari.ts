@@ -380,6 +380,9 @@ function kartDegeri(alan: string, deger: unknown): string | string[] | null {
 const kartAyni = (a: unknown, b: unknown) =>
   JSON.stringify(Array.isArray(a) ? a.map(x => kucuk(String(x))) : kucuk(String(a ?? '')))
   === JSON.stringify(Array.isArray(b) ? b.map(x => kucuk(String(x))) : kucuk(String(b ?? '')));
+const kartBirebir = (a: unknown, b: unknown) =>
+  JSON.stringify(Array.isArray(a) ? a.map(x => String(x).trim()) : String(a ?? '').trim())
+  === JSON.stringify(Array.isArray(b) ? b.map(x => String(x).trim()) : String(b ?? '').trim());
 const kartAlani = (m: Item, alan: string): unknown => (m.metadata?.brandKit as unknown as Record<string, unknown> | undefined)?.[alan];
 const bosMu = (v: unknown) => (Array.isArray(v) ? v.length === 0 : !String(v ?? '').trim());
 
@@ -491,6 +494,16 @@ function eskiAlanaYaz(m: Item, yol: string, deger: string): Item {
 const kucuk = (s: string) => (s || '').trim().replace(/I/g, 'ı').replace(/İ/g, 'i').toLocaleLowerCase('tr');
 
 /**
+ * 8 Aralık (İskele Koyu, "Bulunduğu Mahalleden" → "Bulunduğu mahalleden"): yalnız büyük / küçük harfi
+ * düzelten karar. Bunda "zaten yapılmış mı" birebir bakılır; yoksa harf farkı görmeyen karşılaştırma kararı
+ * uygulanmış sanıp listeden düşürüyordu. Öbür kararlar eskisi gibi harf farkına bakmaz (14 Kasım: ham değer).
+ */
+const yalnizHarfFarki = (eski: unknown, deger: unknown) =>
+  typeof eski === 'string' && typeof deger === 'string' && kucuk(eski) === kucuk(deger) && eski.trim() !== deger.trim();
+const degerTutar = (simdi: string, deger: string, eski?: string) =>
+  (yalnizHarfFarki(eski, deger) ? (simdi || '').trim() === (deger || '').trim() : kucuk(simdi) === kucuk(deger));
+
+/**
  * Maddeyi bulur: önce kimliğiyle (2 Kasım: aynı adla iki kayıt olunca, ör.
  * Dondurmacı Kızlar mekânı ve markası, ajans kimlik yazar), sonra başlık,
  * sonra takma ad; tek bir eşleşme yoksa null
@@ -536,11 +549,17 @@ function yapilmis(items: Item[], i: KararIslemi): boolean {
   // 13 Kasım: metin ya da bölümlerden birinde (Stadyum Mahallesi)
   // 14 Kasım: eski cümle artık metinde yoksa (sonraki bir karar sildi ya da değiştirdi) karar eskimiştir; listeye dönmez
   if (i.tur === 'metniDegistir') { const m = maddeBul(items, i.madde); return !!m && (!metindeVar(m, i.eski) || (i.deger.includes(i.eski) && metindeVar(m, i.deger.trim()))); }
-  if (i.tur === 'eskiAlan') { const m = maddeBul(items, i.madde); const v = m && eskiAlanDegeri(m, i.alan); return v !== null && v !== undefined && kucuk(v) === kucuk(i.deger); }
+  if (i.tur === 'eskiAlan') { const m = maddeBul(items, i.madde); const v = m && eskiAlanDegeri(m, i.alan); return v !== null && v !== undefined && degerTutar(v, i.deger, i.eski); }
   if (i.tur === 'takmaAdSil') { const m = maddeBul(items, i.madde); return !!m && !takmaAdlar(m).some(t => kucuk(t) === kucuk(i.deger)); }
-  if (i.tur === 'alaniDegistir') { const m = maddeBul(items, i.madde); const a = m && kunyeAlani(m, i.alan); return !!a && kucuk(a.deger) === kucuk(i.deger); }
+  if (i.tur === 'alaniDegistir') { const m = maddeBul(items, i.madde); const a = m && kunyeAlani(m, i.alan); return !!a && degerTutar(a.deger, i.deger, i.eski); }
   if (i.tur === 'metindenSil') { const m = maddeBul(items, i.madde); return !!m && !!i.eski?.trim() && !metindeVar(m, i.eski); }
-  if (i.tur === 'markaKarti') { const m = maddeBul(items, i.marka); const d = kartDegeri(i.alan, i.deger); return !!m && d !== null && kartAyni(kartAlani(m, i.alan), d); }
+  if (i.tur === 'markaKarti') {
+    const m = maddeBul(items, i.marka); const d = kartDegeri(i.alan, i.deger);
+    if (!m || d === null) return false;
+    // 8 Aralık: yalnız harf düzelten kart kararı birebir karşılaştırılır (alaniDegistir'deki gibi)
+    const e = i.eski === undefined ? null : kartDegeri(i.alan, i.eski);
+    return e !== null && kartAyni(e, d) && !kartBirebir(e, d) ? kartBirebir(kartAlani(m, i.alan), d) : kartAyni(kartAlani(m, i.alan), d);
+  }
   if (i.tur === 'yeniMadde') { const t = maddeTuru(i.maddeTur); return !!t && ayniAdli(items, i.baslik).some(m => m.type === t); }
   if (i.tur === 'yeniOyun') return ayniAdliOyun(items, i.baslik).length > 0;
   if (i.tur === 'oyunKarti') return oyunKartiPlani(items, i).yapildi;
