@@ -167,8 +167,9 @@ export const BINA_MODELLERI: BinaModeli[] = (() => {
 /**
  * Haritadaki (üreteçten gelen) adlı yapılar → model (Kemal, 4 Kasım). Değer bir dosya
  * ya da Kurucu türü (o türün modelleri arasından seçilir). Tabloda olmayan "yapı"
- * türündeki binalar kutu kalır: Merkez Pazarı (pazar binası modeli yok), Liman İdare
+ * türündeki binalar kutu kalır: Liman İdare
  * Binası, Kemsköy Caddesi'ndeki yapılar, Zeytinyağı Fabrikası, stat soyunma odası.
+ * Merkez Pazarı artık kendi modeliyle (`binalar/merkez-pazari.glb`; eski "pazar binası modeli yok" notu kalktı, 9 Aralık).
  * Karakol (19 Kasım, Kemal): eskiden "Dükkânlı Ev" olan `bina_apt1` karakolun kendi modeliyle.
  * Merkez Kahvehanesi (19 Kasım, Kemal: yer B, meydanın kuzeydoğu üçgeni) kendi modeliyle.
  */
