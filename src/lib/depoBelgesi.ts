@@ -34,7 +34,7 @@ export const depoSayfasi = (depo: string, yol?: string) => `https://github.com/$
  * (19 Kasım'da hepsi açılıyordu). Kayda yazılmaz; depo boşsa ya da adı uymuyorsa null.
  */
 const OYUN_ADRESLERI: Record<string, string> = {
-  minigolf: 'https://hkemal94.github.io/minigolf/?oyna=1',
+  minigolf: 'https://hkemal94.github.io/minigolf/',
   'kart-oyunu': 'https://hkemal94.github.io/kart-oyunu/',
   'dk-lite': 'https://hkemal94.github.io/DK-Lite/',
   dondurmacikizlar: 'https://hkemal94.github.io/DondurmaciKizlar/',
