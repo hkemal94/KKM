@@ -111,7 +111,7 @@ test('oyunu olan mekânın kartında "Oyunu aç": adres Oyunlar ekranının veri
     { ad: 'Dondurmacı Kızlar', adres: 'https://hkemal94.github.io/DondurmaciKizlar/' });
   assert.equal(mekaninOyunu({ id: 'viki_mekan_meyhane', title: 'Sade Meyhane' }, kayitlar)?.adres, 'https://hkemal94.github.io/DK-Lite/');
   // Oyun kartı yoksa bilinen adresler tablosu (Oyna düğmesiyle aynı)
-  assert.equal(mekaninOyunu({ id: 'viki_mekan_dirlik_stadi', title: 'Dirlik Stadı' }, [])?.adres, 'https://hkemal94.github.io/minigolf/?oyna=1');
+  assert.equal(mekaninOyunu({ id: 'viki_mekan_dirlik_stadi', title: 'Dirlik Stadı' }, [])?.adres, 'https://hkemal94.github.io/minigolf/');
   assert.equal(mekaninOyunu({ id: 'kemskoy_hotel', title: 'The Imperial Kemsköy' }, [])?.adres, 'https://hkemal94.github.io/TheImperialKemskoy/');
   // Kimlik tutmazsa adıyla
   assert.equal(mekaninOyunu({ id: 'baska_id', title: 'sade meyhane' }, [])?.adres, 'https://hkemal94.github.io/DK-Lite/');
