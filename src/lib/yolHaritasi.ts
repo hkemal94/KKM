@@ -746,6 +746,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'İşler ve takvim\'de ve iş kartında "Antigravity\'ye gönder": başlık, metin, tür, oyun; iş Antigravity\'nin günlük kutusunun sonuna eklenir, sıradaki çalışma saati görünür. Onay bekleyenler\'de Antigravity, Gemini, Pomelli, Flow satırlarında kaynak rozeti', not: 'Yazma yalnız "Gönder"e basınca, ajansın deposunda antigravity-kutu dalına (bu tarayıcıdaki GitHub anahtarıyla); istenirse kkm/istekler.json\'a da kayıt. KKM kayıtlarına yazılmaz. Tek seferlik düğme yok.' },
   { id: 'kkm-ikon', paket: 'K', kimde: 'claude', nereden: '9 Aralık · Kemal ("her yere logo koyduk, KKM\'ye hâlâ koyamadık")', bitti: true,
     ad: 'KKM\'nin sekme ve telefon ana ekranı ikonu (geçici): lacivert zemin üstünde Kems Company KC harfi; ana ekrana eklenince adı KKM', not: 'Kalıcı KKM logosu Kemal adaylardan seçince bu dosyalar değişir (public/favicon.ico, public/ikon/, public/manifest.webmanifest). Kayıtlara dokunmaz.' },
+  { id: 'kkm-ikon-kalici', paket: 'K', kimde: 'claude', nereden: '9 Aralık · Kemal (Chrome sekmesinde KKM ikonu gri küre; yeni logo istemiyor)', bitti: true,
+    ad: 'KKM\'nin sekme ve telefon ana ekranı ikonu kalıcı: Kems Company\'nin ana logosu (KEMS / COMPANY kutusu), krem zemin', not: 'Geçici KC ikonunun yerine. Yeni KKM logosu yapılmaz (Kemal). Kayıtlara dokunmaz.' },
 ];
 
 /** Kemal'in ekrandan eklediği iş (kkm_ayar → isler) */
