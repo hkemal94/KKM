@@ -50,6 +50,28 @@ const DelikSatirlari: React.FC<{ gorseller: GaleriGorseli[]; onAc: (g: GaleriGor
   );
 };
 
+/**
+ * Görsele dokununca büyük açılan pencere; dışarı dokununca ya da Esc ile kapanır.
+ * Bölümler kartları da bunu kullanır (9 Aralık).
+ */
+export const BuyukGorsel: React.FC<{ adres: string; baslik: string; beyazZemin?: boolean; satirlar?: string[]; onKapat: () => void }> = ({ adres, baslik, beyazZemin, satirlar = [], onKapat }) => {
+  useEffect(() => {
+    const tus = (e: KeyboardEvent) => { if (e.key === 'Escape') onKapat(); };
+    window.addEventListener('keydown', tus);
+    return () => window.removeEventListener('keydown', tus);
+  }, [onKapat]);
+  return (
+    <div className="fixed inset-0 z-50 bg-black/85 flex flex-col items-center justify-center p-4 gap-3 cursor-zoom-out" role="dialog" aria-modal="true" aria-label={baslik} onClick={onKapat}>
+      <button type="button" onClick={onKapat} aria-label="Kapat" className="absolute top-3 right-3 w-11 h-11 flex items-center justify-center rounded-full bg-black/50 text-white cursor-pointer"><X className="w-5 h-5" /></button>
+      <img src={adres} alt={baslik} className={`max-w-full max-h-[80vh] rounded-xl object-contain ${beyazZemin ? 'bg-white' : ''}`} />
+      <div className="text-center text-[#F3EFE8]">
+        <div className="text-[14px] font-semibold">{baslik}</div>
+        {satirlar.filter(Boolean).map((s, i) => <div key={i} className="text-[12px] text-[#C9D0E3]">{s}</div>)}
+      </div>
+    </div>
+  );
+};
+
 export const PlanGalerisi: React.FC<{ depo: string }> = ({ depo }) => {
   const [bolumler, setBolumler] = useState<GaleriBolumu[] | null | undefined>(undefined);
   const [tur, setTur] = useState(0);
@@ -62,13 +84,6 @@ export const PlanGalerisi: React.FC<{ depo: string }> = ({ depo }) => {
     void galeriyiOku(depo).then(b => { if (!iptal) setBolumler(b); });
     return () => { iptal = true; };
   }, [depo, tur]);
-
-  useEffect(() => {
-    if (!buyuk) return;
-    const tus = (e: KeyboardEvent) => { if (e.key === 'Escape') setBuyuk(null); };
-    window.addEventListener('keydown', tus);
-    return () => window.removeEventListener('keydown', tus);
-  }, [buyuk]);
 
   const toplam = (bolumler || []).reduce((t, b) => t + b.gorseller.length, 0);
 
@@ -115,17 +130,8 @@ export const PlanGalerisi: React.FC<{ depo: string }> = ({ depo }) => {
         </section>
       ))}
 
-      {buyuk && (
-        <div className="fixed inset-0 z-50 bg-black/85 flex flex-col items-center justify-center p-4 gap-3 cursor-zoom-out" role="dialog" aria-modal="true" aria-label={buyuk.baslik} onClick={() => setBuyuk(null)}>
-          <button type="button" onClick={() => setBuyuk(null)} aria-label="Kapat" className="absolute top-3 right-3 w-11 h-11 flex items-center justify-center rounded-full bg-black/50 text-white cursor-pointer"><X className="w-5 h-5" /></button>
-          <img src={buyuk.adres} alt={buyuk.baslik} className={`max-w-full max-h-[80vh] rounded-xl object-contain ${buyuk.yol.endsWith('.svg') ? 'bg-white' : ''}`} />
-          <div className="text-center text-[#F3EFE8]">
-            <div className="text-[14px] font-semibold">{buyuk.baslik}</div>
-            <div className="text-[12px] text-[#C9D0E3]">{[tarihYazisi(buyuk.tarih), durumYazisi(buyuk)].filter(Boolean).join(' · ')}</div>
-            {buyuk.not && <div className="text-[12px] text-[#C9D0E3]">{buyuk.not}</div>}
-          </div>
-        </div>
-      )}
+      {buyuk && <BuyukGorsel adres={buyuk.adres} baslik={buyuk.baslik} beyazZemin={buyuk.yol.endsWith('.svg')}
+        satirlar={[[tarihYazisi(buyuk.tarih), durumYazisi(buyuk)].filter(Boolean).join(' · '), buyuk.not || '']} onKapat={() => setBuyuk(null)} />}
     </div>
   );
 };

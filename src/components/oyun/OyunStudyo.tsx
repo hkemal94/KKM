@@ -30,6 +30,7 @@ import { EkranGoruntuleri } from './EkranGoruntuleri';
 import { DurumOzeti, OyunKapagi } from './DurumOzeti';
 import { BinaPlanlari } from './BinaPlanlari';
 import { PlanGalerisi } from './PlanGalerisi';
+import { MinigolfBolumleri } from './MinigolfBolumleri';
 import { ORTAK_DEPO, ORTAK_KLASOR } from '../../lib/oyunAssetleri';
 import { YOL_HARITASI_YOLLARI, oyunAdresi } from '../../lib/depoBelgesi';
 import { SayfaRayi } from '../SayfaRayi';
@@ -62,7 +63,7 @@ import { DUGME_BOS, DUGME_LAC, DUGME_VURGU, IKINCIL, KART, YAZI } from '../anasa
  * ayrı depoda; oraya yalnız Ayarlar sekmesinin "Oyuna gönder" düğmesi PR açar.
  */
 
-type Sekme = 'kunye' | 'surec' | 'mekanik' | 'ekran' | 'asset' | 'bina' | 'plan' | 'depo' | 'yol' | 'cikis' | 'ayar' | 'kozmetik';
+type Sekme = 'kunye' | 'surec' | 'mekanik' | 'ekran' | 'asset' | 'bina' | 'bolumler' | 'plan' | 'depo' | 'yol' | 'cikis' | 'ayar' | 'kozmetik';
 type YeniKayit = Omit<Item, 'id' | 'createdAt' | 'updatedAt' | 'userId'> & { id?: string };
 
 export interface OyunStudyoProps {
@@ -280,7 +281,7 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
       setSekme('kunye');
     }
     if (!imperial && sekme === 'bina') setSekme('kunye');
-    if (!minigolfDeposu && sekme === 'plan') setSekme('kunye');
+    if (!minigolfDeposu && (sekme === 'plan' || sekme === 'bolumler')) setSekme('kunye');
     if (!kartDeposu && sekme === 'kozmetik') setSekme('kunye');
   }, [depo, sekme, imperial, minigolfDeposu, kartDeposu]);
   const [pdfDurumu, setPdfDurumu] = useState<'' | 'hazirlaniyor' | 'hata'>('');
@@ -594,7 +595,7 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
           { id: 'mekanik', label: `Mekanikler ve notlar${fikirler.length ? ` · ${fikirler.length}` : ''}` },
           ...(depo ? [{ id: 'ekran', label: 'Ekran görüntüleri' }, { id: 'asset', label: 'Assetler' }] : []),
           ...(imperial ? [{ id: 'bina', label: 'Bina ve kat planları' }] : []),
-          ...(minigolfDeposu ? [{ id: 'plan', label: 'Planlar ve çizimler' }] : []),
+          ...(minigolfDeposu ? [{ id: 'bolumler', label: 'Bölümler' }, { id: 'plan', label: 'Planlar ve çizimler' }] : []),
           ...(kartDeposu ? [{ id: 'kozmetik', label: 'Kozmetik ve ödüller' }] : []),
           ...(depo ? [{ id: 'depo', label: 'Depodaki belge' }, { id: 'yol', label: 'Yol haritası' }, { id: 'cikis', label: 'Çıkışa hazırlık' }, { id: 'ayar', label: 'Ayarlar' }] : [])
         ]}
@@ -609,6 +610,8 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
       {sekme === 'asset' && depo && <OyunAssetleri depo={depo} kaynak={oyunAdi(oyunKaydi) || 'Oyun'} ajan="oyun-gelistiricisi"
         bosYazi="Bu oyunun deposunda görsel ya da 3B model dosyası yok; çizimleri kodla yapılıyor olabilir." />}
       {sekme === 'bina' && imperial && <BinaPlanlari />}
+      {/* Minigolf bölümleri (9 Aralık): her delik bir kart, kroki ve oyundan görüntü; docs/bolumler.json'dan */}
+      {sekme === 'bolumler' && minigolfDeposu && <MinigolfBolumleri depo={minigolfDeposu} />}
       {sekme === 'plan' && minigolfDeposu && <PlanGalerisi depo={minigolfDeposu} />}
       {sekme === 'kozmetik' && kartDeposu && <KartKozmetikleri depo={kartDeposu} />}
       {sekme === 'depo' && depo && <DepoBelgesi key="depo" depo={depo} oyunDeposu />}
