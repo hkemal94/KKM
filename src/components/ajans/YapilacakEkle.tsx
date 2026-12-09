@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react';
 import { anahtariOku } from '../../lib/oyunAyarlari';
 import { AJAN_DOSYALARI, kimdeAdi } from '../../lib/isler';
 import { istekEkle, istekleriOku, type KemalIstegi } from '../../lib/kemalIstekleri';
+import { AntigravityyeGonder } from './AntigravityyeGonder';
 import { DUGME_LAC, IKINCIL, KART, YAZI, neZaman } from '../anasayfa/stil';
 
 /**
@@ -46,7 +47,11 @@ export const YapilacakEkle: React.FC = () => {
 
   return (
     <section className={`${KART} p-4 space-y-2`}>
-      <p className={`text-[13px] font-semibold ${YAZI}`}>Yapılacak ekle</p>
+      {/* 9 Aralık: görsel işi doğrudan Antigravity'nin kutusuna */}
+      <div className="flex items-center justify-between gap-2">
+        <p className={`text-[13px] font-semibold ${YAZI}`}>Yapılacak ekle</p>
+        <AntigravityyeGonder gorunum="kart" />
+      </div>
       <div className="flex gap-2">
         <input value={metin} onChange={e => setMetin(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && metin.trim() && !calisiyor) void ekle(); }}
           placeholder="Aklına geleni yaz; Kems'in limiti dolu olsa da kaybolmaz"
@@ -69,7 +74,7 @@ export const YapilacakEkle: React.FC = () => {
               <li key={i.id} className={`text-[12px] ${YAZI}`}>
                 {i.metin}
                 <span className={`block text-[11px] ${IKINCIL}`}>
-                  {i.tur === 'kapat' ? 'Kapatıldı' : i.tur === 'istek' ? `Ajan düğmesi · ${i.ekran || ''}${i.ajan ? ` · ${kimdeAdi(i.ajan)}` : ''}` : `Not${i.ajan ? ` · ${kimdeAdi(i.ajan)}` : ''}`} · {neZaman(Date.parse(i.tarih))}
+                  {i.tur === 'kapat' ? 'Kapatıldı' : i.tur === 'antigravity' ? 'Antigravity\'ye gönderildi' : i.tur === 'istek' ? `Ajan düğmesi · ${i.ekran || ''}${i.ajan ? ` · ${kimdeAdi(i.ajan)}` : ''}` : `Not${i.ajan ? ` · ${kimdeAdi(i.ajan)}` : ''}`} · {neZaman(Date.parse(i.tarih))}
                 </span>
               </li>
             ))}

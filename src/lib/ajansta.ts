@@ -187,7 +187,7 @@ export function takipListesi(items: Item[], veri: AjanstaVeri): TakipSatiri[] {
   // Kems'in dosyadan alıp iş listesine bağladığı istekler
   for (const is of isler) {
     const k = is.kaynak;
-    if (typeof k !== 'string' || !/^(istek|yapilacak)-/.test(k) || goruldu.has(k)) continue;
+    if (typeof k !== 'string' || !/^(istek|yapilacak|antigravity)-/.test(k) || goruldu.has(k)) continue;
     ekle({ kaynak: k, tur: 'istek', baslik: is.metin, zaman: Date.parse(is.tarih || is.guncellendi || '') || 0 });
   }
 

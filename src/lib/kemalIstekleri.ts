@@ -18,11 +18,15 @@ import { ajansaDosyaYaz } from './tepsiAjansa';
  *     "Artık gerekmiyor" der. KKM iş listesine yazmaz; buraya `tur: 'kapat'`,
  *     `isId` ve `sonuc` ile bir satır düşer, Kems işi kapatır (`lib/sendenBeklenen.ts`).
  *
+ *   - Antigravity (9 Aralık): Kemal "Antigravity'ye gönder"le bir işi Antigravity'nin kutusuna
+ *     yazdı; Kems görsün diye buraya da `tur: 'antigravity'`, `ajan: 'antigravity'` satırı düşer
+ *     (iş kutuda; Kems yalnız iş listesine alır ve teslimi ön elemeden geçirir).
+ *
  * KKM kayıtlarına hiçbir şey yazılmaz; yalnız Kemal "Gönder"e basınca bu dosya.
  */
 export const ISTEKLER_YOLU = 'kkm/istekler.json';
 
-export type IstekTuru = 'istek' | 'yapilacak' | 'kapat';
+export type IstekTuru = 'istek' | 'yapilacak' | 'kapat' | 'antigravity';
 
 export interface KemalIstegi {
   id: string;
@@ -73,12 +77,12 @@ export async function istekEkle(anahtar: string, yeni: Omit<KemalIstegi, 'id' | 
   await ajansaDosyaYaz(anahtar, ISTEKLER_YOLU, ham => {
     sonraki = [...(ham === null ? liste : istekListesi(ham)).filter(i => i.id !== istek.id), istek];
     const dosya = {
-      _aciklama: "Kemal'in istekleri: ajan düğmesinden (istek), İşler ve takvim'deki 'Yapılacak ekle'den (yapilacak) ve Senden beklenenler'deki 'Bitti' / 'Artık gerekmiyor'dan (kapat: isId işin kimliği, sonuc bitti|gereksiz; Kems işi kapatır). KKM yazar. Kems her oturum başında okur, iş listesine (kkm/isler.json) alır, aldığını buradan çıkarır (araclar/istekler.py).",
+      _aciklama: "Kemal'in istekleri: ajan düğmesinden (istek), İşler ve takvim'deki 'Yapılacak ekle'den (yapilacak) ve Senden beklenenler'deki 'Bitti' / 'Artık gerekmiyor'dan (kapat: isId işin kimliği, sonuc bitti|gereksiz; Kems işi kapatır) ve 'Antigravity'ye gönder'den (antigravity: iş Antigravity'nin kutusuna yazıldı; Kems yalnız iş listesine alır). KKM yazar. Kems her oturum başında okur, iş listesine (kkm/isler.json) alır, aldığını buradan çıkarır (araclar/istekler.py).",
       guncellendi: simdi.toISOString(),
       istekler: sonraki
     };
     return `${JSON.stringify(dosya, null, 2)}\n`;
-  }, yeni.tur === 'kapat' ? 'KKM: Kemal bir işi kapattı' : `KKM: Kemal'in ${yeni.tur === 'istek' ? 'isteği' : 'yapılacak notu'}`,
-  yeni.tur === 'istek' ? 'istek' : yeni.tur === 'kapat' ? 'kapatma' : 'not');
+  }, yeni.tur === 'kapat' ? 'KKM: Kemal bir işi kapattı' : yeni.tur === 'antigravity' ? "KKM: Kemal'in Antigravity işi (kayıt)" : `KKM: Kemal'in ${yeni.tur === 'istek' ? 'isteği' : 'yapılacak notu'}`,
+  yeni.tur === 'istek' ? 'istek' : yeni.tur === 'kapat' ? 'kapatma' : yeni.tur === 'antigravity' ? 'kayıt' : 'not');
   return sonraki;
 }

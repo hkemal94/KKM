@@ -9,7 +9,7 @@ import {
   TUR_ETIKETI, ajanAnahtari, kararYaz, kararlariOku, onayKaydinaCevir, onerileriOku, prBirlestir,
   type AjanOnerisi, type OneriKarari
 } from '../../lib/ajanOnerileri';
-import { kimdeAdi } from '../../lib/isler';
+import { disAracAdi, kimdeAdi } from '../../lib/isler';
 import { tepsiDosyasi, tepsiyiGonder } from '../../lib/tepsiAjansa';
 import {
   AJANSA_YOLLA_NOTU, HAZIR_SECENEKLER, bugun, gorunum, gunEkle, onayKayitlari, onaylariYaz, oneriAnahtari, tarihYaz,
@@ -88,6 +88,8 @@ interface Satir {
   anahtar: string;
   kaynak: Kaynak;
   etiket: string;
+  /** Ajans dışı aracın adı (Antigravity, Gemini, Pomelli, Flow): kaynak rozeti (9 Aralık) */
+  rozet?: string;
   baslik: string;
   /** Konu sekmeleri (8 Aralık); karar dosyası birden çok konuda olabilir */
   konular: OnayKonusu[];
@@ -279,8 +281,9 @@ export const OnayBekleyenler: React.FC<Props> = ({
       if (karar?.durum === 'uygula') continue;
       const zaman = Date.parse(o.tarih) || simdi;
       liste.push({
-        anahtar: k, kaynak: 'ajan', etiket: TUR_ETIKETI[o.tur], baslik: o.baslik, konular: [ajanOnerisiKonusu(o)], zaman, zamanYazi: neZaman(zaman),
-        ozet: `${kimdeAdi(o.ajan)}${o.ozet ? ` · ${o.ozet}` : ''}`,
+        anahtar: k, kaynak: 'ajan', etiket: TUR_ETIKETI[o.tur], rozet: disAracAdi(o.ajan) || undefined, baslik: o.baslik, konular: [ajanOnerisiKonusu(o)], zaman, zamanYazi: neZaman(zaman),
+        // 9 Aralık: dış araçta ad rozette; özet yalnız ajanın özeti (telefonda başlığa yer kalsın)
+        ozet: disAracAdi(o.ajan) ? o.ozet || undefined : `${kimdeAdi(o.ajan)}${o.ozet ? ` · ${o.ozet}` : ''}`,
         gorsel: o.baglanti && GORSEL_ADRESI.test(o.baglanti) ? o.baglanti : undefined,
         pr: o.tur === 'pr' && !!o.baglanti,
         // "Yapamadım" diyen işte yeniden yap anlamsız: eksik yetenek gelmeden aynı sonuç çıkar
@@ -583,7 +586,9 @@ export const OnayBekleyenler: React.FC<Props> = ({
             <i className="not-italic shrink-0 px-1.5 py-0.5 rounded bg-[#F3EFE8] dark:bg-[#17345A] text-[9px] font-mono font-bold tracking-wider text-[#6A5E4C] dark:text-[#A6B0C9]">{s.etiket}</i>
             <span className="flex-1 min-w-0">
               <span className={`block truncate text-[13px] ${YAZI}`}>{s.baslik}</span>
-              {!buAcik && s.ozet && <span className={`block text-[11px] leading-snug line-clamp-2 ${IKINCIL}`}>{s.ozet}</span>}
+              {/* 9 Aralık: ajans dışı aracın kaynak rozeti başlığın altında (telefonda başlığa yer kalsın) */}
+              {s.rozet && <i className="not-italic inline-block mt-0.5 mr-1.5 px-1.5 py-px rounded border border-[#F26B6F] text-[9px] font-semibold tracking-wide text-[#F26B6F] align-middle" title="Kaynak: ajans dışı araç">{s.rozet}</i>}
+              {!buAcik && s.ozet && <span className={`${s.rozet ? 'inline align-middle' : 'block'} text-[11px] leading-snug line-clamp-2 ${IKINCIL}`}>{s.ozet}</span>}
             </span>
             {!buAcik && s.gorsel && <KucukResim adres={s.gorsel} anahtar={anahtar || ''} className="w-10 h-10 shrink-0 rounded-md object-cover border border-[#CFC5B4] dark:border-[#2C3C72]" />}
             {s.cozumBekliyor && <span className="shrink-0 px-1.5 py-0.5 rounded bg-[#F26B6F] text-white text-[9px] font-semibold tracking-wide">Çakışma</span>}

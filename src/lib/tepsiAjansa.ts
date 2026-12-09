@@ -159,6 +159,44 @@ async function ajansaYazDene(anahtar: string, yol: string, icerik: Icerik, mesaj
 }
 
 /**
+ * Ajansın deposunda ana daldan başka bir dala (ör. `antigravity-kutu`) yazar (9 Aralık).
+ * İçerik her zaman dosyanın güncel hâli (`ham`, yoksa null) üstüne kurulur; sha ile
+ * yazılır. Dosya bu arada değiştiyse (409) bir kez yeniden okunup denenir, yine
+ * olmazsa hata ekrana gider. Depo açıksa hiçbir şey yazılmaz.
+ */
+export function ajansDalinaYaz(anahtar: string, dal: string, yol: string, icerik: (ham: string | null) => string, mesaj: string, ad: string): Promise<string> {
+  return sirayaKoy(async () => {
+    await gizliDepoDali(anahtar, ad);
+    return guncelHaleYaz(
+      async () => {
+        try {
+          const d = await github<{ sha: string; content?: string; encoding?: string }>(anahtar, `/repos/${AJANS_DEPOSU}/contents/${yol}?ref=${encodeURIComponent(dal)}&t=${Date.now()}`);
+          // Büyük dosyada içerik gelmez; körlemesine ezilmesin
+          if (d.encoding !== 'base64' || typeof d.content !== 'string') throw new Error(`${yol} okunamadı; ${ad} gönderilmedi`);
+          return { sha: d.sha as string | undefined, ham: base64Coz(d.content) as string | null };
+        } catch (e) {
+          if (!(e instanceof GithubHatasi) || e.durum !== 404) throw e;
+          return { sha: undefined, ham: null };
+        }
+      },
+      async ({ sha, ham }) => {
+        try {
+          const sonuc = await github<{ content: { html_url: string } }>(anahtar, `/repos/${AJANS_DEPOSU}/contents/${yol}`, {
+            method: 'PUT',
+            govde: { message: mesaj, content: base64(icerik(ham)), branch: dal, ...(sha ? { sha } : {}) },
+          });
+          return sonuc.content.html_url;
+        } catch (e) {
+          if (e instanceof GithubHatasi && e.durum === 404) throw new Error(`ajansın deposunda "${dal}" dalı bulunamadı; ${ad} gönderilmedi`);
+          throw e;
+        }
+      },
+      { deneme: 1 },
+    );
+  });
+}
+
+/**
  * Ajansın deposunda yeni dosya açar (makbuz, "Ajansa gönder" dosyası); GitHub
  * adresini döner. Dal bu arada ilerlediyse (409) yeniden dener; o adda dosya
  * varsa (422) adın sonuna -2, -3 … ekler (15 Kasım: makbuz 409 ile düşüyordu).
