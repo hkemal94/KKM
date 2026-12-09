@@ -4,7 +4,8 @@ import { PenLine, StickyNote, Send, NotebookText } from 'lucide-react';
 
 /**
  * Yaz tuşu (2 Kasım, Kemal: "Hızlı not, Kems'e yaz ve Notlar tek tuşta").
- * Dokununca seçim açılır. Telefonda alt menünün sağında, masaüstünde sol
+ * Dokununca seçim açılır. Telefonda üst çubukta aramanın yanında (9 Aralık;
+ * önce alt menünün sağındaydı), masaüstünde sol
  * çubukta durur. (1 Ekim'den beri kiremit "+" idi.)
  *
  * Sol çubuk taşanı kestiği için (3 Kasım, Kemal: "PC'de Yaz düğmesi
