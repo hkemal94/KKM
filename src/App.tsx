@@ -23,7 +23,6 @@ import { basvurulari } from './lib/gorselBasvuru';
 import { useGorselSurumu } from './lib/gorselOnbellek';
 import {
   Share2,
-  Search,
   Compass,
   Shield,
   Gamepad2,
@@ -34,21 +33,19 @@ import {
   Briefcase,
   Package,
   Map as HaritaSimgesi,
-  Sun,
-  Moon,
   KeyRound,
   LogOut,
   Megaphone,
   Stamp,
   Images,
   Sparkles,
-  ArrowLeft,
-  Home,
 } from 'lucide-react';
 import { SAYFA_RAYI_YUVASI } from './components/SayfaRayi';
 import type { StudyoIslemleri } from './components/studyo/StudyoBaglami';
 import HizliFikir from './components/HizliFikir';
 import ArtiMenu from './components/kabuk/ArtiMenu';
+import { TelefonMenusu, type MenuGrubu } from './components/kabuk/TelefonMenusu';
+import { UstCubuk } from './components/kabuk/UstCubuk';
 import HesapMenusu from './components/kabuk/HesapMenusu';
 import { HataKapsayici } from './components/kabuk/HataKapsayici';
 import { ayrilmayaIzinVar } from './lib/kaydedilmemis';
@@ -676,6 +673,9 @@ export default function App() {
   /** Menüdeki kırmızı noktalar ve zil (Paket 4) */
   const bildirimler = useBildirimler(items);
   const bildirimVar = (t: Bildirim['tur']) => bildirimler.some(b => b.tur === t);
+  /** Onay bekleyenler'deki iş sayısı: zildeki "onay bekleyen öneri" ve "ajanstan onay bekleyen" (Ana sayfa ve
+   *  Ajanlar sayfası da bunu gösterir); telefonda alt menüdeki Onay rozeti de bu (9 Aralık) */
+  const onaySayisi = bildirimler.filter(b => b.tur === 'aday' || b.tur === 'ajan').reduce((t, b) => t + b.sayi, 0);
   const bekleyenDugmeListesi = bildirimler.find(b => b.tur === 'dugme')?.ayrinti.split(' · ') ?? [];
 
   /**
@@ -914,9 +914,11 @@ export default function App() {
   /**
    * Menü (2 Kasım, Kemal'in yeni yerleşimi): üç başlık, Ajans · Evren ·
    * Ürünler. Masaüstünde sol çubukta gruplar; kapalıyken yalnız simgeler,
-   * üstüne gelince adlar görünür. Telefonda altta üç grup düğmesi ve Yaz
-   * tuşu; gruba dokununca o grubun sayfaları açılır. Arama, zil ve
-   * karanlık / aydınlık her sayfada üst çubukta.
+   * üstüne gelince adlar görünür. Telefonda altta Ana sayfa · Onay · Evren ·
+   * Ürünler · Daha fazla (9 Aralık, Kemal: öneri A); gruba dokununca o grubun
+   * sayfaları açılır, "Daha fazla" Ajans'ın öbür sayfalarını ve ayarları açar.
+   * Arama, zil ve karanlık / aydınlık her sayfada üst çubukta; telefonda Yaz
+   * tuşu da orada, aramanın yanında (9 Aralık).
    * Yol haritası 1. adım (2 Kasım): Ana sayfa ve Site kalktı; Notlar Yaz
    * tuşundan açılır.
    */
@@ -925,8 +927,7 @@ export default function App() {
     <ArtiMenu onNot={yeniNot} onFikir={() => setFikirAcik(true)} onNotlar={notlariAc} fikirSayisi={bekleyenFikir} {...ek} />
   );
 
-  type RaySatiri = { id: Sayfa; ad: string; alt?: string; simge: React.ElementType; nokta?: boolean };
-  const RAY: Array<{ grup: string; simge: React.ElementType; satirlar: RaySatiri[] }> = [
+  const RAY: Array<MenuGrubu<Sayfa>> = [
     { grup: 'Ajans', simge: Briefcase, satirlar: [
       // Ana sayfa burada yok (15 Kasım, Kemal): telefonda alt menüde, masaüstünde logoda
       { id: 'onay', ad: 'Onay bekleyenler', alt: 'öneriler, kararlar, tek seferlik işler', simge: Inbox, nokta: bildirimVar('aday') || bildirimVar('dugme') || bildirimVar('ajan') },
@@ -951,7 +952,6 @@ export default function App() {
   ];
   /** Açık sayfanın grubu (Notlar hiçbir grupta değil; Yaz tuşundan açılır) */
   const aktifGrup = RAY.find(g => g.satirlar.some(r => r.id === activeTab))?.grup ?? null;
-  const acikGrubunSatirlari = RAY.find(g => g.grup === acikGrup)?.satirlar ?? [];
 
   /** Menü açılınca görünen yazılar (kapalıyken gizli, yer kaplamaz) */
   const RAY_ADI = 'min-w-0 whitespace-nowrap opacity-0 group-hover/ray:opacity-100 group-has-[:focus-visible]/ray:opacity-100 transition-opacity duration-150';
@@ -976,9 +976,6 @@ export default function App() {
       <span className="mt-0.5 px-0.5 bg-[#F26B6F] text-white font-bold text-[4.5px] tracking-wider">COMPANY</span>
     </span>
   );
-
-  const temaSimgesi = settings.theme === 'dark' ? Sun : Moon;
-  const TemaSimgesi = temaSimgesi;
 
   return (
     <div className="min-h-screen bg-[#F3EFE8] dark:bg-[#0B132B] text-[#0E1C4F] dark:text-[#F3EFE8] font-sans transition-colors duration-200 paper-grain selection:bg-[#F26B6F] selection:text-white">
@@ -1051,35 +1048,24 @@ export default function App() {
         </div>
       </nav>
 
-      <div className="lg:pl-16">
-        {/*
-          Üst çubuk (2 Kasım): her sayfada, telefonda da masaüstünde de.
-          Arama, zil, karanlık / aydınlık. Telefonda geri oku ve logo da burada.
-        */}
-        <header className="sticky top-0 z-30 flex items-center gap-2 px-4 lg:px-6 py-2 bg-[#F3EFE8]/95 dark:bg-[#13204A]/95 backdrop-blur-xs border-b border-[#CFC5B4] dark:border-[#2C3C72]">
-          {activeTab !== 'ana' && (
-            <button type="button" onClick={geriGit} aria-label="Geri" className="lg:hidden -ml-2 w-11 h-11 rounded-full flex items-center justify-center text-[#0E1C4F] dark:text-[#F3EFE8] cursor-pointer active:bg-[#E4DCCD] dark:active:bg-[#17345A]">
-              <ArrowLeft className="w-5 h-5" />
-            </button>
-          )}
-          <button type="button" onClick={() => git('ana')} aria-label="Ana sayfa" className="lg:hidden mr-1 cursor-pointer">{logo}</button>
-          <span className="flex-1 min-w-0 leading-tight">
-            <span className="block text-[12px] font-bold uppercase tracking-[0.1em] text-[#6A5E4C] dark:text-[#A6B0C9] truncate">{aktifGrup ?? 'Komuta Merkezi'}</span>
-            <span className="block truncate font-bold text-[16px]">{SAYFA_ADI[activeTab]}</span>
-          </span>
-          <button type="button" onClick={() => setIsSearchOpen(true)} className="hidden lg:flex items-center gap-2 w-56 px-3 py-2 rounded-xl border border-[#CFC5B4] dark:border-[#2C3C72] bg-[#FAF8F5] dark:bg-[#13204A] text-[12px] text-[#6A5E4C] dark:text-[#A6B0C9] hover:border-[#F26B6F] cursor-pointer">
-            <Search className="w-3.5 h-3.5" /> Ara <kbd className="ml-auto text-[10px]">⌘K</kbd>
-          </button>
-          <button type="button" onClick={() => setIsSearchOpen(true)} title="Ara" className="lg:hidden w-11 h-11 rounded-full flex items-center justify-center text-[#6A5E4C] dark:text-[#A6B0C9] cursor-pointer">
-            <Search className="w-[18px] h-[18px]" />
-          </button>
-          <Zil bildirimler={bildirimler} onSec={bildirimSec} onKanonYoksay={kanonYoksay} />
-          <button type="button" onClick={handleToggleTheme} aria-label="Aydınlık / karanlık" title={settings.theme === 'dark' ? 'Aydınlık' : 'Karanlık'} className="w-11 h-11 rounded-full flex items-center justify-center text-[#6A5E4C] dark:text-[#A6B0C9] cursor-pointer hover:text-[#0E1C4F] dark:hover:text-white">
-            <TemaSimgesi className="w-[18px] h-[18px]" />
-          </button>
-        </header>
+      {/* Telefon yan çevrilince çentiğin altına yazı girmesin (güvenli alan) */}
+      <div className="pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] lg:pl-16 lg:pr-0">
+        {/* Üst çubuk (2 Kasım): her sayfada; telefonda geri oku, logo ve Yaz da burada */}
+        <UstCubuk
+          geriVar={activeTab !== 'ana'}
+          onGeri={geriGit}
+          onAnaSayfa={() => git('ana')}
+          logo={logo}
+          grupAdi={aktifGrup ?? 'Komuta Merkezi'}
+          sayfaAdi={SAYFA_ADI[activeTab]}
+          onAra={() => setIsSearchOpen(true)}
+          yaz={arti({ kapsayiciSinifi: 'shrink-0' })}
+          zil={<Zil bildirimler={bildirimler} onSec={bildirimSec} onKanonYoksay={kanonYoksay} />}
+          koyu={settings.theme === 'dark'}
+          onTema={handleToggleTheme}
+        />
 
-        <div className="max-w-[1500px] mx-auto w-full px-4 lg:px-6 pt-4 lg:pt-6 pb-28 lg:pb-12 flex flex-col lg:flex-row gap-3 lg:gap-6">
+        <div className="max-w-[1500px] mx-auto w-full px-4 lg:px-6 pt-4 lg:pt-6 pb-[calc(7rem+env(safe-area-inset-bottom))] lg:pb-12 flex flex-col lg:flex-row gap-3 lg:gap-6">
           {/*
             Sayfanın kendi rayı (SayfaRayi portal ile buraya basar). Masaüstünde
             menünün yanında dar bir sütun, telefonda sayfanın üstünde yana
@@ -1158,7 +1144,7 @@ export default function App() {
                 onDeleteItem={handleDeleteItem}
                 onAddItem={handleAddItem}
                 onGit={hedef => git(hedef)}
-                onaySayisi={bildirimler.filter(b => b.tur === 'aday' || b.tur === 'ajan').reduce((t, b) => t + b.sayi, 0)}
+                onaySayisi={onaySayisi}
                 onMaddeAc={maddeyiAc}
                 bildirimler={bildirimler}
               />
@@ -1356,106 +1342,42 @@ export default function App() {
         </div>
       </div>
 
-      {/* TELEFON: alt menü (2 Kasım): Ajans · Evren · Ürünler · Yaz */}
-      <nav className="lg:hidden fixed inset-x-0 bottom-0 z-40 h-16 pb-[env(safe-area-inset-bottom)] flex items-stretch justify-around px-1 bg-[#0E1C4F] dark:bg-[#081029]">
-        {/* 14 Kasım, Kemal: "ana sayfa butonunu ekle menüye" */}
-        <button
-          type="button"
-          onClick={() => { if (acikGrup) grubuKapat(); git('ana'); }}
-          aria-current={activeTab === 'ana' && !acikGrup ? 'page' : undefined}
-          className={`relative flex-1 my-1.5 mx-0.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] cursor-pointer ${activeTab === 'ana' && !acikGrup ? 'bg-[#F26B6F] text-white' : 'text-[#A6B0C9]'}`}
-        >
-          <Home className="w-5 h-5" />
-          Ana sayfa
-        </button>
-        {RAY.map(g => {
-          const Simge = g.simge;
-          const aktif = acikGrup ? acikGrup === g.grup : aktifGrup === g.grup && activeTab !== 'ana';
-          const nokta = g.satirlar.some(r => r.nokta);
-          return (
-            <button
-              key={g.grup}
-              type="button"
-              aria-expanded={acikGrup === g.grup}
-              onClick={() => (acikGrup === g.grup ? grubuKapat() : setAcikGrup(g.grup))}
-              className={`relative flex-1 my-1.5 mx-0.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] cursor-pointer ${aktif ? 'bg-[#F26B6F] text-white' : 'text-[#A6B0C9]'}`}
-            >
-              <Simge className="w-5 h-5" />
-              {g.grup}
-              {nokta && !aktif && <span className="absolute top-1.5 right-[calc(50%-16px)] w-2 h-2 rounded-full bg-[#F26B6F]" />}
+      {/* TELEFON: alt menü ve açık grubun sayfaları (9 Aralık, Kemal'in seçimi A) */}
+      <TelefonMenusu
+        gruplar={RAY}
+        activeTab={activeTab}
+        aktifGrup={aktifGrup}
+        acikGrup={acikGrup}
+        onaySayisi={onaySayisi}
+        onGit={id => git(id)}
+        onGrupAc={setAcikGrup}
+        onGrupKapat={grubuKapat}
+        ayarlar={<>
+          <div className="flex gap-2 pt-1">
+            {user && (
+              <Yedekleme
+                items={items}
+                settings={settings}
+                onKayit={async kayit => { await saveItem(user.uid, kayit); }}
+                etiket="Yedek"
+                tetikSinifi="relative flex-1 min-h-11 flex items-center justify-center gap-2 py-3 rounded-xl border border-[#CFC5B4] dark:border-[#2C3C72] text-[12px] text-[#0E1C4F] dark:text-[#F3EFE8] cursor-pointer"
+              />
+            )}
+            <button type="button" onClick={() => void driveIzni()} className="flex-1 min-h-11 flex items-center justify-center gap-2 py-3 rounded-xl border border-[#CFC5B4] dark:border-[#2C3C72] text-[12px] text-[#0E1C4F] dark:text-[#F3EFE8] cursor-pointer">
+              <KeyRound className="w-4 h-4" /> Drive izni
             </button>
-          );
-        })}
-        {arti({
-          yon: 'yukari',
-          onAcilinca: () => { if (acikGrup) grubuKapat(); },
-          kapsayiciSinifi: 'flex-1 flex my-1.5 mx-0.5',
-          tetikSinifi: 'flex-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] text-[#A6B0C9] cursor-pointer',
-          etiket: 'Yaz'
-        })}
-      </nav>
-
-      {/* TELEFON: açık grubun sayfaları */}
-      {acikGrup && (
-        <div className="lg:hidden fixed inset-0 z-30 bg-black/40" onClick={grubuKapat}>
-          <div
-            className="absolute inset-x-0 bottom-16 max-h-[75vh] overflow-y-auto rounded-t-2xl bg-[#FAF8F5] dark:bg-[#13204A] p-4 pb-5 space-y-4"
-            onClick={e => e.stopPropagation()}
-          >
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#F26B6F]" />
-              <span className="flex-1 text-[12px] font-bold uppercase tracking-[0.16em] text-[#6A5E4C] dark:text-[#A6B0C9]">{acikGrup}</span>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              {acikGrubunSatirlari.map(r => {
-                const Simge = r.simge;
-                const aktif = activeTab === r.id;
-                return (
-                  <button
-                    key={r.id}
-                    type="button"
-                    onClick={() => git(r.id)}
-                    className={`relative flex items-start gap-2.5 p-3 rounded-xl text-left cursor-pointer ${aktif ? 'bg-[#F26B6F] text-white' : 'bg-[#F3EFE8] dark:bg-[#0B132B] text-[#0E1C4F] dark:text-[#F3EFE8] active:bg-[#E4DCCD] dark:active:bg-[#17345A]'}`}
-                  >
-                    <Simge className={`w-5 h-5 shrink-0 ${aktif ? '' : 'text-[#D6484C] dark:text-[#F26B6F]'}`} />
-                    <span className="min-w-0 leading-tight">
-                      <span className="block text-[13px] font-semibold">{r.ad}</span>
-                      {r.alt && <span className={`block mt-0.5 text-[11px] ${aktif ? 'text-white/80' : 'text-[#6A5E4C] dark:text-[#A6B0C9]'}`}>{r.alt}</span>}
-                    </span>
-                    {r.nokta && !aktif && <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#F26B6F]" />}
-                  </button>
-                );
-              })}
-            </div>
-            {/* Ayarlar Ajans'ın altında: yedek ve hesap */}
-            {acikGrup === 'Ajans' && (<>
-            <div className="flex gap-2 pt-1">
-              {user && (
-                <Yedekleme
-                  items={items}
-                  settings={settings}
-                  onKayit={async kayit => { await saveItem(user.uid, kayit); }}
-                  etiket="Yedek"
-                  tetikSinifi="relative flex-1 flex items-center justify-center gap-2 py-3 rounded-xl border border-[#CFC5B4] dark:border-[#2C3C72] text-[12px] text-[#0E1C4F] dark:text-[#F3EFE8] cursor-pointer"
-                />
-              )}
-              <button type="button" onClick={() => void driveIzni()} className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl border border-[#CFC5B4] dark:border-[#2C3C72] text-[12px] text-[#0E1C4F] dark:text-[#F3EFE8] cursor-pointer">
-                <KeyRound className="w-4 h-4" /> Drive izni
-              </button>
-              <button type="button" onClick={() => void cikisYap()} className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl border border-[#CFC5B4] dark:border-[#2C3C72] text-[12px] text-[#B23A40] dark:text-[#F26B6F] cursor-pointer">
-                <LogOut className="w-4 h-4" /> Çıkış
-              </button>
-            </div>
-            <p className="text-center text-[10px] font-mono text-[#6A5E4C] dark:text-[#A6B0C9]">
-              {varlikSayisi} kayıtlı varlık · Google: {user?.email || ''}
-            </p>
-            <p className="text-center text-[10px] font-mono text-[#6A5E4C] dark:text-[#A6B0C9]">
-              Sürüm: {import.meta.env.VITE_SURUM || 'bilinmiyor'}
-            </p>
-            </>)}
+            <button type="button" onClick={() => void cikisYap()} className="flex-1 min-h-11 flex items-center justify-center gap-2 py-3 rounded-xl border border-[#CFC5B4] dark:border-[#2C3C72] text-[12px] text-[#B23A40] dark:text-[#F26B6F] cursor-pointer">
+              <LogOut className="w-4 h-4" /> Çıkış
+            </button>
           </div>
-        </div>
-      )}
+          <p className="text-center text-[10px] font-mono text-[#6A5E4C] dark:text-[#A6B0C9]">
+            {varlikSayisi} kayıtlı varlık · Google: {user?.email || ''}
+          </p>
+          <p className="text-center text-[10px] font-mono text-[#6A5E4C] dark:text-[#A6B0C9]">
+            Sürüm: {import.meta.env.VITE_SURUM || 'bilinmiyor'}
+          </p>
+        </>}
+      />
 
       {/* Fikir kutusu: Yaz tuşundaki "Kems'e yaz"dan açılır */}
       <HizliFikir
