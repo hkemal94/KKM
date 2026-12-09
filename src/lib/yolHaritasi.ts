@@ -744,6 +744,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Oyunlar sayfasında kalıcı "Oyun belgeleri" kutusu: ajansın oyun belgeleri başlık, tarih ve özetle listelenir; dokununca belge KKM içinde okunur', not: 'Liste ajansın deposundaki docs/oyunlar/belgeler.json\'dan her açılışta ana daldan okunur (bu tarayıcıdaki GitHub anahtarıyla); dosya yoksa ya da okunamazsa kutu görünmez. Yalnız okur, KKM kayıtlarına yazılmaz. Tek seferlik düğme yok.' },
   { id: 'antigravity-gonder', paket: 'K', kimde: 'claude', nereden: '9 Aralık · Kemal (entegrasyon: "Antigravity\'ye gönder" düğmesi)', bitti: true,
     ad: 'İşler ve takvim\'de ve iş kartında "Antigravity\'ye gönder": başlık, metin, tür, oyun; iş Antigravity\'nin günlük kutusunun sonuna eklenir, sıradaki çalışma saati görünür. Onay bekleyenler\'de Antigravity, Gemini, Pomelli, Flow satırlarında kaynak rozeti', not: 'Yazma yalnız "Gönder"e basınca, ajansın deposunda antigravity-kutu dalına (bu tarayıcıdaki GitHub anahtarıyla); istenirse kkm/istekler.json\'a da kayıt. KKM kayıtlarına yazılmaz. Tek seferlik düğme yok.' },
+  { id: 'kkm-ikon', paket: 'K', kimde: 'claude', nereden: '9 Aralık · Kemal ("her yere logo koyduk, KKM\'ye hâlâ koyamadık")', bitti: true,
+    ad: 'KKM\'nin sekme ve telefon ana ekranı ikonu (geçici): lacivert zemin üstünde Kems Company KC harfi; ana ekrana eklenince adı KKM', not: 'Kalıcı KKM logosu Kemal adaylardan seçince bu dosyalar değişir (public/favicon.ico, public/ikon/, public/manifest.webmanifest). Kayıtlara dokunmaz.' },
 ];
 
 /** Kemal'in ekrandan eklediği iş (kkm_ayar → isler) */
