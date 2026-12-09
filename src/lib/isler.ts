@@ -89,7 +89,13 @@ const AJAN_ADLARI: Record<string, string> = {
 };
 /** Kadrodaki ajan dosyalarının adları (Yapılacak ekle'de isteğe bağlı seçim için) */
 export const AJAN_DOSYALARI = Object.keys(AJAN_ADLARI);
-export const kimdeAdi = (k: string) => (k === 'Kemal' ? 'Sende' : AJAN_ADLARI[k] || k);
+/**
+ * Ajans dışı araçlar (9 Aralık, entegrasyon): Onay bekleyenler'deki satırın `ajan` alanı bunlardan
+ * biriyse kaynak rozeti görünür. Ajan kadrosuna girmez (Yapılacak ekle'de seçilmez).
+ */
+export const DIS_ARACLAR: Record<string, string> = { antigravity: 'Antigravity', gemini: 'Gemini', pomelli: 'Pomelli', flow: 'Flow' };
+export const disAracAdi = (k?: string): string | null => (k ? DIS_ARACLAR[k.toLowerCase()] ?? null : null);
+export const kimdeAdi = (k: string) => (k === 'Kemal' ? 'Sende' : AJAN_ADLARI[k] || disAracAdi(k) || k);
 
 export const DURUM_ADI: Record<IsDurumu, string> = { yeni: 'Yeni', goruldu: 'Görüldü', calisiyor: 'Çalışıyor', bitti: 'Bitti' };
 

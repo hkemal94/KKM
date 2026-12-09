@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, ExternalLink, RefreshCw } from 'lucide-react';
 import { anahtariOku } from '../../lib/oyunAyarlari';
+import { AntigravityyeGonder } from './AntigravityyeGonder';
 import { DURUM_ADI, isleriOku, kimdeAdi, konulara, oebekle, prAdresi, prBirlestiMi, type AjansIsi, type IsDosyasi } from '../../lib/isler';
 import { DUGME_BOS, ETIKET, IKINCIL, KART, YAZI, neZaman } from '../anasayfa/stil';
 import type { Item } from '../../types';
@@ -100,9 +101,13 @@ export const KimdeNeVar: React.FC<Props> = ({ items, onAjans }) => {
               {i.konu ? `${i.konu} · ` : ''}{i.guncellendi ? `güncellendi ${neZaman(Date.parse(i.guncellendi))}` : ''}
               {birlesti ? ' · kanıt PR birleşti' : ''}
             </p>
-            {i.kanit && /^https?:\/\//.test(i.kanit) && (
-              <a href={i.kanit} target="_blank" rel="noreferrer" className={DUGME_BOS}><ExternalLink className="w-3.5 h-3.5" /> Kanıt</a>
-            )}
+            <div className="flex flex-wrap gap-2">
+              {i.kanit && /^https?:\/\//.test(i.kanit) && (
+                <a href={i.kanit} target="_blank" rel="noreferrer" className={DUGME_BOS}><ExternalLink className="w-3.5 h-3.5" /> Kanıt</a>
+              )}
+              {/* 9 Aralık: açık işi Antigravity'ye ver (başlık işin metninden) */}
+              {!birlesti && i.durum !== 'bitti' && <AntigravityyeGonder baslik={i.metin.slice(0, 120)} gorunum="kart" />}
+            </div>
           </div>
         )}
       </li>
@@ -116,7 +121,7 @@ export const KimdeNeVar: React.FC<Props> = ({ items, onAjans }) => {
     return (
       <li key={k} className="border-t border-[#CFC5B4]/70 dark:border-[#2C3C72]">
         <button type="button" onClick={() => setAcik(buAcik ? null : k)} className="w-full min-h-11 flex items-center gap-2.5 py-2 text-left cursor-pointer">
-          <i className="not-italic shrink-0 px-1.5 py-0.5 rounded bg-[#F3EFE8] dark:bg-[#17345A] text-[9px] font-mono font-bold tracking-wider text-[#6A5E4C] dark:text-[#A6B0C9]">{t.kapat ? 'KAPATILDI' : t.tur === 'istek' ? 'İSTEK' : 'DÜZENLE'}</i>
+          <i className="not-italic shrink-0 px-1.5 py-0.5 rounded bg-[#F3EFE8] dark:bg-[#17345A] text-[9px] font-mono font-bold tracking-wider text-[#6A5E4C] dark:text-[#A6B0C9]">{t.kapat ? 'KAPATILDI' : t.ajan === 'antigravity' && t.tur === 'istek' ? 'ANTIGRAVITY' : t.tur === 'istek' ? 'İSTEK' : 'DÜZENLE'}</i>
           <span className={`flex-1 min-w-0 text-[13px] leading-snug line-clamp-2 ${YAZI}`}>{t.baslik}</span>
           <span className="shrink-0 text-[10px] font-semibold text-[#F26B6F]">{asama}</span>
           {buAcik ? <ChevronDown className="w-4 h-4 text-[#F26B6F] shrink-0" /> : <ChevronRight className="w-4 h-4 text-[#CFC5B4] shrink-0" />}
