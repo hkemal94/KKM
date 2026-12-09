@@ -75,7 +75,8 @@ const Satir: React.FC<{ metin: string }> = ({ metin }) => (
   </>
 );
 
-const Metin: React.FC<{ md: string }> = ({ md }) => {
+/** Markdown'ı KKM içinde okunur gösterir (Oyun belgeleri de kullanır) */
+export const Metin: React.FC<{ md: string }> = ({ md }) => {
   const bloklar = useMemo<Blok[]>(() => markdownuAyir(md), [md]);
   return (
     <div className={`text-[13px] leading-relaxed ${YAZI} space-y-2 min-w-0`}>

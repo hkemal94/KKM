@@ -13,6 +13,7 @@ import {
 } from './OyunSureci';
 import NpcSihirbazi from './NpcSihirbazi';
 import { OyunVitrini } from './OyunVitrini';
+import { OyunBelgeleri } from './OyunBelgeleri';
 import { OyunIkonlari, oyunIkonuBul, KLASOR as IKON_KLASORU } from './OyunIkonlari';
 import { GddBolumu } from './GddBolumu';
 import { DepoBelgesi } from './DepoBelgesi';
@@ -238,6 +239,7 @@ export const OyunStudyo: React.FC<OyunStudyoProps> = (p) => {
           );
         })}
       </div>
+      <OyunBelgeleri />
       <OyunIkonlari />
     </div>
   );
