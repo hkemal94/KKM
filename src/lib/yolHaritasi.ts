@@ -752,6 +752,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'KKM\'nin sekme ve telefon ana ekranı ikonu kalıcı: Kems Company\'nin ana logosu (KEMS / COMPANY kutusu), krem zemin', not: 'Geçici KC ikonunun yerine. Yeni KKM logosu yapılmaz (Kemal). Kayıtlara dokunmaz.' },
   { id: 'duzada-yazim', paket: 'M', kimde: 'claude', nereden: '10 Aralık · Kemal ("Düzada" tek tip yazım; tescil şimdilik yok)', bitti: true,
     ad: 'Düzada yazım kuralı: marka kitinde "Yazım kuralı" bölümü (tek yazım "Düzada", imza satırı TR / EN, tescil notu); vikinin ana ekranının altında imza satırı; tech pack ve etiket şablonunda şartlı imza alanı (yalnız Düzada adı geçen üründe); farklı yazımlar düzeldi', not: 'İmza satırı yalnız ekranda; kayıtlara dokunmaz. Kitap künyesine imza satırının yeri Kemal\'in kararını bekliyor.' },
+  { id: 'duzada-imza-kitap-harita', paket: 'M', kimde: 'claude', nereden: '10 Aralık · Kemal (#400\'ün iki sorusu: kitapta imza ikisi birden; haritada küçük harfle "Düzada")', bitti: true,
+    ad: 'İndirilen kitapta (PDF ve EPUB) imza: kapakta "Kems Company · Düzada, TR" satırının altında imza satırı, kitabın sonunda sade künye sayfası (kitabın adı, künye satırı, imza). Harita uzaktan bakınca adanın adını "DÜZADA" değil "Düzada" yazar', not: 'Yalnız indirilen dosya ve harita yazısı değişir; kitap kayıtlarına dokunmaz. Künye sayfasına kayıtta olmayan bilgi (yıl, ISBN) yazılmaz. Tek seferlik düğme yok.' },
 ];
 
 /** Kemal'in ekrandan eklediği iş (kkm_ayar → isler) */
