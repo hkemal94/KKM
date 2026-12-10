@@ -57,13 +57,22 @@ Birahanesi burada (adı yok; Kemal, 23 Kasım 2026).
 
 **Çiftlik Mahallesi** — Küçükçetmi Sürek Kulübü.
 
+**İki katman** — eski yerler Merkez, Çiftlik ve İskele (köy, zeytinlikleri, iskelesi); yeni
+mahalleler Stadyum ve Liman. Katman içinde sıra yok (Kemal, 18 Kasım 2026).
+
 ## Tarihçe iskeleti (28 Eylül 2026, soru-cevap W3)
 
 Aralıklar kanon; kesin yıl yoksa uydurulmaz. Süren şeyde yalnız başlangıç yılı
 yazılır ("Faaliyette: 1988"); "–" ve "beri" yazılmaz (Kemal, 2 Aralık 2026). Ayrıntı `docs/soru-cevap/w3.md`.
 
+- **Genel çizgi** — tek bir kırılma yok; ada her dönemde yavaş değişir (Kemal, 18 Kasım 2026).
+- **Antik Çağ ve Bizans** — ayrı dönem olarak anlatılmaz; Ada Tepesi kalıntısı, Amfora Alanı ve
+  taş çeşmenin sözlü anlatısıyla arka planda görünür (Kemal, 18 Kasım 2026).
 - **Merkez / Düzada Köyü** — antik kökenli; Ada Tepesi'nde kalıntı var.
 - **Kemsköy** — otelden (1954) önce köyün iskelesi ve birkaç balıkçı evi.
+  "Kemsköy" adı 1923'ten sonra anılır; öncesinde yalnız "köyün iskelesi" denir (Kemal, 16 Kasım 2026).
+- **Adaya ulaşım** — 1950'lere kadar Küçükkuyu'dan düzensiz kayıklar (yelkenli ve motorlu); sonra
+  1985'e kadar Küçükkuyu'dan düzenli yolcu motoru; 1985'te feribot başladı (Kemal, 10 Aralık 2026).
 - **The Imperial Kemsköy** — bina 1954'te devlet misafirhanesi olarak açıldı;
   1966'da özelleştirilip otel oldu (Kemal, 22 Ekim; yıl 2 Aralık).
 - **Deniz Feneri** — 19. yüzyıl.
@@ -104,7 +113,8 @@ yazılır ("Faaliyette: 1988"); "–" ve "beri" yazılmaz (Kemal, 2 Aralık 2026
   (14 Kasım 2026, Kemal).
 - **Mevsim** — yazın kalabalıklaşır; kışın yarı yarıya: çarşı açık, sahil
   tarafı kapanır (W3 63. tur). Otel yıl boyu
-  açık (kışın az misafir, az personel).
+  açık (kışın az misafir, az personel). Ada iki mevsimli yaşar: yazın turizm;
+  kışın zeytin hasadı, balık ve tekne bakımı (Kemal, 19 Kasım 2026).
 - **Konaklama** — otel, her mahallede dağınık pansiyonlar, kiralık evler.
   Kamp yok.
 - **Balıkçılık** — büyük tekneler Liman'da, küçükler İskele'de.
