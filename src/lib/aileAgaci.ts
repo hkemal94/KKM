@@ -129,3 +129,58 @@ export function aileAgaci(aile: Item, items: Item[], degerOku: (i: Item, alanId:
 
 /** Kuşak sayısı */
 export const kusakSayisi = (a: AileAgaci) => new Set(a.kusak.values()).size;
+
+/**
+ * Bağlı aileler (10 Aralık, Kemal; aile sayfaları planı 3. soru A): evlilik ve doğum yoluyla
+ * bu aileye bağlanan aileler ve bağı kuran kişi. Yeni veri yok, ağaçtan hesaplanır:
+ *  - evlilikle gelen → doğduğu aile (`geldigiAile`)
+ *  - burada doğup başka soyadına geçen → şimdiki ailesi (ana aile; maddesi yoksa soyadından "… Ailesi")
+ * Burada doğup ayrılanın eşi (damat, gelin) ayrıca yazılmaz; bağı eşi kurar.
+ * Aile maddesi olmayan aile `aileId`siz gelir (ekranda düz yazı). Kayda yazılmaz.
+ */
+export interface BagliAile {
+  ad: string;
+  aileId?: string;
+  kisiler: Array<{ id: string; ad: string; yol: 'evlilik' | 'dogum' }>;
+}
+
+export function bagliAileler(aile: Item, agac: AileAgaci, degerOku: (i: Item, alanId: string) => string, items: Item[]): BagliAile[] {
+  const kucuk = (x: string) => x.trim().toLocaleLowerCase('tr');
+  const aileSoyadi = kucuk(aile.title.replace(/\s+ailesi\s*$/i, ''));
+  const madde = new Map(items.map(i => [i.id, i]));
+  const yer = new Map(agac.kisiler.map(k => [k.id, k.yer]));
+  const esler = new Map<string, string[]>();
+  for (const k of agac.kenarlar) if (k.tur === 'eşi') {
+    esler.set(k.a, [...(esler.get(k.a) || []), k.b]);
+    esler.set(k.b, [...(esler.get(k.b) || []), k.a]);
+  }
+  const gruplar = new Map<string, BagliAile & { ilk: number }>();
+  const ekle = (ad: string, aileId: string | undefined, k: AileAgaciKisisi, yol: 'evlilik' | 'dogum') => {
+    if (!ad.trim() || aileId === aile.id || kucuk(ad.replace(/\s+ailesi\s*$/i, '')) === aileSoyadi) return;
+    const anahtar = aileId || `ad:${kucuk(ad)}`;
+    if (!gruplar.has(anahtar)) gruplar.set(anahtar, { ad, ...(aileId ? { aileId } : {}), kisiler: [], ilk: Infinity });
+    const g = gruplar.get(anahtar)!;
+    if (g.kisiler.some(x => x.id === k.id)) return;
+    g.kisiler.push({ id: k.id, ad: k.ad, yol });
+    g.ilk = Math.min(g.ilk, k.yasam?.bas ?? Infinity);
+  };
+  for (const k of agac.kisiler) {
+    if (k.yer === 'gelen') {
+      // Burada doğup ayrılanın eşi: bağı eşi kurar
+      if ((esler.get(k.id) || []).some(e => yer.get(e) === 'dogan')) continue;
+      if (!k.geldigiAile) continue;
+      const id = k.baglar.find(b => b.ad === k.geldigiAile)?.aileId;
+      ekle(k.geldigiAile, id, k, 'evlilik');
+    } else if (k.yer === 'dogan') {
+      const ana = anaAileId(k);
+      const ev = ana && ana !== aile.id ? k.baglar.find(b => b.aileId === ana) : undefined;
+      if (ev?.ad) { ekle(ev.ad, ev.aileId, k, 'dogum'); continue; }
+      const i = madde.get(k.id);
+      const soyadi = i ? degerOku(i, 'soyadi').trim() : '';
+      if (soyadi && kucuk(soyadi) !== aileSoyadi) ekle(`${soyadi} Ailesi`, undefined, k, 'dogum');
+    }
+  }
+  return [...gruplar.values()]
+    .sort((a, b) => a.ilk - b.ilk || a.ad.localeCompare(b.ad, 'tr'))
+    .map(({ ilk: _ilk, ...g }) => g);
+}

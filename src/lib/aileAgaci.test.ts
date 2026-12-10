@@ -76,3 +76,31 @@ test('aile ağacı: evlilikle gelen, buradan doğup giden ve torunu; gidenin eş
   assert.deepEqual(a.kisiler.find(k => k.id === 'saadet')!.baglar.map(b => b.ad), ['Demir Ailesi']);
   assert.deepEqual(a.kisiler.find(k => k.id === 'aysel')!.baglar.map(b => b.ad), ['Özdemir Ailesi']);
 });
+
+import { bagliAileler } from './aileAgaci';
+
+test('bağlı aileler: gelinin doğduğu aile, giden kızın yeni ailesi; damat ayrıca yazılmaz; maddesi olmayan düz yazı (10 Aralık)', () => {
+  const oku = (i: Item, id: string) => String((i.metadata?.profile as Record<string, string> | undefined)?.[id] || '');
+  const items = [
+    aile('ercan', 'Ercan Ailesi'), aile('demir', 'Demir Ailesi'), aile('ozdemir', 'Özdemir Ailesi'),
+    kisi('mustafa', 'Mustafa Ercan', { aile: 'Ercan Ailesi', soyadi: 'Ercan', dogumYili: '1925' }),
+    kisi('naciye', 'Naciye Ercan', { aile: 'Ercan Ailesi', soyadi: 'Ercan', dogumSoyadi: 'Aksu', dogumYili: '1929' }, [{ targetId: 'mustafa', type: 'eşi' }]),
+    kisi('hasan', 'Hasan Ercan', { aile: 'Ercan Ailesi', soyadi: 'Ercan', dogumYili: '1951' }, [{ targetId: 'mustafa', type: 'ebeveyni' }, { targetId: 'naciye', type: 'ebeveyni' }]),
+    kisi('feriha', 'Feriha Yıldız', { soyadi: 'Yıldız', dogumSoyadi: 'Ercan', dogumAilesi: 'Ercan Ailesi', dogumYili: '1954' }, [{ targetId: 'mustafa', type: 'ebeveyni' }, { targetId: 'naciye', type: 'ebeveyni' }]),
+    kisi('saadet', 'Saadet Ercan', { aile: 'Ercan Ailesi', soyadi: 'Ercan', dogumSoyadi: 'Demir', dogumAilesi: 'Demir Ailesi', dogumYili: '1955' }, [{ targetId: 'hasan', type: 'eşi' }]),
+    kisi('aysel', 'Aysel Özdemir', { soyadi: 'Özdemir', aile: 'Özdemir Ailesi', dogumAilesi: 'Ercan Ailesi', dogumSoyadi: 'Ercan', dogumYili: '1974' },
+      [{ targetId: 'hasan', type: 'ebeveyni' }, { targetId: 'saadet', type: 'ebeveyni' }, { targetId: 'ercan', type: 'üyesi' }]),
+    kisi('kadir', 'Kadir Özdemir', { soyadi: 'Özdemir', aile: 'Özdemir Ailesi' }, [{ targetId: 'aysel', type: 'eşi' }]),
+    kisi('derya', 'Derya Özdemir', { soyadi: 'Özdemir' }, [{ targetId: 'aysel', type: 'ebeveyni' }, { targetId: 'kadir', type: 'ebeveyni' }])
+  ];
+  const a = aileAgaci(items[0], items, oku, { en: 100, boy: 50, araX: 20, araY: 40, esAra: 20 });
+  const b = bagliAileler(items[0], a, oku, items);
+  assert.deepEqual(b.map(x => [x.ad, x.aileId ?? null, x.kisiler.map(k => k.ad).join(', ')]), [
+    ['Aksu Ailesi', null, 'Naciye Ercan'],
+    ['Yıldız Ailesi', null, 'Feriha Yıldız'],
+    ['Demir Ailesi', 'demir', 'Saadet Ercan'],
+    ['Özdemir Ailesi', 'ozdemir', 'Aysel Özdemir']
+  ]);
+  // Üyesi olmayan ailede kart boş
+  assert.deepEqual(bagliAileler(items[1], aileAgaci(items[1], [items[1]], oku, { en: 100, boy: 50, araX: 20, araY: 40, esAra: 20 }), oku, [items[1]]), []);
+});

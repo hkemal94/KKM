@@ -17,6 +17,9 @@ import { soyDegeri } from './soyDegeri';
 
 export const AILE_OLCU: AgacOlcu = { en: 206, boy: 132, araX: 20, araY: 46, esAra: 26 };
 
+/** Geniş ekranda ağacın solundaki kuşak başlıkları sütununun eni (piksel) */
+const KUSAK_SUTUNU = 76;
+
 /** Onyılın Türkçe eki: 1890'lar, 1950'ler, 2000'ler */
 export const onyil = (yil: number) => {
   const o = Math.floor(yil / 10) * 10;
@@ -155,21 +158,24 @@ export const AileAgaci: React.FC<{ aile: Item; allItems: Item[]; onNavigate: (id
   }, []);
   const o = AILE_OLCU;
   const agac = useMemo(() => verilen ?? aileAgaci(aile, allItems, soyDegeri, o), [verilen, aile, allItems, o]);
-  // Ağaç sütuna sığmazsa biraz küçülür; çok küçülecekse (ya da telefonda) kuşak listesi olur
-  const olcek = genislik && agac.en > genislik ? genislik / agac.en : 1;
+  // Ağaç sütuna sığmazsa biraz küçülür; çok küçülecekse (ya da telefonda) kuşak listesi olur.
+  // Solda kuşak başlıkları için dar bir sütun ayrılır (10 Aralık, Kemal).
+  const yerKalan = Math.max(0, genislik - KUSAK_SUTUNU);
+  const olcek = yerKalan && agac.en > yerKalan ? yerKalan / agac.en : 1;
   const dar = genislik > 0 && (genislik < 520 || olcek < 0.74);
   const madde = useMemo(() => new Map(allItems.map(i => [i.id, i])), [allItems]);
   const portreler = useMemo(() => new Map(agac.kisiler.map(k => [k.id, portreBul(madde.get(k.id), allItems)] as const)),
     [agac, madde, allItems, gorselSurumu]); // gorselSurumu: galeri görselleri çözülünce yenilenir
   const cizgiler = useMemo(() => agacCizgileri(agac.konum, agac.kenarlar, o), [agac, o]);
 
-  // Kuşaklar (dar ekrandaki liste için)
+  // Kuşaklar (dar ekrandaki liste ve geniş ekrandaki kuşak başlıkları için)
   const kusaklar = useMemo(() => {
     const m = new Map<number, AileAgaciKisisi[]>();
     for (const k of agac.kisiler) { const n = agac.kusak.get(k.id) ?? 0; m.set(n, [...(m.get(n) || []), k]); }
     return [...m.entries()].sort((a, b) => a[0] - b[0]).map(([n, l], sira) => {
       const yillar = l.map(k => k.yasam?.bas).filter((y): y is number => y !== undefined);
-      return { n, sira, kisiler: l.sort((a, b) => (agac.konum.get(a.id)?.x ?? 0) - (agac.konum.get(b.id)?.x ?? 0)), onyil: yillar.length ? onyil(Math.min(...yillar)) : '' };
+      const ys = l.map(k => agac.konum.get(k.id)?.y).filter((y): y is number => y !== undefined);
+      return { n, sira, y: ys.length ? Math.min(...ys) : 0, kisiler: l.sort((a, b) => (agac.konum.get(a.id)?.x ?? 0) - (agac.konum.get(b.id)?.x ?? 0)), onyil: yillar.length ? onyil(Math.min(...yillar)) : '' };
     });
   }, [agac]);
   const esi = useMemo(() => {
@@ -227,7 +233,17 @@ export const AileAgaci: React.FC<{ aile: Item; allItems: Item[]; onNavigate: (id
           })}
         </ol>
       ) : (
-        <div style={{ height: agac.boy * olcek }}>
+        <div className="flex" style={{ height: agac.boy * olcek }}>
+          {/* Kuşak başlıkları: her kuşak satırının hizasında "1. kuşak · 1890'lar" (hesaplanır) */}
+          <div className="relative shrink-0" style={{ width: KUSAK_SUTUNU }}>
+            {kusaklar.map(g => (
+              <div key={g.n} className="absolute left-0 right-2 pt-2 border-t-2 border-[#0E1C4F]/70 dark:border-[#A6B0C9]/70" style={{ top: g.y * olcek }}>
+                <div className="text-[11px] font-semibold tracking-[0.12em] uppercase leading-tight text-[#6A5E4C] dark:text-[#A6B0C9]">{g.sira + 1}. kuşak</div>
+                {g.onyil && <div className="text-[11px] leading-tight text-[#6A5E4C]/80 dark:text-[#A6B0C9]/80">{g.onyil}</div>}
+              </div>
+            ))}
+          </div>
+          <div className="min-w-0 flex-1">
           <div className="relative mx-auto origin-top-left" style={{ width: agac.en, height: agac.boy, transform: olcek < 1 ? `scale(${olcek})` : undefined }}>
             <svg width={agac.en} height={agac.boy} className="absolute inset-0 overflow-visible" aria-hidden>
               {cizgiler.map(c => c.tur === 'eşi' ? (
@@ -247,10 +263,11 @@ export const AileAgaci: React.FC<{ aile: Item; allItems: Item[]; onNavigate: (id
                 className="absolute" style={{ left: p.x, top: p.y, width: o.en, height: o.boy }} />;
             })}
           </div>
+          </div>
         </div>
       )}
       <p className="mt-2 text-[11px] text-gri dark:text-bej/80 leading-relaxed">
-        En eski kuşak üstte. Çift çizgi evli, dik çizgi çocuğu; yüzük evlilikle geleni gösterir (üzerine gelince doğduğu aile); sepya portreli soluk kart hayatta olmayan.
+        En eski kuşak üstte; kuşak başlığı kuşağın sırasını ve en eski doğum yılının onyılını gösterir. Çift çizgi evli, dik çizgi çocuğu; yüzük evlilikle geleni gösterir (üzerine gelince doğduğu aile); sepya portreli soluk kart hayatta olmayan.
         ↗ başka bir aileye geçişi gösterir, basınca o aile açılır. Adı henüz konmamış kişi "— Soyadı" diye yazılır.
       </p>
     </section>
