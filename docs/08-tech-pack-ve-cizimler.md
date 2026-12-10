@@ -27,15 +27,34 @@ seçenekleri (colorways) · 7 Baskı ve nakış (artwork) · 8 Etiketler
 Basic Hoodie örneğinde çizim konan sayfalar: 1 (lacivert), 2, 3, 10;
 11'de alt giyim için referans eşofman altı. 6 ve 7'deki çizim kutuları boş.
 
+## Etiket şablonu: yazım ve imza satırı (10 Aralık 2026)
+
+Kemal'in yazım kararı (`docs/02-marka-kiti.md` → "Yazım kuralı"):
+
+- Etikette, tech pack'te ve ambalajda adanın adı her yerde **"Düzada"**
+  (ü ile, D büyük). Menşe satırı "Düzada, TR". "Duzada", "DÜZADA" yazılmaz;
+  tamamı büyük harf yalnız logo ya da tasarım kaçınılmaz istiyorsa.
+- 8. sayfadaki etiket kartlarında ve 13. sayfadaki ambalajda **şartlı imza
+  satırı alanı** durur: **yalnız Düzada adı geçen üründe** dolar (Kemal,
+  10 Aralık). Yalnız Kems Company yazan üründe alan boş kalır, imza konmaz.
+  Metin harfiyen:
+  - TR: `Düzada, bir Kems Company markasıdır.`
+  - EN: `Düzada is a Kems Company brand.`
+  Düzada geçen ürünlerden hangisinin etiketine basılacağı Kemal'in kararı.
+  Canva'daki şablonun (`DAHa755XcHA`) kendisi Kemal'in onayıyla güncellenir;
+  bu PR Canva'ya dokunmadı.
+
 ## Yeni ürün için tech pack açma
 
 1. Şablonu (`DAHa755XcHA`) kopyala; adı: "Kems Company · Tech pack · <Drop> <Ürün>".
 2. Üst şeridi doldur: ürün, drop, yıl/sezon, stil kodu, sürüm (v0), tarih, hazırlayan.
 3. Bilinmeyen her alana "[Kemal]" ya da "atölyeyle netleşecek" yazılır.
    Ölçü, oran, fiyat, adet tahminle yazılmaz.
-4. Çizimi koy (aşağıdaki kaynaklardan). Logo konmaz (Kemal: hoodie'de logo yok).
-5. Her değişiklikte sürüm bir artar; revizyon tablosuna satır eklenir.
-6. KKM'de Merch panosundaki ürün kartında görünsün diye `src/data/teknikFoyler.ts`'e bir satır eklenir.
+4. Etiket ve ambalaj sayfalarında "Düzada" yazımını denetle; imza satırı
+   alanını yalnız üründe Düzada adı geçiyorsa doldur (yukarıda).
+5. Çizimi koy (aşağıdaki kaynaklardan). Logo konmaz (Kemal: hoodie'de logo yok).
+6. Her değişiklikte sürüm bir artar; revizyon tablosuna satır eklenir.
+7. KKM'de Merch panosundaki ürün kartında görünsün diye `src/data/teknikFoyler.ts`'e bir satır eklenir.
 
 ## Çizim kaynakları
 
