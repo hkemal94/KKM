@@ -1,5 +1,6 @@
 import type { Item } from '../types';
 import { fontlar, PDF_RENK } from './pdfYazici';
+import { DUZADA_IMZASI } from './markaImzasi';
 
 /**
  * Kitabı PDF ve EPUB olarak indirme (7. gece, 8 Ekim; Kemal'in seçimleri):
@@ -8,6 +9,9 @@ import { fontlar, PDF_RENK } from './pdfYazici';
  *     kitap notu
  *   - PDF A5 (kitap boyu); Poppins gömülü, Türkçe harfler olduğu gibi
  *   - EPUB 3; kendi küçük zip yazıcısıyla (ek kütüphane yok)
+ *   - imza (10 Aralık, Kemal): kapakta künye satırının altında imza satırı;
+ *     kitabın sonunda sade künye sayfası (kitabın adı, künye satırı, imza).
+ *     Kayıtta olmayan bilgi (yıl, ISBN…) künyeye yazılmaz.
  * Metin Kemal'in; hiçbir şey eklenmez, boş bölüm "boş" diye görünür.
  */
 
@@ -53,6 +57,15 @@ export function kitapBilgisi(kitap: Item, bolumler: Item[], yazar: string): Kita
   };
 }
 
+/** Kapaktaki ve son sayfadaki künye satırı */
+export const KUNYE_SATIRI = 'Kems Company · Düzada, TR';
+
+/** Kapağın altındaki satırlar: künye, altında imza */
+export const kapakAltSatirlari = (): string[] => [KUNYE_SATIRI, DUZADA_IMZASI];
+
+/** Kitabın sonundaki künye sayfası: yalnız kayıttaki ad, künye satırı ve imza */
+export const sonKunyeSatirlari = (k: KitapCiktisi): string[] => [k.baslik, KUNYE_SATIRI, DUZADA_IMZASI];
+
 // ---------------------------------------------------------------- PDF (A5)
 
 const G = 148, Y = 210, KENAR = 18, UST = 20, ALT = 22;
@@ -61,6 +74,11 @@ const satir = (pt: number) => pt * 0.3528 * 1.5;
 
 export async function kitapPdf(k: KitapCiktisi): Promise<void> {
   const [{ jsPDF }, f] = await Promise.all([import('jspdf'), fontlar()]);
+  kitapPdfBelgesi(jsPDF, f, k).save(`${dosyaAdi(k.baslik)}.pdf`);
+}
+
+/** PDF belgesini kurar (kaydetmez); yazı tipleri dışarıdan gelir */
+export function kitapPdfBelgesi(jsPDF: typeof import('jspdf').jsPDF, f: { normal: string; yari: string; kalin: string }, k: KitapCiktisi) {
   const d = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a5' });
   d.addFileToVFS('Poppins-Regular.ttf', f.normal); d.addFont('Poppins-Regular.ttf', 'Poppins', 'normal');
   d.addFileToVFS('Poppins-SemiBold.ttf', f.yari); d.addFont('Poppins-SemiBold.ttf', 'PoppinsYari', 'normal');
@@ -79,8 +97,11 @@ export async function kitapPdf(k: KitapCiktisi): Promise<void> {
   y += bas.length * satir(24) + 4;
   if (k.yazar) { yazi('normal', 12, PDF_RENK.gri); d.text(k.yazar, G / 2, y, { align: 'center' }); }
   d.setDrawColor(...PDF_RENK.kiremit); d.setLineWidth(0.8); d.line(G / 2 - 12, 66, G / 2 + 12, 66);
+  const [kunye, imza] = kapakAltSatirlari();
   yazi('yari', 8, PDF_RENK.gri);
-  d.text('Kems Company · Düzada, TR', G / 2, Y - 18, { align: 'center' });
+  d.text(kunye, G / 2, Y - 20, { align: 'center' });
+  yazi('normal', 6.5, PDF_RENK.gri);
+  d.text(imza, G / 2, Y - 15.5, { align: 'center' });
 
   // İçindekiler için yer: sonra doldurulur
   const tocSatir = 22;
@@ -120,6 +141,20 @@ export async function kitapPdf(k: KitapCiktisi): Promise<void> {
     }
   });
 
+  // Sonda künye sayfası (sade; kayıtta olmayan bilgi yazılmaz)
+  d.addPage();
+  const [kAd, kSatir, kImza] = sonKunyeSatirlari(k);
+  let ky = Y / 2 - 8;
+  yazi('yari', 10, PDF_RENK.lacivert);
+  const kAdSatir = d.splitTextToSize(kAd, IC) as string[];
+  d.text(kAdSatir, G / 2, ky, { align: 'center' });
+  ky += kAdSatir.length * satir(10) + 2;
+  d.setDrawColor(...PDF_RENK.kiremit); d.setLineWidth(0.5); d.line(G / 2 - 8, ky, G / 2 + 8, ky);
+  ky += 6;
+  yazi('normal', 8, PDF_RENK.gri); d.text(kSatir, G / 2, ky, { align: 'center' });
+  ky += 5;
+  yazi('normal', 7, PDF_RENK.gri); d.text(kImza, G / 2, ky, { align: 'center' });
+
   // İçindekiler
   for (let i = 0; i < tocSayfa; i++) {
     d.setPage(tocIlk + i);
@@ -142,7 +177,7 @@ export async function kitapPdf(k: KitapCiktisi): Promise<void> {
     d.setPage(i); yazi('normal', 8, PDF_RENK.gri);
     d.text(String(i), G / 2, Y - 10, { align: 'center' });
   }
-  d.save(`${dosyaAdi(k.baslik)}.pdf`);
+  return d;
 }
 
 // ---------------------------------------------------------------- EPUB
@@ -168,7 +203,7 @@ const govdeHtml = (metin: string) => {
 export function epubDosyalari(k: KitapCiktisi, kimlik: string, tarih = new Date()): Array<[string, string]> {
   const bolumDosyasi = (n: number) => `bolum-${n + 1}.xhtml`;
   const sayfalar: Array<{ id: string; dosya: string; baslik: string; icerik: string }> = [
-    { id: 'kapak', dosya: 'kapak.xhtml', baslik: k.baslik, icerik: xhtml(k.baslik, `<section class="kapak" epub:type="cover"><h1>${kacis(k.baslik)}</h1>${k.yazar ? `<p class="yazar">${kacis(k.yazar)}</p>` : ''}<p class="kunye">Kems Company · Düzada, TR</p></section>`) }
+    { id: 'kapak', dosya: 'kapak.xhtml', baslik: k.baslik, icerik: xhtml(k.baslik, `<section class="kapak" epub:type="cover"><h1>${kacis(k.baslik)}</h1>${k.yazar ? `<p class="yazar">${kacis(k.yazar)}</p>` : ''}${kapakAltSatirlari().map((x, i) => `<p class="${i ? 'imza' : 'kunye'}">${kacis(x)}</p>`).join('')}</section>`) }
   ];
   if (k.not) sayfalar.push({ id: 'onsoz', dosya: 'onsoz.xhtml', baslik: 'Kitap notu', icerik: xhtml('Kitap notu', `<section epub:type="preface"><p class="etiket">Önsöz</p><h1>Kitap notu</h1>\n${govdeHtml(k.not)}</section>`) });
   k.bolumler.forEach((b, n) => sayfalar.push({
@@ -176,8 +211,12 @@ export function epubDosyalari(k: KitapCiktisi, kimlik: string, tarih = new Date(
     icerik: xhtml(b.baslik, `<section epub:type="chapter"><p class="etiket">Bölüm ${n + 1}</p><h1>${kacis(b.baslik)}</h1>\n${govdeHtml(b.metin)}</section>`)
   }));
 
+  const [kAd, kSatir, kImza] = sonKunyeSatirlari(k);
+  sayfalar.push({ id: 'kunye', dosya: 'kunye.xhtml', baslik: 'Künye',
+    icerik: xhtml('Künye', `<section class="son-kunye" epub:type="colophon"><p class="ad">${kacis(kAd)}</p><p class="kunye">${kacis(kSatir)}</p><p class="imza">${kacis(kImza)}</p></section>`) });
+
   const nav = xhtml('İçindekiler', `<nav epub:type="toc" id="toc"><h1>İçindekiler</h1><ol>
-${sayfalar.filter(s => s.id !== 'kapak').map(s => `<li><a href="${s.dosya}">${kacis(s.baslik)}</a></li>`).join('\n')}
+${sayfalar.filter(s => s.id !== 'kapak' && s.id !== 'kunye').map(s => `<li><a href="${s.dosya}">${kacis(s.baslik)}</a></li>`).join('\n')}
 </ol></nav>`);
   const degisti = tarih.toISOString().replace(/\.\d+Z$/, 'Z');
   const opf = `<?xml version="1.0" encoding="utf-8"?>
@@ -209,6 +248,10 @@ p{margin:0 0 .8em;text-indent:0}
 .kapak h1{font-size:2.2em}
 .yazar{color:#6A5E4C;font-size:1.1em}
 .kunye{color:#6A5E4C;font-size:.8em;margin-top:6em}
+.imza{color:#6A5E4C;font-size:.7em;margin-top:.2em}
+.son-kunye{text-align:center;margin-top:40%}
+.son-kunye .ad{font-family:sans-serif;color:#0E1C4F;font-weight:600;margin-bottom:1.2em}
+.son-kunye .kunye{margin-top:0;margin-bottom:.2em}
 .bos{color:#6A5E4C;font-style:italic}`;
   return [
     ['mimetype', 'application/epub+zip'],
