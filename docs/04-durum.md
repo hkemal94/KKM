@@ -19,6 +19,10 @@ içindekilere girmez, PDF'te sayfa numarası alır (`src/lib/kitapCiktisi.ts`, t
 uzaktan bakınca adanın adı büyük harfle "DÜZADA" değil, yazıldığı gibi "Düzada" (biraz daha büyük, harf aralığı
 dar; öbür harita yazılarının biçimi değişmedi). Yalnız indirilen dosya ve ekran yazısı; kayıtlara dokunmaz.
 
+## 10 Aralık: şeffaf logo (M, `logo-seffaf`)
+
+Kems Company logosunun şeffaf zeminli tek kaynak dosyası `logo-seffaf.png` marka kitine eklendi (`docs/marka/`, KKM'de `public/galeri/logolar/`). Logonun arkasına kutu ya da çerçeve konmaz (Kemal, tanıtım videosu notu).
+
 ## 10 Aralık: Düzada yazım kuralı ve imza satırı (M, `duzada-yazim`)
 
 Kemal (10 Aralık): "Düzada" için tescil şimdilik yok; önceki kullanımın kanıtı için her yerde tek yazım "Düzada"
