@@ -10,6 +10,11 @@
 Bu belge sık değişir. Brief "bu proje nedir"i anlatır ve aylarca durur;
 burası "şu an neredeyiz"i söyler. Kısa tutulur.
 
+
+## 10 Aralık: şeffaf logo (M, `logo-seffaf`)
+
+Kems Company logosunun şeffaf zeminli tek kaynak dosyası `logo-seffaf.png` marka kitine eklendi (`docs/marka/`, KKM'de `public/galeri/logolar/`). Logonun arkasına kutu ya da çerçeve konmaz (Kemal, tanıtım videosu notu).
+
 ## 10 Aralık: Düzada yazım kuralı ve imza satırı (M, `duzada-yazim`)
 
 Kemal (10 Aralık): "Düzada" için tescil şimdilik yok; önceki kullanımın kanıtı için her yerde tek yazım "Düzada"

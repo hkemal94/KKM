@@ -752,6 +752,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'KKM\'nin sekme ve telefon ana ekranı ikonu kalıcı: Kems Company\'nin ana logosu (KEMS / COMPANY kutusu), krem zemin', not: 'Geçici KC ikonunun yerine. Yeni KKM logosu yapılmaz (Kemal). Kayıtlara dokunmaz.' },
   { id: 'duzada-yazim', paket: 'M', kimde: 'claude', nereden: '10 Aralık · Kemal ("Düzada" tek tip yazım; tescil şimdilik yok)', bitti: true,
     ad: 'Düzada yazım kuralı: marka kitinde "Yazım kuralı" bölümü (tek yazım "Düzada", imza satırı TR / EN, tescil notu); vikinin ana ekranının altında imza satırı; tech pack ve etiket şablonunda şartlı imza alanı (yalnız Düzada adı geçen üründe); farklı yazımlar düzeldi', not: 'İmza satırı yalnız ekranda; kayıtlara dokunmaz. Kitap künyesine imza satırının yeri Kemal\'in kararını bekliyor.' },
+  { id: 'logo-seffaf', paket: 'M', kimde: 'claude', nereden: '10 Aralık · Kemal (tanıtım videosunda logonun arkasında beyaz çerçeve)', bitti: true,
+    ad: 'Kems Company logosunun şeffaf zeminli tek kaynak dosyası: logo-seffaf.png (marka kiti)', not: 'Logonun arkasına kutu ya da çerçeve konmaz. Kayıtlara dokunmaz.' },
 ];
 
 /** Kemal'in ekrandan eklediği iş (kkm_ayar → isler) */

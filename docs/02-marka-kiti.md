@@ -75,6 +75,10 @@ renkleri de markanınki oldu (28 Eylül gece, K paketi): #1B2A4A → #0E1C4F,
   Temel mühür.
 - **KEMS / COMPANY kilidi** — dış lacivert çerçeve, krem alan, altta kiremit
   bantta "COMPANY".
+  Tek kaynak dosya: **`logo-seffaf.png`** (şeffaf zemin, 1200×870; `docs/marka/logo-seffaf.png`, KKM'de
+  `public/galeri/logolar/logo-seffaf.png`). Logonun kendi krem alanı ve kiremit bandı durur, dış zemin yoktur;
+  kenarda beyaz hale yok. Videoda, sitede, belgede her yerde bu dosya kullanılır; logonun arkasına ayrıca kutu,
+  kart ya da beyaz çerçeve konmaz (Kemal, 10 Aralık 2026).
 - **Kangal** — Küçükçetmi Sürek Kulübü'nün maskotu. Kendi arması var.
 - Pasaport damgaları, posta pulları, hayali şehir vizeleri: keşif ve aidiyet
   katmanı.
