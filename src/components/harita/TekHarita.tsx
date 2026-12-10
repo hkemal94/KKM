@@ -726,7 +726,7 @@ export const TekHarita: React.FC<Props> = ({ className, items, onMaddeAc, taslak
         {cevreEtiketleri.map(e => (
           <span key={e.ad} style={{ display: 'none' }}
             className={`absolute left-0 top-0 whitespace-nowrap select-none ${e.tur === 'duzada'
-              ? 'text-[13px] font-bold uppercase tracking-[0.22em] text-[#0E1C4F] [text-shadow:0_0_3px_#F3EFE8,0_0_6px_#F3EFE8]'
+              ? 'text-[15px] font-bold tracking-[0.08em] text-[#0E1C4F] [text-shadow:0_0_3px_#F3EFE8,0_0_6px_#F3EFE8]'
               : e.tur === 'ada'
                 ? 'text-[11px] font-semibold uppercase tracking-[0.22em] text-[#F3EFE8] [text-shadow:0_1px_3px_rgba(14,28,79,0.85)]'
                 : e.tur === 'su'
