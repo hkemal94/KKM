@@ -758,6 +758,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Kems Company logosunun şeffaf zeminli tek kaynak dosyası: logo-seffaf.png (marka kiti)', not: 'Logonun arkasına kutu ya da çerçeve konmaz. Kayıtlara dokunmaz.' },
   { id: 'favicon-seffaf', paket: 'K', kimde: 'claude', nereden: '10 Aralık · Kemal (sekme ikonunun arkasında krem kare)', bitti: true,
     ad: 'Sekme ikonu şeffaf zeminli: açık temada lacivert, koyu temada krem Kems Company rozeti (favicon.svg; eski tarayıcılara şeffaf PNG ve ICO)', not: 'Telefon ana ekranı ikonu ve manifest aynen kalır. Kayıtlara dokunmaz.' },
+  { id: 'duzada-games-marka', paket: 'M', kimde: 'claude', nereden: '10 Aralık · Kemal (Antigravity 3. tur seçildi)', bitti: true,
+    ad: 'Düzada Games logosu marka kitinde: pul kenarsız sürüm, ikon = güneş-ufuk mührü (docs/marka/duzada-games/)', not: 'Kayıtlara dokunmaz.' },
 ];
 
 /** Kemal'in ekrandan eklediği iş (kkm_ayar → isler) */
