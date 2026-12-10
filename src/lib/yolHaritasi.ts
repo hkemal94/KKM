@@ -756,6 +756,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'İndirilen kitapta (PDF ve EPUB) imza: kapakta "Kems Company · Düzada, TR" satırının altında imza satırı, kitabın sonunda sade künye sayfası (kitabın adı, künye satırı, imza). Harita uzaktan bakınca adanın adını "DÜZADA" değil "Düzada" yazar', not: 'Yalnız indirilen dosya ve harita yazısı değişir; kitap kayıtlarına dokunmaz. Künye sayfasına kayıtta olmayan bilgi (yıl, ISBN) yazılmaz. Tek seferlik düğme yok.' },
   { id: 'logo-seffaf', paket: 'M', kimde: 'claude', nereden: '10 Aralık · Kemal (tanıtım videosunda logonun arkasında beyaz çerçeve)', bitti: true,
     ad: 'Kems Company logosunun şeffaf zeminli tek kaynak dosyası: logo-seffaf.png (marka kiti)', not: 'Logonun arkasına kutu ya da çerçeve konmaz. Kayıtlara dokunmaz.' },
+  { id: 'favicon-seffaf', paket: 'K', kimde: 'claude', nereden: '10 Aralık · Kemal (sekme ikonunun arkasında krem kare)', bitti: true,
+    ad: 'Sekme ikonu şeffaf zeminli: açık temada lacivert, koyu temada krem Kems Company rozeti (favicon.svg; eski tarayıcılara şeffaf PNG ve ICO)', not: 'Telefon ana ekranı ikonu ve manifest aynen kalır. Kayıtlara dokunmaz.' },
 ];
 
 /** Kemal'in ekrandan eklediği iş (kkm_ayar → isler) */
