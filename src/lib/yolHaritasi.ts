@@ -762,6 +762,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Düzada Games logosu marka kitinde: pul kenarsız sürüm, ikon = güneş-ufuk mührü (docs/marka/duzada-games/)', not: 'Kayıtlara dokunmaz.' },
   { id: 'marka-kiti-dk-kucuk-yer', paket: 'M', kimde: 'claude', nereden: '10 Aralık · Kemal (marka soruları)', bitti: true,
     ad: 'Marka kiti: Dondurmacı Kızlar ana logo yazı, küçük yerlerde külahlı serbest; sessiz bej üç markada', not: 'Kayıtlara dokunmaz.' },
+  { id: 'aile-kusak-bagli', paket: 'W', kimde: 'claude', nereden: '10 Aralık · Kemal (aile sayfaları planı, 3. soru A)', bitti: true,
+    ad: 'Aile sayfası: kuşak ağacında kuşak başlıkları ve "Bağlı aileler" yan kartı', not: 'Yalnız ekran; kayıtlara dokunmaz.' },
 ];
 
 /** Kemal'in ekrandan eklediği iş (kkm_ayar → isler) */

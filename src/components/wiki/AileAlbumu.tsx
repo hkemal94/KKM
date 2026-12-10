@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { Item } from '../../types';
-import type { AileAgaci as AileAgaciVerisi, AileAgaciKisisi } from '../../lib/aileAgaci';
+import { bagliAileler, type AileAgaci as AileAgaciVerisi, type AileAgaciKisisi } from '../../lib/aileAgaci';
 import { adiCoz } from '../../lib/alanSablonu';
 import { maddeGorseli, siluetMi } from '../../lib/maddeGorseli';
 import { useGorselSurumu } from '../../lib/gorselOnbellek';
@@ -16,7 +16,8 @@ import { soyDegeri } from './soyDegeri';
  *    hayatta olmayan sepya
  *  - sağda kartlar: Yaşadığı yer, Aile evi, Evlilikle gelenler (yüzük simgesiyle;
  *    eski soyadı yazılmaz, 2 Aralık), Bu aileden
- *    doğanlar (başka soyadıyla), Üyelerin bağlı yerleri.
+ *    doğanlar (başka soyadıyla), Bağlı aileler (10 Aralık, Kemal: evlilik ve doğum yoluyla
+ *    bağlanan aileler ve bağı kuran kişi; maddesi olmayan aile düz yazı), Üyelerin bağlı yerleri.
  * Hepsi künyelerden ve bağlardan ekranda hesaplanır; metin yazılmaz, kayda
  * bir şey yazılmaz. Bilgi yoksa kart çıkmaz.
  */
@@ -205,6 +206,7 @@ export const AileYanKartlari: React.FC<{ aile: Item; agac: AileAgaciVerisi; allI
 
   const gelenler = agac.kisiler.filter(k => k.yer === 'gelen');
   const doganlar = agac.kisiler.filter(k => k.yer === 'dogan' || k.yer === 'soy');
+  const bagli = useMemo(() => bagliAileler(aile, agac, soyDegeri, allItems), [aile, agac, allItems]);
 
   /** Üyelerin bağlı yerleri: kişilerin mekân, dükkân, kulüp ve markaya bağları ile "Çalıştığı yer" */
   const bagliYerler = useMemo(() => {
@@ -289,6 +291,31 @@ export const AileYanKartlari: React.FC<{ aile: Item; agac: AileAgaciVerisi; allI
           <div className={`${BASLIK} mb-2`}>Bu aileden doğanlar · başka soyadıyla</div>
           <ul className="divide-y divide-[#EFE8DC] dark:divide-[#2C3C72]">
             {doganlar.map(k => kisiSatiri(k, [k.yer === 'soy' ? 'torunu' : k.dogumSoyadi ? `doğumda ${k.dogumSoyadi}` : '', yilYazisi(k)].filter(Boolean).join(' · ')))}
+          </ul>
+        </div>
+      )}
+      {bagli.length > 0 && (
+        <div className={`${KART} px-4 py-3`}>
+          <div className={`${BASLIK} mb-2`}>Bağlı aileler</div>
+          <ul className="divide-y divide-[#EFE8DC] dark:divide-[#2C3C72]">
+            {bagli.map(b => (
+              <li key={b.aileId || b.ad} className="py-2 first:pt-0 last:pb-0">
+                {b.aileId ? (
+                  <button type="button" onClick={() => onNavigate(b.aileId!)} className="text-left text-[14px] font-medium leading-snug text-[#0E1C4F] dark:text-[#F3EFE8] hover:text-[#B4474B] cursor-pointer">{b.ad}</button>
+                ) : (
+                  <div className="text-[14px] font-medium leading-snug text-[#4F4636] dark:text-[#C9D0E0]" title="Vikide bu ailenin maddesi yok">{b.ad}</div>
+                )}
+                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[12px] text-[#6A5E4C] dark:text-[#A6B0C9] leading-snug">
+                  {b.kisiler.map((k, n) => (
+                    <React.Fragment key={k.id}>
+                      {n > 0 && <span aria-hidden>·</span>}
+                      <button type="button" onClick={() => onNavigate(k.id)} className="hover:text-[#B4474B] cursor-pointer"><KisiAdi ad={k.ad} /></button>
+                      <span className="opacity-80">({k.yol === 'evlilik' ? 'evlilikle geldi' : 'bu aileden doğdu'})</span>
+                    </React.Fragment>
+                  ))}
+                </div>
+              </li>
+            ))}
           </ul>
         </div>
       )}
