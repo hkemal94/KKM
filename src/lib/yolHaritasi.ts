@@ -410,7 +410,7 @@ export const YOL_HARITASI: YolIsi[] = [
   { id: 'kompakt-ada-yedek', paket: 'H', kimde: 'claude', nereden: '18 Kasım · Kemal', bitti: true,
     ad: 'Kompakt ada A adımı: Durum → Eksikler\'de "Harita yedeği" kartı (harita kaydı ve haritaya bağlı viki alanları bilgisayara iner, buluta yazılır, en çok 3 yedek; "Yedekten geri yükle" önce ne değişeceğini gösterir) ve Kurucu\'da eski sekme koruması', not: 'Ada değişmez. Kayıt yalnız Kemal "Yedeği al" ya da "Onayla, geri yükle"ye basınca yazılır. Buluta yedek için firestore.rules yayımlanmalı; Drive\'a yükleme sonra.' },
   { id: 'minigolf-galeri', paket: 'K', kimde: 'claude', nereden: '19 Kasım · Kemal', bitti: true,
-    ad: 'Oyunlar → Mini Golf Duzada: "Planlar ve çizimler" sekmesi; stadyum delik planı, ekran maketleri, delikler (delik ekranı, atış ekranı, ölçülü şema) ve eski sürümler; her görselin altında kısa ad, tarih, durum', not: 'Liste ve görseller minigolf deposunda (docs/galeri.json), her açılışta okunur; KKM\'ye kopyalanmaz. Her yeni minigolf çizimi aynı PR\'la listeye girer. KKM kayıtlarına bir şey yazılmaz.' },
+    ad: 'Oyunlar → Mini Golf Düzada: "Planlar ve çizimler" sekmesi; stadyum delik planı, ekran maketleri, delikler (delik ekranı, atış ekranı, ölçülü şema) ve eski sürümler; her görselin altında kısa ad, tarih, durum', not: 'Liste ve görseller minigolf deposunda (docs/galeri.json), her açılışta okunur; KKM\'ye kopyalanmaz. Her yeni minigolf çizimi aynı PR\'la listeye girer. KKM kayıtlarına bir şey yazılmaz.' },
   { id: 'yasayan-harita', paket: 'H', kimde: 'claude', nereden: '16 Kasım · Kemal', bitti: true,
     ad: 'Yaşayan harita: 3B haritada bir yapıya dokununca küçük kart açılır: ad, görsel, vikideki maddenin kısa girişi, "Vikide aç"; Sürek Kulübü kartında Küçükçetmi Çiftliği ikinci bağlantı', not: 'Yalnız okuma; kayda bir şey yazılmaz. Yapı → madde eşlemesi ajansın listesinden (`src/lib/yasayanHarita.ts`), Kurucu\'daki bağlar da okunur; kimlik uyuşmazlıkları okurken eşlenir. Görseli olmayan kart boş görsel yeriyle, maddesi olmayan yapı yalnız adıyla açılır. Rakım kartta yok.' },
   { id: 'kkm-guncel-19-11', paket: 'K', kimde: 'claude', nereden: '19 Kasım · Kemal', bitti: true,
@@ -750,6 +750,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'KKM\'nin sekme ve telefon ana ekranı ikonu (geçici): lacivert zemin üstünde Kems Company KC harfi; ana ekrana eklenince adı KKM', not: 'Kalıcı KKM logosu Kemal adaylardan seçince bu dosyalar değişir (public/favicon.ico, public/ikon/, public/manifest.webmanifest). Kayıtlara dokunmaz.' },
   { id: 'kkm-ikon-kalici', paket: 'K', kimde: 'claude', nereden: '9 Aralık · Kemal (Chrome sekmesinde KKM ikonu gri küre; yeni logo istemiyor)', bitti: true,
     ad: 'KKM\'nin sekme ve telefon ana ekranı ikonu kalıcı: Kems Company\'nin ana logosu (KEMS / COMPANY kutusu), krem zemin', not: 'Geçici KC ikonunun yerine. Yeni KKM logosu yapılmaz (Kemal). Kayıtlara dokunmaz.' },
+  { id: 'duzada-yazim', paket: 'M', kimde: 'claude', nereden: '10 Aralık · Kemal ("Düzada" tek tip yazım; tescil şimdilik yok)', bitti: true,
+    ad: 'Düzada yazım kuralı: marka kitinde "Yazım kuralı" bölümü (tek yazım "Düzada", imza satırı TR / EN, tescil notu); vikinin ana ekranının altında imza satırı; tech pack ve etiket şablonunda şartlı imza alanı (yalnız Düzada adı geçen üründe); farklı yazımlar düzeldi', not: 'İmza satırı yalnız ekranda; kayıtlara dokunmaz. Kitap künyesine imza satırının yeri Kemal\'in kararını bekliyor.' },
 ];
 
 /** Kemal'in ekrandan eklediği iş (kkm_ayar → isler) */

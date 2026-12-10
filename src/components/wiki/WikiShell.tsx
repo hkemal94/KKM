@@ -5,6 +5,7 @@ import { isEntityUnlinked } from '../../utils/relations';
 import { buildLinkIndex } from './autoLink';
 import { WikiArticle } from './WikiArticle';
 import { WikiGiris } from './WikiGiris';
+import { DUZADA_IMZASI } from '../../lib/markaImzasi';
 import { AnakaraAgaci } from './AnakaraAgaci';
 import { anakaraAgaci, agactakiKimlikler } from '../../lib/anakaraHiyerarsisi';
 import { parseKunye } from './kunyeParser';
@@ -577,6 +578,11 @@ export const WikiShell: React.FC<WikiShellProps> = ({
                     </div>
                   </section>
                 )}
+
+                {/* İmza satırı (10 Aralık, Kemal): yalnız ekranda, kayda yazılmaz */}
+                <p className="pt-4 border-t border-bej/30 dark:border-lacivert-600/30 text-center text-[11px] text-gri dark:text-bej/70">
+                  {DUZADA_IMZASI}
+                </p>
               </div>
             )}
           </>

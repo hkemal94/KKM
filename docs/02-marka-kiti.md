@@ -11,6 +11,35 @@ değil, çalışma değerleri.
 | Ses tonu | Gösterişsiz · bilge · samimi ama havalı |
 | Değerler | Sessiz Özgüven · Kültürel Derinlik · Özenli/Düşünülmüş · Aidiyet |
 
+## Yazım kuralı
+
+Kemal, 10 Aralık 2026: "Düzada" için tescil şimdilik yok; önceki kullanımın
+kanıtı olsun diye her yerde tek tip yazılır.
+
+- **Tek yazım: "Düzada"** (Türkçe ü, D büyük, gerisi küçük). "Duzada",
+  "DÜZADA", "düzada", "Dūzada" yazılmaz; görülen yerde düzeltilir.
+- **Başlıkta da "Düzada".** Başlık, kapak, etiket, menü: hepsinde aynı.
+  Tamamı büyük harf ("DÜZADA") yalnız logoda ya da tasarımın kaçınılmaz
+  olarak büyük harf istediği yerde; o zaman da ü'nün noktaları kalır.
+- **Latin harfli alanlar** (İngilizce metin, etiket, mağaza, sosyal medya
+  yazısı): yine "Düzada". ü'yü taşıyamayan teknik alan (dosya adı, kod,
+  alan adı, kullanıcı adı) yazım sayılmaz; orada `duzada` kalabilir.
+- **İmza satırı** (Kemal'in metni, harfiyen):
+  - TR: **Düzada, bir Kems Company markasıdır.**
+  - EN: **Düzada is a Kems Company brand.**
+- **İmza satırı yalnız Düzada adının geçtiği yerde** (Kemal, 10 Aralık
+  2026). Düzada geçmeyen yere konmaz: yalnız Kems Company yazan merch
+  etiketi, kems.company sayfası, Kems Company'nin genel metinleri imzasız
+  kalır.
+- **İmza satırı nerede:** KKM'de vikinin ana ekranının altında (ekranda
+  "Düzada" yazıyor; yalnız TR); merch etiket ve tech pack şablonunda şartlı
+  imza alanı, yalnız Düzada adı geçen üründe
+  (`docs/08-tech-pack-ve-cizimler.md`); Düzada kitabının künyesinde (yeri
+  Kemal'in kararını bekliyor). Dış yayında yerini Kemal seçer; ajans
+  kendiliğinden yayına koymaz.
+- **Tescil:** "Düzada" tescili ilk gelirden sonra (önce sınıf 41, sonra 9).
+  Kems Company tescilli.
+
 ## Renkler
 
 **Ana palet**
@@ -117,7 +146,11 @@ Düzada, TR
 - Bedenler: S · M · L · XL · ONE
 - Edisyon: I. Edisyon, 2026
 
-**Menşe satırı Düzada, TR'dir** (28 Eylül 2026 kararı). Canva'daki lookbook
+**Menşe satırı Düzada, TR'dir** (28 Eylül 2026 kararı). Yazım "Düzada"
+(ü ile; yukarıda "Yazım kuralı"). Etiket şablonunda imza satırı için şartlı bir
+alan durur (TR "Düzada, bir Kems Company markasıdır." / EN "Düzada is a Kems
+Company brand."): yalnız Düzada adı geçen üründe dolar, öbür ürünlerde boş
+kalır. Basics 1 etiketine eklenip eklenmeyeceği Kemal'in kararı. Canva'daki lookbook
 üç sayfada hâlâ "Küçükçetmi, TR" ve "Kemsköy, TR" yazıyor; düzeltilecek.
 
 ## Tasarım dosyaları
