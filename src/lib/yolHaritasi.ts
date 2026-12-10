@@ -760,6 +760,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Sekme ikonu şeffaf zeminli: açık temada lacivert, koyu temada krem Kems Company rozeti (favicon.svg; eski tarayıcılara şeffaf PNG ve ICO)', not: 'Telefon ana ekranı ikonu ve manifest aynen kalır. Kayıtlara dokunmaz.' },
   { id: 'duzada-games-marka', paket: 'M', kimde: 'claude', nereden: '10 Aralık · Kemal (Antigravity 3. tur seçildi)', bitti: true,
     ad: 'Düzada Games logosu marka kitinde: pul kenarsız sürüm, ikon = güneş-ufuk mührü (docs/marka/duzada-games/)', not: 'Kayıtlara dokunmaz.' },
+  { id: 'marka-kiti-dk-kucuk-yer', paket: 'M', kimde: 'claude', nereden: '10 Aralık · Kemal (marka soruları)', bitti: true,
+    ad: 'Marka kiti: Dondurmacı Kızlar ana logo yazı, küçük yerlerde külahlı serbest; sessiz bej üç markada', not: 'Kayıtlara dokunmaz.' },
 ];
 
 /** Kemal'in ekrandan eklediği iş (kkm_ayar → isler) */

@@ -56,7 +56,7 @@ kanıtı olsun diye her yerde tek tip yazılır.
 |---|---|---|
 | Derin Çam Yeşili | `#336659` | Nostaljik, asil. Kolej kültürünü tamamlar. |
 | Şehir Grisi | `#525252` | Nötr dengeleyici. Sweatshirt, rahat parçalar. |
-| Sessiz Bej | `#BBA591` | Kasket, loafer, zamansız parçalar. |
+| Sessiz Bej | `#BBA591` | Kasket, loafer, zamansız parçalar. Kems Company, Dirlik SK ve Küçükçetmi Sürek Kulübü'nün üçünde kullanılır (Kemal, 10 Aralık 2026). |
 
 > **Dikkat:** Eski belgelerde kiremit `#D35057` olarak geçiyor. Yanlış.
 > Doğru ton `#F26B6F` — Canva marka kitindeki gerçek değer.
@@ -81,7 +81,7 @@ renkleri de markanınki oldu (28 Eylül gece, K paketi): #1B2A4A → #0E1C4F,
   kart ya da beyaz çerçeve konmaz (Kemal, 10 Aralık 2026).
 - **DK Lite logosu** — Dondurmacı Kızlar'ın külahlı logosu + yanında logoyla aynı harf dilinde "Lite" rozeti
   (`docs/marka/dk-lite_lite-rozet.png`, şeffaf; krem dolgu, koyu kırmızı kontur ve gölge, beyaz dış çizgi; yazı tipi Lobster,
-  SIL OFL 1.1). **Dondurmacı Kızlar** (tam oyun) yalnız yazı (wordmark) logosuyla kullanılır; iki oyun aynı logoyla görünmez
+  SIL OFL 1.1). **Dondurmacı Kızlar**'ın ana logosu yazı (wordmark) logosudur; küçük yerlerde (ikon, favicon, küçük boyut) külahlı logo serbesttir (Kemal, 10 Aralık 2026, ikinci karar); renklerde esas oyundaki renkler
   (Kemal, 10 Aralık 2026).
 - **Düzada Games logosu** (Kemal, 10 Aralık 2026; Antigravity 3. tur): **pul kenarı olmayan sürüm** — güneş-ufuk mührü
   (kiremit yarım güneş + iki lacivert ufuk çizgisi) + Poppins "**Düzada** Games" (Düzada kalın 700, Games 500). **İkon = yalnız
