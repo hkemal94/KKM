@@ -79,6 +79,10 @@ renkleri de markanınki oldu (28 Eylül gece, K paketi): #1B2A4A → #0E1C4F,
   `public/galeri/logolar/logo-seffaf.png`). Logonun kendi krem alanı ve kiremit bandı durur, dış zemin yoktur;
   kenarda beyaz hale yok. Videoda, sitede, belgede her yerde bu dosya kullanılır; logonun arkasına ayrıca kutu,
   kart ya da beyaz çerçeve konmaz (Kemal, 10 Aralık 2026).
+- **DK Lite logosu** — Dondurmacı Kızlar'ın külahlı logosu + yanında logoyla aynı harf dilinde "Lite" rozeti
+  (`docs/marka/dk-lite_lite-rozet.png`, şeffaf; krem dolgu, koyu kırmızı kontur ve gölge, beyaz dış çizgi; yazı tipi Lobster,
+  SIL OFL 1.1). **Dondurmacı Kızlar** (tam oyun) yalnız yazı (wordmark) logosuyla kullanılır; iki oyun aynı logoyla görünmez
+  (Kemal, 10 Aralık 2026).
 - **Kangal** — Küçükçetmi Sürek Kulübü'nün maskotu. Kendi arması var.
 - Pasaport damgaları, posta pulları, hayali şehir vizeleri: keşif ve aidiyet
   katmanı.
