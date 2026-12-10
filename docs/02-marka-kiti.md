@@ -83,6 +83,12 @@ renkleri de markanınki oldu (28 Eylül gece, K paketi): #1B2A4A → #0E1C4F,
   (`docs/marka/dk-lite_lite-rozet.png`, şeffaf; krem dolgu, koyu kırmızı kontur ve gölge, beyaz dış çizgi; yazı tipi Lobster,
   SIL OFL 1.1). **Dondurmacı Kızlar** (tam oyun) yalnız yazı (wordmark) logosuyla kullanılır; iki oyun aynı logoyla görünmez
   (Kemal, 10 Aralık 2026).
+- **Düzada Games logosu** (Kemal, 10 Aralık 2026; Antigravity 3. tur): **pul kenarı olmayan sürüm** — güneş-ufuk mührü
+  (kiremit yarım güneş + iki lacivert ufuk çizgisi) + Poppins "**Düzada** Games" (Düzada kalın 700, Games 500). **İkon = yalnız
+  güneş-ufuk mührü**: çerçevesiz, yazısız (uygulama köşesi, profil, favicon). Dosyalar `docs/marka/duzada-games/` (yatay ve dikey,
+  tek renk, ters, lacivert zeminli; ikon şeffaf / krem / lacivert; PNG 2048 + SVG; favicon 32, uygulama ikonu 512, brand board PDF),
+  galeride `public/galeri/logolar/duzada-games.png`. Pul çerçeveli 1. ve 2. tur sürümleri kullanılmaz. Yasak: golf bayrağı, top,
+  oyun kolu, tek oyuna ait ikon (külah, sopa, kart). SVG'lerde yazı Poppins'i internetten çeker; baskıda ve çevrimdışı işte PNG kullanılır.
 - **Kangal** — Küçükçetmi Sürek Kulübü'nün maskotu. Kendi arması var.
 - Pasaport damgaları, posta pulları, hayali şehir vizeleri: keşif ve aidiyet
   katmanı.
