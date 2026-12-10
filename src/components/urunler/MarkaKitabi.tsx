@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { BookOpen, Check, RefreshCw, Send } from 'lucide-react';
+import { BookOpen, Check, ExternalLink, FileText, RefreshCw, Send } from 'lucide-react';
 import { anahtariOku } from '../../lib/oyunAyarlari';
 import { istekEkle } from '../../lib/kemalIstekleri';
-import { DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/stil';
+import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/stil';
 
 /**
  * Marka kitabı kartı (14 Kasım, Kemal: görünüş taslağı "Evet, bu hâliyle yap").
@@ -10,7 +10,11 @@ import { DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/stil';
  * `kkm/istekler.json`'a tek istek yazar (`lib/kemalIstekleri.ts`). KKM
  * kayıtlarına hiçbir şey yazılmaz; yalnız Kemal düğmeye basınca istek gider.
  * Haftalık pazartesi kontrolü ajansın işidir, burada kod yok.
+ * 10 Aralık: kitap artık ajansın marka kitinden üretilir; kart kitabın sayfasını
+ * (claude.ai) ve sitedeki PDF'i (`public/marka/markalar-kitabi.pdf`) açar.
  */
+const KITAP_SAYFASI = 'https://claude.ai/artifact/BtKNzvnSW9jEfGsFVzuDkP';
+const KITAP_PDF = '/marka/markalar-kitabi.pdf';
 const ISTEK_METNI = "Marka kitabını ve PDF'ini marka kartlarının son hâline göre güncelle.";
 
 export const MarkaKitabi: React.FC = () => {
@@ -36,8 +40,8 @@ export const MarkaKitabi: React.FC = () => {
       <div className="flex items-center gap-2.5">
         <BookOpen className="w-5 h-5 shrink-0 text-[#F26B6F]" />
         <div className="flex-1 min-w-0">
-          <p className={ETIKET}>Marka kitabı</p>
-          <p className={`text-[13px] font-semibold ${YAZI}`}>Canva'daki kitap ve PDF'i</p>
+          <p className={ETIKET}>Markalar Kitabı</p>
+          <p className={`text-[13px] font-semibold ${YAZI}`}>Bütün markaların kitleri tek yerde</p>
         </div>
         <button type="button" onClick={() => void gonder()} disabled={!anahtar || durum !== 'bos'} className={DUGME_LAC}>
           {durum === 'gitti'
@@ -45,8 +49,16 @@ export const MarkaKitabi: React.FC = () => {
             : <><RefreshCw className="w-3.5 h-3.5" /> {durum === 'gidiyor' ? 'Gönderiliyor…' : 'Kitabı güncelle'}</>}
         </button>
       </div>
+      <div className="mt-2.5 flex flex-wrap gap-2">
+        <a href={KITAP_SAYFASI} target="_blank" rel="noopener noreferrer" className={DUGME_BOS}>
+          <ExternalLink className="w-3.5 h-3.5" /> Markalar Kitabı'nı aç
+        </a>
+        <a href={KITAP_PDF} target="_blank" rel="noopener noreferrer" className={DUGME_BOS}>
+          <FileText className="w-3.5 h-3.5" /> PDF
+        </a>
+      </div>
       <p className={`mt-2 text-[11px] leading-relaxed ${IKINCIL}`}>
-        Ajans, marka kartlarındaki son hâle göre Canva'daki kitabı ve PDF'ini günceller. Her pazartesi sabah turunda Pinterest markalar panosu ve marka kartları da kontrol edilir.
+        Ajans, marka kartlarındaki son hâle göre Markalar Kitabı'nı ve PDF'ini marka kitinden yeniden üretir. Her pazartesi sabah turunda Pinterest markalar panosu ve marka kartları da kontrol edilir.
       </p>
       {!anahtar && (
         <p className={`mt-2 text-[12px] ${IKINCIL}`}>Bu tarayıcıda GitHub anahtarı yok; istek ajansa gidemez. Anahtar Ajanlar ve otomasyonlar → Ajans bağlantısı'nda bir kez girilir.</p>
