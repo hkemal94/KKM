@@ -764,6 +764,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Marka kiti: Dondurmacı Kızlar ana logo yazı, küçük yerlerde külahlı serbest; sessiz bej üç markada', not: 'Kayıtlara dokunmaz.' },
   { id: 'aile-kusak-bagli', paket: 'W', kimde: 'claude', nereden: '10 Aralık · Kemal (aile sayfaları planı, 3. soru A)', bitti: true,
     ad: 'Aile sayfası: kuşak ağacında kuşak başlıkları ve "Bağlı aileler" yan kartı', not: 'Yalnız ekran; kayıtlara dokunmaz.' },
+  { id: 'ercan-ailesi-v2', paket: 'W', kimde: 'claude', nereden: '10 Aralık · Kemal ("ailedeki herkes tek görselde, hepsi optimum yaşlarda")', bitti: true,
+    ad: 'Ercan Ailesi çizimi: sekiz üye tek karede (Hüseyin, Gülsüm, Mustafa, Naciye, Hasan, Saadet, Feriha, Aysel), herkes kendi en iyi çağında', not: 'Dosya public/viki/cizim-ercan-ailesi.jpg yenilendi (yapay zekâ taslağı, Antigravity). Aile sayfasına ajansın gorselEkle kararıyla girer (Onay bekleyenler → Uygula). Kayda kendiliğinden bir şey yazılmaz.' },
   { id: 'markalar-kitabi', paket: 'M', kimde: 'claude', nereden: '10 Aralık · Kemal ("sıfıra sıfır hazır gelsin")', bitti: true,
     ad: 'Markalar Kitabı: kartta kitabın sayfası ve PDF bağlantısı; bayrak logosu yeni C ile; Ercan, Özdemir, Demir ve Atabey aile çizimleri', not: 'PDF public/marka/markalar-kitabi.pdf. Aile çizimleri public/viki/ altında; aile sayfalarına ajansın gorselEkle kararıyla girer (Onay bekleyenler → Uygula, bu PR birleştikten sonra). Kayda kendiliğinden bir şey yazılmaz.' },
 ];
