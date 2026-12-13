@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, PenLine, Send, X } from 'lucide-react';
 import { AJANS_DEPOSU } from '../../lib/ajansDeposu';
+import { isMedyalari, type IsMedyasi } from '../../lib/ajanIsiMedyasi';
+import { BuyukGorsel } from '../oyun/PlanGalerisi';
 import { markdownuAyir, satirIci, type Blok } from '../../lib/depoBelgesi';
 import type { AjanOnerisi, AjanSorusu } from '../../lib/ajanOnerileri';
 import { DUGME_LAC, IKINCIL, YAZI } from '../anasayfa/stil';
@@ -13,7 +15,11 @@ import { DUGME_LAC, IKINCIL, YAZI } from '../anasayfa/stil';
  *
  *   Metin   — satırdaki `metin`; yoksa bağlantı ajansın deposundaki bir
  *             .md dosyasıysa anahtarla okunur ve burada gösterilir
- *   Görsel  — bağlantı ajansın deposundaki bir görselse burada görünür
+ *   Görsel  — bağlantı ajansın deposundaki bir görselse burada görünür. 13 Aralık (Kemal:
+ *             "o şeyi sorunun üzerinde göstermen gerekir"): bağlantıdaki ve metinde geçen
+ *             bütün resim ve videolar (`lib/ajanIsiMedyasi.ts`) soruların hemen üstünde; birden
+ *             çoksa yan yana kayan şerit, kaç tane olduğu yazar. Telefondaki soru ekranında da
+ *             soruların üstünde. Resme dokununca büyür; video satırda oynar.
  *   Sorular — satırdaki `sorular`: her soru seçenek düğmeleriyle; istersen
  *             kendi cevabın. Telefonda bir soru bir ekran (9 Aralık). "Cevapları gönder" kararı ajansa yazar
  *             (`oneri-kararlari.json`, durum "duzenle" + `cevaplar`)
@@ -38,6 +44,14 @@ async function depodanOku(anahtar: string, baglanti: string, gorsel: boolean): P
 /** Küçük resimlerin adresleri bir kez okunur (14 Kasım, Kemal: "Bu küçük resimler hiç görünmüyor") */
 const kucukResimler = new Map<string, Promise<string>>();
 
+/** Ajansın deposundaki resim / video: anahtarla bir kez okunur, adresi paylaşılır; başka adres olduğu gibi */
+function medyaAdresi(anahtar: string, adres: string): Promise<string> {
+  if (!BLOB.test(adres)) return Promise.resolve(adres);
+  let istek = kucukResimler.get(adres);
+  if (!istek) { istek = depodanOku(anahtar, adres, true); kucukResimler.set(adres, istek); istek.catch(() => kucukResimler.delete(adres)); }
+  return istek;
+}
+
 /**
  * Onay bekleyenler satırındaki küçük resim. Ajansın deposu gizli olduğu için
  * GitHub sayfa adresi doğrudan resim olarak açılmaz; anahtarla okunur. Başka
@@ -51,13 +65,81 @@ export const KucukResim: React.FC<{ adres: string; anahtar: string; className?: 
     if (!ajansin) { setSrc(adres); setHata(false); return; }
     if (!anahtar) { setSrc(null); return; }
     let iptal = false;
-    let istek = kucukResimler.get(adres);
-    if (!istek) { istek = depodanOku(anahtar, adres, true); kucukResimler.set(adres, istek); istek.catch(() => kucukResimler.delete(adres)); }
-    istek.then(u => { if (!iptal) { setSrc(u); setHata(false); } }).catch(() => { if (!iptal) setHata(true); });
+    medyaAdresi(anahtar, adres).then(u => { if (!iptal) { setSrc(u); setHata(false); } }).catch(() => { if (!iptal) setHata(true); });
     return () => { iptal = true; };
   }, [adres, anahtar, ajansin]);
   if (!src || hata) return null;
   return <img src={src} alt="" loading="lazy" onError={() => setHata(true)} className={className} />;
+};
+
+/** Tek resim ya da video: adayları sırayla dener (ilk açılan görünür); hiçbiri açılmazsa `onBozuk` */
+const MedyaOgesi: React.FC<{ m: IsMedyasi; anahtar: string; tek: boolean; no?: number; kucuk?: boolean; onBuyut: (src: string) => void; onBozuk: () => void }> = ({ m, anahtar, tek, no, kucuk, onBuyut, onBozuk }) => {
+  const [sira, setSira] = useState(0);
+  const [src, setSrc] = useState<string | null>(null);
+  const bozukRef = useRef(onBozuk);
+  bozukRef.current = onBozuk;
+  useEffect(() => { setSira(0); }, [m]);
+  useEffect(() => {
+    setSrc(null);
+    if (sira >= m.adaylar.length) { bozukRef.current(); return; }
+    const aday = m.adaylar[sira];
+    if (BLOB.test(aday) && !anahtar) return;
+    let iptal = false;
+    medyaAdresi(anahtar, aday).then(u => { if (!iptal) setSrc(u); }).catch(() => { if (!iptal) setSira(n => n + 1); });
+    return () => { iptal = true; };
+  }, [m, sira, anahtar]);
+  const sonraki = () => setSira(n => n + 1);
+  // boyut: tek görsel geniş; şeritte aynı yükseklikte yan yana (telefonda bir sonrakinin ucu görünür)
+  const boy = `w-full max-w-md ${kucuk ? 'max-h-[30vh]' : 'max-h-[55vh]'} object-contain`;
+  const cerceve = 'rounded-xl border border-[#CFC5B4] dark:border-[#2C3C72] bg-[#F3EFE8] dark:bg-[#0B132B]';
+  if (!src) return (
+    <span aria-label="Yükleniyor" className={`${tek ? `block w-full max-w-md ${kucuk ? 'h-[20vh]' : 'aspect-video'}` : `${kucuk ? 'h-[26vh]' : 'h-44 sm:h-56'} w-40 shrink-0 snap-start`} ${cerceve} animate-pulse`} />
+  );
+  // şeritte köşede sıra numarası: soru "2. görsel" derse hangisi olduğu görünsün
+  const numara = no ? <span className="absolute top-1.5 left-1.5 min-w-6 h-6 px-1.5 rounded-full bg-[#0E1C4F]/85 text-[#F3EFE8] text-[11px] font-semibold tabular-nums flex items-center justify-center pointer-events-none">{no}</span> : null;
+  if (m.tur === 'video') return (
+    <span className={`relative ${tek ? 'block w-full max-w-md' : 'shrink-0 snap-start max-w-[80%]'}`}>
+      <video src={src} controls playsInline preload="metadata" onError={sonraki} aria-label={m.ad} className={`${tek ? boy : `${kucuk ? 'h-[26vh]' : 'h-44 sm:h-56'} w-auto max-w-full`} ${cerceve} bg-black`} />
+      {numara}
+    </span>
+  );
+  return (
+    <button type="button" onClick={() => onBuyut(src)} aria-label={`${m.ad}: büyüt`} className={`relative ${tek ? 'block w-full max-w-md' : 'shrink-0 snap-start max-w-[80%]'} cursor-zoom-in`}>
+      <img src={src} alt={m.ad} onError={sonraki} className={`${tek ? boy : `${kucuk ? 'h-[26vh]' : 'h-44 sm:h-56'} w-auto max-w-full object-cover`} ${cerceve}`} />
+      {numara}
+    </button>
+  );
+};
+
+/**
+ * İşin resimleri ve videoları (13 Aralık): soruların hemen üstünde. Bir taneyse geniş; birden
+ * çoksa yatay kayan şerit ve üstünde kaç tane olduğu ("3 resim · yana kaydır"). Resme dokununca
+ * büyük açılır (Planlar ve çizimler'deki büyütme). Açılmayan dosya sessizce düşer. Yalnız okur.
+ */
+export const MedyaSeridi: React.FC<{ medyalar: IsMedyasi[]; anahtar: string; baslik: string; kucuk?: boolean }> = ({ medyalar, anahtar, baslik, kucuk }) => {
+  const [bozuk, setBozuk] = useState<Set<string>>(() => new Set());
+  const [buyuk, setBuyuk] = useState<string | null>(null);
+  const gorunen = medyalar.filter(m => !bozuk.has(m.adaylar[0]));
+  if (!gorunen.length) return null;
+  const tek = gorunen.length === 1;
+  const resim = gorunen.filter(m => m.tur === 'resim').length;
+  const video = gorunen.length - resim;
+  const sayi = [resim ? `${resim} resim` : '', video ? `${video} video` : ''].filter(Boolean).join(' · ');
+  return (
+    <div className="space-y-1 min-w-0">
+      {!tek && <p className={`text-[11px] ${IKINCIL}`}>{sayi} · yana kaydır</p>}
+      <div className={tek ? '' : 'flex gap-2 overflow-x-auto overscroll-x-contain snap-x snap-mandatory pb-1 [scrollbar-width:thin]'}>
+        {gorunen.map((m, n) => (
+          <MedyaOgesi key={m.adaylar[0]} m={m} anahtar={anahtar} tek={tek} no={tek ? undefined : n + 1} kucuk={kucuk} onBuyut={setBuyuk}
+            onBozuk={() => setBozuk(b => new Set(b).add(m.adaylar[0]))} />
+        ))}
+      </div>
+      {buyuk && createPortal(
+        <div className="fixed inset-0 z-[80]"><BuyukGorsel adres={buyuk} baslik={baslik} onKapat={() => setBuyuk(null)} /></div>,
+        document.body
+      )}
+    </div>
+  );
 };
 
 const Satir: React.FC<{ metin: string }> = ({ metin }) => (
@@ -112,7 +194,7 @@ const cip = (on: boolean) => `text-left min-h-9 px-3 py-1.5 rounded-xl text-[12p
  * kaydırılır, Geri ile dönülür, sonuncuda "Cevapları gönder". Önerilen şıklar iki görünümde de seçili gelir.
  * Seçimler iki görünümde ortaktır; kayda tek yazma yine Kemal "Cevapları gönder"e basınca.
  */
-const Sorular: React.FC<{ sorular: AjanSorusu[]; baslik?: string; onGonder: (cevaplar: Record<string, string>) => Promise<void> }> = ({ sorular, baslik, onGonder }) => {
+const Sorular: React.FC<{ sorular: AjanSorusu[]; baslik?: string; medya?: React.ReactNode; onGonder: (cevaplar: Record<string, string>) => Promise<void> }> = ({ sorular, baslik, medya, onGonder }) => {
   const onerilenler = (s: AjanSorusu) => (Array.isArray(s.onerilen) ? s.onerilen : typeof s.onerilen === 'number' ? [s.onerilen] : [])
     .filter(k => typeof k === 'number' && s.adaylar[k] !== undefined);
   const [secim, setSecim] = useState<Record<string, string[]>>(() => Object.fromEntries(
@@ -200,6 +282,8 @@ const Sorular: React.FC<{ sorular: AjanSorusu[]; baslik?: string; onGonder: (cev
       </header>
       <div className="shrink-0 h-1 bg-[#E4DCCD] dark:bg-[#1E2B57]"><div className="h-1 bg-[#F26B6F] transition-all" style={{ width: `${((sira + 1) / sorular.length) * 100}%` }} /></div>
 
+      {/* 13 Aralık: sorulan şeyin resmi / videosu soruların hemen üstünde; soru değişince yerinde kalır */}
+      {medya && <div className="shrink-0 px-4 pt-3">{medya}</div>}
       <div ref={kaydirici} className="flex-1 min-h-0 flex overflow-x-auto overscroll-contain snap-x snap-mandatory [scrollbar-width:none]">
         {sorular.map((s, n) => {
           const onerilen = onerilenler(s);
@@ -308,24 +392,23 @@ const Sorular: React.FC<{ sorular: AjanSorusu[]; baslik?: string; onGonder: (cev
 
 export const AjanIsiIcerigi: React.FC<{ o: AjanOnerisi; anahtar: string; onCevapla: (cevaplar: Record<string, string>) => Promise<void> }> = ({ o, anahtar, onCevapla }) => {
   const mdBaglanti = !o.metin && o.baglanti && BLOB.test(o.baglanti) && /\.md$/i.test(o.baglanti) ? o.baglanti : null;
-  const gorselBaglanti = o.baglanti && BLOB.test(o.baglanti) && /\.(jpe?g|png|webp)$/i.test(o.baglanti) ? o.baglanti : null;
+  const medyalar = useMemo(() => isMedyalari(o), [o]);
   const [md, setMd] = useState<string | null>(o.metin || null);
-  const [gorsel, setGorsel] = useState<string | null>(null);
   const [hata, setHata] = useState<string | null>(null);
   const [acik, setAcik] = useState(false);
   useEffect(() => {
-    if (!anahtar) return;
+    if (!anahtar || !mdBaglanti) return;
     let iptal = false;
-    if (mdBaglanti) depodanOku(anahtar, mdBaglanti, false).then(t => { if (!iptal) setMd(t); }).catch(e => { if (!iptal) setHata(String(e.message || e)); });
-    if (gorselBaglanti) depodanOku(anahtar, gorselBaglanti, true).then(s => { if (!iptal) setGorsel(s); }).catch(() => { /* bağlantı kalır */ });
+    depodanOku(anahtar, mdBaglanti, false).then(t => { if (!iptal) setMd(t); }).catch(e => { if (!iptal) setHata(String(e.message || e)); });
     return () => { iptal = true; };
-  }, [anahtar, mdBaglanti, gorselBaglanti]);
+  }, [anahtar, mdBaglanti]);
 
   const uzun = (md?.length || 0) > 900;
   return (
     <div className="space-y-3">
-      {gorsel && <img src={gorsel} alt={o.baslik} className="w-full max-w-md rounded-xl border border-[#CFC5B4] dark:border-[#2C3C72]" />}
-      {o.sorular?.length ? <Sorular sorular={o.sorular} baslik={o.baslik} onGonder={onCevapla} /> : null}
+      {medyalar.length > 0 && <MedyaSeridi medyalar={medyalar} anahtar={anahtar} baslik={o.baslik} />}
+      {o.sorular?.length ? <Sorular sorular={o.sorular} baslik={o.baslik} onGonder={onCevapla}
+        medya={medyalar.length ? <MedyaSeridi medyalar={medyalar} anahtar={anahtar} baslik={o.baslik} kucuk /> : undefined} /> : null}
       {md && (
         <div className="rounded-xl bg-[#F3EFE8]/70 dark:bg-[#0B132B]/60 p-3">
           <div className={uzun && !acik ? 'max-h-72 overflow-hidden relative' : ''}>
