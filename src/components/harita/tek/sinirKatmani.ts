@@ -7,7 +7,8 @@ import { rakim, sahneye, type Koleksiyon, type Yapi, type Zemin } from './tekVer
  * gelir; yeni ad konmaz.
  */
 
-export type Etiket = { anahtar: string; ad: string; tur: 'mahalle' | 'zirve' | 'yapi'; x: number; y: number; z: number; yapi?: string };
+/** `yapi`: dokununca açılan yapı; `yer`: dokununca açılan yer (zirve, mahalle, plaj, meydan; "yer:" + kimlik) */
+export type Etiket = { anahtar: string; ad: string; tur: 'mahalle' | 'zirve' | 'yapi' | 'yer'; x: number; y: number; z: number; yapi?: string; yer?: string };
 
 export class SinirKatmani {
   grup = new THREE.Group();
@@ -49,10 +50,10 @@ export class SinirKatmani {
           }
           if (Math.abs(a) > Math.abs(enIyi.a)) enIyi = { a, x: cx / (3 * a), z: cz / (3 * a) };
         }
-        if (enIyi.a) this.etiketler.push({ anahtar: String(p.id), ad: p.ad, tur: 'mahalle', x: enIyi.x, y: rakim(z, enIyi.x, enIyi.z) + 40, z: enIyi.z });
+        if (enIyi.a) this.etiketler.push({ anahtar: String(p.id), ad: p.ad, tur: 'mahalle', x: enIyi.x, y: rakim(z, enIyi.x, enIyi.z) + 40, z: enIyi.z, yer: `yer:${String(p.id)}` });
       } else if (p.katman === 'zirve' && typeof p.ad === 'string' && f.geometry.type === 'Point') {
         const [x, sz] = sahneye(z.b, f.geometry.coordinates as number[]);
-        this.etiketler.push({ anahtar: String(p.id), ad: p.ad, tur: 'zirve', x, y: rakim(z, x, sz) + 15, z: sz });
+        this.etiketler.push({ anahtar: String(p.id), ad: p.ad, tur: 'zirve', x, y: rakim(z, x, sz) + 15, z: sz, yer: `yer:${String(p.id)}` });
       }
     }
     for (const y of yapilar) {

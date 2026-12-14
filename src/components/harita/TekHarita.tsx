@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { BookOpen, Feather, Gamepad2, Globe2, Image as GorselSimgesi, ImageOff, Map as HaritaSimgesi, Maximize2, Minimize2, Mountain, Pencil, X } from 'lucide-react';
 import type { Item } from '../../types';
-import { ESLEME, kartGorseliSec, kartMaddesi, kisaGiris, kunyeSatirlari, mekaninOyunu } from '../../lib/yasayanHarita';
+import { ESLEME, kartGorseliSec, kartMaddesi, kisaGiris, kunyeSatirlari, mekaninOyunu, yerMaddesi } from '../../lib/yasayanHarita';
 import { maddeGorseli } from '../../lib/maddeGorseli';
 import { isaretle } from '../../lib/olcumler';
 import { evdeOturanlar } from '../../lib/oturanGocu';
@@ -14,6 +14,7 @@ import { ZeminKatmani } from './tek/zeminKatmani';
 import { blokGeometrisi, YolKatmani } from './tek/yolKatmani';
 import { YapiKatmani } from './tek/yapiKatmani';
 import { SinirKatmani, type Etiket } from './tek/sinirKatmani';
+import { yerBul, yerleriOku, type Yer } from './tek/yerler';
 import { uzakModelleriOku } from './tek/uzakModeller';
 import { LimanModelleri } from './tek/limanModelleri';
 import { AgacKatmani, agaclariOku } from './tek/agacKatmani';
@@ -49,6 +50,9 @@ const DuzenleModu = lazy(() => import('./tek/duzenle/DuzenleModu'));
  * - Bahçeler (23 Kasım, Kemal): evler arsalarıyla; duvar, avlu, bitki, yakında eşyalar (`tek/bahceKatmani.ts`).
  * - Oturanlar (23 Kasım, 11. adım): evinde oturan olan eve dokununca kart açılır; "Oturanlar" kişilerin
  *   maddesindeki ev bağından okunur (`lib/oturanGocu.ts`, Eksikler'deki tek seferlik taşımayla gelir).
+ * - Yerler (14 Aralık, Kemal): zirveler, Kuzey Plajı, Merkez Meydanı ve mahalleler de kart açar; yollar açmaz
+ *   (`tek/yerler.ts`). Dokunma: yerin adına; ya da zemine (meydanın içi, plajın kumsalı, zirvenin çevresi;
+ *   mahalle yalnız mahalle adları görünürken, mahallenin içinde boş yere).
  *
  * - Ege'de (24 Kasım, Kemal: "Ege'deki konum geri gelsin"): uzaklaşınca eski haritanın çevresi görünür
  *   (komşu kıyılar, kumsal şeridi, sığlıklar, gerçek yer adları; `tek/egeKatmani.ts`). "Ege'de" düğmesi
@@ -81,6 +85,8 @@ const EGIM_EGE = THREE.MathUtils.degToRad(32);
 const EGE_CERCEVESI = ['Küçükkuyu Limanı', 'Bozcaada', 'Edremit Körfezi', 'Babakale'];
 /** Komşu kıyıların adları bu uzaklıktan sonra, Düzada'nın adı daha uzakta (mahalle adlarının yerine) */
 const CEVRE_ADI_UZAKLIGI = 9000;
+/** Mahalle adları bu uzaklıktan sonra görünür; mahalleye dokunup kart açmak da bu uzaklıktan sonra */
+const MAHALLE_ADI_UZAKLIGI = 1400;
 const ADA_ADI_UZAKLIGI = 22000;
 
 /** Telefon mu (dokunmatik ve dar ekran): hafif mod buna göre açılır */
@@ -106,6 +112,8 @@ export const TekHarita: React.FC<Props> = ({ className, items, onMaddeAc, taslak
   const [olcum, setOlcum] = useState<Olcum>({ yuklemeMs: 0, mb: 0, ucgen: 0, modelli: 0, fps: 0 });
   const [etiketler, setEtiketler] = useState<Etiket[]>([]);
   const [yapilar, setYapilar] = useState<Map<string, Yapi>>(new Map());
+  // Yapı olmayan yerler (zirve, mahalle, plaj, meydan; 14 Aralık): anahtar "yer:…"
+  const [yerler, setYerler] = useState<Map<string, Yer>>(new Map());
   // Düzenle modu (7. adım): sahne hazır olunca arayüz dolar
   const [duzenle, setDuzenle] = useState(!!duzenleIlk);
   const [api, setApi] = useState<SahneApi | null>(null);
@@ -113,13 +121,23 @@ export const TekHarita: React.FC<Props> = ({ className, items, onMaddeAc, taslak
   duzenleRef.current = duzenle;
 
   // Sahneye dışarıdan erişim (düğmeler): kurulunca dolar
-  const sahneRef = useRef<{ tepeden: (a: boolean) => void; hafif: (a: boolean) => void; adaya: () => void; egeye: () => void; yapiyaUc: (y: Yapi) => void } | null>(null);
+  const sahneRef = useRef<{ tepeden: (a: boolean) => void; hafif: (a: boolean) => void; adaya: () => void; egeye: () => void; yapiyaUc: (y: Yapi) => void; yereUc: (y: Yer) => void } | null>(null);
   // Telefonda kartın görseli dokununca açılır (21 Kasım, Kemal)
   const [gorselAcik, setGorselAcik] = useState(false);
   const [mahalleAdlari, setMahalleAdlari] = useState<Map<string, string>>(new Map());
   const hafifRef = useRef(hafif);
 
   const kart = useMemo(() => {
+    // Yer kartı (14 Aralık): ad, görsel ve künye maddeden; mahalle satırı haritadan
+    const yer = secili ? yerler.get(secili) : undefined;
+    if (yer) {
+      const madde = items ? yerMaddesi(yer, items) : undefined;
+      const altSatir = [yer.mahalle ? mahalleAdlari.get(yer.mahalle) : '', madde?.type].filter(Boolean).join(' · ');
+      const satirlar = madde ? kunyeSatirlari(madde) : [];
+      const giris = madde && !satirlar.length ? kisaGiris(madde) : '';
+      const oyun = madde ? mekaninOyunu(madde, items ?? []) : null;
+      return { id: yer.anahtar, ad: madde?.title ?? yer.ad, madde, ikinci: [] as Item[], satirlar, giris, altSatir, oturanlar: [] as ReturnType<typeof evdeOturanlar>, oyun, ev: false };
+    }
     const y = secili ? yapilar.get(secili) : undefined;
     if (!y) return null;
     const es = ESLEME[y.id];
@@ -137,13 +155,15 @@ export const TekHarita: React.FC<Props> = ({ className, items, onMaddeAc, taslak
     // Oyunu olan mekânda "Oyunu aç" (5 Aralık gece, Kemal); adres Oyunlar ekranının verisinden
     const oyun = madde ? mekaninOyunu(madde, items ?? []) : null;
     return { id: y.id, ad, madde, ikinci, satirlar, giris, altSatir, oturanlar, oyun, ev: !maddeId && !!y.oturanli };
-  }, [secili, yapilar, items, mahalleAdlari]);
+  }, [secili, yapilar, yerler, items, mahalleAdlari]);
   // Kart açılınca kamera yapıya yumuşakça yaklaşır (21 Kasım, Kemal)
   useEffect(() => {
     setGorselAcik(false);
     const y = secili ? yapilar.get(secili) : undefined;
     if (y) sahneRef.current?.yapiyaUc(y);
-  }, [secili, yapilar]);
+    const yer = secili ? yerler.get(secili) : undefined;
+    if (yer) sahneRef.current?.yereUc(yer);
+  }, [secili, yapilar, yerler]);
   // Maddesi olmayan yapıda görsel eşleme tablosundan gelir (6 Aralık)
   const kartGorseli = useMemo(() => (kart
     ? kartGorseliSec(kart.id, kart.madde ? maddeGorseli(kart.madde, items ?? []) : undefined)
@@ -201,6 +221,9 @@ export const TekHarita: React.FC<Props> = ({ className, items, onMaddeAc, taslak
     let liman: LimanModelleri | null = null;
     // Kıyı yapıları (iskele, mendirek; 5 Aralık): yalnız ESLEME'deki olanlar dokunulur, kartı açılır
     let kiyiYapilari: Yapi[] = [];
+    // Yapı olmayan yerler (14 Aralık) ve plajla meydanın adları
+    let yerListesi: Yer[] = [];
+    let yerEtiketleri: Etiket[] = [];
     const kiyiSecim = new THREE.Group();
     let bahce: BahceKatmani | null = null;
     let ege: EgeKatmani | null = null;
@@ -313,6 +336,14 @@ export const TekHarita: React.FC<Props> = ({ className, items, onMaddeAc, taslak
       const u = THREE.MathUtils.clamp(fark.length(), 160, Math.max(160, Math.min(fark.length(), 320)));
       ucus = { bas: performance.now(), t0: kontrol.target.clone(), t1, p0: kamera.position.clone(), p1: t1.clone().add(fark.setLength(u)) };
     };
+    // Yere uçuş (14 Aralık): mahalle uzaktan (adı görünür kalsın), zirve orta, plaj ve meydan yakından
+    const YER_UZAKLIGI: Record<Yer['tur'], [number, number]> = { mahalle: [2400, 6000], zirve: [700, 1800], plaj: [220, 600], meydan: [160, 420] };
+    const yereUc = (y: Yer) => {
+      const t1 = new THREE.Vector3(y.merkez[0], y.kot, y.merkez[1]);
+      const fark = kamera.position.clone().sub(kontrol.target);
+      const [a, b] = YER_UZAKLIGI[y.tur];
+      ucus = { bas: performance.now(), t0: kontrol.target.clone(), t1, p0: kamera.position.clone(), p1: t1.clone().add(fark.setLength(THREE.MathUtils.clamp(fark.length(), a, b))) };
+    };
     const tepedenAyarla = (acik: boolean) => {
       tepedenMi = acik;
       const sph = new THREE.Spherical().setFromVector3(kamera.position.clone().sub(kontrol.target));
@@ -376,6 +407,10 @@ export const TekHarita: React.FC<Props> = ({ className, items, onMaddeAc, taslak
         const yakin = kiyiYapilari.map(y => ({ y, u: tabanaUzaklik(zn, y.taban) })).filter(a => a.u <= pay).sort((a, b) => a.u - b.u)[0];
         if (yakin) { setSecili(yakin.y.id); return; }
       }
+      // Yerler (14 Aralık): meydanın içi, plajın kumsalı, zirvenin çevresi; uzaktan mahallenin içi. Yollar açmaz
+      const zy = yerListesi.length ? zn ?? zemineIsin(e.clientX, e.clientY) : null;
+      const yer = zy ? yerBul(yerListesi, zy, kamera.position.distanceTo(kontrol.target), MAHALLE_ADI_UZAKLIGI) : null;
+      if (yer) { setSecili(yer.anahtar); return; }
       setSecili(null);
     };
     renderer.domElement.addEventListener('pointerdown', basildi);
@@ -422,8 +457,8 @@ export const TekHarita: React.FC<Props> = ({ className, items, onMaddeAc, taslak
       sinir = new SinirKatmani(zv, temel.sinirlar, b.yapilar);
       sahne.add(yol.grup, yapi.grup, sinir.grup);
       olculer.length = 0;
-      etiketListesi = sinir.etiketler;
-      setEtiketler(sinir.etiketler);
+      etiketListesi = [...sinir.etiketler, ...yerEtiketleri];
+      setEtiketler(etiketListesi);
       setYapilar(new Map([...b.yapilar, ...kiyiYapilari].map(y => [y.id, y])));
       elle?.alanlar(b.alanlar); elle?.kucukler(b.kucukler); elle?.duvarlar(b.duvarlar);
       gizliAgac = b.gizli;
@@ -468,6 +503,11 @@ export const TekHarita: React.FC<Props> = ({ className, items, onMaddeAc, taslak
         uzakVeri = uzak;
         zemin = new ZeminKatmani(z);
         const liste = yapilariOku(z, yapiVerisi);
+        yerListesi = yerleriOku(z, sinirlar, yollar);
+        // Plajın ve meydanın adı ekranda (zirve ve mahalle adları sınır katmanında)
+        yerEtiketleri = yerListesi.filter(y => y.tur === 'plaj' || y.tur === 'meydan')
+          .map(y => ({ anahtar: y.anahtar, ad: y.ad, tur: 'yer' as const, x: y.merkez[0], y: y.kot + 12, z: y.merkez[1], yer: y.anahtar }));
+        setYerler(new Map(yerListesi.map(y => [y.anahtar, y])));
         temel = { yapilar: liste, yollar, yapiVerisi, sinirlar, kucukler: verininKucukleri(z, yapiVerisi) };
         // İskele ve mendirek modelleri (veride varsa)
         liman = new LimanModelleri(z.b, [yapiVerisi], uzak, () => { /* model indi */ });
@@ -538,14 +578,15 @@ export const TekHarita: React.FC<Props> = ({ className, items, onMaddeAc, taslak
       hafif: (a: boolean) => { hafifRef.current = a; renderer.setPixelRatio(pikselOrani()); golgeAyari(); guncelle(); },
       adaya,
       egeye,
-      yapiyaUc
+      yapiyaUc,
+      yereUc
     };
 
     // Adların ekrandaki yeri her karede (yalnız birkaç düzine). Üst üste binen
     // adlardan önemsizi gizlenir (6b, 22 Kasım; Kemal): önce viki bağlı yapılar,
     // sonra mahalleler, sonra zirveler; aynı önemde bakılan yere yakın olan.
     // Yakınlaşınca adlar açılır, gizlenen de görünür.
-    const ONEM: Record<Etiket['tur'], number> = { yapi: 0, mahalle: 1, zirve: 2 };
+    const ONEM: Record<Etiket['tur'], number> = { yapi: 0, yer: 1, mahalle: 2, zirve: 3 };
     const v = new THREE.Vector3();
     const olculer: Array<{ w: number; h: number } | null> = [];
     const adaylar: Array<{ n: number; x: number; y: number; onem: number; uzak: number }> = [];
@@ -559,7 +600,7 @@ export const TekHarita: React.FC<Props> = ({ className, items, onMaddeAc, taslak
       adaylar.length = 0;
       for (let n = 0; n < etiketListesi.length && n < ogeler.length; n++) {
         const e = etiketListesi[n];
-        const goster = e.tur === 'mahalle' ? u > 1400 && u < ADA_ADI_UZAKLIGI : e.tur === 'zirve' ? u > 900 && u < 16000
+        const goster = e.tur === 'mahalle' ? u > MAHALLE_ADI_UZAKLIGI && u < ADA_ADI_UZAKLIGI : e.tur === 'zirve' ? u > 900 && u < 16000
           : u < 3000 && Math.hypot(e.x - kontrol.target.x, e.z - kontrol.target.z) < Math.max(700, u * 0.9);
         v.set(e.x, e.y, e.z).project(kamera);
         if (!goster || v.z > 1 || v.x < -1.1 || v.x > 1.1 || v.y < -1.1 || v.y > 1.1) continue;
@@ -583,7 +624,9 @@ export const TekHarita: React.FC<Props> = ({ className, items, onMaddeAc, taslak
         kabul.push(k);
         acik.add(a.n);
         const e = etiketListesi[a.n];
-        if (e.yapi) etiketKutulari.push({ x0: a.x - o.w / 2, y0: a.y - o.h, x1: a.x + o.w / 2, y1: a.y, yapi: e.yapi });
+        // Adın kutusu dokununca yapıyı ya da yeri açar (yerin anahtarı "yer:…")
+        const acilan = e.yapi ?? e.yer;
+        if (acilan) etiketKutulari.push({ x0: a.x - o.w / 2, y0: a.y - o.h, x1: a.x + o.w / 2, y1: a.y, yapi: acilan });
         el.style.display = '';
         el.style.transform = `translate(${a.x}px, ${a.y}px) translate(-50%, -100%)`;
       }
@@ -857,7 +900,7 @@ export const TekHarita: React.FC<Props> = ({ className, items, onMaddeAc, taslak
         </div>
       ) : hazir && (
         <div className="absolute left-3 bottom-3 pointer-events-none px-2.5 py-1.5 rounded-lg bg-[#FAF8F5]/90 dark:bg-[#13204A]/90 border border-[#CFC5B4] dark:border-[#2C3C72] text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9]">
-          Yakınlaşıp adı yazan bir yapıya dokun: kartı açılır
+          Adı yazan bir yapıya, zirveye, plaja, meydana ya da mahalleye dokun: kartı açılır
         </div>
       )}
     </div>

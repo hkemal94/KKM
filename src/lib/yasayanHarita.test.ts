@@ -118,3 +118,42 @@ test('oyunu olan mekânın kartında "Oyunu aç": adres Oyunlar ekranının veri
   // Oyunu olmayan mekân: düğme yok
   assert.equal(mekaninOyunu({ id: 'viki_mekan_fener', title: 'Deniz Feneri' }, kayitlar), null);
 });
+
+test('yerler (14 Aralık): meydan viki bağından, mahalle mahalle eşlemesinden, zirve ve plaj birebir adla', async () => {
+  const { yerMaddesi } = await import('./yasayanHarita');
+  const yer = (id: string, ad: string, tur: string, vikiId: string | null = null) => ({ id, ad, tur, vikiId });
+  const liste = [
+    madde('meydan_1791406291222_rjnix', 'Merkez Meydanı'),
+    { ...madde('region_liman', 'Liman Mahallesi'), type: 'yer' } as Item,
+    madde('tepe_madde', 'Ada Tepesi'),
+    madde('plaj_madde', 'Kuzey Plajı'),
+    madde('kisi_1', 'Kuzey Sırtı'),
+    madde('arsivli', 'Fener Burnu')
+  ];
+  (liste[4] as { type: string }).type = 'kisi';
+  (liste[5] as { archived: boolean }).archived = true;
+  assert.equal(yerMaddesi(yer('meydan_1791406291222_rjnix', 'Merkez Meydanı', 'meydan', 'meydan_1791406291222_rjnix'), liste)?.id, 'meydan_1791406291222_rjnix');
+  assert.equal(yerMaddesi(yer('yer_liman', 'Liman Mahallesi', 'mahalle'), liste)?.id, 'region_liman');
+  assert.equal(yerMaddesi(yer('tepe_ana', 'Ada Tepesi', 'zirve'), liste)?.id, 'tepe_madde');
+  assert.equal(yerMaddesi(yer('kuzey_plaji_kiyi', 'Kuzey Plajı', 'plaj'), liste)?.id, 'plaj_madde');
+  // Kişi ve arşivdeki madde eşlenmez; bulunamazsa kart yalnız adla açılır
+  assert.equal(yerMaddesi(yer('tepe_kuzey', 'Kuzey Sırtı', 'zirve'), liste), undefined);
+  assert.equal(yerMaddesi(yer('tepe_bati', 'Fener Burnu', 'zirve'), liste), undefined);
+});
+
+test('yerin dokunma yeri: küçük yerler önce, mahalle yalnız uzaktan, yol yok', async () => {
+  const { yerBul } = await import('../components/harita/tek/yerler');
+  const kare = (x: number, z: number, r: number): [number, number][] => [[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r], [x - r, z - r]];
+  const yerler = [
+    { anahtar: 'yer:yer_merkez', id: 'yer_merkez', ad: 'Merkez Mahallesi', tur: 'mahalle' as const, merkez: [0, 0] as [number, number], kot: 0, vikiId: null, mahalle: null, alanlar: [kare(0, 0, 2000)], hat: [] },
+    { anahtar: 'yer:m', id: 'm', ad: 'Merkez Meydanı', tur: 'meydan' as const, merkez: [100, 100] as [number, number], kot: 0, vikiId: 'm', mahalle: 'yer_merkez', alanlar: [kare(100, 100, 30)], hat: [] },
+    { anahtar: 'yer:tepe_ana', id: 'tepe_ana', ad: 'Ada Tepesi', tur: 'zirve' as const, merkez: [1000, 1000] as [number, number], kot: 742, vikiId: null, mahalle: 'yer_merkez', alanlar: [], hat: [] },
+    { anahtar: 'yer:p', id: 'p', ad: 'Kuzey Plajı', tur: 'plaj' as const, merkez: [-1500, 0] as [number, number], kot: 0, vikiId: null, mahalle: null, alanlar: [], hat: [[-1500, -300], [-1500, 300]] as [number, number][] }
+  ];
+  assert.equal(yerBul(yerler, [110, 95], 500, 1400)?.anahtar, 'yer:m');
+  assert.equal(yerBul(yerler, [1040, 1000], 800, 1400)?.anahtar, 'yer:tepe_ana');
+  assert.equal(yerBul(yerler, [-1490, 200], 500, 1400)?.anahtar, 'yer:p');
+  // Yakında boş zemin kartı kapatır; uzaktan mahallenin içi mahalleyi açar
+  assert.equal(yerBul(yerler, [500, -500], 800, 1400), null);
+  assert.equal(yerBul(yerler, [500, -500], 5000, 1400)?.anahtar, 'yer:yer_merkez');
+});

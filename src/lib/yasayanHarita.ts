@@ -1,6 +1,8 @@
 import type { Item } from '../types';
 import { parseKunye } from '../components/wiki/kunyeParser';
 import { bilinenOyunAdresi, depoAdi, oyunAdresi } from './depoBelgesi';
+import { mahalleHaritaKimligi } from './mahalleHaritasi';
+import { takmaAdlar } from './alanSablonu';
 
 /**
  * Yaşayan harita (16 Kasım, Kemal öne aldı; 18 Kasım kararları): haritada bir
@@ -134,6 +136,42 @@ export function mekaninOyunu(madde: Pick<Item, 'id' | 'title'>, items: Item[]): 
   const adres = kayit ? oyunAdresi(String(m.depo)) : satir.depolar.map(bilinenOyunAdresi).find(Boolean) ?? null;
   if (!adres) return null;
   return { ad: kayit ? String(m.ad || '').trim() || kayit.title : '', adres };
+}
+
+/**
+ * Yapı olmayan yerler (14 Aralık, Kemal: zirveler, Kuzey Plajı, Merkez Meydanı ve mahalleler de kart açar;
+ * yollar açmaz). Yerlerin kendisi harita verisinden okunur (`components/harita/tek/yerler.ts`).
+ * Verisinde adı olmayan yerin adı: künyedeki ad (uydurulmaz).
+ */
+export const YER_ADLARI: Record<string, string> = {
+  // Künye: "Stadyum kıyısında kumlu-çakıllı plaj (Kuzey Plajı)"; haritada Stadyum Bağlantısı'nın kıyıya ulaştığı nokta
+  kuzey_plaji_kiyi: 'Kuzey Plajı'
+};
+
+const yerKucuk = (s: string) => s.toLocaleLowerCase('tr').replace(/\s+/g, ' ').trim();
+
+/**
+ * Yerin viki maddesi (yalnız okur). Sıra: verideki viki bağı (meydan); maddenin `haritaWikiId`'si
+ * (Eksikler → "Kayda bağla"); mahallede vikinin mahalle eşlemesi (`mahalleHaritaKimligi`: kimlik, bölge
+ * alanı ya da başlık); zirve, plaj ve meydanda başlığı ya da takma adı yerin adıyla birebir aynı madde.
+ * Bulunamazsa undefined: kart yalnız adla açılır.
+ */
+export function yerMaddesi(
+  yer: { id: string; ad: string; tur: string; vikiId: string | null },
+  items: Item[]
+): Item | undefined {
+  const canli = items.filter(i => !i.archived && !i.isProposal);
+  if (yer.vikiId) {
+    const m = canli.find(i => i.id === yer.vikiId);
+    if (m) return m;
+  }
+  const bagli = canli.find(i => i.id === yer.id || i.metadata?.haritaWikiId === yer.id);
+  if (bagli) return bagli;
+  if (yer.tur === 'mahalle') return canli.find(i => mahalleHaritaKimligi(i) === yer.id);
+  const ad = yerKucuk(yer.ad);
+  const kisiMi = (i: Item) => i.type === 'kisi' || i.type === 'karakter';
+  return canli.find(i => !kisiMi(i) && yerKucuk(i.title || '') === ad)
+    ?? canli.find(i => !kisiMi(i) && takmaAdlar(i).some(t => yerKucuk(t) === ad));
 }
 
 /** Haritada dokununca kart açan yapı: viki bağı, evinde oturan ya da eşleme tablosunda kaydı var */
