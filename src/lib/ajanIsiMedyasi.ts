@@ -18,9 +18,14 @@ import { AJANS_DEPOSU } from './ajansDeposu';
  *   - `-2.jpg` gibi kısaltma: bir önceki yolun son parçası değişir (`…-1.jpg` ve `-2.jpg`)
  *   - `/tmp/…` gibi bilgisayardaki yollar atlanır (KKM'den açılmaz)
  * Klasörlü ya da çıplak yol yalnız bağlantı ajansın deposundaysa çözülür (dalı oradan bilinir).
+ *
+ * 14 Aralık (Kemal: "tekrardan açıp videoyu veya resmi aramak istemiyorum"): PDF ve Google Drive /
+ * Dokümanlar bağlantısı da "belge" olarak listeye girer; ekranda soruların üstünde küçük önizleme
+ * (geniş ekranda) ve "Aç" düğmesi. `ac` belgenin tarayıcıda açılacak adresi, `onizleme` Google'ın
+ * gömülü önizleme adresi.
  */
 
-export type MedyaTuru = 'resim' | 'video';
+export type MedyaTuru = 'resim' | 'video' | 'belge';
 
 export interface IsMedyasi {
   tur: MedyaTuru;
@@ -28,21 +33,35 @@ export interface IsMedyasi {
   ad: string;
   /** Sırayla denenecek adresler; ilk açılan gösterilir */
   adaylar: string[];
+  /** Belgede: tarayıcıda açılacak adres (GitHub sayfası ya da Google bağlantısı) */
+  ac?: string;
+  /** Google Drive / Dokümanlar belgesinde gömülü önizleme adresi */
+  onizleme?: string;
 }
 
 const RESIM = /\.(jpe?g|png|webp|gif|avif)$/i;
 const VIDEO = /\.(mp4|webm|mov|m4v)$/i;
+const BELGE = /\.pdf$/i;
+/** Google Drive dosyası ya da Dokümanlar / Tablolar / Slaytlar belgesi: kimliği ve türü */
+const GOOGLE = /^https:\/\/(?:drive|docs)\.google\.com\/(file|document|spreadsheets|presentation)\/d\/([\w-]+)/;
 const BLOB = /^https:\/\/github\.com\/([^/]+\/[^/]+)\/blob\/([^/]+)\/(.+)$/;
 /** Metindeki aday yollar: boşluk, tırnak, parantez içermeyen ve medya uzantısıyla biten parça */
-const YOL = /[^\s`'"()<>[\]{},;]*\.(?:jpe?g|png|webp|gif|avif|mp4|webm|mov|m4v)(?![A-Za-z0-9])/gi;
+const YOL = /[^\s`'"()<>[\]{},;]*\.(?:jpe?g|png|webp|gif|avif|mp4|webm|mov|m4v|pdf)(?![A-Za-z0-9])/gi;
 const YEDEK_DALLAR = ['gece-turu-gorseller', 'main'];
 /** Bir satırda en çok bu kadar resim / video (telefonda şerit uzamasın) */
 export const EN_COK_MEDYA = 12;
 
 export const medyaTuru = (yol: string): MedyaTuru | null => {
   const temiz = yol.split(/[?#]/)[0];
-  return RESIM.test(temiz) ? 'resim' : VIDEO.test(temiz) ? 'video' : null;
+  return RESIM.test(temiz) ? 'resim' : VIDEO.test(temiz) ? 'video' : BELGE.test(temiz) ? 'belge' : null;
 };
+
+/** Google belgesinin gömülü önizleme adresi; Google bağlantısı değilse null */
+export function googleOnizleme(adres: string): string | null {
+  const m = adres.match(GOOGLE);
+  if (!m) return null;
+  return m[1] === 'file' ? `https://drive.google.com/file/d/${m[2]}/preview` : `https://docs.google.com/${m[1]}/d/${m[2]}/preview`;
+}
 
 const blobAdresi = (depo: string, dal: string, yol: string) => `https://github.com/${depo}/blob/${dal}/${yol}`;
 
@@ -67,14 +86,20 @@ export function isMedyalari(
 
   const liste: IsMedyasi[] = [];
   const gorulen = new Set<string>();
-  const ekle = (tur: MedyaTuru | null, adaylar: string[]) => {
+  const ekle = (tur: MedyaTuru | null, adaylar: string[], ac?: string) => {
     if (!tur || !adaylar.length || liste.length >= EN_COK_MEDYA) return;
     if (adaylar.some(a => gorulen.has(a))) return;
     adaylar.forEach(a => gorulen.add(a));
-    liste.push({ tur, ad: decodeURIComponent(adaylar[0].split(/[?#]/)[0].split('/').pop() || ''), adaylar });
+    liste.push({ tur, ad: decodeURIComponent(adaylar[0].split(/[?#]/)[0].split('/').pop() || ''), adaylar, ...(tur === 'belge' ? { ac: ac || adaylar[0] } : {}) });
   };
 
-  if (o.baglanti && /^https?:\/\//.test(o.baglanti)) ekle(medyaTuru(o.baglanti), [hamAdres(o.baglanti, ajansDeposu)]);
+  if (o.baglanti && /^https?:\/\//.test(o.baglanti)) {
+    const onizleme = googleOnizleme(o.baglanti);
+    if (onizleme) {
+      gorulen.add(o.baglanti);
+      liste.push({ tur: 'belge', ad: 'Google belgesi', adaylar: [o.baglanti], ac: o.baglanti, onizleme });
+    } else ekle(medyaTuru(o.baglanti), [hamAdres(o.baglanti, ajansDeposu)], o.baglanti);
+  }
 
   const metin = [o.metin, o.ozet, ...(o.sorular || []).flatMap(s => [s.soru, s.neden])].filter(Boolean).join('\n');
   let onceki: string | null = null;
@@ -88,7 +113,7 @@ export function isMedyalari(
     }
     onceki = yol;
     const tur = medyaTuru(yol);
-    if (/^https?:\/\//.test(yol)) { ekle(tur, [hamAdres(yol, ajansDeposu)]); continue; }
+    if (/^https?:\/\//.test(yol)) { ekle(tur, [hamAdres(yol, ajansDeposu)], yol); continue; }
     if (yol.startsWith('/') || yol.startsWith('~') || !taban) continue;
     const goreli = yol.replace(/^\.\//, '');
     if (goreli.includes('/')) {

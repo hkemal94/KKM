@@ -770,6 +770,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Markalar Kitabı: kartta kitabın sayfası ve PDF bağlantısı; bayrak logosu yeni C ile; Ercan, Özdemir, Demir ve Atabey aile çizimleri', not: 'PDF public/marka/markalar-kitabi.pdf. Aile çizimleri public/viki/ altında; aile sayfalarına ajansın gorselEkle kararıyla girer (Onay bekleyenler → Uygula, bu PR birleştikten sonra). Kayda kendiliğinden bir şey yazılmaz.' },
   { id: 'onay-soru-gorselli', paket: 'K', kimde: 'claude', nereden: '13 Aralık · Kemal ("o şeyi sorunun üzerinde göstermen gerekir"; soru turu: resim ya da video sorunun hemen üstünde, birden çoksa yan yana)', bitti: true,
     ad: 'Onay bekleyenler: ajanın işindeki resim ve videolar soruların hemen üstünde (telefondaki soru ekranında da); birden çoksa yan yana kayan şerit ve kaç tane olduğu, resme dokununca büyür, video satırda oynar', not: 'Yalnız gösterim; kayıtlara ve ajansın dosyalarına bir şey yazılmaz.' },
+  { id: 'onay-soru-belge', paket: 'K', kimde: 'claude', nereden: '14 Aralık · Kemal ("tekrardan açıp videoyu veya resmi aramak istemiyorum")', bitti: true,
+    ad: 'Onay bekleyenler: PDF ve Google belgesi de soruların hemen üstünde; geniş ekranda küçük önizleme, telefonda dosya adı ve "Aç" düğmesi', not: 'Yalnız gösterim; kayıtlara ve ajansın dosyalarına bir şey yazılmaz.' },
   { id: 'harf-logo-rengi', paket: 'M', kimde: 'claude', nereden: '14 Aralık · Kems (marka tutarlılık denetimi)', bitti: true,
     ad: 'Harf logoları marka rengiyle: KC (Kems Company) krem #F3EFE8, KÇ (Küçükçetmi) mürekkep #131313', not: 'Yalnız public/galeri/logolar/ altındaki iki görsel dosyasının rengi; çizim ve şeffaflık aynı. Kayda bir şey yazılmaz.' },
 ];

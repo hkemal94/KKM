@@ -39,3 +39,17 @@ test('bilgisayardaki yol ve tabansız çıplak ad atlanır; başka deponun adres
   assert.deepEqual(isMedyalari({ baglanti: 'https://github.com/hkemal94/KKM/pull/402', metin: 'logo-seffaf.png ve /tmp/a/b.mp4' }), []);
   assert.equal(hamAdres('https://github.com/hkemal94/KKM/blob/main/public/a.png'), 'https://raw.githubusercontent.com/hkemal94/KKM/main/public/a.png');
 });
+
+test('PDF ve Google belgesi "belge" olarak gelir; açılacak adres ve önizleme', () => {
+  const pdf = isMedyalari({ baglanti: `${A}/main/oneriler/kitap.pdf` });
+  assert.deepEqual(pdf.map(m => m.tur), ['belge']);
+  assert.equal(pdf[0].ac, `${A}/main/oneriler/kitap.pdf`);
+  const kkm = isMedyalari({ baglanti: 'https://github.com/hkemal94/KKM/blob/main/public/marka/markalar-kitabi.pdf' });
+  assert.equal(kkm[0].adaylar[0], 'https://raw.githubusercontent.com/hkemal94/KKM/main/public/marka/markalar-kitabi.pdf');
+  assert.equal(kkm[0].ac, 'https://github.com/hkemal94/KKM/blob/main/public/marka/markalar-kitabi.pdf');
+  const drive = isMedyalari({ baglanti: 'https://drive.google.com/file/d/abc_12-x/view?usp=sharing' });
+  assert.equal(drive[0].tur, 'belge');
+  assert.equal(drive[0].onizleme, 'https://drive.google.com/file/d/abc_12-x/preview');
+  assert.equal(isMedyalari({ baglanti: 'https://docs.google.com/document/d/XY/edit' })[0].onizleme, 'https://docs.google.com/document/d/XY/preview');
+  assert.deepEqual(isMedyalari({ baglanti: 'https://drive.google.com/drive/folders/F1' }), []);
+});
