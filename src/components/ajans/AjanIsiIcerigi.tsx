@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, PenLine, Send, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ExternalLink, FileText, PenLine, Send, X } from 'lucide-react';
 import { AJANS_DEPOSU } from '../../lib/ajansDeposu';
 import { isMedyalari, type IsMedyasi } from '../../lib/ajanIsiMedyasi';
 import { BuyukGorsel } from '../oyun/PlanGalerisi';
@@ -19,7 +19,8 @@ import { DUGME_LAC, IKINCIL, YAZI } from '../anasayfa/stil';
  *             "o şeyi sorunun üzerinde göstermen gerekir"): bağlantıdaki ve metinde geçen
  *             bütün resim ve videolar (`lib/ajanIsiMedyasi.ts`) soruların hemen üstünde; birden
  *             çoksa yan yana kayan şerit, kaç tane olduğu yazar. Telefondaki soru ekranında da
- *             soruların üstünde. Resme dokununca büyür; video satırda oynar.
+ *             soruların üstünde. Resme dokununca büyür; video satırda oynar. 14 Aralık: PDF ve
+ *             Google belgesi de orada: geniş ekranda küçük önizleme, her ekranda "Aç" düğmesi.
  *   Sorular — satırdaki `sorular`: her soru seçenek düğmeleriyle; istersen
  *             kendi cevabın. Telefonda bir soru bir ekran (9 Aralık). "Cevapları gönder" kararı ajansa yazar
  *             (`oneri-kararlari.json`, durum "duzenle" + `cevaplar`)
@@ -30,7 +31,7 @@ import { DUGME_LAC, IKINCIL, YAZI } from '../anasayfa/stil';
 const BLOB = /^https:\/\/github\.com\/([^/]+\/[^/]+)\/blob\/([^/]+)\/(.+)$/;
 
 /** Ajansın deposundaki dosya: anahtarla ham hâli (metin ya da görsel adresi) */
-async function depodanOku(anahtar: string, baglanti: string, gorsel: boolean): Promise<string> {
+async function depodanOku(anahtar: string, baglanti: string, gorsel: boolean, tip?: string): Promise<string> {
   const m = baglanti.match(BLOB);
   if (!m || m[1].toLowerCase() !== AJANS_DEPOSU.toLowerCase()) throw new Error('ajansın deposunda değil');
   const r = await fetch(`https://api.github.com/repos/${AJANS_DEPOSU}/contents/${m[3]}?ref=${encodeURIComponent(m[2])}`, {
@@ -38,8 +39,82 @@ async function depodanOku(anahtar: string, baglanti: string, gorsel: boolean): P
     cache: 'no-store',
   });
   if (!r.ok) throw new Error(`okunamadı (${r.status})`);
-  return gorsel ? URL.createObjectURL(await r.blob()) : r.text();
+  if (!gorsel) return r.text();
+  const b = await r.blob();
+  // PDF ham hâliyle "dosya" diye gelir; türü yazılmazsa tarayıcı göstermez, indirir
+  return URL.createObjectURL(tip ? new Blob([b], { type: tip }) : b);
 }
+
+/** PDF'in tarayıcıda gösterilecek adresi: ajansınki anahtarla, öbürü (ham adres) doğrudan okunur; bir kez */
+const pdfler = new Map<string, Promise<string>>();
+function pdfAdresi(anahtar: string, adres: string): Promise<string> {
+  let istek = pdfler.get(adres);
+  if (!istek) {
+    istek = BLOB.test(adres)
+      ? depodanOku(anahtar, adres, true, 'application/pdf')
+      : fetch(adres).then(r => { if (!r.ok) throw new Error(`okunamadı (${r.status})`); return r.blob(); })
+        .then(b => URL.createObjectURL(new Blob([b], { type: 'application/pdf' })));
+    pdfler.set(adres, istek);
+    istek.catch(() => pdfler.delete(adres));
+  }
+  return istek;
+}
+
+/** Geniş ekran mı (önizleme yalnız orada; telefonda PDF çerçevede çoğu zaman görünmez) */
+const genisEkran = () => typeof window !== 'undefined' && !!window.matchMedia?.('(min-width: 640px)').matches;
+
+/**
+ * PDF ya da Google belgesi (14 Aralık): soruların üstünde kart; geniş ekranda küçük önizleme,
+ * her ekranda "Aç". Telefonda PDF yalnız "Aç"a basınca okunur (yeni sekmede açılır). Yalnız okur.
+ */
+const BelgeKarti: React.FC<{ m: IsMedyasi; anahtar: string; kucuk?: boolean }> = ({ m, anahtar, kucuk }) => {
+  const google = !!m.onizleme;
+  const [genis] = useState(genisEkran);
+  const [src, setSrc] = useState<string | null>(m.onizleme || null);
+  const [hata, setHata] = useState(false);
+  const [okunuyor, setOkunuyor] = useState(false);
+  const adres = m.adaylar[0];
+  const anahtarGerek = BLOB.test(adres) && !anahtar;
+  useEffect(() => {
+    if (google || !genis || anahtarGerek) return;
+    let iptal = false;
+    pdfAdresi(anahtar, adres).then(u => { if (!iptal) setSrc(u); }).catch(() => { if (!iptal) setHata(true); });
+    return () => { iptal = true; };
+  }, [google, genis, anahtar, adres, anahtarGerek]);
+
+  const ac = async () => {
+    if (google || anahtarGerek || hata) { window.open(m.ac || adres, '_blank', 'noopener'); return; }
+    if (src) { window.open(src, '_blank'); return; }
+    // açılır pencere engeline takılmasın diye sekme hemen açılır, belge okununca içine yüklenir
+    const sekme = window.open('', '_blank');
+    setOkunuyor(true);
+    try {
+      const u = await pdfAdresi(anahtar, adres);
+      setSrc(u);
+      if (sekme) sekme.location.href = u; else window.open(u, '_blank');
+    } catch {
+      setHata(true);
+      if (sekme) sekme.location.href = m.ac || adres;
+    } finally { setOkunuyor(false); }
+  };
+
+  return (
+    <div className="rounded-xl border border-[#CFC5B4] dark:border-[#2C3C72] bg-[#F3EFE8] dark:bg-[#0B132B] overflow-hidden max-w-md">
+      {genis && src && !hata && (
+        <iframe src={src} title={m.ad} loading="lazy" className={`block w-full ${kucuk ? 'h-[26vh]' : 'h-72'} bg-white border-b border-[#CFC5B4] dark:border-[#2C3C72]`} />
+      )}
+      <div className="flex items-center gap-2 px-3 py-2 min-w-0">
+        <FileText className="w-4 h-4 shrink-0 text-[#F26B6F]" />
+        <span className={`flex-1 min-w-0 truncate text-[12px] font-semibold ${YAZI}`} title={m.ad}>{m.ad}</span>
+        <button type="button" onClick={() => void ac()} disabled={okunuyor}
+          className="shrink-0 inline-flex items-center gap-1 min-h-9 px-3 rounded-xl text-[12px] font-semibold bg-[#0E1C4F] text-[#F3EFE8] dark:bg-[#2C3C72] cursor-pointer disabled:opacity-60">
+          <ExternalLink className="w-3.5 h-3.5" /> {okunuyor ? 'Açılıyor…' : 'Aç'}
+        </button>
+      </div>
+      {hata && <p className={`px-3 pb-2 text-[11px] ${IKINCIL}`}>Önizleme açılamadı; "Aç" GitHub sayfasına götürür.</p>}
+    </div>
+  );
+};
 
 /** Küçük resimlerin adresleri bir kez okunur (14 Kasım, Kemal: "Bu küçük resimler hiç görünmüyor") */
 const kucukResimler = new Map<string, Promise<string>>();
@@ -119,21 +194,23 @@ const MedyaOgesi: React.FC<{ m: IsMedyasi; anahtar: string; tek: boolean; no?: n
 export const MedyaSeridi: React.FC<{ medyalar: IsMedyasi[]; anahtar: string; baslik: string; kucuk?: boolean }> = ({ medyalar, anahtar, baslik, kucuk }) => {
   const [bozuk, setBozuk] = useState<Set<string>>(() => new Set());
   const [buyuk, setBuyuk] = useState<string | null>(null);
-  const gorunen = medyalar.filter(m => !bozuk.has(m.adaylar[0]));
-  if (!gorunen.length) return null;
+  const belgeler = medyalar.filter(m => m.tur === 'belge');
+  const gorunen = medyalar.filter(m => m.tur !== 'belge' && !bozuk.has(m.adaylar[0]));
+  if (!gorunen.length && !belgeler.length) return null;
   const tek = gorunen.length === 1;
   const resim = gorunen.filter(m => m.tur === 'resim').length;
   const video = gorunen.length - resim;
   const sayi = [resim ? `${resim} resim` : '', video ? `${video} video` : ''].filter(Boolean).join(' · ');
   return (
     <div className="space-y-1 min-w-0">
-      {!tek && <p className={`text-[11px] ${IKINCIL}`}>{sayi} · yana kaydır</p>}
-      <div className={tek ? '' : 'flex gap-2 overflow-x-auto overscroll-x-contain snap-x snap-mandatory pb-1 [scrollbar-width:thin]'}>
+      {gorunen.length > 1 && <p className={`text-[11px] ${IKINCIL}`}>{sayi} · yana kaydır</p>}
+      {gorunen.length > 0 && <div className={tek ? '' : 'flex gap-2 overflow-x-auto overscroll-x-contain snap-x snap-mandatory pb-1 [scrollbar-width:thin]'}>
         {gorunen.map((m, n) => (
           <MedyaOgesi key={m.adaylar[0]} m={m} anahtar={anahtar} tek={tek} no={tek ? undefined : n + 1} kucuk={kucuk} onBuyut={setBuyuk}
             onBozuk={() => setBozuk(b => new Set(b).add(m.adaylar[0]))} />
         ))}
-      </div>
+      </div>}
+      {belgeler.map(m => <BelgeKarti key={m.adaylar[0]} m={m} anahtar={anahtar} kucuk={kucuk} />)}
       {buyuk && createPortal(
         <div className="fixed inset-0 z-[80]"><BuyukGorsel adres={buyuk} baslik={baslik} onKapat={() => setBuyuk(null)} /></div>,
         document.body
