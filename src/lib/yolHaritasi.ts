@@ -768,6 +768,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Ercan Ailesi çizimi: sekiz üye tek karede (Hüseyin, Gülsüm, Mustafa, Naciye, Hasan, Saadet, Feriha, Aysel), herkes kendi en iyi çağında', not: 'Dosya public/viki/cizim-ercan-ailesi.jpg yenilendi (yapay zekâ taslağı, Antigravity). Aile sayfasına ajansın gorselEkle kararıyla girer (Onay bekleyenler → Uygula). Kayda kendiliğinden bir şey yazılmaz.' },
   { id: 'markalar-kitabi', paket: 'M', kimde: 'claude', nereden: '10 Aralık · Kemal ("sıfıra sıfır hazır gelsin")', bitti: true,
     ad: 'Markalar Kitabı: kartta kitabın sayfası ve PDF bağlantısı; bayrak logosu yeni C ile; Ercan, Özdemir, Demir ve Atabey aile çizimleri', not: 'PDF public/marka/markalar-kitabi.pdf. Aile çizimleri public/viki/ altında; aile sayfalarına ajansın gorselEkle kararıyla girer (Onay bekleyenler → Uygula, bu PR birleştikten sonra). Kayda kendiliğinden bir şey yazılmaz.' },
+  { id: 'onay-soru-gorselli', paket: 'K', kimde: 'claude', nereden: '13 Aralık · Kemal ("o şeyi sorunun üzerinde göstermen gerekir"; soru turu: resim ya da video sorunun hemen üstünde, birden çoksa yan yana)', bitti: true,
+    ad: 'Onay bekleyenler: ajanın işindeki resim ve videolar soruların hemen üstünde (telefondaki soru ekranında da); birden çoksa yan yana kayan şerit ve kaç tane olduğu, resme dokununca büyür, video satırda oynar', not: 'Yalnız gösterim; kayıtlara ve ajansın dosyalarına bir şey yazılmaz.' },
 ];
 
 /** Kemal'in ekrandan eklediği iş (kkm_ayar → isler) */
