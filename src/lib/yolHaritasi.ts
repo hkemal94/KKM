@@ -774,6 +774,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Onay bekleyenler: PDF ve Google belgesi de soruların hemen üstünde; geniş ekranda küçük önizleme, telefonda dosya adı ve "Aç" düğmesi', not: 'Yalnız gösterim; kayıtlara ve ajansın dosyalarına bir şey yazılmaz.' },
   { id: 'harf-logo-rengi', paket: 'M', kimde: 'claude', nereden: '14 Aralık · Kems (marka tutarlılık denetimi)', bitti: true,
     ad: 'Harf logoları marka rengiyle: KC (Kems Company) krem #F3EFE8, KÇ (Küçükçetmi) mürekkep #131313', not: 'Yalnız public/galeri/logolar/ altındaki iki görsel dosyasının rengi; çizim ve şeffaflık aynı. Kayda bir şey yazılmaz.' },
+  { id: 'lite-rozeti', paket: 'M', kimde: 'claude', nereden: '14 Aralık · Kemal (DK Lite rozeti: oyundaki sarı etiket)', bitti: true,
+    ad: 'Marka kiti: DK Lite "Lite" rozeti oyunun giriş ekranındaki sarı etiket (docs/marka/dk-lite_lite-rozet.png ve tarifi); eski Lobster rozet kalktı', not: 'Yalnız belge ve dosya; ekranda ve kayıtlarda değişiklik yok.' },
 ];
 
 /** Kemal'in ekrandan eklediği iş (kkm_ayar → isler) */

@@ -79,9 +79,10 @@ renkleri de markanınki oldu (28 Eylül gece, K paketi): #1B2A4A → #0E1C4F,
   `public/galeri/logolar/logo-seffaf.png`). Logonun kendi krem alanı ve kiremit bandı durur, dış zemin yoktur;
   kenarda beyaz hale yok. Videoda, sitede, belgede her yerde bu dosya kullanılır; logonun arkasına ayrıca kutu,
   kart ya da beyaz çerçeve konmaz (Kemal, 10 Aralık 2026).
-- **DK Lite logosu** — Dondurmacı Kızlar'ın külahlı logosu + yanında logoyla aynı harf dilinde "Lite" rozeti
-  (`docs/marka/dk-lite_lite-rozet.png`, şeffaf; krem dolgu, koyu kırmızı kontur ve gölge, beyaz dış çizgi; yazı tipi Lobster,
-  SIL OFL 1.1). **Dondurmacı Kızlar**'ın ana logosu yazı (wordmark) logosudur; küçük yerlerde (ikon, favicon, küçük boyut) külahlı logo serbesttir (Kemal, 10 Aralık 2026, ikinci karar); renklerde esas oyundaki renkler
+- **DK Lite logosu** — Dondurmacı Kızlar'ın külahlı logosu + sağ altında oyunun giriş ekranındaki **sarı "Lite" etiketi**
+  (Kemal, 14 Aralık 2026; `docs/marka/dk-lite_lite-rozet.png`, şeffaf; sarı `#FFC928` yuvarlak köşeli zemin, koyu mor `#4E2470`
+  ince kenar ve yazı, Poppins Bold "Lite", altında koyu mor yumuşak gölge). Tek renk ve ters sürümde sarı zemin düşer, kenar ve
+  yazı kalır. Eski Lobster yazılı, krem dolgulu, kırmızı konturlu rozet kullanılmaz. Kit: Kems Ajans `marka-kiti/dk-lite/`. **Dondurmacı Kızlar**'ın ana logosu yazı (wordmark) logosudur; küçük yerlerde (ikon, favicon, küçük boyut) külahlı logo serbesttir (Kemal, 10 Aralık 2026, ikinci karar); renklerde esas oyundaki renkler
   (Kemal, 10 Aralık 2026).
 - **Düzada Games logosu** (Kemal, 10 Aralık 2026; Antigravity 3. tur): **pul kenarı olmayan sürüm** — güneş-ufuk mührü
   (kiremit yarım güneş + iki lacivert ufuk çizgisi) + Poppins "**Düzada** Games" (Düzada kalın 700, Games 500). **İkon = yalnız
