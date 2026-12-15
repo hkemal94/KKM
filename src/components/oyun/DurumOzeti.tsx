@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { ExternalLink, Gamepad2 } from 'lucide-react';
+import { Gamepad2 } from 'lucide-react';
 import { durumOzetiniOku, oyunKimliginiOku, oyunLogosunuOku, type DurumOzeti as Ozet, type OyunKimligi } from '../../lib/oyunKimligi';
-import { DUGME_LAC, IKINCIL, KART, YAZI } from '../anasayfa/stil';
+import { IKINCIL, KART, YAZI } from '../anasayfa/stil';
 import { anahtariOku } from '../../lib/oyunAyarlari';
 import { pulDurumu, pullariOku, pulOyunuKimligi } from '../../lib/pullar';
 
@@ -13,6 +13,8 @@ import { pulDurumu, pullariOku, pulOyunuKimligi } from '../../lib/pullar';
  * 8 Aralık (Kemal: Fener Turu'nun pulları ve jenerik pullar sayfada yoktu): pul
  * durumu ajansın pul kaydından (`kkm/pullar.json`, Ürünler → Pullar'ın okuduğu);
  * bu tarayıcıda Ajans bağlantısı yoksa görünmez. Hiçbir yere yazılmaz.
+ * 15 Aralık (Kemal: kopyalar kalkar): özet Özet sekmesinin başında; "Oyunu aç" kalktı,
+ * oyunu sayfanın üstündeki tek "Oyna" açar.
  */
 
 /** Oyunun kapağı: depodaki `kapak` işaretli ekran görüntüsü; yoksa yedek görsel, o da yoksa simge */
@@ -64,14 +66,12 @@ const Liste: React.FC<{ baslik: string; maddeler: string[] }> = ({ baslik, madde
 
 export const DurumOzeti: React.FC<{ depo: string }> = ({ depo }) => {
   const [ozet, setOzet] = useState<Ozet | null | undefined>(undefined);
-  const [kimlik, setKimlik] = useState<OyunKimligi>({});
   const [pullar, setPullar] = useState<string[]>([]);
   useEffect(() => {
     let iptal = false;
     setOzet(undefined);
     setPullar([]);
     void durumOzetiniOku(depo).then(o => { if (!iptal) setOzet(o); });
-    void oyunKimliginiOku(depo).then(k => { if (!iptal) setKimlik(k); });
     const anahtar = anahtariOku();
     const pulOyunu = pulOyunuKimligi(depo);
     if (anahtar && pulOyunu) void pullariOku(anahtar).then(d => { if (!iptal && d) setPullar(pulDurumu(d, pulOyunu)); }).catch(() => { /* okunamazsa satır görünmez */ });
@@ -80,7 +80,7 @@ export const DurumOzeti: React.FC<{ depo: string }> = ({ depo }) => {
 
   if (ozet === undefined) return <section className={`${KART} p-4 text-[13px] ${IKINCIL}`}>Durum özeti oyunun deposundan okunuyor…</section>;
   const bos = !ozet || (!ozet.neredeyiz.length && !ozet.siradaki.length && !ozet.bekleyen.length);
-  if (bos && !kimlik.oyunAdresi) return null;
+  if (bos && !pullar.length) return null;
 
   return (
     <section className={`${KART} p-4 space-y-3`}>
@@ -90,9 +90,6 @@ export const DurumOzeti: React.FC<{ depo: string }> = ({ depo }) => {
           <div className={`text-[12px] font-bold uppercase tracking-[0.16em] ${IKINCIL}`}>Durum özeti</div>
           {ozet?.guncelleme && <div className={`text-[13px] ${IKINCIL}`}>Son güncelleme: <b className={YAZI}>{ozet.guncelleme}</b></div>}
         </div>
-        {kimlik.oyunAdresi && (
-          <a href={kimlik.oyunAdresi} target="_blank" rel="noreferrer" className={DUGME_LAC}><ExternalLink className="w-3.5 h-3.5" /> Oyunu aç</a>
-        )}
       </div>
       {ozet && (
         <div className="grid gap-3 lg:grid-cols-3">

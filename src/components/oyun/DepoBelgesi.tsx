@@ -70,7 +70,7 @@ export const DepoBelgesi: React.FC<{ depo: string; yollar?: string[]; bulunamazs
     <div className="space-y-4">
       {ust}
       <p className={`${KART} px-4 py-3 text-[14px] ${YAZI}`}>
-        Belge okunamadı ({durum.hata}). Deponun adı doğru mu, depo herkese açık mı, içinde <code>docs/tasarim-belgesi.md</code> ya da <code>README.md</code> var mı? Künye ve konsept sekmesindeki "Oyunun deposu" kutusundan düzeltebilirsin.
+        Belge okunamadı ({durum.hata}). Deponun adı doğru mu, depo herkese açık mı, içinde <code>docs/tasarim-belgesi.md</code> ya da <code>README.md</code> var mı? Özet sekmesindeki "Oyunun deposu" kutusundan düzeltebilirsin.
       </p>
     </div>
   );
