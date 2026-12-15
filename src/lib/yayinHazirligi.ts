@@ -14,7 +14,8 @@ import { CIKIS_YOLU, cikisiCoz, type CikisDenetimi, type CikisDurumu, type Cikis
  * {
  *   "oyun": "DK Lite", "denetim": "2026-12-15",
  *   "yayin": { "maddeler": { "<madde kimliği>": { "durum": "yapildi|taslak|yapilmadi|bilinmiyor",
- *     "not": "…", "kanit": "docs/… ya da https://…", "tarih": "2026-12-15" } } },
+ *     "not": "…", "kanit": "docs/… ya da https://…", "tarih": "2026-12-15" } },
+ *     "baglantilar": { "magaza": "https://play.google.com/store/…", "gizlilik": "https://…" } },
  *   "gruplar": [ … oyun içi ayrıntı, eski biçim … ], "veriler": [ … ]
  * }
  * `yayin` yoksa (eski biçim) eski maddelerden bilinenler çevrilir, gerisi "bilinmiyor".
@@ -96,6 +97,8 @@ export interface YayinHazirligi {
   /** Eski biçimin grupları (oyun içi ayrıntı); yoksa null */
   eski: CikisDenetimi | null;
   veriler: string[];
+  /** `yayin.baglantilar`: ajansın yazdığı açık bağlantılar (oyun, magaza, gizlilik, appAds); Bağlantılar bölümü okur */
+  baglantilar: Record<string, string>;
 }
 
 export interface YayinSayimi { yapildi: number; taslak: number; yapilmadi: number; bilinmiyor: number; toplam: number }
@@ -188,7 +191,12 @@ export function yayiniCoz(ham: unknown): YayinHazirligi | null {
     return { ...tanim, durum: 'bilinmiyor', not: '', kanit: '', tarih: '', eskidenCevrildi: false };
   });
   const veriler = (Array.isArray(h.veriler) ? h.veriler : []).map(yazi).filter(Boolean);
-  return { oyun: yazi(h.oyun), denetim: yazi(h.denetim), bicim: yeniVar ? 'yeni' : 'eski', maddeler, eski, veriler };
+  const baglantilar: Record<string, string> = {};
+  const hamBag = yeniVar ? (h.yayin as Record<string, unknown>).baglantilar : null;
+  if (hamBag && typeof hamBag === 'object' && !Array.isArray(hamBag)) {
+    for (const [k, v] of Object.entries(hamBag as Record<string, unknown>)) if (yazi(v)) baglantilar[k] = yazi(v);
+  }
+  return { oyun: yazi(h.oyun), denetim: yazi(h.denetim), bicim: yeniVar ? 'yeni' : 'eski', maddeler, eski, veriler, baglantilar };
 }
 
 export function yayinSayimi(maddeler: { durum: YayinDurumu }[]): YayinSayimi {
