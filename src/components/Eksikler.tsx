@@ -11,6 +11,7 @@ import { HaritaYedegiKarti } from './HaritaYedegiKarti';
 import { OturanGocuKarti } from './OturanGocuKarti';
 import { EskiHaritaKaydiKarti } from './EskiHaritaKaydiKarti';
 import { GaleriDisariKarti } from './GaleriDisariKarti';
+import { MarkaKitiFarklariKarti } from './marka/MarkaKitiKutusu';
 import { SilinmisGaleriKarti, SilinmisGaleriDenetle, GorselIsteyenSatiri, useSilinmisGaleri } from './VikiGorselKarti';
 import { YerKartlariKarti, MahalleDerlemeKarti, MaddeSoruTuruKarti, ClaudeDerlemeKarti } from './YerKartlari';
 import { boslukDoldurma } from '../lib/boslukDoldurma';
@@ -116,6 +117,8 @@ export const Eksikler: React.FC<EksiklerProps> = ({
       {/* Mükerrer maddeler ve uymayan bağlar (8 Ekim) */}
       {onUpdateItem && onDeleteItem && <MukerrerKarti items={items} onUpdateItem={onUpdateItem} onDeleteItem={onDeleteItem} />}
       <UymayanBagKarti items={items} onMaddeAc={id => onSelectArea('duzada', id)} />
+      {/* Marka kiti farkları (15 Aralık): ajansın kiti ile KKM'nin marka kartları; yalnız fark varken, düğmesiz */}
+      <MarkaKitiFarklariKarti items={items} />
       {/* Dondurmacı Kızlar tasarım belgesi (12 Ekim) */}
 
       {/* Yer kartları ve mahalle derlemesi (8 Ekim) */}

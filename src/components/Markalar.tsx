@@ -35,6 +35,7 @@ import { maddeGorseli } from '../lib/maddeGorseli';
 import { useGorselSurumu } from '../lib/gorselOnbellek';
 import { BagliIlhamlar } from './urunler/BagliIlhamlar';
 import { GaleriGruplari } from './marka/GaleriGruplari';
+import { MarkaKitiKutusu } from './marka/MarkaKitiKutusu';
 
 interface MarkalarProps {
   items: Item[];
@@ -865,6 +866,8 @@ export default function Markalar({
 
               {/* KİMLİK (15 Kasım): logolar, renk, yazı, ton, kurallar */}
               {activeBrand.id !== 'unassigned' && <BolumBasligi ad="Kimlik" />}
+              {/* Ajansın marka kiti (15 Aralık): tek kaynak, salt okunur */}
+              {activeBrand.id !== 'unassigned' && <MarkaKitiKutusu baslik={activeBrand.title} />}
               {/* MARKA KİTİ (Brand Kit) */}
               {activeBrand.id !== 'unassigned' && (() => {
                 const bk = activeBrand.metadata?.brandKit || {
