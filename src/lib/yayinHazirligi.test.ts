@@ -1,0 +1,92 @@
+// Yayın hazırlığı (25 madde): `npm test`
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { YAYIN_GRUPLARI, YAYIN_MADDELERI, kanitBaglantisi, yayiniCoz, yayinSayimi } from './yayinHazirligi';
+
+const ornek = (ad: string) => JSON.parse(readFileSync(new URL(`./testVerisi/${ad}.json`, import.meta.url), 'utf-8'));
+const madde = (d: ReturnType<typeof yayiniCoz>, id: string) => d!.maddeler.find(m => m.id === id)!;
+
+test('yayin: tanım 25 madde, 1..25 sıralı, kimlikler tekil, her madde bir grupta', () => {
+  assert.equal(YAYIN_MADDELERI.length, 25);
+  assert.deepEqual(YAYIN_MADDELERI.map(m => m.no), Array.from({ length: 25 }, (_, i) => i + 1));
+  assert.equal(new Set(YAYIN_MADDELERI.map(m => m.id)).size, 25);
+  const gruplar = new Set(YAYIN_GRUPLARI.map(g => g.id));
+  for (const m of YAYIN_MADDELERI) assert.ok(gruplar.has(m.grup), m.id);
+});
+
+test('yayin: yeni biçim okunur; yazılmayan madde bilinmiyor, bilinmeyen kimlik atlanır', () => {
+  const d = yayiniCoz(ornek('yayin-ornek'))!;
+  assert.equal(d.bicim, 'yeni');
+  assert.equal(d.maddeler.length, 25);
+  assert.equal(madde(d, 'tacir-beyani').durum, 'yapildi');
+  assert.equal(madde(d, 'tacir-beyani').kanit, 'docs/magaza/kapali-test.md');
+  assert.equal(madde(d, 'tacir-beyani').tarih, '2026-12-10');
+  assert.equal(madde(d, 'ikon').durum, 'yapildi'); // eski "var" yazısı da kabul
+  assert.equal(madde(d, 'android-paketi').durum, 'bilinmiyor'); // tanınmayan durum
+  assert.equal(madde(d, 'kapali-test').durum, 'bilinmiyor'); // dosyada yok
+  // Yeni alanda olmayan madde eski gruplardan gelir
+  assert.equal(madde(d, 'yas-derecelendirmesi').durum, 'taslak');
+  assert.equal(madde(d, 'yas-derecelendirmesi').eskidenCevrildi, true);
+  // Yeni alan eski çevirinin önüne geçer
+  assert.equal(madde(d, 'oyun-ici').durum, 'taslak');
+  assert.equal(madde(d, 'oyun-ici').eskidenCevrildi, false);
+  const s = yayinSayimi(d.maddeler);
+  assert.deepEqual([s.yapildi, s.taslak, s.yapilmadi, s.toplam], [4, 3, 1, 25]);
+  assert.equal(s.bilinmiyor, 17);
+  assert.deepEqual(d.veriler, ['Yerel kayıt']);
+});
+
+test('yayin: dizi biçiminde maddeler de okunur', () => {
+  const d = yayiniCoz({ yayin: { maddeler: [{ id: 'ikon', durum: 'yapildi' }, { durum: 'yapildi' }] } })!;
+  assert.equal(madde(d, 'ikon').durum, 'yapildi');
+  assert.equal(yayinSayimi(d.maddeler).yapildi, 1);
+  assert.equal(d.eski, null);
+});
+
+test('yayin: eski biçim (DK Lite, 11 Aralık) çevrilir', () => {
+  const d = yayiniCoz(ornek('cikis-dk-lite-eski'))!;
+  assert.equal(d.bicim, 'eski');
+  assert.equal(d.oyun, 'DK Lite');
+  assert.equal(madde(d, 'oyun-ici').durum, 'taslak'); // sesler yarım, renk körlüğü yok
+  assert.match(madde(d, 'oyun-ici').not, /Renk körlüğü|renk/i);
+  assert.equal(madde(d, 'ikon').durum, 'yapildi');
+  assert.equal(madde(d, 'hukuki-sayfalar').durum, 'taslak');
+  assert.equal(madde(d, 'kapali-test').durum, 'taslak');
+  assert.equal(madde(d, 'play-hesabi').durum, 'bilinmiyor');
+  const s = yayinSayimi(d.maddeler);
+  assert.equal(s.toplam, 25);
+  assert.equal(s.yapildi, 1);
+  assert.equal(s.taslak, 10); // oyun içi, hukuki, lisanslar, metin, ekran görüntüleri, kategori, üç form, kapalı test
+  assert.ok(d.eski && d.eski.gruplar.length === 8);
+});
+
+test('yayin: eski biçim, hepsi var olan oyun içi yapıldı; hiçbiri yoksa yapılmadı', () => {
+  const g = (durum: string) => ({ gruplar: [{ id: 'menuler', ad: 'M', maddeler: [{ id: 'a', ad: 'A', durum }, { id: 'b', ad: 'B', durum }] }] });
+  assert.equal(madde(yayiniCoz(g('var')), 'oyun-ici').durum, 'yapildi');
+  assert.equal(madde(yayiniCoz(g('yok')), 'oyun-ici').durum, 'yapilmadi');
+  assert.equal(madde(yayiniCoz(ornek('cikis-imperial')), 'oyun-ici').durum, 'taslak'); // yalnız TR yarım
+});
+
+test('yayin: bozuk dosya çökmez', () => {
+  assert.equal(yayiniCoz(null), null);
+  assert.equal(yayiniCoz('x'), null);
+  assert.equal(yayiniCoz({ oyun: 'x' }), null);
+  const d = yayiniCoz({ yayin: { maddeler: 'bozuk' } })!;
+  assert.equal(yayinSayimi(d.maddeler).bilinmiyor, 25);
+});
+
+test('yayin: kanıt bağlantısı', () => {
+  const depo = 'hkemal94/DK-Lite';
+  assert.equal(kanitBaglantisi(depo, 'docs/magaza/kapali-test.md'), 'https://github.com/hkemal94/DK-Lite/blob/HEAD/docs/magaza/kapali-test.md');
+  assert.equal(kanitBaglantisi(depo, 'https://kems.company/app-ads.txt'), 'https://kems.company/app-ads.txt');
+  assert.equal(kanitBaglantisi(depo, 'docs/yukleme-anahtari.md'), 'https://github.com/hkemal94/DK-Lite/blob/HEAD/docs/yukleme-anahtari.md');
+  assert.equal(kanitBaglantisi(depo, ''), null);
+  assert.equal(kanitBaglantisi(depo, 'http://ornek.com'), null);
+  assert.equal(kanitBaglantisi(depo, '../gizli.md'), null);
+  assert.equal(kanitBaglantisi(depo, '/etc/x'), null);
+  assert.equal(kanitBaglantisi(depo, 'javascript:alert(1)'), null);
+  assert.equal(kanitBaglantisi(depo, 'https://ornek.com/a?token=abc'), null);
+  assert.equal(kanitBaglantisi(depo, 'https://kul:sifre@ornek.com/'), null);
+  assert.equal(kanitBaglantisi(depo, 'magaza ayarlari.md'), null);
+});

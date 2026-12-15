@@ -1,10 +1,10 @@
-import { belgeyiOku } from './depoBelgesi';
-
 /**
  * Çıkışa hazırlık (8 Aralık, Kemal; Ajan Kolu iletti): oyunun mağazaya çıkmadan
  * önce tamamlanacak maddeleri (menüler, sesler, titreşim, erişilebilirlik,
  * kayıt, dil, hukuki sayfalar, mağaza). Oyun ajanı her oyunun deposunda
  * `docs/cikis-hazirlik.json`'u yazar; KKM yalnız okur, hiçbir yere yazmaz.
+ * 15 Aralık: dosyayı `lib/yayinHazirligi.ts` okur (25 maddelik Yayın sekmesi); bu
+ * eski gruplar orada 5. maddenin ayrıntısı ve eski biçimin çevirisi olarak durur.
  *
  * Biçim: { oyun, denetim, gruplar: [{ id, ad, maddeler: [{ id, ad, durum: var|yarim|yok, not }] }], veriler: [yazı] }
  */
@@ -49,21 +49,4 @@ export function cikisSayimi(gruplar: CikisGrubu[]): CikisSayimi {
   const s: CikisSayimi = { var: 0, yarim: 0, yok: 0, toplam: 0 };
   for (const g of gruplar) for (const m of g.maddeler) { s[m.durum]++; s.toplam++; }
   return s;
-}
-
-/** Depodan okur; dosya yoksa ya da tanınmazsa null (ekran çökmez) */
-export async function cikisiOku(depo: string): Promise<CikisDenetimi | null> {
-  try {
-    const { metin } = await belgeyiOku(depo, [CIKIS_YOLU]);
-    return cikisiCoz(JSON.parse(metin));
-  } catch {
-    return null;
-  }
-}
-
-/** Aynı oturumda oyunlar listesi ve oyun sayfası aynı dosyayı bir kez okur */
-const onbellek = new Map<string, Promise<CikisDenetimi | null>>();
-export function cikisiOkuOnbellekli(depo: string, yenile = false): Promise<CikisDenetimi | null> {
-  if (yenile || !onbellek.has(depo)) onbellek.set(depo, cikisiOku(depo));
-  return onbellek.get(depo)!;
 }
