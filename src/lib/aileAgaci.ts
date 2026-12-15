@@ -1,7 +1,7 @@
 import type { Item } from '../types';
 import { aileUyeleri } from './aileUyeligi';
 import { maddeGorselleri, portreMi, siluetMi } from './maddeGorseli';
-import { agacDiz, anaAileId, soyVerisi, type AgacKenari, type AgacOlcu, type SoyKisi } from './soyAgaci';
+import { agacDiz, anaAileId, araKartlari, soyVerisi, type AgacKenari, type AgacOlcu, type SoyKisi } from './soyAgaci';
 
 /**
  * Aile sayfası (24 Kasım, Kemal'in kararları):
@@ -59,6 +59,13 @@ export interface AileAgaciKisisi extends SoyKisi {
 
 export interface AileAgaci {
   kisiler: AileAgaciKisisi[];
+  /**
+   * Aradaki kişilerin yolu (15 Aralık): bir üyenin bağı `ara` taşıyorsa öbür uçtaki kişi (`ek`,
+   * ailenin üyesi değil) ve yoldaki vikide maddesi olmayan kişiler (`bos`, boş "Adsız" kart) de ağaca
+   * girer. Üye sayısına, şeride ve bağlı ailelere girmez.
+   */
+  ek: AileAgaciKisisi[];
+  bos: SoyKisi[];
   /** Yalnız ebeveyni, eşi ve kardeşi bağları (iki ucu da ağaçta) */
   kenarlar: AgacKenari[];
   kusak: Map<string, number>;
@@ -120,15 +127,32 @@ export function aileAgaci(aile: Item, items: Item[], degerOku: (i: Item, alanId:
       olmus: hayattaDegil(degerOku(i, 'olumYili'))
     };
   });
-  const kenarlar: AgacKenari[] = veri.baglar
-    .filter(b => ic.has(b.a) && ic.has(b.b) && (b.tur === 'ebeveyni' || b.tur === 'eşi' || b.tur === 'kardeşi'))
-    .map(b => ({ a: b.a, b: b.b, tur: b.tur as AgacKenari['tur'] }));
-  const y = agacDiz(kisiler.map(k => ({ id: k.id, ad: k.ad, ...(k.yasam ? { dogum: k.yasam.bas } : {}) })), kenarlar, o);
-  return { kisiler, kenarlar, ...y };
+  // Aradaki kişiler (15 Aralık): üyenin `ara` taşıyan bağının öbür ucu ve yoldaki boş kartlar
+  const ekIds = new Set<string>();
+  for (const b of veri.baglar) {
+    if (!b.ara) continue;
+    if (ic.has(b.a) && !ic.has(b.b) && sk.has(b.b)) ekIds.add(b.b);
+    if (ic.has(b.b) && !ic.has(b.a) && sk.has(b.a)) ekIds.add(b.a);
+  }
+  const ek: AileAgaciKisisi[] = [...ekIds].map(id => ({
+    ...sk.get(id)!, yer: 'soy' as const, baglar: [], olmus: hayattaDegil(degerOku(madde.get(id)!, 'olumYili'))
+  }));
+  const gorunen = new Set([...ic.keys(), ...ekIds]);
+  const araIle = araKartlari(
+    [...gorunen].map(id => sk.get(id)!),
+    veri.baglar.filter(b => gorunen.has(b.a) && gorunen.has(b.b) && (!!b.ara || (ic.has(b.a) && ic.has(b.b))))
+  );
+  const bos = araIle.kisiler.filter(k => k.bos);
+  const ekte = new Set([...gorunen, ...bos.map(k => k.id)]);
+  const kenarlar: AgacKenari[] = araIle.baglar
+    .filter(b => ekte.has(b.a) && ekte.has(b.b) && (b.tur === 'ebeveyni' || b.tur === 'eşi' || b.tur === 'kardeşi'))
+    .map(b => ({ a: b.a, b: b.b, tur: b.tur as AgacKenari['tur'], ...(b.oneri ? { oneri: true } : {}) }));
+  const y = agacDiz([...kisiler, ...ek, ...bos].map(k => ({ id: k.id, ad: k.ad, ...(k.yasam ? { dogum: k.yasam.bas } : {}) })), kenarlar, o);
+  return { kisiler, ek, bos, kenarlar, ...y };
 }
 
 /** Kuşak sayısı */
-export const kusakSayisi = (a: AileAgaci) => new Set(a.kusak.values()).size;
+export const kusakSayisi = (a: AileAgaci) => new Set(a.kisiler.map(k => a.kusak.get(k.id))).size;
 
 /**
  * Bağlı aileler (10 Aralık, Kemal; aile sayfaları planı 3. soru A): evlilik ve doğum yoluyla

@@ -20,7 +20,7 @@ test('hayatta olmayan: Ölüm alanında yıl ya da onyıl yazılı; boşsa hayat
 });
 
 import { adParcalari, agacDiz, kisiHarfi } from './soyAgaci';
-import { aileAgaci } from './aileAgaci';
+import { aileAgaci, kusakSayisi } from './aileAgaci';
 import type { Item } from '../types';
 
 test('adsız kişi: köşeli ayraç görünmez, yalnız soyadı kalır', () => {
@@ -50,7 +50,7 @@ test('yerleşim: eşler yan yana, çocuk eşlerin ortasında, kutular binmez', (
   }
 });
 
-const kisi = (id: string, title: string, profile: Record<string, string>, relations: Array<{ targetId: string; type: string }> = []): Item =>
+const kisi = (id: string, title: string, profile: Record<string, string>, relations: Array<Record<string, unknown>> = []): Item =>
   ({ id, title, type: 'kisi', area: 'duzada', status: '', priority: 'orta', tags: [], links: [], notes: '', images: [], createdAt: 0, updatedAt: 0, archived: false, isProposal: false, userId: '', metadata: { profile, relations } } as unknown as Item);
 const aile = (id: string, title: string): Item =>
   ({ id, title, type: 'aile', area: 'duzada', status: '', priority: 'orta', tags: [], links: [], notes: '', images: [], createdAt: 0, updatedAt: 0, archived: false, isProposal: false, userId: '' } as unknown as Item);
@@ -103,4 +103,22 @@ test('bağlı aileler: gelinin doğduğu aile, giden kızın yeni ailesi; damat 
   ]);
   // Üyesi olmayan ailede kart boş
   assert.deepEqual(bagliAileler(items[1], aileAgaci(items[1], [items[1]], oku, { en: 100, boy: 50, araX: 20, araY: 40, esAra: 20 }), oku, [items[1]]), []);
+});
+
+test('aile ağacı: üyenin ara yollu bağı öbür ucu ve boş kartları ağaca katar, üye sayılmaz (15 Aralık)', () => {
+  const oku = (i: Item, id: string) => String((i.metadata?.profile as Record<string, string> | undefined)?.[id] || '');
+  const items = [
+    aile('eskibey', 'Eskibey Ailesi'),
+    kisi('ali', 'Ali Eskibey', { aile: 'Eskibey Ailesi', soyadi: 'Eskibey' }),
+    kisi('kenan', 'Kenan', {}, [{ targetId: 'ali', type: 'akrabası', isProposal: true, araSon: 'çocuğu', ara: [
+      { tarif: "Kenan'ın ebeveyni", bag: 'ebeveyni' }, { tarif: "Ali Eskibey'in teyzesi", bag: 'ebeveyni' }, { tarif: "Ali Eskibey'in annesi", bag: 'kardeşi' }
+    ] }])
+  ];
+  const a = aileAgaci(items[0], items, oku, { en: 100, boy: 50, araX: 20, araY: 40, esAra: 20 });
+  assert.deepEqual(a.kisiler.map(k => k.id), ['ali']);
+  assert.deepEqual(a.ek.map(k => k.id), ['kenan']);
+  assert.equal(a.bos.length, 3);
+  assert.equal(a.kusak.get('kenan')! - a.kusak.get('ali')!, 1);
+  assert.ok(a.kenarlar.length >= 4 && a.kenarlar.every(k => k.oneri));
+  assert.equal(kusakSayisi(a), 1);
 });

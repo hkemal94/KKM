@@ -145,6 +145,23 @@ const Kart: React.FC<{ k: AileAgaciKisisi; portre?: string; onNavigate: (id: str
   );
 };
 
+/**
+ * Boş kart (15 Aralık): bağın yolundaki, vikide maddesi olmayan kişi. Soluk "Adsız", altında küçük
+ * tarif, portre yerine silüet; tıklanmaz.
+ */
+export const BosKart: React.FC<{ tarif: string; style?: React.CSSProperties; className?: string }> = ({ tarif, style, className = '' }) => (
+  <div style={style} title={`Adsız · ${tarif} (vikide maddesi yok)`}
+    className={`flex items-start gap-3 p-3 rounded-2xl border border-dashed border-[#CFC5B4] dark:border-[#3A4A7E] bg-[#FAF8F5] dark:bg-[#0E1733] ${className}`}>
+    <span className="shrink-0 rounded-full overflow-hidden border-2 border-[#CFC5B4] dark:border-[#3A4A7E] bg-[#F3EFE8] dark:bg-[#2C3C72]" style={{ width: 52, height: 52 }}>
+      <img src="/viki/siluet-kisi.png" alt="" className="w-full h-full object-cover object-top opacity-60" />
+    </span>
+    <div className="min-w-0 flex-1">
+      <div className="text-[15px] font-semibold leading-snug text-[#9A9080] dark:text-[#6F7BA0]">Adsız</div>
+      <div className="text-[11.5px] leading-snug text-[#6A5E4C] dark:text-[#A6B0C9] line-clamp-3">{tarif}</div>
+    </div>
+  </div>
+);
+
 export const AileAgaci: React.FC<{ aile: Item; allItems: Item[]; onNavigate: (id: string) => void; agac?: AileAgaciVerisi }> = ({ aile, allItems, onNavigate, agac: verilen }) => {
   const gorselSurumu = useGorselSurumu();
   const kap = useRef<HTMLDivElement>(null);
@@ -164,14 +181,14 @@ export const AileAgaci: React.FC<{ aile: Item; allItems: Item[]; onNavigate: (id
   const olcek = yerKalan && agac.en > yerKalan ? yerKalan / agac.en : 1;
   const dar = genislik > 0 && (genislik < 520 || olcek < 0.74);
   const madde = useMemo(() => new Map(allItems.map(i => [i.id, i])), [allItems]);
-  const portreler = useMemo(() => new Map(agac.kisiler.map(k => [k.id, portreBul(madde.get(k.id), allItems)] as const)),
+  const portreler = useMemo(() => new Map([...agac.kisiler, ...(agac.ek || [])].map(k => [k.id, portreBul(madde.get(k.id), allItems)] as const)),
     [agac, madde, allItems, gorselSurumu]); // gorselSurumu: galeri görselleri çözülünce yenilenir
   const cizgiler = useMemo(() => agacCizgileri(agac.konum, agac.kenarlar, o), [agac, o]);
 
   // Kuşaklar (dar ekrandaki liste ve geniş ekrandaki kuşak başlıkları için)
   const kusaklar = useMemo(() => {
     const m = new Map<number, AileAgaciKisisi[]>();
-    for (const k of agac.kisiler) { const n = agac.kusak.get(k.id) ?? 0; m.set(n, [...(m.get(n) || []), k]); }
+    for (const k of [...agac.kisiler, ...(agac.ek || [])]) { const n = agac.kusak.get(k.id) ?? 0; m.set(n, [...(m.get(n) || []), k]); }
     return [...m.entries()].sort((a, b) => a[0] - b[0]).map(([n, l], sira) => {
       const yillar = l.map(k => k.yasam?.bas).filter((y): y is number => y !== undefined);
       const ys = l.map(k => agac.konum.get(k.id)?.y).filter((y): y is number => y !== undefined);
@@ -246,21 +263,32 @@ export const AileAgaci: React.FC<{ aile: Item; allItems: Item[]; onNavigate: (id
           <div className="min-w-0 flex-1">
           <div className="relative mx-auto origin-top-left" style={{ width: agac.en, height: agac.boy, transform: olcek < 1 ? `scale(${olcek})` : undefined }}>
             <svg width={agac.en} height={agac.boy} className="absolute inset-0 overflow-visible" aria-hidden>
+              {/* Öneri bağı (15 Aralık): kesik çizgi, üstünde küçük "öneri" */}
               {cizgiler.map(c => c.tur === 'eşi' ? (
                 <g key={c.id}>
-                  <path d={c.d} fill="none" className="stroke-[#0E1C4F] dark:stroke-[#A6B0C9]" strokeWidth={6} />
-                  <path d={c.d} fill="none" className="stroke-[#F3EFE8] dark:stroke-[#0E1733]" strokeWidth={2.2} />
+                  <path d={c.d} fill="none" className="stroke-[#0E1C4F] dark:stroke-[#A6B0C9]" strokeWidth={6} strokeDasharray={c.oneri ? '8 6' : undefined} />
+                  <path d={c.d} fill="none" className="stroke-[#F3EFE8] dark:stroke-[#0E1733]" strokeWidth={2.2} strokeDasharray={c.oneri ? '8 6' : undefined} />
                 </g>
               ) : (
                 <path key={c.id} d={c.d} fill="none" className="stroke-[#0E1C4F] dark:stroke-[#A6B0C9]" strokeWidth={1.8}
-                  strokeDasharray={c.tur === 'kardeşi' ? '3 4' : undefined} />
+                  strokeDasharray={c.oneri ? '8 6' : c.tur === 'kardeşi' ? '3 4' : undefined} />
+              ))}
+              {cizgiler.filter(c => c.oneri && c.etiket).map(c => (
+                <g key={`o-${c.id}`} transform={`translate(${c.etiket!.x} ${c.etiket!.y})`}>
+                  <rect x={-19} y={-8} width={38} height={16} rx={8} className="fill-[#F3EFE8] dark:fill-[#0E1733] stroke-[#F26B6F]" strokeWidth={1} strokeDasharray="3 2" />
+                  <text textAnchor="middle" dy={3.5} fontSize={10} fontWeight={600} className="fill-[#F26B6F]">öneri</text>
+                </g>
               ))}
             </svg>
-            {agac.kisiler.map(k => {
+            {[...agac.kisiler, ...(agac.ek || [])].map(k => {
               const p = agac.konum.get(k.id);
               if (!p) return null;
               return <Kart key={k.id} k={k} portre={portreler.get(k.id)} onNavigate={onNavigate}
                 className="absolute" style={{ left: p.x, top: p.y, width: o.en, height: o.boy }} />;
+            })}
+            {(agac.bos || []).map(k => {
+              const p = agac.konum.get(k.id);
+              return p ? <BosKart key={k.id} tarif={k.tarif || ''} style={{ left: p.x, top: p.y, width: o.en, height: o.boy }} className="absolute" /> : null;
             })}
           </div>
           </div>
@@ -269,6 +297,7 @@ export const AileAgaci: React.FC<{ aile: Item; allItems: Item[]; onNavigate: (id
       <p className="mt-2 text-[11px] text-gri dark:text-bej/80 leading-relaxed">
         En eski kuşak üstte; kuşak başlığı kuşağın sırasını ve en eski doğum yılının onyılını gösterir. Çift çizgi evli, dik çizgi çocuğu; yüzük evlilikle geleni gösterir (üzerine gelince doğduğu aile); sepya portreli soluk kart hayatta olmayan.
         ↗ başka bir aileye geçişi gösterir, basınca o aile açılır. Adı henüz konmamış kişi "— Soyadı" diye yazılır.
+        Kesik çizgi ve "öneri" ajansın önerdiği bağ; kesik kenarlı "Adsız" kart vikide maddesi olmayan aradaki kişi.
       </p>
     </section>
   );

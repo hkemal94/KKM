@@ -180,6 +180,9 @@ terimsiz olur. Kodu değil, **ekranda ne değiştiğini** anlat.
   8 Aralık (Kemal: ilham ekranına örnek ilhamlar): `ilhamEkle` (`baslik`, `ilhamTuru` ilham | kaynak, isteğe bağlı
   `baglanti`, `not`, `etiketler`, `bolum`, `baglar` ad ya da kimlik); İlham ve kaynaklar'da ekranın "Kaydet"inin açtığı
   kaydın aynısı açılır, görsel yok; bulunamayan bağ atlanır, aynı başlıkta ilham varsa yapılmış. Saf iş `src/lib/ilhamKarari.ts`.
+  15 Aralık: bagKur'a isteğe bağlı `oneri` (bağ öneri olarak girer, soy ağacında kesik çizgi); aynı gün isteğe bağlı `ara`
+  (`[{ tarif, bag? }]`, `bag` ebeveyni | çocuğu | kardeşi | eşi: yoldaki bir öncekine göre yeri) ve `araSon` (hedefin son ara
+  kişiye göre yeri): aradaki, vikide maddesi olmayan kişiler madde açılmadan soy ağacında boş "Adsız" kart olarak çizilir.
 - Belge ile uygulama ayrıdır: karar belgeye yazıldıysa "uygulamada henüz
   yok" diye açıkça söylenir (30 Eylül'de karışmıştı).
 

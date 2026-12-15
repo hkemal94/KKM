@@ -1,4 +1,5 @@
 import type { Item } from '../types';
+import { araBagMi, araTemizle, type AraBag, type AraKisi } from '../utils/relations';
 import { adiCoz } from './alanSablonu';
 import { tarihiOku } from './zamanCizgisi';
 
@@ -36,10 +37,21 @@ export interface SoyKisi {
   soyadiAileId?: string;
   /** Doğduğu aile ya da doğumdaki soyadı yazılı ama vikide o aile yok (24 Kasım; ör. "Atabey") */
   dogumAilesiYok?: boolean;
+  /** Boş kart (15 Aralık): bağın yolundaki, vikide maddesi olmayan kişi; ad yok, yalnız tarif */
+  bos?: true;
+  tarif?: string;
 }
 
 /** a → b: ebeveyni'de a çocuk, b ebeveyn; ötekilerde yönsüz */
-export interface SoyBagi { id: string; a: string; b: string; tur: SoyBagTuru; bas?: number; bit?: number }
+export interface SoyBagi {
+  id: string; a: string; b: string; tur: SoyBagTuru; bas?: number; bit?: number;
+  /** Öneri bağı (15 Aralık; ajansın `bagKur` + `oneri`): ağaçta kesik çizgi ve "öneri" etiketi */
+  oneri?: true;
+  /** Önerinin nedeni (kayıttaki `reason`) */
+  neden?: string;
+  /** Aradaki kişiler (15 Aralık): `kaynak`tan öbür uca giden yolda, vikide maddesi olmayanlar */
+  ara?: { kaynak: string; kisiler: AraKisi[]; son?: AraBag };
+}
 
 export interface SoyVerisi { kisiler: SoyKisi[]; baglar: SoyBagi[]; aileler: Array<{ id: string; ad: string }> }
 
@@ -106,7 +118,7 @@ export function soyVerisi(items: Item[], degerOku: (i: Item, alanId: string) => 
 
   const baglar = new Map<string, SoyBagi>();
   for (const i of kisiKayitlari) {
-    for (const r of (i.metadata?.relations as Array<{ targetId?: string; type?: string; bas?: unknown; bit?: unknown }> | undefined) || []) {
+    for (const r of (i.metadata?.relations as Array<{ targetId?: string; type?: string; bas?: unknown; bit?: unknown; isProposal?: unknown; reason?: unknown; ara?: unknown; araSon?: unknown }> | undefined) || []) {
       const tur = r?.type as SoyBagTuru;
       if (!r?.targetId || !var_.has(r.targetId) || r.targetId === i.id) continue;
       if (!AILE.includes(tur as AileBagi) && !YAN.includes(tur as YanBag)) continue;
@@ -114,11 +126,22 @@ export function soyVerisi(items: Item[], degerOku: (i: Item, alanId: string) => 
       const yonlu = tur === 'ebeveyni' || tur === 'patronu';
       const [a, b] = yonlu ? [i.id, r.targetId] : [i.id, r.targetId].sort();
       const id = `${a}|${b}|${tur}`;
-      if (baglar.has(id)) continue;
+      const oneri = !!r.isProposal;
+      const araKisiler = araTemizle(r.ara);
+      const ara = araKisiler.length ? { kaynak: i.id, kisiler: araKisiler, ...(araBagMi(r.araSon) ? { son: r.araSon } : {}) } : undefined;
+      // Aynı bağ hem öneri hem onaylı yazılıysa onaylı geçerli (15 Aralık); yol yalnız birinde yazılıysa o kalır
+      const onceki = baglar.get(id);
+      if (onceki && (oneri || !onceki.oneri)) {
+        if (!onceki.ara && ara) onceki.ara = ara;
+        continue;
+      }
       baglar.set(id, {
+        ...(ara ?? onceki?.ara ? { ara: ara ?? onceki!.ara } : {}),
         id, a, b, tur,
         ...(typeof r.bas === 'number' ? { bas: r.bas } : {}),
-        ...(typeof r.bit === 'number' ? { bit: r.bit } : {})
+        ...(typeof r.bit === 'number' ? { bit: r.bit } : {}),
+        ...(oneri ? { oneri: true as const } : {}),
+        ...(oneri && typeof r.reason === 'string' && r.reason.trim() ? { neden: r.reason.trim() } : {})
       });
     }
   }
@@ -145,6 +168,47 @@ export function soyVerisi(items: Item[], degerOku: (i: Item, alanId: string) => 
   for (const ids of isYeri.values()) for (let n = 1; n < ids.length; n++) ekle(ids[n - 1], ids[n], 'iş yeri');
 
   return { kisiler: kisiler.sort((a, b) => a.ad.localeCompare(b.ad, 'tr')), baglar: Array.from(baglar.values()), aileler };
+}
+
+/** Boş kartın kimliği: bağın kimliği ve yoldaki sırası (vikide madde yok) */
+export const bosKartId = (bagId: string, n: number) => `ara:${bagId}:${n}`;
+export const bosKartMi = (id: string) => id.startsWith('ara:');
+
+/**
+ * Aradaki kişiler (15 Aralık, Kemal: teyze torunu gibi uzak akrabalıkta aradaki kişiler için viki
+ * maddesi açılmaz). Bağın `ara` yolu boş kart olarak ağaca eklenir: her ara kişi `bag` alanına göre
+ * yoldaki bir öncekine ebeveyn, çocuk, kardeş ya da eş olarak bağlanır; son adım `son` (hedefin son ara
+ * kişiye göre yeri). Bir adımın yeri eksikse ya da iki uçtan biri görünmüyorsa o yol çizilmez.
+ * Yeni bağlar bağın öneri işaretini taşır. Hiçbir şey kayda yazılmaz.
+ */
+export function araKartlari(kisiler: SoyKisi[], baglar: SoyBagi[]): { kisiler: SoyKisi[]; baglar: SoyBagi[] } {
+  const var_ = new Set(kisiler.map(k => k.id));
+  const yeniKisi: SoyKisi[] = [];
+  const yeniBag = new Map(baglar.map(b => [b.id, b]));
+  for (const b of baglar) {
+    const a = b.ara;
+    if (!a || !a.son || !a.kisiler.length || !a.kisiler.every(x => x.bag)) continue;
+    const hedef = a.kaynak === b.a ? b.b : b.a;
+    if (!var_.has(a.kaynak) || !var_.has(hedef)) continue;
+    const yol = [a.kaynak, ...a.kisiler.map((_, n) => bosKartId(b.id, n)), hedef];
+    a.kisiler.forEach((x, n) => yeniKisi.push({ id: yol[n + 1], ad: '', bos: true, tarif: x.tarif }));
+    const adimlar = [...a.kisiler.map(x => x.bag!), a.son];
+    adimlar.forEach((yer, n) => {
+      // yol[n+1]'in yol[n]'e göre yeri
+      const onceki = yol[n], bu = yol[n + 1];
+      let kenar: SoyBagi;
+      if (yer === 'ebeveyni' || yer === 'çocuğu') {
+        const [cocuk, ebeveyn] = yer === 'ebeveyni' ? [onceki, bu] : [bu, onceki];
+        kenar = { id: `${cocuk}|${ebeveyn}|ebeveyni`, a: cocuk, b: ebeveyn, tur: 'ebeveyni' };
+      } else {
+        const [x, y] = [onceki, bu].sort();
+        kenar = { id: `${x}|${y}|${yer}`, a: x, b: y, tur: yer };
+      }
+      if (yeniBag.has(kenar.id)) return;
+      yeniBag.set(kenar.id, { ...kenar, ...(b.oneri ? { oneri: true as const } : {}), ...(b.neden ? { neden: b.neden } : {}) });
+    });
+  }
+  return { kisiler: [...kisiler, ...yeniKisi], baglar: [...yeniBag.values()] };
 }
 
 /**
@@ -241,7 +305,7 @@ export interface AgacOlcu {
 }
 export interface AgacDugumu { id: string; ad: string; dogum?: number }
 /** ebeveyni: a çocuk, b ebeveyn; eşi ve kardeşi yönsüz */
-export interface AgacKenari { a: string; b: string; tur: 'ebeveyni' | 'eşi' | 'kardeşi' }
+export interface AgacKenari { a: string; b: string; tur: 'ebeveyni' | 'eşi' | 'kardeşi'; oneri?: boolean }
 export interface AgacYerlesimi {
   /** Kutunun sol üst köşesi; en soldaki x = 0, en üstteki y = 0 */
   konum: Map<string, { x: number; y: number }>;
@@ -411,7 +475,13 @@ export function agacDiz(dugumler: AgacDugumu[], kenarlar: AgacKenari[], o: AgacO
   };
 }
 
-export interface AgacCizgisi { id: string; d: string; tur: 'eşi' | 'çocuk' | 'kardeşi' }
+export interface AgacCizgisi {
+  id: string; d: string; tur: 'eşi' | 'çocuk' | 'kardeşi';
+  /** Öneri bağının çizgisi (15 Aralık): kesik çizilir, `etiket` noktasına küçük "öneri" yazılır */
+  oneri?: boolean;
+  etiket?: { x: number; y: number };
+  neden?: string;
+}
 
 /**
  * Çizgiler: eşler arasında kısa çift çizgi; çocuğa eşlerin ortasından inen
@@ -429,10 +499,17 @@ export function agacCizgileri(konum: Map<string, { x: number; y: number }>, kena
     if (!a || !b || !yanyana(a, b)) continue;
     esCifti.add([k.a, k.b].sort().join('|'));
     const [s, g] = a.x < b.x ? [a, b] : [b, a];
-    cizgiler.push({ id: `e-${k.a}-${k.b}`, tur: 'eşi', d: `M${s.x + o.en},${s.y + o.boy / 2} H${g.x}` });
+    cizgiler.push({ id: `e-${k.a}-${k.b}`, tur: 'eşi', d: `M${s.x + o.en},${s.y + o.boy / 2} H${g.x}`,
+      ...(k.oneri ? { oneri: true, etiket: { x: (s.x + o.en + g.x) / 2, y: s.y - 12 } } : {}) });
   }
   const ebeveynleri = new Map<string, string[]>();
-  for (const k of kenarlar) if (k.tur === 'ebeveyni' && konum.has(k.a) && konum.has(k.b)) ebeveynleri.set(k.a, [...(ebeveynleri.get(k.a) || []), k.b]);
+  /** Çocuğun ebeveyn bağlarının hepsi öneri mi (15 Aralık) */
+  const oneriCocuk = new Map<string, boolean>();
+  const oneriKenar = new Set(kenarlar.filter(k => k.tur === 'ebeveyni' && k.oneri).map(k => `${k.a}>${k.b}`));
+  for (const k of kenarlar) if (k.tur === 'ebeveyni' && konum.has(k.a) && konum.has(k.b)) {
+    ebeveynleri.set(k.a, [...(ebeveynleri.get(k.a) || []), k.b]);
+    oneriCocuk.set(k.a, (oneriCocuk.get(k.a) ?? true) && !!k.oneri);
+  }
   for (const [c, ps] of ebeveynleri) {
     const cp = konum.get(c)!;
     const cx = cp.x + o.en / 2;
@@ -445,10 +522,20 @@ export function agacCizgileri(konum: Map<string, { x: number; y: number }>, kena
       ax = (Math.min(a.x, b.x) + o.en + Math.max(a.x, b.x)) / 2; ay = a.y + o.boy / 2;
     } else {
       // Tek ebeveyn ya da yan yana olmayan ebeveynler: en yakın ebeveynin altından
-      const p = ps.map(id => konum.get(id)!).sort((a, b) => Math.abs(a.x + o.en / 2 - cx) - Math.abs(b.x + o.en / 2 - cx))[0];
+      const sirali = [...ps].sort((a, b) => Math.abs(konum.get(a)!.x + o.en / 2 - cx) - Math.abs(konum.get(b)!.x + o.en / 2 - cx));
+      const p = konum.get(sirali[0])!;
       ax = p.x + o.en / 2; ay = p.y + o.boy;
+      // Öbür ebeveyn öneri bağıyla geldiyse (15 Aralık; ör. aradaki boş kart) onun çizgisi de kesik çizilir
+      for (const q of sirali.slice(1)) {
+        if (!oneriKenar.has(`${c}>${q}`)) continue;
+        const qp = konum.get(q)!;
+        const qx = qp.x + o.en / 2;
+        cizgiler.push({ id: `c-${c}-${q}`, tur: 'çocuk', d: `M${qx},${qp.y + o.boy} V${bus} H${cx} V${cp.y}`, oneri: true,
+          etiket: { x: qx, y: (qp.y + o.boy + bus) / 2 } });
+      }
     }
-    cizgiler.push({ id: `c-${c}`, tur: 'çocuk', d: `M${ax},${ay} V${bus} H${cx} V${cp.y}` });
+    cizgiler.push({ id: `c-${c}`, tur: 'çocuk', d: `M${ax},${ay} V${bus} H${cx} V${cp.y}`,
+      ...(oneriCocuk.get(c) ? { oneri: true, etiket: { x: cx, y: (bus + cp.y) / 2 } } : {}) });
   }
   for (const k of kenarlar) {
     if (k.tur !== 'kardeşi') continue;
@@ -457,7 +544,8 @@ export function agacCizgileri(konum: Map<string, { x: number; y: number }>, kena
     const ortak = (ebeveynleri.get(k.a) || []).some(p => (ebeveynleri.get(k.b) || []).includes(p));
     if (ortak) continue;
     const ust = a.y - Math.min(16, o.araY / 3);
-    cizgiler.push({ id: `k-${k.a}-${k.b}`, tur: 'kardeşi', d: `M${a.x + o.en / 2},${a.y} V${ust} H${b.x + o.en / 2} V${b.y}` });
+    cizgiler.push({ id: `k-${k.a}-${k.b}`, tur: 'kardeşi', d: `M${a.x + o.en / 2},${a.y} V${ust} H${b.x + o.en / 2} V${b.y}`,
+      ...(k.oneri ? { oneri: true, etiket: { x: (a.x + b.x + o.en) / 2, y: ust - 4 } } : {}) });
   }
   return cizgiler;
 }
@@ -485,6 +573,11 @@ export interface TekAgacCizgisi {
   tur: 'eşi' | 'çocuk' | 'kardeşi';
   /** Çizginin bağladığı kişiler (seçili kişide vurgulanır) */
   kisiler: string[];
+  /** Öneri bağının çizgisi (15 Aralık): kesik çizilir, `etiket` noktasına küçük "öneri" yazılır */
+  oneri?: boolean;
+  etiket?: { x: number; y: number };
+  /** Önerinin nedeni (yalnız tek bağdan gelen çizgide) */
+  neden?: string;
 }
 
 export interface TekAgac {
@@ -526,8 +619,12 @@ export function tekAgac(kisiler: SoyKisi[], baglar: SoyBagi[], o: AgacOlcu): Tek
   };
   const ebeveynleri = new Map<string, string[]>(), cocuklari = new Map<string, string[]>();
   const esleri = new Map<string, string[]>(), kardesleri = new Map<string, string[]>(), akrabalari = new Map<string, string[]>();
+  /** Öneri bağları (15 Aralık): ebeveyni "çocuk>ebeveyn", eşi / kardeşi "tür:a|b" (sıralı); değer nedeni */
+  const oneriBag = new Map<string, string>();
+  const ciftAnahtar = (tur: string, a: string, b: string) => `${tur}:${[a, b].sort().join('|')}`;
   for (const b of baglar) {
     if (!kisi.has(b.a) || !kisi.has(b.b) || b.a === b.b) continue;
+    if (b.oneri) oneriBag.set(b.tur === 'ebeveyni' ? `${b.a}>${b.b}` : ciftAnahtar(b.tur, b.a, b.b), b.neden || '');
     if (b.tur === 'ebeveyni') {
       // Ters yönde de ebeveyn yazılmışsa (döngü) ikincisi alınmaz
       if ((ebeveynleri.get(b.b) || []).includes(b.a)) continue;
@@ -875,7 +972,9 @@ export function tekAgac(kisiler: SoyKisi[], baglar: SoyBagi[], o: AgacOlcu): Tek
   for (const [a, l] of esleri) for (const b of l) {
     if (a > b || !yanyana(a, b)) continue;
     const [s, g] = konum.get(a)!.x < konum.get(b)!.x ? [konum.get(a)!, konum.get(b)!] : [konum.get(b)!, konum.get(a)!];
-    cizgiler.push({ id: `e-${a}-${b}`, tur: 'eşi', kisiler: [a, b], d: `M${s.x + o.en},${s.y + o.boy / 2} H${g.x}` });
+    const esOneri = oneriBag.get(ciftAnahtar('eşi', a, b));
+    cizgiler.push({ id: `e-${a}-${b}`, tur: 'eşi', kisiler: [a, b], d: `M${s.x + o.en},${s.y + o.boy / 2} H${g.x}`,
+      ...(esOneri !== undefined ? { oneri: true, etiket: { x: (s.x + o.en + g.x) / 2, y: s.y - 12 }, ...(esOneri ? { neden: esOneri } : {}) } : {}) });
   }
   // Aileler: aynı ebeveyn takımının çocukları tek çizgide
   const aileler = new Map<string, { ebeveyn: string[]; cocuk: string[] }>();
@@ -900,16 +999,31 @@ export function tekAgac(kisiler: SoyKisi[], baglar: SoyBagi[], o: AgacOlcu): Tek
       xs.push(x);
     } else for (const p of ebeveyn) {
       const q = konum.get(p)!;
-      parcalar.push(`M${yuvarla(q.x + o.en / 2)},${q.y + o.boy} V${hatY}`);
+      const inis = `M${yuvarla(q.x + o.en / 2)},${q.y + o.boy} V${hatY}`;
       xs.push(q.x + o.en / 2);
+      // Bu ebeveyne bütün çocukların bağı öneriyse onun inişi kesik (15 Aralık)
+      if (ebeveyn.length > 1 && cocuk.every(c => oneriBag.has(`${c}>${p}`))) {
+        cizgiler.push({ id: `c-${anahtar}-${p}`, tur: 'çocuk', kisiler: [p, ...cocuk], d: inis, oneri: true,
+          etiket: { x: q.x + o.en / 2, y: (q.y + o.boy + hatY) / 2 } });
+      } else parcalar.push(inis);
     }
+    // Öneri çocuk (15 Aralık): bu ebeveynlere bütün bağları öneri; inişi ayrı, kesik çizgi
+    const cocukOneri = (c: string) => ebeveyn.every(p => oneriBag.has(`${c}>${p}`));
+    const oneriler = cocuk.filter(cocukOneri);
+    const hepsiOneri = oneriler.length === cocuk.length;
     for (const c of cocuk) {
       const q = konum.get(c)!;
-      parcalar.push(`M${yuvarla(q.x + o.en / 2)},${hatY} V${q.y}`);
+      const inis = `M${yuvarla(q.x + o.en / 2)},${hatY} V${q.y}`;
       xs.push(q.x + o.en / 2);
+      if (hepsiOneri || !oneriler.includes(c)) { parcalar.push(inis); continue; }
+      const neden = ebeveyn.map(p => oneriBag.get(`${c}>${p}`)).find(Boolean);
+      cizgiler.push({ id: `c-${anahtar}-${c}`, tur: 'çocuk', kisiler: [...ebeveyn, c], d: inis, oneri: true,
+        etiket: { x: q.x + o.en / 2, y: (hatY + q.y) / 2 }, ...(neden ? { neden } : {}) });
     }
     if (Math.max(...xs) - Math.min(...xs) > 0.5) parcalar.push(`M${yuvarla(Math.min(...xs))},${hatY} H${yuvarla(Math.max(...xs))}`);
-    cizgiler.push({ id: `c-${anahtar}`, tur: 'çocuk', kisiler: [...ebeveyn, ...cocuk], d: parcalar.join(' ') });
+    const ilkOneri = hepsiOneri ? konum.get(cocuk[0])! : null;
+    cizgiler.push({ id: `c-${anahtar}`, tur: 'çocuk', kisiler: [...ebeveyn, ...cocuk.filter(c => hepsiOneri || !oneriler.includes(c))], d: parcalar.join(' '),
+      ...(ilkOneri ? { oneri: true, etiket: { x: ilkOneri.x + o.en / 2, y: (hatY + ilkOneri.y) / 2 } } : {}) });
   }
   // Ebeveyni ağaçta olmayan kardeşler: üstlerinde kısa köşeli çizgi
   for (const b of birimler) {
@@ -918,8 +1032,12 @@ export function tekAgac(kisiler: SoyKisi[], baglar: SoyBagi[], o: AgacOlcu): Tek
     if (kardes.length < 2) continue;
     const y = satirY(b.kusak + 1) - o.araY / 3;
     const xs = kardes.map(u => orta(u));
+    // Kümedeki kardeş bağlarının hepsi öneriyse çizgi de öneri (15 Aralık)
+    const ciftler = kardes.flatMap((u, i) => kardes.slice(i + 1).filter(v => (kardesleri.get(u) || []).includes(v)).map(v => ciftAnahtar('kardeşi', u, v)));
+    const kardesOneri = ciftler.length > 0 && ciftler.every(c => oneriBag.has(c));
     cizgiler.push({
       id: `k-${b.no}`, tur: 'kardeşi', kisiler: kardes,
+      ...(kardesOneri ? { oneri: true, etiket: { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: y - 4 } } : {}),
       d: [`M${yuvarla(Math.min(...xs))},${yuvarla(y)} H${yuvarla(Math.max(...xs))}`, ...kardes.map(u => `M${yuvarla(orta(u))},${yuvarla(y)} V${konum.get(u)!.y}`)].join(' ')
     });
   }
@@ -930,7 +1048,10 @@ export function tekAgac(kisiler: SoyKisi[], baglar: SoyBagi[], o: AgacOlcu): Tek
   for (const [id, p] of konum) konum.set(id, { x: p.x - mx, y: p.y - my });
   const kaydir = (d: string) => d.replace(/([MLH])(-?[\d.]+)(?:,(-?[\d.]+))?|V(-?[\d.]+)/g, (_m, h, x, y, v) =>
     v !== undefined ? `V${yuvarla(Number(v) - my)}` : h === 'H' ? `H${yuvarla(Number(x) - mx)}` : `${h}${yuvarla(Number(x) - mx)},${yuvarla(Number(y) - my)}`);
-  for (const c of cizgiler) c.d = kaydir(c.d);
+  for (const c of cizgiler) {
+    c.d = kaydir(c.d);
+    if (c.etiket) c.etiket = { x: yuvarla(c.etiket.x - mx), y: yuvarla(c.etiket.y - my) };
+  }
   const kusakSon = new Map<string, number>();
   const minKusak = Math.min(...ids.map(id => kusak.get(id)!));
   for (const id of ids) kusakSon.set(id, kusak.get(id)! - minKusak);
