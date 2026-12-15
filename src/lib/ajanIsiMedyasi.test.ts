@@ -1,7 +1,7 @@
 // Ajanın işindeki resim ve videoların çözümü: `npm test`
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { hamAdres, isMedyalari } from './ajanIsiMedyasi';
+import { hamAdres, isMedyalari, soruMedyalari } from './ajanIsiMedyasi';
 
 const A = 'https://github.com/hkemal94/Kems-Ajans/blob';
 
@@ -52,4 +52,50 @@ test('PDF ve Google belgesi "belge" olarak gelir; açılacak adres ve önizleme'
   assert.equal(drive[0].onizleme, 'https://drive.google.com/file/d/abc_12-x/preview');
   assert.equal(isMedyalari({ baglanti: 'https://docs.google.com/document/d/XY/edit' })[0].onizleme, 'https://docs.google.com/document/d/XY/preview');
   assert.deepEqual(isMedyalari({ baglanti: 'https://drive.google.com/drive/folders/F1' }), []);
+});
+
+// 15 Aralık: her sorunun kendi görselleri (`sorular[].gorseller`)
+const B = `${A}/gece-turu-gorseller/gorseller/2026-12-15/x-1.jpg`;
+const soru = (id: string, gorseller?: unknown, soruMetni = 'Hangisi?') => ({ id, soru: soruMetni, adaylar: ['a', 'b'], ...(gorseller !== undefined ? { gorseller } : {}) });
+
+test('soru görselleri: klasörlü yol, dosya adı, kısaltma, tam adres, belge', () => {
+  const s = soruMedyalari({
+    baglanti: B,
+    sorular: [
+      soru('s1', ['gorseller/2026-12-15/tek.jpg']),
+      soru('s2', ['kapi-1.jpg', '-2.jpg', 'https://github.com/hkemal94/KKM/blob/main/public/a.png', 'oneriler/k.pdf']),
+      soru('s3'),
+    ],
+  });
+  assert.deepEqual(Object.keys(s), ['s1', 's2']);
+  assert.equal(s.s1.length, 1);
+  assert.equal(s.s1[0].adaylar[0], `${A}/gece-turu-gorseller/gorseller/2026-12-15/tek.jpg`);
+  assert.deepEqual(s.s2.map(m => m.ad), ['kapi-1.jpg', 'kapi-2.jpg', 'a.png', 'k.pdf']);
+  assert.equal(s.s2[0].adaylar[1], `${A}/gece-turu-gorseller/gorseller/2026-12-15/x-kapi-1.jpg`);
+  assert.equal(s.s2[2].adaylar[0], 'https://raw.githubusercontent.com/hkemal94/KKM/main/public/a.png');
+  assert.equal(s.s2[3].tur, 'belge');
+});
+
+test('soru görselleri: bozuk alan ve bilgisayardaki yol atlanır', () => {
+  assert.deepEqual(soruMedyalari({ baglanti: B, sorular: [soru('s1', 'x.jpg'), soru('s2', [3, null, '', '/tmp/a.jpg'])] }), {});
+});
+
+test('soruda gösterilen görsel genel şeritte tekrar görünmez', () => {
+  const o = {
+    baglanti: B,
+    metin: 'Görseller: `gorseller/2026-12-15/tek.jpg`, `gorseller/2026-12-15/genel.jpg`',
+    sorular: [soru('s1', ['gorseller/2026-12-15/tek.jpg', 'x-1.jpg'], 'Hangisi? `tek.jpg`')],
+  };
+  // bağlantının kendisi (x-1.jpg) ve tek.jpg soruda; genelde yalnız genel.jpg kalır
+  assert.deepEqual(isMedyalari(o).map(m => m.ad), ['genel.jpg']);
+});
+
+test('gorseller olmayan eski satır öncekiyle aynı', () => {
+  const o = {
+    baglanti: `${A}/gece-turu-gorseller/gorseller/2026-12-11/antigravity-is2-fabrika-2.jpg`,
+    metin: '- **Merkez:** `is2-merkez-1.jpg` ve `-2.jpg`',
+    sorular: [soru('s1'), soru('s2')],
+  };
+  assert.deepEqual(isMedyalari(o).map(m => m.ad), ['antigravity-is2-fabrika-2.jpg', 'is2-merkez-1.jpg', 'is2-merkez-2.jpg']);
+  assert.deepEqual(soruMedyalari(o), {});
 });

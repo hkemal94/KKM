@@ -54,8 +54,9 @@ export interface AjanOnerisi {
 }
 
 /** Ajanın sorusu: adaylar düğme olur, önerilen önce seçili gelir.
- *  `coklu`: birden çok şık seçilir (13 Kasım, Kemal); önerilen o zaman sıra listesi olabilir */
-export interface AjanSorusu { id: string; soru: string; neden?: string; adaylar: string[]; onerilen?: number | number[]; coklu?: boolean }
+ *  `coklu`: birden çok şık seçilir (13 Kasım, Kemal); önerilen o zaman sıra listesi olabilir.
+ *  `gorseller`: o sorunun üstünde gösterilecek resim / video / belge yolları (15 Aralık; `lib/ajanIsiMedyasi.ts`) */
+export interface AjanSorusu { id: string; soru: string; neden?: string; adaylar: string[]; onerilen?: number | number[]; coklu?: boolean; gorseller?: string[] }
 
 export type OneriKararDurumu = 'uygula' | 'duzenle' | 'arsiv' | 'bekle' | 'silindi';
 

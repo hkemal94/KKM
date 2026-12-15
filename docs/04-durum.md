@@ -93,6 +93,10 @@ cevap verince sıradakine kendiliğinden geçsin.
 - **Sorular** (Onay bekleyenler'de ajanın işi açılınca): telefonda "Soruları cevapla" tam ekran açar; bir soru bir
   ekran, tek seçimli şık seçilince sıradakine geçer, yana kaydırılır, Geri ile dönülür, sonda "Cevapları gönder".
   Önerilen şıklar seçili gelir. Masaüstünde liste aynı kaldı (`components/ajans/AjanIsiIcerigi.tsx`).
+  15 Aralık (Kemal, K `onay-soru-gorselleri`): soruya isteğe bağlı `gorseller: string[]` (yol ya da adres; çözümü
+  `lib/ajanIsiMedyasi.ts` → `soruMedyalari`). O resimler tam o sorunun üstünde (tek resim geniş, birden çoksa kayan
+  şerit, dokununca büyür), masaüstünde ve telefondaki soru ekranında; genel şeritte tekrar görünmez. Alanı olmayan
+  eski satır öncekiyle aynı. Yalnız gösterim.
 - Güvenli alan: alt çubuk telefonun alt çentiği kadar uzar (`viewport-fit=cover`). Kayda bir şey yazılmaz.
 
 ## 8 Aralık: İşler ve Onay bekleyenler sadeleşti (K, `sade-isler-onay`)

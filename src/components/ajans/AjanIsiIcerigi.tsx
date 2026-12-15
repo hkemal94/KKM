@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ExternalLink, FileText, PenLine, Send, X } from 'lucide-react';
 import { AJANS_DEPOSU } from '../../lib/ajansDeposu';
-import { isMedyalari, type IsMedyasi } from '../../lib/ajanIsiMedyasi';
+import { isMedyalari, soruMedyalari, type IsMedyasi } from '../../lib/ajanIsiMedyasi';
 import { BuyukGorsel } from '../oyun/PlanGalerisi';
 import { markdownuAyir, satirIci, type Blok } from '../../lib/depoBelgesi';
 import type { AjanOnerisi, AjanSorusu } from '../../lib/ajanOnerileri';
@@ -21,6 +21,8 @@ import { DUGME_LAC, IKINCIL, YAZI } from '../anasayfa/stil';
  *             çoksa yan yana kayan şerit, kaç tane olduğu yazar. Telefondaki soru ekranında da
  *             soruların üstünde. Resme dokununca büyür; video satırda oynar. 14 Aralık: PDF ve
  *             Google belgesi de orada: geniş ekranda küçük önizleme, her ekranda "Aç" düğmesi.
+ *             15 Aralık (Kemal): sorunun kendi `gorseller`ı varsa o resimler tam o sorunun üstünde
+ *             (aynı şerit; tek resim geniş); genel şeritte tekrar görünmez.
  *   Sorular — satırdaki `sorular`: her soru seçenek düğmeleriyle; istersen
  *             kendi cevabın. Telefonda bir soru bir ekran (9 Aralık). "Cevapları gönder" kararı ajansa yazar
  *             (`oneri-kararlari.json`, durum "duzenle" + `cevaplar`)
@@ -271,7 +273,12 @@ const cip = (on: boolean) => `text-left min-h-9 px-3 py-1.5 rounded-xl text-[12p
  * kaydırılır, Geri ile dönülür, sonuncuda "Cevapları gönder". Önerilen şıklar iki görünümde de seçili gelir.
  * Seçimler iki görünümde ortaktır; kayda tek yazma yine Kemal "Cevapları gönder"e basınca.
  */
-const Sorular: React.FC<{ sorular: AjanSorusu[]; baslik?: string; medya?: React.ReactNode; onGonder: (cevaplar: Record<string, string>) => Promise<void> }> = ({ sorular, baslik, medya, onGonder }) => {
+const Sorular: React.FC<{ sorular: AjanSorusu[]; baslik?: string; medya?: React.ReactNode; soruMedyasi?: Record<string, IsMedyasi[]>; anahtar?: string; onGonder: (cevaplar: Record<string, string>) => Promise<void> }> = ({ sorular, baslik, medya, soruMedyasi, anahtar, onGonder }) => {
+  /** Sorunun kendi resimleri (15 Aralık): sorunun hemen üstünde; yoksa hiçbir şey */
+  const soruGorseli = (s: AjanSorusu, kucuk?: boolean) => {
+    const l = soruMedyasi?.[s.id];
+    return l?.length ? <MedyaSeridi medyalar={l} anahtar={anahtar || ''} baslik={baslik || s.soru} kucuk={kucuk} /> : null;
+  };
   const onerilenler = (s: AjanSorusu) => (Array.isArray(s.onerilen) ? s.onerilen : typeof s.onerilen === 'number' ? [s.onerilen] : [])
     .filter(k => typeof k === 'number' && s.adaylar[k] !== undefined);
   const [secim, setSecim] = useState<Record<string, string[]>>(() => Object.fromEntries(
@@ -366,6 +373,7 @@ const Sorular: React.FC<{ sorular: AjanSorusu[]; baslik?: string; medya?: React.
           const onerilen = onerilenler(s);
           return (
             <section key={s.id} aria-hidden={n !== sira} className="w-full shrink-0 snap-center overflow-y-auto px-5 pt-5 pb-4">
+              {soruMedyasi?.[s.id] && <div className="mb-3">{soruGorseli(s, true)}</div>}
               <h2 className={`text-[19px] leading-snug font-semibold ${YAZI}`}><Satir metin={s.soru} /></h2>
               {s.neden && <p className={`mt-2 text-[13px] leading-snug ${IKINCIL}`}><Satir metin={s.neden} /></p>}
               {s.coklu && <p className={`mt-2 text-[12px] ${IKINCIL}`}>Birden çok seçebilirsin.</p>}
@@ -440,6 +448,7 @@ const Sorular: React.FC<{ sorular: AjanSorusu[]; baslik?: string; medya?: React.
       <div className="hidden lg:block space-y-3">
         {sorular.map((s, n) => (
           <div key={s.id} className="rounded-xl border border-[#CFC5B4]/80 dark:border-[#2C3C72] p-2.5 space-y-1.5">
+            {soruGorseli(s)}
             <div className={`text-[13px] font-semibold ${YAZI}`}>{n + 1}. <Satir metin={s.soru} /></div>
             {s.coklu && <p className={`text-[11px] ${IKINCIL}`}>Birden çok seçebilirsin.</p>}
             {s.neden && <p className={`text-[11.5px] leading-snug ${IKINCIL}`}><Satir metin={s.neden} /></p>}
@@ -470,6 +479,7 @@ const Sorular: React.FC<{ sorular: AjanSorusu[]; baslik?: string; medya?: React.
 export const AjanIsiIcerigi: React.FC<{ o: AjanOnerisi; anahtar: string; onCevapla: (cevaplar: Record<string, string>) => Promise<void> }> = ({ o, anahtar, onCevapla }) => {
   const mdBaglanti = !o.metin && o.baglanti && BLOB.test(o.baglanti) && /\.md$/i.test(o.baglanti) ? o.baglanti : null;
   const medyalar = useMemo(() => isMedyalari(o), [o]);
+  const soruMedyasi = useMemo(() => soruMedyalari(o), [o]);
   const [md, setMd] = useState<string | null>(o.metin || null);
   const [hata, setHata] = useState<string | null>(null);
   const [acik, setAcik] = useState(false);
@@ -484,7 +494,7 @@ export const AjanIsiIcerigi: React.FC<{ o: AjanOnerisi; anahtar: string; onCevap
   return (
     <div className="space-y-3">
       {medyalar.length > 0 && <MedyaSeridi medyalar={medyalar} anahtar={anahtar} baslik={o.baslik} />}
-      {o.sorular?.length ? <Sorular sorular={o.sorular} baslik={o.baslik} onGonder={onCevapla}
+      {o.sorular?.length ? <Sorular sorular={o.sorular} baslik={o.baslik} onGonder={onCevapla} soruMedyasi={soruMedyasi} anahtar={anahtar}
         medya={medyalar.length ? <MedyaSeridi medyalar={medyalar} anahtar={anahtar} baslik={o.baslik} kucuk /> : undefined} /> : null}
       {md && (
         <div className="rounded-xl bg-[#F3EFE8]/70 dark:bg-[#0B132B]/60 p-3">
