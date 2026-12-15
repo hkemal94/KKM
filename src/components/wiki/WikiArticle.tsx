@@ -12,7 +12,7 @@ import { aileAgaci, aileFotografi, hayattaDegil, kusakSayisi } from '../../lib/a
 import { maddeyiAnanNotlar } from '../../lib/notBaglari';
 import { cocuklari, esleri } from '../../lib/aileUyeligi';
 import { COCUK_HESAP, cocukSatiriEkle, profilKunyesi } from '../../lib/kisiSayfasi';
-import { resolveAllRelations, getRelationLabels, isEntityUnlinked } from '../../utils/relations';
+import { resolveAllRelations, getRelationLabels, isEntityUnlinked, araYazisi } from '../../utils/relations';
 import { AutoLinkedText, LinkIndexEntry } from './autoLink';
 import { WikiRooms } from './WikiRooms';
 import { WikiPeople } from './WikiPeople';
@@ -442,6 +442,9 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
     };
   }, [item, allItems, admin, isPerson]);
 
+  /** Öneri bağının nedeni dokununca açılır (15 Aralık) */
+  const [acikNeden, setAcikNeden] = useState<string | null>(null);
+
   /** Sayfa başına tek bağlantı sayacı; madde değişince sıfırlanır */
   const linkedOnce = useMemo(() => new Set<string>(), [item.id, mode]);
 
@@ -484,8 +487,12 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
               const otherId = r.sourceId === item.id ? r.targetId : r.sourceId;
               const otherTitle = r.sourceId === item.id ? r.targetTitle : r.sourceTitle;
               const otherType = r.sourceId === item.id ? r.targetType : r.sourceType;
+              // Öneri ve aradaki kişiler (15 Aralık): "öneri · Kenan'ın ebeveyni → … üzerinden"
+              const yol = araYazisi(r.ara, r.sourceId !== item.id);
+              const ek = [r.isProposal ? 'öneri' : '', yol].filter(Boolean).join(' · ');
+              const nedenAcik = acikNeden === r.id;
               return (
-                <li key={r.id}>
+                <li key={r.id} className={ek ? 'basis-full' : undefined}>
                   <button
                     type="button"
                     onClick={() => onNavigate(otherId)}
@@ -501,6 +508,13 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
                       {TYPE_LABELS[otherType] || otherType}
                     </span>
                   </button>
+                  {ek && (
+                    <button type="button" onClick={() => setAcikNeden(nedenAcik ? null : r.id)} title={r.reason || undefined}
+                      className={`ml-1.5 align-middle text-[11px] ${r.isProposal ? 'text-kiremit' : 'text-gri dark:text-bej/85'} ${r.reason ? 'underline decoration-dotted underline-offset-2 cursor-pointer' : 'cursor-default'}`}>
+                      ({ek})
+                    </button>
+                  )}
+                  {nedenAcik && r.reason && <div className="mt-0.5 text-[11.5px] text-gri dark:text-bej/85">{r.reason}</div>}
                 </li>
               );
             })}

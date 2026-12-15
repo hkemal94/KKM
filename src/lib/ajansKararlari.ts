@@ -9,7 +9,7 @@ import { semaAlanlari, takmaAdlar } from './alanSablonu';
 import { getKunyeFields, schemaKeyFor, TYPE_LABELS, WIKI_TYPES } from '../components/wiki/wikiSchema';
 import { parseKunye } from '../components/wiki/kunyeParser';
 import { YASAM_ALANI } from '../components/wiki/kunyeSorulari';
-import type { BagTuru } from '../utils/relations';
+import { araBagMi, araTemizle, araTersi, type AraBag, type AraKisi, type BagTuru } from '../utils/relations';
 import { bagUygun } from './bagKurallari';
 import { vikiGorseliMi } from './maddeGorseli';
 import { depoAdi } from './depoBelgesi';
@@ -136,6 +136,12 @@ import { ilhamEklePlani, ilhamYapilmis, type IlhamEkleIslemi } from './ilhamKara
  *     kimliği). Ürünler → İlham ve kaynaklar'da ekranın "Kaydet"inin açtığı `ilham_madde`nin aynısını açar
  *     (görsel yok). Bulunamayan bağ atlanır, listede not olarak görünür. Aynı başlıkta canlı ilham kaydı varsa
  *     uygulanmış sayılır; tür ya da bölüm geçersizse çakışma. Saf iş `ilhamKarari.ts`.
+ *   - 15 Aralık: bagKur'a isteğe bağlı `oneri` (bağ öneri olarak girer, soy ağacında kesik çizgi);
+ *     `neden` bağın nedeni (`reason`) olur. Öneri bağı varsa yapılmış sayılır; onaylı bağ öneriye düşmez.
+ *     Aynı gün isteğe bağlı `ara` (`[{ tarif, bag? }]`: kaynaktan hedefe yoldaki, vikide maddesi olmayan
+ *     kişiler; `bag` kişinin yoldaki bir öncekine göre yeri: ebeveyni | çocuğu | kardeşi | eşi) ve `araSon`
+ *     (hedefin son ara kişiye göre yeri). Madde açılmaz; soy ağacı ara kişileri boş "Adsız" kart çizer.
+ *     `ikiYonlu`da ters kayda yol tersinden yazılır.
  *
  * Uygulanınca ajansın deposuna `kkm/uygulananlar/` altına bir makbuz yazılır;
  * ajansın akşam ve sabah raporu neyin işlendiğini oradan listeler.
@@ -147,7 +153,7 @@ export const MAKBUZ_KLASORU = 'kkm/uygulananlar';
 export type KararIslemi =
   | { kimlik: string; tur: 'sil'; id: string; baslik: string; neden: string }
   | { kimlik: string; tur: 'alanaYaz'; anahtar: string; deger: string; baslik: string; neden: string }
-  | { kimlik: string; tur: 'bagKur'; kaynak: string; hedef: string; bag: BagTuru; ikiYonlu?: boolean; baslik: string; neden: string }
+  | { kimlik: string; tur: 'bagKur'; kaynak: string; hedef: string; bag: BagTuru; ikiYonlu?: boolean; oneri?: boolean; ara?: AraKisi[]; araSon?: AraBag; baslik: string; neden: string }
   | { kimlik: string; tur: 'bagSil'; kaynak: string; hedef: string; bag: BagTuru; ikiYonlu?: boolean; baslik: string; neden?: string }
   | { kimlik: string; tur: 'takmaAdEkle'; madde: string; deger: string; baslik: string; neden: string }
   | { kimlik: string; tur: 'metneEkle'; madde: string; deger: string; baslik: string; neden: string }
@@ -529,6 +535,9 @@ export function maddeBul(items: Item[], ad: string): Item | null {
 
 const bagVar = (k: Item, hedefId: string, bag: string) =>
   ((k.metadata?.relations as Array<Record<string, unknown>> | undefined) || []).some(r => r?.targetId === hedefId && r.type === bag && !r.isProposal);
+/** Öneri olsun olmasın o türden bağ var mı (`bagKur` + `oneri`) */
+const bagVarHerhangi = (k: Item, hedefId: string, bag: string) =>
+  ((k.metadata?.relations as Array<Record<string, unknown>> | undefined) || []).some(r => r?.targetId === hedefId && r.type === bag);
 
 /** Kaynak maddeden hedefe giden o türden bağları çıkarır (öneri olanlar dahil); bağ yoksa null */
 function bagCikar(kaynak: Item, hedefId: string, bag: string): Item | null {
@@ -542,7 +551,9 @@ function bagCikar(kaynak: Item, hedefId: string, bag: string): Item | null {
 function yapilmis(items: Item[], i: KararIslemi): boolean {
   if (i.tur === 'bagKur') {
     const k = maddeBul(items, i.kaynak), h = maddeBul(items, i.hedef);
-    return !!k && !!h && bagVar(k, h.id, i.bag) && (!i.ikiYonlu || bagVar(h, k.id, i.bag));
+    // Öneri bağı (15 Aralık): öneri olarak yazılmış bağ da yapılmış sayılır
+    const varMi = (m: Item, hedefId: string) => (i.oneri ? bagVarHerhangi : bagVar)(m, hedefId, i.bag);
+    return !!k && !!h && varMi(k, h.id) && (!i.ikiYonlu || varMi(h, k.id));
   }
   if (i.tur === 'bagSil') {
     const k = maddeBul(items, i.kaynak), h = maddeBul(items, i.hedef);
@@ -695,10 +706,14 @@ export async function kararlariUygula(
         const liste = [...guncel.values()];
         const k = maddeBul(liste, islem.kaynak), h = maddeBul(liste, islem.hedef);
         if (!k || !h) { sonuc.atlanan.push({ islem, neden: `madde bulunamadı ya da aynı adla birden çok var (${!k ? islem.kaynak : islem.hedef})` }); continue; }
-        const k2 = bagEkle(k, h.id, islem.bag);
+        // Öneri ve aradaki kişiler (15 Aralık); ters kayda yol tersinden yazılır
+        const ara = araTemizle(islem.ara);
+        const ek = { ...(islem.oneri ? { oneri: true, neden: islem.neden } : {}), ...(ara.length ? { ara, ...(araBagMi(islem.araSon) ? { araSon: islem.araSon } : {}) } : {}) };
+        const k2 = bagEkle(k, h.id, islem.bag, ek);
         if (k2) { await yaz.guncelle(k2); guncel.set(k2.id, k2); }
         if (islem.ikiYonlu) {
-          const h2 = bagEkle(guncel.get(h.id) || h, k.id, islem.bag);
+          const ters = ara.length ? araTersi(ara, araBagMi(islem.araSon) ? islem.araSon : undefined) : null;
+          const h2 = bagEkle(guncel.get(h.id) || h, k.id, islem.bag, { ...ek, ...(ters ? ters : {}) });
           if (h2) { await yaz.guncelle(h2); guncel.set(h2.id, h2); }
         }
       } else if (islem.tur === 'bagSil') {

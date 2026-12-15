@@ -1,5 +1,5 @@
 import type { Item, ItemType } from '../types';
-import { BAG_TURLERI, type BagTuru } from '../utils/relations';
+import { BAG_TURLERI, type BagTuru, araBagMi, araTemizle, type AraBag, type AraKisi } from '../utils/relations';
 import { BAG_GRUPLARI, adiCoz, bagParcalari, semaAlanlari } from './alanSablonu';
 import { eslesmeBasligi, mahalleEslesir } from '../components/wiki/wikiSchema';
 
@@ -350,23 +350,44 @@ export function odakDiz(merkez: string, adimlar: Map<string, number>, ciftler: A
   return p;
 }
 
+/** Bağın ek bilgisi (15 Aralık): öneri, nedeni ve aradaki kişiler */
+export interface BagEki { oneri?: boolean; neden?: string; ara?: AraKisi[]; araSon?: AraBag }
+
 /**
  * Ağdan bağ kurma: bağ ilk seçilen maddeye yazılır (düzenleyicideki gibi).
  * Aynı hedefe aynı türde bağ varsa kayıt değişmez (null).
+ * `oneri` (15 Aralık, ajansın `bagKur` kararı): bağ öneri olarak girer (`isProposal: true`,
+ * neden varsa `reason`). Aynı hedefe aynı türde bağ (öneri ya da onaylı) varsa dokunulmaz;
+ * onaylı bağ öneriye düşürülmez.
  */
-export function bagEkle(kaynak: Item, hedefId: string, tur: BagTuru): Item | null {
+export function bagEkle(kaynak: Item, hedefId: string, tur: BagTuru, ek?: BagEki): Item | null {
+  const oneri = !!ek?.oneri;
   const eski = ((kaynak.metadata?.relations as Array<Record<string, unknown>> | undefined) || []).filter(r => r && r.targetId);
-  if (eski.some(r => r.targetId === hedefId && r.type === tur && !r.isProposal)) return null;
+  if (eski.some(r => r.targetId === hedefId && r.type === tur && (oneri || !r.isProposal))) return null;
+  const yeni: Record<string, unknown> = { targetId: hedefId, type: tur };
+  if (oneri) {
+    yeni.isProposal = true;
+    if (ek?.neden?.trim()) yeni.reason = ek.neden.trim();
+  }
+  const ara = araTemizle(ek?.ara);
+  if (ara.length) {
+    yeni.ara = ara;
+    if (araBagMi(ek?.araSon)) yeni.araSon = ek!.araSon;
+  }
   const relations = [
     ...eski.filter(r => !(r.targetId === hedefId && r.type === tur)).map(r => {
       const o: Record<string, unknown> = { targetId: r.targetId, type: r.type };
       if (r.isProposal) o.isProposal = true;
       if (r.reason) o.reason = r.reason;
+      // Aradaki kişiler (15 Aralık) korunur
+      const ara = araTemizle(r.ara);
+      if (ara.length) o.ara = ara;
+      if (ara.length && araBagMi(r.araSon)) o.araSon = r.araSon;
       if (typeof r.bas === 'number') o.bas = r.bas;
       if (typeof r.bit === 'number') o.bit = r.bit;
       return o;
     }),
-    { targetId: hedefId, type: tur }
+    yeni
   ];
   return { ...kaynak, metadata: { ...(kaynak.metadata || {}), relations } as Item['metadata'], updatedAt: Date.now() };
 }

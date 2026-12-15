@@ -26,6 +26,15 @@ export const BAG_TURLERI = [
 ] as const;
 export type BagTuru = typeof BAG_TURLERI[number]['id'];
 
+/**
+ * Aradaki kişinin yoldaki bir önceki kişiye göre yeri (15 Aralık): `ebeveyni` (önceki kişinin
+ * ebeveyni), `çocuğu`, `kardeşi`, `eşi`.
+ */
+export type AraBag = 'ebeveyni' | 'çocuğu' | 'kardeşi' | 'eşi';
+export const ARA_BAGLARI: AraBag[] = ['ebeveyni', 'çocuğu', 'kardeşi', 'eşi'];
+/** Bağın yolundaki, vikide maddesi olmayan kişi (15 Aralık): yalnız tarif ("Ali Eskibey'in teyzesi") */
+export interface AraKisi { tarif: string; bag?: AraBag }
+
 export interface Relation {
   targetId: string;
   type: BagTuru;
@@ -34,7 +43,50 @@ export interface Relation {
   bit?: number;
   isProposal?: boolean;
   reason?: string;
+  /**
+   * Aradaki kişiler (15 Aralık, Kemal): kaynaktan hedefe giden yolda vikide maddesi olmayan
+   * kişiler, sırayla. Soy ağacı bunları boş kart ("Adsız") olarak çizer; madde açılmaz.
+   * `araSon`: hedefin son ara kişiye göre yeri (ör. `çocuğu`).
+   */
+  ara?: AraKisi[];
+  araSon?: AraBag;
 }
+
+/** Ters yön (ikiYonlu bağın öbür kaydı için) */
+const ARA_TERS: Record<AraBag, AraBag> = { 'ebeveyni': 'çocuğu', 'çocuğu': 'ebeveyni', 'kardeşi': 'kardeşi', 'eşi': 'eşi' };
+
+/** Kayda yazılacak temiz ara listesi: boş tarif atlanır, geçersiz `bag` yazılmaz (Firestore: undefined yok) */
+export function araTemizle(ara: unknown): AraKisi[] {
+  if (!Array.isArray(ara)) return [];
+  return ara.flatMap(a => {
+    const tarif = typeof a?.tarif === 'string' ? a.tarif.trim() : '';
+    if (!tarif) return [];
+    return [ARA_BAGLARI.includes(a.bag) ? { tarif, bag: a.bag as AraBag } : { tarif }];
+  });
+}
+export const araBagMi = (b: unknown): b is AraBag => ARA_BAGLARI.includes(b as AraBag);
+
+/**
+ * Yolu tersine çevirir (hedeften kaynağa): kişiler ters sırada, her adımın yeri tersinden.
+ * Bir adımın yeri eksikse yerler yazılmaz (yalnız tarifler).
+ */
+export function araTersi(ara: AraKisi[], araSon?: AraBag): { ara: AraKisi[]; araSon?: AraBag } {
+  const n = ara.length;
+  const tam = !!araSon && ara.every(a => a.bag);
+  if (!tam) return { ara: [...ara].reverse().map(a => ({ tarif: a.tarif })) };
+  // Yeni yol: hedef, ara[n-1], …, ara[0], kaynak. ara[n-1]'in hedefe göre yeri = araSon'un tersi;
+  // ara[i]'nin ara[i+1]'e göre yeri = ara[i+1].bag'in tersi; kaynağın ara[0]'a göre yeri = ara[0].bag'in tersi.
+  const yeni: AraKisi[] = [];
+  for (let i = n - 1; i >= 0; i--) {
+    const bag = i === n - 1 ? ARA_TERS[araSon!] : ARA_TERS[ara[i + 1].bag!];
+    yeni.push({ tarif: ara[i].tarif, bag });
+  }
+  return { ara: yeni, araSon: ARA_TERS[ara[0].bag!] };
+}
+
+/** Madde sayfasında yolun yazısı: "Kenan'ın ebeveyni → … üzerinden" (kaynaktan bakan sırayla) */
+export const araYazisi = (ara: AraKisi[] | undefined, tersten = false): string =>
+  ara && ara.length ? `${(tersten ? [...ara].reverse() : ara).map(a => a.tarif).join(' → ')} üzerinden` : '';
 
 export interface BidirectionalRelation {
   id: string; // Unique combination of item IDs
@@ -47,6 +99,8 @@ export interface BidirectionalRelation {
   type: BagTuru;
   isProposal: boolean;
   reason?: string;
+  /** Aradaki kişiler (15 Aralık), sourceId'den targetId'ye sırayla */
+  ara?: AraKisi[];
   originItemId: string; // Which item actually stores this relation record
 }
 
@@ -194,6 +248,7 @@ export function resolveAllRelations(item: Item, tumu: Item[]): BidirectionalRela
         type: r.type,
         isProposal: !!r.isProposal,
         reason: r.reason,
+        ...(araTemizle(r.ara).length ? { ara: araTemizle(r.ara) } : {}),
         originItemId: item.id
       });
     }
@@ -215,6 +270,7 @@ export function resolveAllRelations(item: Item, tumu: Item[]): BidirectionalRela
           type: r.type,
           isProposal: !!r.isProposal,
           reason: r.reason,
+          ...(araTemizle(r.ara).length ? { ara: araTemizle(r.ara) } : {}),
           originItemId: other.id
         });
       }

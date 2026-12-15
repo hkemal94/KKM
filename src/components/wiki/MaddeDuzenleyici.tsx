@@ -7,7 +7,7 @@ import { useKaydedilmemis } from '../../lib/kaydedilmemis';
 import { BAG_GRUPLARI, BAG_GRUP_SIRASI, bagAdaylari, etkinSablon, ozelAlanKimligi, semaAlanlari, takmaAdlar, type BagGrubu, type SablonAlani, type SemaAlani, type VikiSablonu } from '../../lib/alanSablonu';
 import { TYPE_LABELS, WIKI_TYPES, schemaKeyFor, getKunyeFields, getEkBilgiler } from './wikiSchema';
 import { CINSIYETLER, cinsiyetOku, cinsiyeteGoreGizli } from '../../lib/kisiKunyeKurallari';
-import { BAG_TURLERI, getRelationLabels, resolveAllRelations, type BagTuru } from '../../utils/relations';
+import { BAG_TURLERI, araBagMi, araTemizle, araYazisi, getRelationLabels, resolveAllRelations, type AraBag, type AraKisi, type BagTuru } from '../../utils/relations';
 import { bagUygun, kaynakTurleri, uygunTurler } from '../../lib/bagKurallari';
 import { GERCEK_YER, gercekYerMi, kaynakAdi as kaynakAdiOku, vikipedidenGetir, type VikipediSonucu } from '../../lib/vikipediKaynagi';
 
@@ -41,7 +41,7 @@ interface Props {
   onSil?: () => Promise<void>;
 }
 
-interface Bag { targetId: string; type: BagTuru; isProposal?: boolean; reason?: string; bas?: number; bit?: number; /** ekranda yazılan yıllar ("1950–1975") */ yil?: string }
+interface Bag { targetId: string; type: BagTuru; isProposal?: boolean; reason?: string; bas?: number; bit?: number; /** ekranda yazılan yıllar ("1950–1975") */ yil?: string; /** Aradaki kişiler (15 Aralık); burada değişmez, korunur */ ara?: AraKisi[]; araSon?: AraBag }
 
 /** Bağın yılları (6. gece): "1950–1975", "1950–" (açık uçlu) ya da "1950" */
 const bagYili = (b: Bag) => (typeof b.bas === 'number' ? `${b.bas}–${typeof b.bit === 'number' ? b.bit : ''}` : '');
@@ -194,6 +194,10 @@ export const MaddeDuzenleyici: React.FC<Props> = ({ item, allItems, onKaydet, on
         const o: Record<string, unknown> = { targetId: b.targetId, type: b.type };
         if (b.isProposal) o.isProposal = true;
         if (b.reason) o.reason = b.reason;
+        // Aradaki kişiler (15 Aralık) olduğu gibi korunur
+        const ara = araTemizle(b.ara);
+        if (ara.length) o.ara = ara;
+        if (ara.length && araBagMi(b.araSon)) o.araSon = b.araSon;
         const y = b.yil !== undefined ? yilOku(b.yil) : { bas: b.bas, bit: b.bit };
         if (typeof y.bas === 'number') o.bas = y.bas;
         if (typeof y.bit === 'number') o.bit = y.bit;
@@ -390,12 +394,18 @@ export const MaddeDuzenleyici: React.FC<Props> = ({ item, allItems, onKaydet, on
                   {/* Yalnız uyan türler; var olan uymayan tür seçili kalır, "uymuyor" yazar */}
                   {BAG_TURLERI.filter(t => t.id === b.type || !h || uygunTurler(item.type, h.type).includes(t.id)).map(t => <option key={t.id} value={t.id}>{t.ad}</option>)}
                 </select>
-                <span className="flex-1 min-w-0 truncate">{h?.title || 'silinmiş madde'}{b.isProposal ? ' · öneri' : ''}
+                <span className="flex-1 min-w-0 truncate" title={[b.reason, araYazisi(b.ara)].filter(Boolean).join(' · ') || undefined}>{h?.title || 'silinmiş madde'}{b.isProposal ? ' · öneri' : ''}{b.ara?.length ? ` · ${araYazisi(b.ara)}` : ''}
                   {h && !bagUygun(b.type, item.type, h.type) && <span className="ml-1.5 text-[11px] text-kiremit" title="Bu bağ türü bu iki madde arasında olmaz; türü değiştir ya da bağı kaldır">· uymuyor</span>}
                 </span>
                 <input value={b.yil ?? bagYili(b)} onChange={e => setBaglar(bs => bs.map((x, k) => (k === n ? { ...x, yil: e.target.value } : x)))}
                   placeholder="yıllar" aria-label="Bağın yılları" title="İsteğe bağlı: 1950–1975 ya da 1950– (sürüyor)"
                   className={`${secim} w-28 ${b.yil && b.yil.trim() && yilOku(b.yil).bas === undefined ? 'border-kiremit' : ''}`} />
+                {/* Öneriyi onayla (15 Aralık): öneri işareti kalkar, neden kalır; Kaydet'le yazılır */}
+                {b.isProposal && (
+                  <button type="button" title="Öneri işaretini kaldır (Kaydet'e basınca yazılır)"
+                    onClick={() => setBaglar(bs => bs.map((x, k) => { if (k !== n) return x; const { isProposal: _o, ...kalan } = x; return kalan; }))}
+                    className="px-2 py-0.5 rounded border border-dashed border-kiremit/60 text-[11px] text-kiremit hover:bg-kiremit/10">Öneriyi onayla</button>
+                )}
                 <button type="button" aria-label="Bağı kaldır" onClick={() => setBaglar(bs => bs.filter((_, k) => k !== n))} className="p-1 text-gri hover:text-kiremit"><Trash2 size={14} /></button>
               </li>
             );

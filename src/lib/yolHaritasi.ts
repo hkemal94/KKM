@@ -782,6 +782,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Eski C\'li KC monogramı görünen eski ekran görüntüsü (docs/gorseller/w5-5-galeri.png) silindi', not: 'Yalnız belge görseli; ona bağlantı veren belge yoktu. Ekranda ve kayıtlarda değişiklik yok.' },
   { id: 'onay-soru-gorselleri', paket: 'K', kimde: 'claude', nereden: '15 Aralık · Kemal (Onay bekleyenler: her soru kendi resmini tam o sorunun üstünde göstersin)', bitti: true,
     ad: 'Onay bekleyenler: ajanın her sorusu kendi resmini ya da resim grubunu tam o sorunun üstünde gösterir (tek resim geniş, birden çoksa yana kayan şerit, dokununca büyür); masaüstünde ve telefondaki soru ekranında. Soruda gösterilen resim üstteki genel şeritte tekrar çıkmaz', not: 'Yalnız gösterim; kayda bir şey yazılmaz. Ajans sorunun yanına `gorseller` listesi yazar (`lib/ajanIsiMedyasi.ts` → soruMedyalari). Alanı olmayan eski satırlar öncekiyle aynı. Tek seferlik düğme yok.' },
+  { id: 'oneri-aile-bagi', paket: 'K', kimde: 'claude', nereden: '15 Aralık · Kemal (öneri olan bağlar, ör. teyze torunu, öneri işaretiyle girsin; aradaki kişiler için madde açılmasın)', bitti: true,
+    ad: 'Soy ağacı ve viki: ajansın önerdiği aile bağı kesik çizgi ve küçük "öneri" yazısıyla görünür; aradaki, vikide maddesi olmayan kişiler soluk "Adsız" boş kart olarak doğru kuşakta çizilir. Madde sayfasında bağın yanında "öneri" ve yol, dokununca nedeni; düzenleyicide "Öneriyi onayla"', not: 'Kayda yalnız Onay bekleyenler\'deki "Uygula" (ajansın `bagKur` kararı: `oneri`, `ara`, `araSon`) ve düzenleyicinin "Kaydet"i yazar. Öneri olmayan bağlar aynen. Tek seferlik düğme yok.' },
 ];
 
 /** Kemal'in ekrandan eklediği iş (kkm_ayar → isler) */

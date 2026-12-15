@@ -4,9 +4,11 @@ import type { Item } from '../../types';
 import { soyDegeri } from '../wiki/soyDegeri';
 import { KisiAdi, KisiPortresi, portreBul, SEPYA_FILTRE, yilYazisi } from '../wiki/AileAgaci';
 import { hayattaDegil } from '../../lib/aileAgaci';
+import { araYazisi } from '../../utils/relations';
 import { donemleriOku } from '../../lib/zamanCizgisi';
 import { useGorselSurumu } from '../../lib/gorselOnbellek';
 import {
+  araKartlari, type SoyKisi,
   adParcalari, bagliKisiler, dogduguAile, kisiHarfi, soyVerisi, suz, tekAgac, yilSiniri,
   type AgacOlcu, type SoyBagTuru
 } from '../../lib/soyAgaci';
@@ -70,6 +72,18 @@ function satirlara(ad: string, sinir: number): string[] {
 
 interface Gorunum { x: number; y: number; k: number }
 
+/** Boş kartın silüeti (vikideki kişi silüeti) */
+const SILUET = '/viki/siluet-kisi.png';
+
+/** Öneri bağının küçük etiketi (15 Aralık): çizginin üstünde "öneri"; üzerine gelince nedeni */
+const OneriEtiketi: React.FC<{ x: number; y: number; neden?: string; silik?: boolean }> = ({ x, y, neden, silik }) => (
+  <g transform={`translate(${x} ${y})`} opacity={silik ? 0.3 : 1}>
+    <rect x={-21} y={-9} width={42} height={18} rx={9} className="fill-[#FAF8F5] dark:fill-[#0E1733] stroke-[#F26B6F]" strokeWidth={1} strokeDasharray="3 2" />
+    <text textAnchor="middle" dy={4} fontSize={11} fontWeight={600} className="fill-[#F26B6F]">öneri</text>
+    <title>{neden ? `Öneri: ${neden}` : 'Ajansın önerisi; henüz onaylanmadı'}</title>
+  </g>
+);
+
 export const SoyAgaci: React.FC<Props> = ({ items, onMaddeAc, ilkAile = null }) => {
   const gorselSurumu = useGorselSurumu();
   const veri = useMemo(() => soyVerisi(items, soyDegeri), [items]);
@@ -99,14 +113,15 @@ export const SoyAgaci: React.FC<Props> = ({ items, onMaddeAc, ilkAile = null }) 
     const s = suz(veri, { aralik, aileId, yanlar: new Set() });
     const kisiler = bagliKisiler(s.kisiler, s.baglar);
     const ic = new Set(kisiler.map(k => k.id));
-    return { kisiler, baglar: s.baglar.filter(b => ic.has(b.a) && ic.has(b.b)) };
+    // Aradaki kişiler (15 Aralık): bağın yolundaki, vikide maddesi olmayanlar boş kart olur
+    return araKartlari(kisiler, s.baglar.filter(b => ic.has(b.a) && ic.has(b.b)));
   }, [veri, aralik, aileId]);
   const gizli = useMemo(() => bagliKisiler(veri.kisiler, veri.baglar.filter(b => b.tur === 'ebeveyni' || b.tur === 'eşi' || b.tur === 'kardeşi' || b.tur === 'akrabası')).length, [veri]);
   const gizliSayi = veri.kisiler.length - gizli;
 
   const kap = useRef<HTMLDivElement>(null);
   const agac = useMemo(() => tekAgac(gorunen.kisiler, gorunen.baglar, O), [gorunen]);
-  const kisi = useMemo(() => new Map(veri.kisiler.map(k => [k.id, k])), [veri]);
+  const kisi = useMemo(() => new Map([...veri.kisiler, ...gorunen.kisiler.filter(k => k.bos)].map(k => [k.id, k])), [veri, gorunen]);
   const aileAdi = useMemo(() => new Map(veri.aileler.map(a => [a.id, a.ad])), [veri]);
   /** Şerit renkleri: aileler ağaçta göründükleri sırayla (yukarıdan aşağı, soldan sağa) */
   const aileRengi = useMemo(() => {
@@ -225,14 +240,18 @@ export const SoyAgaci: React.FC<Props> = ({ items, onMaddeAc, ilkAile = null }) 
   }, [bekleyenOdak, agac, odakla]);
 
   const seciliBaglar = secili ? veri.baglar.filter(b => b.a === secili || b.b === secili) : [];
-  const yakinlar = new Set(seciliBaglar.filter(b => b.tur === 'ebeveyni' || b.tur === 'eşi' || b.tur === 'kardeşi').flatMap(b => [b.a, b.b]));
+  const yakinlar = new Set([...seciliBaglar, ...(secili ? gorunen.baglar.filter(b => b.a === secili || b.b === secili) : [])]
+    .filter(b => b.tur === 'ebeveyni' || b.tur === 'eşi' || b.tur === 'kardeşi').flatMap(b => [b.a, b.b]));
+  // Seçili kişinin ara yolları (15 Aralık): yoldaki boş kartlar da vurgulanır
+  for (const b of seciliBaglar) if (b.ara) gorunen.kisiler.forEach(k => { if (k.id.startsWith(`ara:${b.id}:`)) yakinlar.add(k.id); });
 
-  const isimler = useMemo(() => gorunen.kisiler.map(k => adParcalari(k.ad).ad).sort((a, b) => a.localeCompare(b, 'tr')), [gorunen]);
+  const isimler = useMemo(() => gorunen.kisiler.filter(k => !k.bos).map(k => adParcalari(k.ad).ad).sort((a, b) => a.localeCompare(b, 'tr')), [gorunen]);
   const aramaYap = (metin: string) => {
     const k = metin.trim().toLocaleLowerCase('tr');
     if (!k) return;
     const ad = (x: { ad: string }) => adParcalari(x.ad).ad.toLocaleLowerCase('tr');
-    const bulunan = gorunen.kisiler.find(x => ad(x) === k) || gorunen.kisiler.find(x => ad(x).includes(k));
+    const adli = gorunen.kisiler.filter(x => !x.bos);
+    const bulunan = adli.find(x => ad(x) === k) || adli.find(x => ad(x).includes(k));
     if (bulunan) odakla(bulunan.id);
   };
 
@@ -249,10 +268,36 @@ export const SoyAgaci: React.FC<Props> = ({ items, onMaddeAc, ilkAile = null }) 
 
   const seciliKisi = secili ? kisi.get(secili) : undefined;
 
+  /**
+   * Boş kart (15 Aralık): bağın yolundaki, vikide maddesi olmayan kişi. Soluk "Adsız", altında küçük
+   * tarif, portre yerine silüet; tıklanmaz, madde açılmaz.
+   */
+  const bosKart = (k: SoyKisi, d: { x: number; y: number }) => {
+    const metinX = 18 + PORTRE_R * 2 + 14;
+    const sigan = O.en - metinX - 12;
+    const tarif = satirlara(k.tarif || '', Math.floor(sigan / 6.6)).slice(0, 4);
+    const silik = !!secili && !yakinlar.has(k.id);
+    return (
+      <g key={k.id} transform={`translate(${d.x} ${d.y})`} opacity={silik ? 0.28 : 1}>
+        <rect width={O.en} height={O.boy} rx={16} className="fill-[#FAF8F5] dark:fill-[#0E1733] stroke-[#B9AC97] dark:stroke-[#3A4A7E]" strokeWidth={1.3} strokeDasharray="6 5" />
+        <g transform={`translate(${18 + PORTRE_R} ${O.boy / 2})`}>
+          <circle r={PORTRE_R} className="fill-[#F3EFE8] dark:fill-[#2C3C72]" />
+          <image href={SILUET} x={-PORTRE_R} y={-PORTRE_R} width={PORTRE_R * 2} height={PORTRE_R * 2} preserveAspectRatio="xMidYMin slice" clipPath="url(#soy-portre)" opacity={0.55} />
+        </g>
+        <text x={metinX} y={32} fontSize={16} fontWeight={600} className="fill-[#9A9080] dark:fill-[#6F7BA0]">Adsız</text>
+        {tarif.map((t, n) => (
+          <text key={n} x={metinX} y={52 + n * 15} fontSize={11.5} className="fill-[#6A5E4C] dark:fill-[#A6B0C9]">{t}</text>
+        ))}
+        <title>{`Adsız · ${k.tarif || ''} (vikide maddesi yok)`}</title>
+      </g>
+    );
+  };
+
   /** Tek kart (SVG): solda doğduğu ailenin şeridi, portre, ad (büyük), yıllar, rol */
   const kart = (id: string, d: { x: number; y: number }) => {
     const k = kisi.get(id);
     if (!k) return null;
+    if (k.bos) return bosKart(k, d);
     const sec = id === secili;
     const silik = !!secili && !sec && !yakinlar.has(id);
     const renk = seritRengi(id);
@@ -347,7 +392,7 @@ export const SoyAgaci: React.FC<Props> = ({ items, onMaddeAc, ilkAile = null }) 
               Bu süzgeçte bağı olan kişi yok.
             </div>
           ) : (
-            <svg width="100%" height="100%" role="img" aria-label={`Soy ağacı: ${gorunen.kisiler.length} kişi`} className="block font-sans">
+            <svg width="100%" height="100%" role="img" aria-label={`Soy ağacı: ${gorunen.kisiler.filter(k => !k.bos).length} kişi`} className="block font-sans">
               <defs>
                 <clipPath id="soy-portre"><circle cx={0} cy={0} r={PORTRE_R} /></clipPath>
               </defs>
@@ -355,16 +400,22 @@ export const SoyAgaci: React.FC<Props> = ({ items, onMaddeAc, ilkAile = null }) 
                 {/* Çizgiler: eş çift çizgi, çocuk dik çizgi; ebeveyni ağaçta olmayan kardeşler ince köşe */}
                 {agac.cizgiler.map(z => {
                   const ilgili = !secili || z.kisiler.includes(secili);
+                  // Öneri bağı (15 Aralık): kesik çizgi
+                  const kesik = z.oneri ? '9 7' : undefined;
                   return z.tur === 'eşi' ? (
                     <g key={z.id} opacity={ilgili ? 1 : 0.25}>
-                      <path d={z.d} fill="none" className="stroke-[#0E1C4F] dark:stroke-[#A6B0C9]" strokeWidth={7} />
-                      <path d={z.d} fill="none" className="stroke-[#FAF8F5] dark:stroke-[#0E1733]" strokeWidth={2.6} />
+                      <path d={z.d} fill="none" className="stroke-[#0E1C4F] dark:stroke-[#A6B0C9]" strokeWidth={7} strokeDasharray={kesik} />
+                      <path d={z.d} fill="none" className="stroke-[#FAF8F5] dark:stroke-[#0E1733]" strokeWidth={2.6} strokeDasharray={kesik} />
                     </g>
                   ) : (
                     <path key={z.id} d={z.d} fill="none" className="stroke-[#0E1C4F] dark:stroke-[#A6B0C9]" strokeWidth={z.tur === 'kardeşi' ? 1.6 : 2.2}
-                      strokeLinejoin="round" opacity={ilgili ? (z.tur === 'kardeşi' ? 0.7 : 0.95) : 0.25} />
+                      strokeLinejoin="round" strokeDasharray={kesik} opacity={ilgili ? (z.tur === 'kardeşi' ? 0.7 : 0.95) : 0.25} />
                   );
                 })}
+                {/* Öneri bağlarının küçük "öneri" etiketi; üzerine gelince nedeni */}
+                {agac.cizgiler.filter(z => z.oneri && z.etiket).map(z => (
+                  <OneriEtiketi key={`o-${z.id}`} x={z.etiket!.x} y={z.etiket!.y} neden={z.neden} silik={!!secili && !z.kisiler.includes(secili)} />
+                ))}
 
                 {/* Kişiler: her kişi tek kartta */}
                 {[...agac.konum.entries()].map(([id, d]) => kart(id, d))}
@@ -407,12 +458,15 @@ export const SoyAgaci: React.FC<Props> = ({ items, onMaddeAc, ilkAile = null }) 
                     const ad = b.tur === 'ebeveyni' ? (b.a === secili ? 'Ebeveyni' : 'Çocuğu')
                       : b.tur === 'patronu' ? (b.a === secili ? 'Patronu' : 'Yanında çalışan') : BAG_ADI[b.tur];
                     return (
-                      <li key={b.id} className="flex items-baseline gap-1.5">
+                      <li key={b.id} className="flex flex-wrap items-baseline gap-1.5">
                         <span className={`text-[12px] ${IKINCIL} w-28 shrink-0`}>{ad}</span>
                         {agac.konum.has(o) ? (
                           <button type="button" onClick={() => odakla(o)} className="text-left underline decoration-[#0E1C4F]/30 underline-offset-2 hover:decoration-[#F26B6F]"><KisiAdi ad={kisi.get(o)?.ad || ''} /></button>
                         ) : <KisiAdi ad={kisi.get(o)?.ad || ''} />}
                         {yilMetni(b) && <span className={`text-[11px] font-mono ${IKINCIL}`}>{yilMetni(b)}</span>}
+                        {b.oneri && <span className="text-[10.5px] px-1 rounded border border-dashed border-[#F26B6F]/60 text-[#F26B6F]" title={b.neden || 'Ajansın önerisi'}>öneri</span>}
+                        {b.oneri && b.neden && <span className={`basis-full pl-[7.4rem] text-[11.5px] ${IKINCIL}`}>{b.neden}</span>}
+                        {b.ara && <span className={`basis-full pl-[7.4rem] text-[11.5px] ${IKINCIL}`}>{araYazisi(b.ara.kisiler, b.ara.kaynak !== secili)}</span>}
                       </li>
                     );
                   })}
@@ -440,8 +494,8 @@ export const SoyAgaci: React.FC<Props> = ({ items, onMaddeAc, ilkAile = null }) 
       )}
 
       <p className={`text-[12px] ${IKINCIL} leading-relaxed`}>
-        {gorunen.kisiler.length} kişi{gizliSayi > 0 && !aileId && !aralik ? ` · bağı olmayan ${gizliSayi} kişi gösterilmiyor` : ''}.
-        Çift çizgi evli, dik çizgi çocuğu; ebeveyni vikide olmayan kardeşlerin üstünde ince bir köşe var. Akrabalık seçili kişinin kartında yazar.
+        {gorunen.kisiler.filter(k => !k.bos).length} kişi{gizliSayi > 0 && !aileId && !aralik ? ` · bağı olmayan ${gizliSayi} kişi gösterilmiyor` : ''}.
+        Çift çizgi evli, dik çizgi çocuğu; ebeveyni vikide olmayan kardeşlerin üstünde ince bir köşe var. Kesik çizgi ve "öneri" yazısı ajansın önerdiği, henüz onaylanmamış bağ; kesik kenarlı "Adsız" kart vikide maddesi olmayan aradaki kişi. Akrabalık seçili kişinin kartında yazar.
         Sürükle, tekerlekle ya da iki parmakla yakınlaş; karta dokun, çift dokununca maddesi açılır.
         İş, arkadaşlık ve rekabet bağları Bağ ağı'nda.
       </p>
