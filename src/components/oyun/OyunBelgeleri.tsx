@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ChevronDown, ChevronUp, FileText } from 'lucide-react';
+import { ChevronDown, ChevronRight, ChevronUp, FileText } from 'lucide-react';
 import { BolumBasligi } from '../kabuk/Parcalar';
 import { IKINCIL, KART, YAZI } from '../anasayfa/stil';
 import { AJANS_DEPOSU } from '../../lib/ajansDeposu';
@@ -15,6 +15,9 @@ import { Metin } from '../ajans/AjanIsiIcerigi';
  * özetle görünür, dokununca belge burada okunur hâlde açılır. Ajans yeni belgeyi
  * (ödüllü reklam, kapalı test…) aynı listeye ekler. Liste yoksa ya da okunamazsa
  * (anahtar yok, dosya yok) kutu hiç görünmez. Yalnız okur; kayda yazmaz.
+ *
+ * 15 Aralık (Kemal: Oyunlar ana sayfası sadeleşir): ana sayfadan kalktı, her oyunun
+ * Yayın sekmesinde mağaza rehberinin altında kapalı kutu olarak durur.
  */
 
 export const BELGELER_YOLU = 'docs/oyunlar/belgeler.json';
@@ -89,6 +92,7 @@ const BelgeSatiri: React.FC<{ b: OyunBelgesi }> = ({ b }) => {
 
 export const OyunBelgeleri: React.FC = () => {
   const [belgeler, setBelgeler] = useState<OyunBelgesi[]>([]);
+  const [acik, setAcik] = useState(false);
   useEffect(() => {
     let iptal = false;
     belgeyiOku(AJANS_DEPOSU, [BELGELER_YOLU])
@@ -99,11 +103,12 @@ export const OyunBelgeleri: React.FC = () => {
 
   if (!belgeler.length) return null;
   return (
-    <section className="space-y-2">
-      <BolumBasligi baslik="Oyun belgeleri" sayi={belgeler.length} />
-      <ul className={`${KART} px-4 py-1`}>
-        {belgeler.map(b => <BelgeSatiri key={b.yol} b={b} />)}
-      </ul>
+    <section className={`${KART} px-4 py-2`}>
+      <button type="button" onClick={() => setAcik(a => !a)} aria-expanded={acik} className="w-full min-h-11 flex items-center gap-1.5 text-left cursor-pointer">
+        {acik ? <ChevronDown className={`w-4 h-4 shrink-0 ${IKINCIL}`} /> : <ChevronRight className={`w-4 h-4 shrink-0 ${IKINCIL}`} />}
+        <BolumBasligi baslik="Oyun belgeleri · ajanstan" sayi={belgeler.length} renk="lacivert" className="flex-1 min-w-0" />
+      </button>
+      {acik && <ul className="pb-1">{belgeler.map(b => <BelgeSatiri key={b.yol} b={b} />)}</ul>}
     </section>
   );
 };
