@@ -74,54 +74,96 @@ export function hamAdres(adres: string, ajansDeposu = AJANS_DEPOSU): string {
 
 const tekrarsiz = (l: string[]) => [...new Set(l)];
 
-export function isMedyalari(
-  o: { baglanti?: string; metin?: string; ozet?: string; sorular?: Array<{ soru: string; neden?: string }> },
-  ajansDeposu = AJANS_DEPOSU
-): IsMedyasi[] {
-  const m = o.baglanti?.match(BLOB);
+type Soru = { id?: string; soru: string; neden?: string; gorseller?: unknown };
+type Satir = { baglanti?: string; metin?: string; ozet?: string; sorular?: Soru[] };
+type Cozum = { tur: MedyaTuru; adaylar: string[]; ac?: string; onizleme?: string };
+
+/**
+ * Yol çözücü: satırın bağlantısından tabanı (ajansın deposundaki dal ve klasör) çıkarır, verilen
+ * yolu sırayla denenecek adreslere çevirir. "-2.jpg" kısaltması aynı çözücüye verilen bir önceki
+ * yola göre çözülür; her tarama (metin, bir sorunun görselleri) kendi çözücüsünü açar.
+ */
+function yolCozucu(baglanti: string | undefined, ajansDeposu: string) {
+  const m = baglanti?.match(BLOB);
   const taban = m && m[1].toLowerCase() === ajansDeposu.toLowerCase() ? { dal: m[2], yol: m[3] } : null;
   const tabanKlasor = taban ? taban.yol.replace(/[^/]*$/, '') : '';
   const tabanAdi = taban ? taban.yol.slice(tabanKlasor.length) : '';
   const onEk = tabanAdi.includes('-') ? tabanAdi.slice(0, tabanAdi.indexOf('-') + 1) : '';
-
-  const liste: IsMedyasi[] = [];
-  const gorulen = new Set<string>();
-  const ekle = (tur: MedyaTuru | null, adaylar: string[], ac?: string) => {
-    if (!tur || !adaylar.length || liste.length >= EN_COK_MEDYA) return;
-    if (adaylar.some(a => gorulen.has(a))) return;
-    adaylar.forEach(a => gorulen.add(a));
-    liste.push({ tur, ad: decodeURIComponent(adaylar[0].split(/[?#]/)[0].split('/').pop() || ''), adaylar, ...(tur === 'belge' ? { ac: ac || adaylar[0] } : {}) });
-  };
-
-  if (o.baglanti && /^https?:\/\//.test(o.baglanti)) {
-    const onizleme = googleOnizleme(o.baglanti);
-    if (onizleme) {
-      gorulen.add(o.baglanti);
-      liste.push({ tur: 'belge', ad: 'Google belgesi', adaylar: [o.baglanti], ac: o.baglanti, onizleme });
-    } else ekle(medyaTuru(o.baglanti), [hamAdres(o.baglanti, ajansDeposu)], o.baglanti);
-  }
-
-  const metin = [o.metin, o.ozet, ...(o.sorular || []).flatMap(s => [s.soru, s.neden])].filter(Boolean).join('\n');
   let onceki: string | null = null;
-  for (const eslesme of metin.matchAll(YOL)) {
-    let yol = eslesme[0].replace(/^\*+|\*+$/g, '');
-    if (!yol) continue;
+  return (ham: string): Cozum | null => {
+    let yol = ham.trim().replace(/^\*+|\*+$/g, '');
+    if (!yol) return null;
     if (yol.startsWith('-') && !/^https?:/.test(yol)) {
       // kısaltma: "…-1.jpg ve -2.jpg" → önceki yolun son "-parça.uzantı"sı değişir
-      if (!onceki || !/-[^-/]+\.[A-Za-z0-9]+$/.test(onceki)) continue;
+      if (!onceki || !/-[^-/]+\.[A-Za-z0-9]+$/.test(onceki)) return null;
       yol = onceki.replace(/-[^-/]+\.[A-Za-z0-9]+$/, yol);
     }
     onceki = yol;
-    const tur = medyaTuru(yol);
-    if (/^https?:\/\//.test(yol)) { ekle(tur, [hamAdres(yol, ajansDeposu)], yol); continue; }
-    if (yol.startsWith('/') || yol.startsWith('~') || !taban) continue;
-    const goreli = yol.replace(/^\.\//, '');
-    if (goreli.includes('/')) {
-      ekle(tur, tekrarsiz([taban.dal, ...YEDEK_DALLAR]).map(d => blobAdresi(ajansDeposu, d, goreli)));
-    } else {
-      const adlar = tekrarsiz([goreli, ...(onEk && !goreli.startsWith(onEk) ? [onEk + goreli] : [])]);
-      ekle(tur, adlar.map(a => blobAdresi(ajansDeposu, taban.dal, tabanKlasor + a)));
+    if (/^https?:\/\//.test(yol)) {
+      const onizleme = googleOnizleme(yol);
+      if (onizleme) return { tur: 'belge', adaylar: [yol], ac: yol, onizleme };
+      const tur = medyaTuru(yol);
+      return tur ? { tur, adaylar: [hamAdres(yol, ajansDeposu)], ac: yol } : null;
     }
+    const tur = medyaTuru(yol);
+    if (!tur || yol.startsWith('/') || yol.startsWith('~') || !taban) return null;
+    const goreli = yol.replace(/^\.\//, '');
+    if (goreli.includes('/')) return { tur, adaylar: tekrarsiz([taban.dal, ...YEDEK_DALLAR]).map(d => blobAdresi(ajansDeposu, d, goreli)) };
+    const adlar = tekrarsiz([goreli, ...(onEk && !goreli.startsWith(onEk) ? [onEk + goreli] : [])]);
+    return { tur, adaylar: adlar.map(a => blobAdresi(ajansDeposu, taban.dal, tabanKlasor + a)) };
+  };
+}
+
+/** Çözümleri tekrarsız listeye toplar (en çok `EN_COK_MEDYA`); `haric`teki adresler hiç girmez */
+function toplayici(haric: Set<string> = new Set()) {
+  const liste: IsMedyasi[] = [];
+  const gorulen = new Set<string>(haric);
+  const ekle = (c: Cozum | null) => {
+    if (!c || !c.adaylar.length || liste.length >= EN_COK_MEDYA) return;
+    if (c.adaylar.some(a => gorulen.has(a))) return;
+    c.adaylar.forEach(a => gorulen.add(a));
+    const ad = c.onizleme ? 'Google belgesi' : decodeURIComponent(c.adaylar[0].split(/[?#]/)[0].split('/').pop() || '');
+    liste.push({ tur: c.tur, ad, adaylar: c.adaylar, ...(c.tur === 'belge' ? { ac: c.ac || c.adaylar[0] } : {}), ...(c.onizleme ? { onizleme: c.onizleme } : {}) });
+  };
+  return { liste, ekle };
+}
+
+/** Sorunun `gorseller` alanı: yalnız yazı olan, boş olmayan öğeler (eski satırda alan yok: boş liste) */
+const soruYollari = (s: Soru): string[] =>
+  Array.isArray(s.gorseller) ? s.gorseller.filter((y): y is string => typeof y === 'string' && !!y.trim()) : [];
+
+/**
+ * Her sorunun kendi resimleri (15 Aralık, Kemal: "her soru kendi resmini tam o sorunun üstünde
+ * göstersin"). Soruya isteğe bağlı `gorseller: string[]` alanı: yol ya da adres, çözümü yukarıdaki
+ * kurallarla aynı (tam adres, klasörlü yol, dosya adı, "-2.jpg" kısaltması; resim, video, belge).
+ * Sonuç soru kimliğine göre; `gorseller`ı olmayan soru listede yer almaz. Saf iş.
+ */
+export function soruMedyalari(o: Satir, ajansDeposu = AJANS_DEPOSU): Record<string, IsMedyasi[]> {
+  const sonuc: Record<string, IsMedyasi[]> = {};
+  for (const s of o.sorular || []) {
+    const yollar = soruYollari(s);
+    if (!s.id || !yollar.length) continue;
+    const coz = yolCozucu(o.baglanti, ajansDeposu);
+    const { liste, ekle } = toplayici();
+    yollar.forEach(y => ekle(coz(y)));
+    if (liste.length) sonuc[s.id] = liste;
   }
+  return sonuc;
+}
+
+/**
+ * Satırın genel şeridi: bağlantıdaki ve metinlerde geçen resim / video / belge. Bir sorunun
+ * `gorseller`ında geçen dosya burada tekrar görünmez (15 Aralık); hiçbir sorusunda `gorseller`
+ * olmayan satırda sonuç öncekiyle aynı.
+ */
+export function isMedyalari(o: Satir, ajansDeposu = AJANS_DEPOSU): IsMedyasi[] {
+  const haric = new Set(Object.values(soruMedyalari(o, ajansDeposu)).flat().flatMap(m => m.adaylar));
+  const { liste, ekle } = toplayici(haric);
+
+  if (o.baglanti && /^https?:\/\//.test(o.baglanti)) ekle(yolCozucu(undefined, ajansDeposu)(o.baglanti));
+
+  const coz = yolCozucu(o.baglanti, ajansDeposu);
+  const metin = [o.metin, o.ozet, ...(o.sorular || []).flatMap(s => [s.soru, s.neden])].filter(Boolean).join('\n');
+  for (const eslesme of metin.matchAll(YOL)) ekle(coz(eslesme[0]));
   return liste;
 }
