@@ -1,0 +1,234 @@
+import { belgeyiOku } from './depoBelgesi';
+import { CIKIS_YOLU, cikisiCoz, type CikisDenetimi, type CikisDurumu, type CikisMaddesi } from './cikisHazirlik';
+
+/**
+ * Yayın hazırlığı (15 Aralık, Kemal onayladı; plan: ajansın
+ * `oneriler/2026-12-15-kkm-yayin-hazirligi-plani.md`). Bütün oyunlar aynı 25
+ * maddeyi görür; maddelerin adı, sırası, grubu ve kimin işi olduğu yalnız
+ * burada yazılır. Her oyunun durumu kendi deposunda, bugünkü çıkış dosyasının
+ * (`docs/cikis-hazirlik.json`) içinde, `yayin` alanında durur; ajans öneri
+ * PR'ıyla günceller. KKM yalnız okur; Kemal "Yaptım" deyince ajansa istek
+ * düşer (`kkm/istekler.json`), kayda bir şey yazılmaz.
+ *
+ * Dosyanın yeni biçimi (eski alanlar `gruplar`, `veriler` durabilir):
+ * {
+ *   "oyun": "DK Lite", "denetim": "2026-12-15",
+ *   "yayin": { "maddeler": { "<madde kimliği>": { "durum": "yapildi|taslak|yapilmadi|bilinmiyor",
+ *     "not": "…", "kanit": "docs/… ya da https://…", "tarih": "2026-12-15" } } },
+ *   "gruplar": [ … oyun içi ayrıntı, eski biçim … ], "veriler": [ … ]
+ * }
+ * `yayin` yoksa (eski biçim) eski maddelerden bilinenler çevrilir, gerisi "bilinmiyor".
+ */
+
+export type YayinDurumu = 'yapildi' | 'taslak' | 'yapilmadi' | 'bilinmiyor';
+export const YAYIN_DURUMLARI: YayinDurumu[] = ['yapildi', 'taslak', 'yapilmadi', 'bilinmiyor'];
+
+export interface YayinTanimi {
+  id: string;
+  /** 1'den 25'e sıra */
+  no: number;
+  grup: string;
+  ad: string;
+  /** Kimin işi: Kemal, Ajans ya da ikisi */
+  kim: string;
+  /** Kanıtın ne olduğu (dosya ya da yer); oyunun dosyasında kanıt yoksa gösterilir */
+  kanitIpucu: string;
+}
+
+export const YAYIN_GRUPLARI: { id: string; ad: string }[] = [
+  { id: 'hesaplar', ad: 'Hesaplar' },
+  { id: 'oyun', ad: 'Oyunun içi' },
+  { id: 'hukuki', ad: 'Hukuki ve site' },
+  { id: 'magaza', ad: 'Mağaza sayfası' },
+  { id: 'formlar', ad: 'Play Console formları' },
+  { id: 'paket', ad: 'Paket' },
+  { id: 'yayin', ad: 'Yayın' }
+];
+
+const t = (no: number, id: string, grup: string, ad: string, kim: string, kanitIpucu: string): YayinTanimi => ({ id, no, grup, ad, kim, kanitIpucu });
+
+/** Ortak 25 madde (plan, 2. bölüm). Sıra ve kimlikler değişmez; ajans dosyada bu kimlikleri yazar. */
+export const YAYIN_MADDELERI: YayinTanimi[] = [
+  t(1, 'play-hesabi', 'hesaplar', 'Play geliştirici hesabı onaylı', 'Kemal', 'uygulama oluşturulabiliyor'),
+  t(2, 'tacir-beyani', 'hesaplar', 'Tacir (satıcı) beyanı', 'Kemal', 'kapali-test.md'),
+  t(3, 'reklam-hesabi', 'hesaplar', 'Reklam hesabı, uygulama, reklam birimleri', 'Kemal', 'admob-adimlari.md'),
+  t(4, 'reklam-odeme', 'hesaplar', 'Reklam ödeme profili', 'Kemal', ''),
+  t(5, 'oyun-ici', 'oyun', 'Oyun içi hazırlık (menü, ses, dil, kayıt…)', 'Ajans', 'cikis-hazirlik.json'),
+  t(6, 'reklam-oyunda', 'oyun', 'Reklam oyunun içinde', 'Ajans', 'birleşen öneri'),
+  t(7, 'reklam-onay-formu', 'oyun', 'Reklam onay formu (Avrupa)', 'Ajans', 'birleşen öneri'),
+  t(8, 'hukuki-sayfalar', 'hukuki', 'Gizlilik, koşullar, KVKK yayında', 'Ajans yazar, Kemal onaylar', 'herkese açık adres'),
+  t(9, 'lisanslar', 'hukuki', 'Lisanslar ve emeği geçenler', 'Ajans + Kemal', 'oyunda Hakkında'),
+  t(10, 'app-ads', 'hukuki', 'app-ads.txt sitede', 'Ajans', 'kems.company/app-ads.txt'),
+  t(11, 'magaza-metni', 'magaza', 'Ad, kısa ve uzun açıklama (TR, EN)', 'Ajans taslak, Kemal onay', 'aciklama-taslak.md'),
+  t(12, 'ikon', 'magaza', 'İkon 512', 'Ajans', 'public/ikon'),
+  t(13, 'ekran-goruntuleri', 'magaza', 'Ekran görüntüleri', 'Ajans', 'magaza/gorseller'),
+  t(14, 'one-cikan-gorsel', 'magaza', 'Öne çıkan görsel 1024×500', 'Ajans taslak, Kemal onay', 'magaza/gorseller'),
+  t(15, 'kategori-iletisim', 'magaza', 'Kategori, etiket, iletişim', 'Kemal', 'magaza-ayarlari.md'),
+  t(16, 'ad-aramasi', 'magaza', 'Aynı ad var mı araması', 'Kemal', ''),
+  t(17, 'veri-guvenligi', 'formlar', 'Veri güvenliği formu', 'Ajans taslak', 'veri-guvenligi-reklamli.md'),
+  t(18, 'yas-derecelendirmesi', 'formlar', 'Yaş derecelendirmesi', 'Ajans taslak', 'yas-derecelendirmesi.md'),
+  t(19, 'icerik-beyanlari', 'formlar', 'Uygulama içeriği beyanları', 'Ajans taslak', 'play-console-beyanlari.md'),
+  t(20, 'android-paketi', 'paket', 'Android paketi üretiliyor', 'Ajans', 'android-paketi.md'),
+  t(21, 'yukleme-anahtari', 'paket', 'Yükleme anahtarı ve sırlar', 'Kol', 'paket özeti "İmzalı"'),
+  t(22, 'play-uygulama', 'yayin', 'Uygulama Play\'de oluşturuldu, bilgiler girildi', 'Kemal', ''),
+  t(23, 'kapali-test', 'yayin', 'Kapalı test: grup, 15 kişi, 14 gün', 'Kemal', ''),
+  t(24, 'acik-yayin', 'yayin', 'Herkese açık yayın başvurusu', 'Kemal', ''),
+  t(25, 'magaza-baglantisi', 'yayin', 'Mağaza bağlantısı ve app-ads doğrulaması', 'Ajans', '')
+];
+export const YAYIN_TOPLAM = YAYIN_MADDELERI.length;
+
+export interface YayinMaddesi extends YayinTanimi {
+  durum: YayinDurumu;
+  not: string;
+  /** Depodaki dosya yolu ya da https adresi; yoksa boş */
+  kanit: string;
+  tarih: string;
+  /** Durum eski biçimden çevrildiyse true */
+  eskidenCevrildi: boolean;
+}
+
+export interface YayinHazirligi {
+  oyun: string;
+  denetim: string;
+  /** Dosyada `yayin` alanı var mı */
+  bicim: 'yeni' | 'eski';
+  maddeler: YayinMaddesi[];
+  /** Eski biçimin grupları (oyun içi ayrıntı); yoksa null */
+  eski: CikisDenetimi | null;
+  veriler: string[];
+}
+
+export interface YayinSayimi { yapildi: number; taslak: number; yapilmadi: number; bilinmiyor: number; toplam: number }
+
+const yazi = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+
+/** Dosyadaki durum yazısı; eski "var / yarim / yok" da kabul edilir. Tanınmayan "bilinmiyor". */
+export function durumuCoz(v: unknown): YayinDurumu {
+  const s = yazi(v).toLocaleLowerCase('tr');
+  if (s === 'yapildi' || s === 'yapıldı' || s === 'var') return 'yapildi';
+  if (s === 'taslak' || s === 'yarim' || s === 'yarım') return 'taslak';
+  if (s === 'yapilmadi' || s === 'yapılmadı' || s === 'yok') return 'yapilmadi';
+  return 'bilinmiyor';
+}
+
+const eskidenDurum = (d: CikisDurumu): YayinDurumu => (d === 'var' ? 'yapildi' : d === 'yarim' ? 'taslak' : 'yapilmadi');
+
+/** Birkaç eski maddenin ortak durumu: hepsi var → yapıldı; biri var ya da yarım → taslak; yoksa yapılmadı */
+function birlesik(maddeler: CikisMaddesi[]): YayinDurumu {
+  if (maddeler.every(m => m.durum === 'var')) return 'yapildi';
+  if (maddeler.some(m => m.durum !== 'yok')) return 'taslak';
+  return 'yapilmadi';
+}
+
+/** Eski listenin oyun içi grupları (5. madde bunlardan çıkar) */
+const OYUN_ICI_GRUPLARI = ['menuler', 'sesler', 'titresim', 'erisilebilirlik', 'kayit', 'dil'];
+/** Eski madde kimliği → yeni madde (bulunanlar birleşik sayılır) */
+const ESKI_ESLEME: Record<string, string[]> = {
+  'hukuki-sayfalar': ['gizlilikPolitikasi', 'kvkk', 'kullanimKosullari'],
+  'lisanslar': ['lisanslarEmegiGecenler'],
+  'magaza-metni': ['aciklama'],
+  'ikon': ['ikon'],
+  'ekran-goruntuleri': ['magazaGorselleri'],
+  'kategori-iletisim': ['magazaAyarlari'],
+  'veri-guvenligi': ['veriGuvenligiFormu'],
+  'yas-derecelendirmesi': ['yasDerecelendirme'],
+  'icerik-beyanlari': ['playBeyanlar'],
+  'kapali-test': ['kapaliTest']
+};
+
+/** Eski listeden bilinen maddeler: { durum, not } */
+function eskidenCevir(eski: CikisDenetimi): Map<string, { durum: YayinDurumu; not: string }> {
+  const sonuc = new Map<string, { durum: YayinDurumu; not: string }>();
+  const oyunIci = eski.gruplar.filter(g => OYUN_ICI_GRUPLARI.includes(g.id)).flatMap(g => g.maddeler);
+  if (oyunIci.length) {
+    const eksik = oyunIci.filter(m => m.durum !== 'var').map(m => m.ad);
+    sonuc.set('oyun-ici', { durum: birlesik(oyunIci), not: eksik.length ? `Eksik ya da yarım: ${eksik.join(', ')}` : 'Oyun içi maddelerin hepsi var.' });
+  }
+  const hepsi = new Map(eski.gruplar.flatMap(g => g.maddeler).map(m => [m.id, m] as const));
+  for (const [yeni, eskiler] of Object.entries(ESKI_ESLEME)) {
+    const bulunan = eskiler.map(id => hepsi.get(id)).filter((m): m is CikisMaddesi => !!m);
+    if (!bulunan.length) continue;
+    const durum = bulunan.length === 1 ? eskidenDurum(bulunan[0].durum) : birlesik(bulunan);
+    sonuc.set(yeni, { durum, not: bulunan.map(m => (m.not ? `${m.ad}: ${m.not}` : m.ad)).join(' · ') });
+  }
+  return sonuc;
+}
+
+/** Dosyanın `yayin.maddeler` alanı: kimlikle anahtarlanmış nesne ya da `id`li dizi */
+function yeniMaddeler(yayin: unknown): Map<string, Record<string, unknown>> {
+  const sonuc = new Map<string, Record<string, unknown>>();
+  if (!yayin || typeof yayin !== 'object') return sonuc;
+  const m = (yayin as Record<string, unknown>).maddeler;
+  if (Array.isArray(m)) {
+    for (const x of m) if (x && typeof x === 'object' && yazi((x as Record<string, unknown>).id)) sonuc.set(yazi((x as Record<string, unknown>).id), x as Record<string, unknown>);
+  } else if (m && typeof m === 'object') {
+    for (const [k, x] of Object.entries(m as Record<string, unknown>)) if (x && typeof x === 'object') sonuc.set(k, x as Record<string, unknown>);
+  }
+  return sonuc;
+}
+
+/**
+ * Ham JSON'u 25 maddelik yayın hazırlığına çevirir. Ne `yayin` ne `gruplar`
+ * varsa null. Dosyada olmayan madde "bilinmiyor"dur; taslak hiçbir zaman
+ * "yapıldı" sayılmaz.
+ */
+export function yayiniCoz(ham: unknown): YayinHazirligi | null {
+  if (!ham || typeof ham !== 'object') return null;
+  const h = ham as Record<string, unknown>;
+  const yeniVar = !!h.yayin && typeof h.yayin === 'object';
+  const eski = Array.isArray(h.gruplar) ? cikisiCoz(ham) : null;
+  if (!yeniVar && !eski) return null;
+  const cevrilen = eski ? eskidenCevir(eski) : new Map<string, { durum: YayinDurumu; not: string }>();
+  const yeni = yeniMaddeler(h.yayin);
+  const maddeler = YAYIN_MADDELERI.map((tanim): YayinMaddesi => {
+    const y = yeni.get(tanim.id);
+    if (y) return { ...tanim, durum: durumuCoz(y.durum), not: yazi(y.not), kanit: yazi(y.kanit), tarih: yazi(y.tarih), eskidenCevrildi: false };
+    const e = cevrilen.get(tanim.id);
+    if (e) return { ...tanim, durum: e.durum, not: e.not, kanit: '', tarih: '', eskidenCevrildi: true };
+    return { ...tanim, durum: 'bilinmiyor', not: '', kanit: '', tarih: '', eskidenCevrildi: false };
+  });
+  const veriler = (Array.isArray(h.veriler) ? h.veriler : []).map(yazi).filter(Boolean);
+  return { oyun: yazi(h.oyun), denetim: yazi(h.denetim), bicim: yeniVar ? 'yeni' : 'eski', maddeler, eski, veriler };
+}
+
+export function yayinSayimi(maddeler: { durum: YayinDurumu }[]): YayinSayimi {
+  const s: YayinSayimi = { yapildi: 0, taslak: 0, yapilmadi: 0, bilinmiyor: 0, toplam: 0 };
+  for (const m of maddeler) { s[m.durum]++; s.toplam++; }
+  return s;
+}
+
+/** Şifre, anahtar, kod taşıyan adres gösterilmez (plan 3c): kullanıcı adı-şifre ya da sorgudaki gizli değer */
+const GIZLI_ADRES = /^https:\/\/[^/]*@|[?&#][^\s]*(token|key|secret|sig|signature|password|passwd|sifre|şifre|code|auth)/i;
+
+/**
+ * Kanıtın bağlantısı: https adresi aynen, depodaki göreli yol GitHub sayfası olur.
+ * Başka her şey (http, `..`, gizli değer taşıyan adres) bağlantı olmaz: null.
+ */
+export function kanitBaglantisi(depo: string, kanit: string): string | null {
+  const k = kanit.trim();
+  if (!k || /\s/.test(k)) return null;
+  if (/^https:\/\//i.test(k)) return GIZLI_ADRES.test(k) ? null : k;
+  if (/^[a-z]+:/i.test(k) || k.startsWith('/') || k.includes('?') || k.split('/').includes('..')) return null;
+  return `https://github.com/${depo}/blob/HEAD/${k}`;
+}
+
+/** Kemal'in "Yaptım"ı ajansa giden istek metni */
+export const yaptimMetni = (oyun: string, depo: string, m: YayinTanimi) =>
+  `${oyun || depo} · Yayın hazırlığı ${m.no}. madde "${m.ad}": Kemal "Yaptım" dedi. ${depo} deposundaki ${CIKIS_YOLU} içinde yayin.maddeler["${m.id}"] kanıtıyla güncellensin (öneri PR'ı).`;
+
+/** Depodan okur; dosya yoksa ya da tanınmazsa null (ekran çökmez) */
+export async function yayiniOku(depo: string): Promise<YayinHazirligi | null> {
+  try {
+    const { metin } = await belgeyiOku(depo, [CIKIS_YOLU]);
+    return yayiniCoz(JSON.parse(metin));
+  } catch {
+    return null;
+  }
+}
+
+/** Aynı oturumda oyunlar listesi ve oyun sayfası aynı dosyayı bir kez okur */
+const onbellek = new Map<string, Promise<YayinHazirligi | null>>();
+export function yayiniOkuOnbellekli(depo: string, yenile = false): Promise<YayinHazirligi | null> {
+  if (yenile || !onbellek.has(depo)) onbellek.set(depo, yayiniOku(depo));
+  return onbellek.get(depo)!;
+}

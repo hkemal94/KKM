@@ -1,0 +1,273 @@
+{
+ "oyun": "DK Lite",
+ "denetim": "2026-12-11",
+ "gruplar": [
+  {
+   "id": "menuler",
+   "ad": "Menüler",
+   "maddeler": [
+    {
+     "id": "anaEkran",
+     "ad": "Ana ekran",
+     "durum": "var",
+     "not": "Giriş ekranı (oyun.ts: Başla, Bölümler, Albüm, Günlük bölüm, Etkinlik, Mağaza); docs/ekran-goruntuleri/telefon-11-11-giris.png"
+    },
+    {
+     "id": "ayarlar",
+     "ad": "Ayarlar",
+     "durum": "var",
+     "not": "Sade (8 Aralık 2026 ikinci tur, ajans/menu-sade; tasarım belgesi 0.65): ilk ekranda Müzik, Efekt sesi, Titreşim birer aç-kapa anahtarı (Titreşim'in altında tek küçük iPhone notu); Görünüm, Bozulma, Dil birer satır, dokununca alt sayfa; en altta Hakkında (Nasıl oynanır, hukuki metinler ve lisanslar onun içinde). Kutu ve kalın çerçeve yok, satırlar ince çizgiyle ayrılır. Ses seviyesi çubuğu kalktı. Tema ayarı yok, temalar Mağaza'da. docs/ekran/menu-sade/sonra-ayarlar-390x844.png"
+    },
+    {
+     "id": "duraklat",
+     "ad": "Duraklat",
+     "durum": "var",
+     "not": "Köşede duraklat düğmesi (oyun.ts duraklatEl, aria-label Duraklat); menü: Devam Et, Baştan Başla, Bölümler, Ana Sayfa; oyunun kendi saati durur. Geri tuşu bölümden giriş ekranına döner, bölüm bekler, girişte Devam Et; girişte geri tuşu \"Çıkmak istiyor musun?\" sorar (ajans/geri-tusu, 8 Aralık)"
+    },
+    {
+     "id": "nasilOynanir",
+     "ad": "Nasıl oynanır",
+     "durum": "var",
+     "not": "Ayarlar → Hakkında → Nasıl oynanır (sade menüde Hakkında'nın içine taşındı, ajans/menu-sade; ilk sürüm tasarım belgesi 0.67, ajans/magaza-hazirligi): oyunun kuralları 5 kısa numaralı maddede, üstte üç dondurma topu; TR+EN, yazı boyu Büyük'te büyür. 0. öğretici bölüm ve el işareti ayrıca sürer. docs/ekran/magaza-hazirligi/nasil-oynanir-tr-390x844.png"
+    },
+    {
+     "id": "hakkinda",
+     "ad": "Hakkında / künye",
+     "durum": "var",
+     "not": "Ayarlar → Hakkında (tasarım belgesi 0.65, ajans/cikis-hazirligi): Kems Company, Gizlilik politikası, Kullanım koşulları, KVKK aydınlatma metni, Lisanslar ve emeği geçenler, Destek, Sürüm 1.0 (gizli deneme anahtarı burada). docs/ekran/cikis-hazirligi/hakkinda-390x844.png"
+    }
+   ]
+  },
+  {
+   "id": "sesler",
+   "ad": "Sesler",
+   "maddeler": [
+    {
+     "id": "muzik",
+     "ad": "Müzik",
+     "durum": "yarim",
+     "not": "Altyapı ve ayar var (src/ses.ts, tasarım belgesi 0.65, ajans/cikis-hazirligi): müzik kanalı, aç-kapa, seviye; ilk dokunuşta başlar. Müzik dosyası yok (MUZIK_DOSYALARI boş, DENEME): oyun sessiz (0.64). Kaynak Kemal'in"
+    },
+    {
+     "id": "dokunmaSesi",
+     "ad": "Dokunma / kart sesi",
+     "durum": "yarim",
+     "not": "Olay bağlı (sütuna dokununca efektCal('dokunma')); ses dosyası yok (EFEKT_DOSYALARI.dokunma boş, DENEME). Kaynak Kemal'in, lisanslar.md'ye girer"
+    },
+    {
+     "id": "kazanmaSesi",
+     "ad": "Kazanma / ödül sesi",
+     "durum": "yarim",
+     "not": "Olay bağlı (bölüm kazanılınca efektCal('kazanma')); ses dosyası yok (EFEKT_DOSYALARI.kazanma boş, DENEME). Eşleşme sesi de bağlı (müşteri tamamlanınca)"
+    },
+    {
+     "id": "ayarMuzikEfektAyri",
+     "ad": "Müzik ve efekt ayrı aç-kapa",
+     "durum": "var",
+     "not": "Ayarlar ilk ekranı: Müzik ve Efekt sesi ayrı aç-kapa anahtarları (ajans/menu-sade; kayit.ts dk-lite-ayarlar: muzik, efekt); kapalı kanal hiçbir şey çalmaz"
+    },
+    {
+     "id": "sesSeviyesi",
+     "ad": "Ses seviyesi",
+     "durum": "yarim",
+     "not": "Altyapı var (src/ses.ts ortak seviye; dk-lite-ayarlar sesSeviyesi, varsayılan 100), ama kaydırma çubuğu Ayarlar'dan kalktı (Kemal, 8 Aralık: menü sade; ses dosyası yok). Ses dosyaları gelince geri gelir (tasarım belgesi 0.65)"
+    }
+   ]
+  },
+  {
+   "id": "titresim",
+   "ad": "Titreşim",
+   "maddeler": [
+    {
+     "id": "dokunma",
+     "ad": "Dokunma titreşimsiz",
+     "durum": "var",
+     "not": "Kemal'in kararı (8 Aralık 2026): sütuna dokunma titreşimsiz; eski 15 ms titreşim ve çağrısı kaldırıldı (src/ses.ts, src/oyun.ts). Dokunmada yalnız efekt sesi (dosya gelince)"
+    },
+    {
+     "id": "eslesme",
+     "ad": "Eşleşme titreşimi",
+     "durum": "var",
+     "not": "Onaylı (Kemal, 8 Aralık 2026): müşterinin siparişi tamamen dolunca (kalp) bir kez kısa çift titreşim [18,30,28] ms (src/ses.ts); kısmi teslimde çalmaz. Ayarlar → Titreşim'e bağlı (varsayılan açık), animasyonları azalt açıkken de çalışır. Sahte titreşimle tarayıcıda denendi; gerçek telefonda denenmedi. Web'de iPhone desteklemez; Android'de ve ileride telefon uygulamasında çalışır"
+    },
+    {
+     "id": "kazanma",
+     "ad": "Kazanma titreşimi",
+     "durum": "var",
+     "not": "Onaylı (Kemal, 8 Aralık 2026): bölüm kazanılınca bir kez kutlama titreşimi [30,50,30,50,70] ms (src/ses.ts; Cards Club'ın kazanma deseniyle aynı); kayıpta titreşim yok. Ayarlar → Titreşim'e bağlı, animasyonları azalt açıkken de çalışır. Sahte titreşimle tarayıcıda denendi; gerçek telefonda denenmedi. iPhone Safari web'de desteklemez"
+    },
+    {
+     "id": "ayardanKapatma",
+     "ad": "Ayardan kapatma",
+     "durum": "var",
+     "not": "Ayarlar → Titreşim anahtarı, varsayılan Açık (src/kayit.ts); kapalıyken sipariş ve kazanma titreşimi çalmaz (dokunma zaten titreşimsiz) (dk-lite-ayarlar titresim)"
+    }
+   ]
+  },
+  {
+   "id": "erisilebilirlik",
+   "ad": "Erişilebilirlik",
+   "maddeler": [
+    {
+     "id": "yaziBoyu",
+     "ad": "Yazı boyu",
+     "durum": "var",
+     "not": "Ayarlar → Görünüm → Yazı boyu Normal / Büyük (tasarım belgesi 0.65, ajans/cikis-hazirligi): menü ve bilgi yazıları büyür, oyun alanı aynı. Tarayıcı yakınlaştırması oyunda kapalı kaldı (0.42, Kemal 9 Kasım: iPhone'da oyun büyüyordu); çıkış listesiyle çelişki, Kemal'e soru (tasarım belgesi 7). Hukuki sayfalarda yakınlaştırma açık"
+    },
+    {
+     "id": "renkKorlugu",
+     "ad": "Renk körlüğüne uygun",
+     "durum": "yok",
+     "not": "Toplar yalnız renkle ayrılıyor (harfler 0.15'te kalktı). Ayarlar'a seçenek konmadı: topa şekil ya da desen Kemal'in kararı (tasarım belgesi 7. bölüm, açık soru)"
+    },
+    {
+     "id": "animasyonAzalt",
+     "ad": "Animasyonları azalt",
+     "durum": "var",
+     "not": "Ayarlar → Görünüm → Animasyonları azalt: Sistem / Açık / Kapalı (tasarım belgesi 0.65, ajans/cikis-hazirligi; src/gorunum.ts, .hareket-az). Süs hareketleri durur, pencereler zıplamadan belirir; oynanışı anlatan hareketler ve ödül akışı aynı"
+    }
+   ]
+  },
+  {
+   "id": "kayit",
+   "ad": "Kayıt",
+   "maddeler": [
+    {
+     "id": "yerel",
+     "ad": "Yerel kayıt",
+     "durum": "var",
+     "not": "localStorage dk-lite-* (kayit, ayarlar, can, sonsuz, koleksiyon, gunluk-bolum, etkinlik, yardim, pul-acilislari, dil)"
+    },
+    {
+     "id": "bulut",
+     "ad": "Bulut kayıt",
+     "durum": "yok",
+     "not": "Hesap/bulut yok"
+    }
+   ]
+  },
+  {
+   "id": "dil",
+   "ad": "Dil",
+   "maddeler": [
+    {
+     "id": "tr",
+     "ad": "Türkçe",
+     "durum": "var",
+     "not": "Kaynak dil Türkçe; metinler oyun.ts içinde t('...') ile"
+    },
+    {
+     "id": "en",
+     "ad": "İngilizce",
+     "durum": "var",
+     "not": "src/dil.ts EN sözlüğü; derlemede araclar/ceviri-denetimi.mjs her t('…') Türkçe metninin, veriden gelen adların ve hukuki metinlerin İngilizcesini denetler, eksikse derleme durur (bugün eksik yok); 8 Aralık (0.66) koddaki görünür yazılar ayrıca tarandı, çevrilmemiş yazı bulunmadı (özel adlar hariç: Kems Company, Dondurmacı Kızlar, Lite)"
+    }
+   ]
+  },
+  {
+   "id": "hukuki",
+   "ad": "Hukuki",
+   "maddeler": [
+    {
+     "id": "gizlilikPolitikasi",
+     "ad": "Gizlilik politikası",
+     "durum": "yarim",
+     "not": "Taslak (\"TASLAK · hukuki kontrol bekliyor\"): oyunda Ayarlar → Hakkında ve herkese açık public/gizlilik.html (TR+EN; https://hkemal94.github.io/DK-Lite/gizlilik.html, ana dala birleşince). İçerik denetimdeki verilere göre. Eksik: hukuki kontrol. Veri sorumlusu: H. Kemal Gündoğdu (Kems Company) · contact@kems.company (Kemal, 14 Aralık 2026)"
+    },
+    {
+     "id": "kvkk",
+     "ad": "KVKK aydınlatma metni",
+     "durum": "yarim",
+     "not": "Taslak: oyunda ve public/kvkk.html (TR+EN). Eksik: hukuki kontrol. Veri sorumlusu: H. Kemal Gündoğdu (Kems Company) · contact@kems.company (Kemal, 14 Aralık 2026)"
+    },
+    {
+     "id": "kullanimKosullari",
+     "ad": "Kullanım koşulları",
+     "durum": "yarim",
+     "not": "Taslak: oyunda ve public/kosullar.html (TR+EN). Eksik: hukuki kontrol. Veri sorumlusu: H. Kemal Gündoğdu (Kems Company) · contact@kems.company (Kemal, 14 Aralık 2026)"
+    },
+    {
+     "id": "lisanslarEmegiGecenler",
+     "ad": "Lisanslar ve emeği geçenler",
+     "durum": "yarim",
+     "not": "Oyunda Ayarlar → Hakkında → Lisanslar ve emeği geçenler: Poppins OFL, Canva yapay zekâ çizimleri notu, pullar (yapay zekâ taslağı), logolar ve ikon Kems Company, Vite MIT, TypeScript Apache 2.0, ses yok. Eksik: emeği geçen kişiler [Kemal: emeği geçenler]; Canva yapay zekâ içerik koşullarının mağazada geçerliliği doğrulanmadı. 8 Aralık karşılaştırması (0.66): oyundaki liste docs/lisanslar.md ile aynı, eksik paket ya da yazı tipi yok; belgede kayıtsız dondurmaci-bas.webp eklendi"
+    }
+   ]
+  },
+  {
+   "id": "magaza",
+   "ad": "Mağaza hazırlığı",
+   "maddeler": [
+    {
+     "id": "veriGuvenligiFormu",
+     "ad": "Veri güvenliği formu / gizlilik etiketleri",
+     "durum": "yarim",
+     "not": "Taslak docs/magaza/veri-guvenligi.md (0.67): Play Data safety \"veri toplanmaz\", App Store \"Data Not Collected\", reklam/hesap/satın alma yok, gizlilik adresi. Mağazaya girilmedi; Kemal gönderir. Mağaza sürümü paketlenince yeniden denetlenmeli; hedef yaş grubu Kemal'in. 11 Aralık 2026 (ajans/magaza-play-hazir): iki hâl; A reklamsız (veri toplanmaz), B ödüllü reklamlı (veri toplanır ve paylaşılır; reklam ağı [Kemal seçer], ağın belgesiyle karşılaştırılacak iskelet). Hedef kitle önerisi 13 yaş ve üstü (Kemal, 9 Aralık)"
+    },
+    {
+     "id": "yasDerecelendirme",
+     "ad": "Yaş derecelendirmesi",
+     "durum": "yarim",
+     "not": "Taslak docs/magaza/yas-derecelendirmesi.md (0.67): IARC ve App Store yaş anketi cevapları (şiddet, korku, cinsellik, kumar, satın alma, iletişim yok). Mağazaya girilmedi; Kemal gönderir. Açık: \"Sade Meyhane\" adının beyanı, çocuklar kategorisi. 11 Aralık 2026: B (ödüllü reklamlı) için değişen satırlar eklendi; çocuklar kategorisi önerisi Hayır (13+)"
+    },
+    {
+     "id": "magazaGorselleri",
+     "ad": "Mağaza görselleri",
+     "durum": "yarim",
+     "not": "Taslak docs/magaza/gorseller/ (0.67): oyunun gerçek ekranlarından Play 1080x1920, App Store 6.7\" 1290x2796 ve 6.5\" 1242x2688, her boyutta 5'er, TR ve EN; yazı/çerçeve yok; README'de hangi boyut nereye. Mağazaya yüklenmedi; Kemal gönderir. Play öne çıkan görseli (1024x500) yok: Kemal'in"
+    },
+    {
+     "id": "aciklama",
+     "ad": "Mağaza açıklaması",
+     "durum": "yarim",
+     "not": "Taslak docs/magaza/aciklama-taslak.md (0.67): kısa ve uzun açıklama TR+EN (\"TASLAK · Kemal onaylayacak\"). Mağazaya girilmedi; Kemal gönderir. Alt başlık, anahtar kelimeler, kategori [Kemal]. 11 Aralık 2026: uzun açıklamanın B (ödüllü reklamlı) sürümü TR+EN tam metin; karakter sayıları her sürüm için (ad 22/24, kısa 78/78, uzun A 1296/1334, B 1427/1501; sınır 30/80/4000). Kategori magaza-ayarlari.md'de"
+    },
+    {
+     "id": "ikon",
+     "ad": "İkon",
+     "durum": "var",
+     "not": "public/ikon/ (1024, 512, 192, apple-touch, 32, 16, favicon.ico), araclar/ikon-boyutlari.py"
+    },
+    {
+     "id": "destekEposta",
+     "ad": "Destek e-postası",
+     "durum": "var",
+     "not": "Hakkında → Destek (dokununca e-posta uygulaması açılır) ve hukuki metinlerde (oyunda ve herkese açık sayfalarda): contact@kems.company, Kems Company'nin kurumsal adresi (10 Aralık 2026, Kemal; 8 Aralık'taki kişisel adresin yerine)"
+    },
+    {
+     "id": "kapaliTest",
+     "ad": "Google Play kapalı test",
+     "durum": "yarim",
+     "not": "Hazırlık docs/magaza/kapali-test.md (10 Aralık 2026): Google kuralı (13 Kasım 2023 sonrası kişisel hesapta en az 12 kişi, 14 gün kesintisiz; Play Yardım'dan okundu), Google Grubu ile 15 kişi (Kemal), adım adım Play Console, davet mesajı ve sürüm notu taslağı. Kemal'in cevapları (10 Aralık 2026): yeni kişisel hesap; deneme anahtarı kapalı test paketinde de kapalı; geri bildirim destek e-postası ve Play'in özel geri bildirimi (Google Formu yok). Açılmadı; önce mağaza sürümü paketlenmeli. Kemal yapar. 11 Aralık 2026: beyan listesi iki hâle göre güncellendi; sıra docs/magaza/BENIOKU.md"
+    },
+    {
+     "id": "playBeyanlar",
+     "ad": "Play uygulama içeriği beyanları",
+     "durum": "yarim",
+     "not": "Taslak docs/magaza/play-console-beyanlari.md (11 Aralık 2026, ajans/magaza-play-hazir): gizlilik adresi, uygulama erişimi, reklam, reklam kimliği, yaş anketi, hedef kitle (13 yaş ve üstü), veri güvenliği, haber, sağlık, devlet, finans; her biri A (reklamsız) ve B (ödüllü reklamlı) yan yana. Kemal'in seçimi bekleniyor (kapalı teste A mı B mi). Play Console'a girilmedi; Kemal girer. Play kuralları denenmedi"
+    },
+    {
+     "id": "magazaAyarlari",
+     "ad": "Play mağaza ayarları",
+     "durum": "yarim",
+     "not": "Taslak docs/magaza/magaza-ayarlari.md (11 Aralık 2026): Oyun; kategori Bulmaca ve Gündelik için ayrı hazır seçim ve etiket adayları (Play listesinde doğrulanacak); iletişim e-postası contact@kems.company; telefon, dış pazarlama, web sitesi [Kemal]; uygulama oluşturma alanları. Kemal'in seçimi bekleniyor (kategori)"
+    },
+    {
+     "id": "kontrolListesi",
+     "ad": "Kemal seçince kontrol listesi",
+     "durum": "var",
+     "not": "docs/magaza/BENIOKU.md (11 Aralık 2026): A / B ve Bulmaca / Gündelik seçimine göre hangi dosya, Play Console'da sırayla hangi ekrana ne yapıştırılır, B'de önce oyun tarafı (reklam ağı, reklam kodu, reklamlı hukuki metin), açık [Kemal] alanları"
+    }
+   ]
+  }
+ ],
+ "veriler": [
+  "localStorage (cihazda): dk-lite-kayit (açık bölüm, yıldızlar), dk-lite-ayarlar (bozulma biçimi, titreşim, müzik, efekt, ses seviyesi, yazı boyu, animasyon), dk-lite-can, dk-lite-sonsuz, dk-lite-koleksiyon (albüm, mağaza, para), dk-lite-gunluk-bolum, dk-lite-etkinlik, dk-lite-yardim (yardımcı adetleri, galibiyet serisi, günlük ödül tarihi), dk-lite-ogretici, dk-lite-pul-acilislari, dk-lite-dil, dk-lite-deneme-modu ve dk-lite-deneme-tarih (gizli deneme). Kanıt: src/kayit.ts, can.ts, koleksiyon.ts, yardim.ts, dil.ts, deneme.ts, tarih.ts",
+  "Ağ isteği yok: kodda fetch/XHR/dış adres yok; yazı tipi @fontsource/poppins paketten; görseller public/gorseller altında yerel",
+  "Analitik, reklam SDK'sı, Firebase, hesap: yok. Para ve mağaza oyun içi sanal; gerçek ödeme yok",
+  "Cihazdan okunanlar: navigator.language (ilk dil), navigator.vibrate (titreşim), telefonun tarihi (günlük bölüm, aylık tema, etkinlikler; deneme tarihi geçersiz kılabilir)",
+  "Dolaylı: GitHub Pages barındırması IP/tarayıcı bilgisini sunucu günlüğüne düşürür (oyun toplamaz)",
+  "Kişisel veri alanı (ad, e-posta, konum, kamera, mikrofon) yok",
+  "Hukuki metinler bu listeye göre yazıldı (src/veri/hukuki.json; 8 Aralık 2026)"
+ ]
+}

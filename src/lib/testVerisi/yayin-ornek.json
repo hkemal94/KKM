@@ -1,0 +1,22 @@
+{
+  "oyun": "Deneme oyunu",
+  "denetim": "2026-12-15",
+  "yayin": {
+    "maddeler": {
+      "play-hesabi": { "durum": "yapilmadi", "not": "İnceleme sürüyor." },
+      "tacir-beyani": { "durum": "yapildi", "kanit": "docs/magaza/kapali-test.md", "tarih": "2026-12-10" },
+      "reklam-hesabi": { "durum": "yapildi", "kanit": "docs/magaza/admob-adimlari.md" },
+      "oyun-ici": { "durum": "taslak", "not": "Ses dosyaları ve renk körlüğü eksik." },
+      "app-ads": { "durum": "yapildi", "kanit": "https://kems.company/app-ads.txt", "tarih": "2026-12-15" },
+      "ikon": { "durum": "var", "kanit": "public/ikon" },
+      "magaza-metni": { "durum": "taslak", "kanit": "../gizli.md" },
+      "android-paketi": { "durum": "tuhaf" },
+      "olmayan-madde": { "durum": "yapildi" }
+    }
+  },
+  "gruplar": [
+    { "id": "menuler", "ad": "Menüler", "maddeler": [ { "id": "anaEkran", "ad": "Ana ekran", "durum": "var", "not": "" } ] },
+    { "id": "magaza", "ad": "Mağaza hazırlığı", "maddeler": [ { "id": "yasDerecelendirme", "ad": "Yaş derecelendirmesi", "durum": "yarim", "not": "Taslak hazır." } ] }
+  ],
+  "veriler": ["Yerel kayıt"]
+}
