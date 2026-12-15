@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { tarihleriBul, yolHaritasiniOzetle } from './oyunKimligi';
+import { kisaDurum, tarihleriBul, yolHaritasiniOzetle } from './oyunKimligi';
 
 // 8 Aralık (Kemal: minigolf sayfasının "Neredeyiz"i 1 Aralık'ta kalmıştı)
 const gunluklu = `# Minigolf · Yol haritası
@@ -56,4 +56,14 @@ test('Neredeyiz başlıklardan yeniyse başlıklar girmez', () => {
 
 test('tarihleri bulur, yılı yazmayana verilen yıl', () => {
   assert.deepEqual(tarihleriBul('7 Aralık 2026 ve 1 Aralık; Ocak 2027', 2026), [20261207, 20261201]);
+});
+
+test('kısa durum: ilk cümle, yoksa kesilmiş yazı, yoksa Sırada', () => {
+  const o = (neredeyiz: string[], siradaki: string[] = []) => ({ neredeyiz, siradaki, bekleyen: [] });
+  assert.equal(kisaDurum(o(['15 Aralık: Görsellerdeki beyaz artıklar temizlendi (Kemal). Bölümler ekranında…'])), '15 Aralık: Görsellerdeki beyaz artıklar temizlendi (Kemal).');
+  assert.equal(kisaDurum(o(['İskele 3. Sokak taslağı'])), 'İskele 3. Sokak taslağı');
+  const uzun = kisaDurum(o(['kelime '.repeat(30)]), 40);
+  assert.ok(uzun.endsWith('…') && uzun.length <= 41);
+  assert.equal(kisaDurum(o([], ['Sıradaki iş'])), 'Sıradaki iş');
+  assert.equal(kisaDurum(null), '');
 });

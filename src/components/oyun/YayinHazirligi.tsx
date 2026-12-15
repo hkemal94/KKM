@@ -33,10 +33,10 @@ const DurumRozeti: React.FC<{ durum: YayinDurumu; yazi?: string }> = ({ durum, y
 
 /** Yapıldı ve taslak dolu, gerisi boş çubuk */
 const YayinCubugu: React.FC<{ yapildi: number; taslak: number; toplam: number }> = ({ yapildi, taslak, toplam }) => (
-  <div className="flex h-2 rounded-full overflow-hidden bg-[#E4DCCD] dark:bg-[#2C3C72]" role="img" aria-label={`${yapildi} yapıldı, ${taslak} taslak, toplam ${toplam}`}>
+  <span className="flex h-2 rounded-full overflow-hidden bg-[#E4DCCD] dark:bg-[#2C3C72]" role="img" aria-label={`${yapildi} yapıldı, ${taslak} taslak, toplam ${toplam}`}>
     <span className="block h-full" style={{ width: `${(yapildi / Math.max(1, toplam)) * 100}%`, background: DURUM.yapildi.renk }} />
     <span className="block h-full" style={{ width: `${(taslak / Math.max(1, toplam)) * 100}%`, background: DURUM.taslak.renk }} />
-  </div>
+  </span>
 );
 
 /** Aynı oturumda gönderilen "Yaptım"lar (sekme değişse de düğme "gönderildi" kalır) */
@@ -214,20 +214,26 @@ export const YayinHazirligiSekmesi: React.FC<{ depo: string; oyun: string }> = (
 
 export default YayinHazirligiSekmesi;
 
-/** Oyunlar listesindeki küçük rozet: "Yayın: x/25" (dosya yoksa görünmez) */
-export const YayinRozeti: React.FC<{ depo: string }> = ({ depo }) => {
-  const [veri, setVeri] = useState<YayinHazirligi | null>(null);
+/**
+ * Oyunlar listesindeki kartın yayın satırı (15 Aralık, Kemal: Oyunlar ana sayfası sadeleşir):
+ * "Yayın x/25" ve aynı renklerle ilerleme çubuğu. Dosya yoksa "Yayın listesi yok" yazar.
+ */
+export const YayinIlerlemesi: React.FC<{ depo: string }> = ({ depo }) => {
+  const [veri, setVeri] = useState<YayinHazirligi | null | undefined>(undefined);
   useEffect(() => {
     let iptal = false;
+    setVeri(undefined);
     void yayiniOkuOnbellekli(depo).then(d => { if (!iptal) setVeri(d); });
     return () => { iptal = true; };
   }, [depo]);
-  if (!veri) return null;
+  if (veri === undefined) return <span className="block h-2 rounded-full bg-[#E4DCCD] dark:bg-[#2C3C72] animate-pulse" />;
+  if (veri === null) return <span className={`block text-[12px] ${IKINCIL}`}>Yayın listesi yok</span>;
   const s = yayinSayimi(veri.maddeler);
   return (
-    <span title={`Yayın hazırlığı: ${s.yapildi} yapıldı, ${s.taslak} taslak, ${s.yapilmadi} yapılmadı, ${s.bilinmiyor} bilinmiyor`}
-      className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums bg-[#0E1C4F]/10 text-[#0E1C4F] dark:bg-[#2C3C72] dark:text-[#F3EFE8]">
-      Yayın: {s.yapildi}/{s.toplam}
+    <span className="flex items-center gap-2 min-w-0"
+      title={`Yayın hazırlığı: ${s.yapildi} yapıldı, ${s.taslak} taslak, ${s.yapilmadi} yapılmadı, ${s.bilinmiyor} bilinmiyor`}>
+      <span className="flex-1 min-w-0"><YayinCubugu yapildi={s.yapildi} taslak={s.taslak} toplam={s.toplam} /></span>
+      <span className={`text-[12px] font-semibold tabular-nums shrink-0 whitespace-nowrap ${YAZI}`}>Yayın: {s.yapildi}/{s.toplam}</span>
     </span>
   );
 };

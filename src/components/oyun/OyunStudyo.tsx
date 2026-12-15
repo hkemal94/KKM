@@ -18,7 +18,7 @@ import { OyunIkonlari, oyunIkonuBul, KLASOR as IKON_KLASORU } from './OyunIkonla
 import { GddBolumu } from './GddBolumu';
 import { DepoBelgesi } from './DepoBelgesi';
 import { OyunAyarlari } from './OyunAyarlari';
-import { YayinHazirligiSekmesi, YayinRozeti } from './YayinHazirligi';
+import { YayinHazirligiSekmesi, YayinIlerlemesi } from './YayinHazirligi';
 import { OyunBaglantilari } from './OyunBaglantilari';
 import { KartKozmetikleri } from './KartKozmetikleri';
 import { kartDeposuBul } from '../../lib/kartKozmetikleri';
@@ -40,7 +40,7 @@ import { ayrilmayaIzinVar } from '../../lib/kaydedilmemis';
 import { DIRLIK_MADDESI } from '../../lib/dirlikStadi';
 import { DUGME_BOS, DUGME_LAC, DUGME_VURGU, IKINCIL, KART, YAZI } from '../anasayfa/stil';
 import { SekmeCipleri } from '../urunler/SekmeCipleri';
-import { oyunKimliginiOku } from '../../lib/oyunKimligi';
+import { durumOzetiniOkuOnbellekli, kisaDurum, oyunKimliginiOku } from '../../lib/oyunKimligi';
 
 /**
  * Oyun: fikir ve süreç (1 Ekim). Kemal: "Oyun ekranı 7 ekran ama bir işe
@@ -57,7 +57,8 @@ import { oyunKimliginiOku } from '../../lib/oyunKimligi';
  *   Görseller — ekran görüntüleri, assetler, logo ve ilham; oyuna özel olanlar
  *               (Minigolf: Bölümler, Planlar ve çizimler · Imperial: Bina ve kat
  *               planları · Cards Club: Kozmetik ve ödüller) alt bölüm
- *   Yayın     — ortak 25 madde (`YayinHazirligi`), altında depodaki mağaza rehberi
+ *   Yayın     — ortak 25 madde (`YayinHazirligi`), altında depodaki mağaza rehberi ve
+ *               ajansın oyun belgeleri (`OyunBelgeleri`; 15 Aralık'a kadar Oyunlar ana sayfasındaydı)
  *   Ayarlar   — oyunun ayar dosyası; değişiklik Kemal'in düğmesiyle oyunun deposunda PR olur
  *
  * Üstte tek "Oyna"; PDF, NPC yarat, Ajansa gönder "Daha fazla"da.
@@ -147,8 +148,67 @@ const FikirNotu: React.FC<{
 };
 
 /**
- * Oyunlar listesi (1 Ekim, Kemal: "Oyunlar listesi + künye"). Her oyunun
- * kartı: kapak, ad, durum, tasarım belgesi ilerlemesi. Yeni oyun yalnız
+ * Oyunlar listesindeki kart (15 Aralık, Kemal: yayın hazırlığı planı 5. adım, "kompakt
+ * ve sade"): ikon, ad, tek satır durum, "Yayın: x/25" çubuğu ve Oyna. Durum ve yayın
+ * oyunun deposundan okunur; deposu olmayan oyunda KKM'deki aşama ve adım sayısı.
+ * Tek cümlelik özet kartta tekrar edilmez (oyunun Özet sekmesinde). Kayda bir şey yazılmaz.
+ */
+const OyunKarti: React.FC<{ items: Item[]; oyunId: string; kayit?: Item; onAc: () => void }> = ({ items, oyunId, kayit, onAc }) => {
+  const ad = oyunAdi(kayit);
+  const depo = String((kayit?.metadata as { depo?: string } | undefined)?.depo || '').trim();
+  // Onaylı uygulama ikonu (30 Kasım): depodan ya da addan; yoksa kapak
+  const ikon = oyunIkonuBul(depo || undefined, ad);
+  // Ad Kemal'in künyede yazdığı; boşsa yalnız ekranda ikonun adı görünür (kayda yazılmaz)
+  const gorunenAd = ad || ikon?.ad || '';
+  const [durum, setDurum] = useState<string | undefined>(undefined);
+  const [adres, setAdres] = useState<string | undefined>(undefined);
+  useEffect(() => {
+    let iptal = false;
+    setDurum(undefined);
+    setAdres(undefined);
+    if (depo) {
+      void durumOzetiniOkuOnbellekli(depo).then(o => { if (!iptal) setDurum(kisaDurum(o)); });
+      void oyunKimliginiOku(depo).then(k => { if (!iptal) setAdres(k.oyunAdresi); });
+    }
+    return () => { iptal = true; };
+  }, [depo]);
+  const oynaAdresi = depo ? (adres || oyunAdresi(depo)) : null;
+  // Deposu olmayan oyun: KKM'deki süreç (aşama, tasarım adımları)
+  const asama = depo ? null : projeAsamasi(items, oyunId);
+  const dolu = depo ? 0 : ADIM_SIRASI.filter(id => bolumYapildi(gddBolumleri(items, oyunId).find(k => (k.metadata as any)?.bolumId === id))).length;
+  const durumYazisi = depo ? (durum === undefined ? '' : durum || 'Yol haritası okunamadı') : (asama ? asama.ad : 'Başlamadı');
+
+  return (
+    <div className={`${KART} min-w-0 flex items-center gap-2 p-2.5 sm:p-3 hover:ring-2 hover:ring-[#F26B6F]/40`}>
+      <button type="button" onClick={onAc} className="flex-1 min-w-0 flex items-center gap-3 text-left cursor-pointer">
+        {ikon
+          ? <img src={`${IKON_KLASORU}/${ikon.dosya}-kucuk.webp`} alt="" width={192} height={192} loading="lazy" className="w-14 h-14 rounded-xl object-cover shrink-0 shadow-sm" />
+          : <OyunKapagi depo={depo || undefined} yedek={depo ? undefined : yasayanGorseller(kayit?.images)[0]} className="w-14 h-14 rounded-xl shrink-0" />}
+        <span className="flex-1 min-w-0 space-y-1">
+          <span className={`block text-[15px] font-bold leading-tight truncate ${gorunenAd ? YAZI : IKINCIL}`}>{gorunenAd || 'Adsız oyun · adı künyede yazılır'}</span>
+          <span className={`text-[12.5px] leading-snug line-clamp-2 sm:line-clamp-1 ${IKINCIL}`} title={durumYazisi}>{durumYazisi || '\u00a0'}</span>
+          {depo
+            ? <YayinIlerlemesi depo={depo} />
+            : <span className="flex items-center gap-2 min-w-0">
+                <span className="flex-1 min-w-0 h-2 rounded-full bg-[#E4DCCD] dark:bg-[#2C3C72] overflow-hidden"><span className="block h-full bg-[#336659]" style={{ width: `${(dolu / ADIM_SIRASI.length) * 100}%` }} /></span>
+                <span className={`text-[12px] tabular-nums shrink-0 whitespace-nowrap ${IKINCIL}`}>{dolu}/{ADIM_SIRASI.length} adım</span>
+              </span>}
+        </span>
+      </button>
+      {oynaAdresi && (
+        <a href={oynaAdresi} target="_blank" rel="noreferrer" title="Oyun yeni sekmede açılır" aria-label={`${gorunenAd || 'Oyunu'} oyna`}
+          className="shrink-0 min-h-11 min-w-11 inline-flex items-center justify-center gap-1 px-2.5 rounded-lg bg-[#F26B6F] text-white text-[13px] font-semibold hover:brightness-95">
+          <Play className="w-3.5 h-3.5" /> Oyna
+        </a>
+      )}
+    </div>
+  );
+};
+
+/**
+ * Oyunlar listesi (1 Ekim, Kemal: "Oyunlar listesi + künye"). 15 Aralık: kartlar
+ * kompakt (`OyunKarti`); "Oyun belgeleri" her oyunun Yayın sekmesine, "Oyun ikonları"
+ * Ortak assetler'e taşındı, Ortak assetler kartı tek satıra indi. Yeni oyun yalnız
  * Kemal adını yazıp "Ekle" deyince açılır.
  */
 export const OyunStudyo: React.FC<OyunStudyoProps> = (p) => {
@@ -171,10 +231,12 @@ export const OyunStudyo: React.FC<OyunStudyoProps> = (p) => {
     <div className="space-y-5 animate-in fade-in duration-300">
       <button type="button" onClick={() => { setOrtakAcik(false); window.scrollTo({ top: 0 }); }} className={DUGME_BOS}><ArrowLeft className="w-3.5 h-3.5" /> Oyunlar</button>
       <SayfaBasi baslik="Ortak assetler" />
-      <p className={`text-[13px] ${IKINCIL}`}>Birden fazla yerde kullanılanlar: ortak bina kütüphanesi (KKM haritası ve oyunlar aynı modelleri kullanır), Kems Company imzası ve logolar, yazı tipi.</p>
+      <p className={`text-[13px] ${IKINCIL}`}>Birden fazla yerde kullanılanlar: ortak bina kütüphanesi (KKM haritası ve oyunlar aynı modelleri kullanır), oyun ikonları, Kems Company imzası ve logolar, yazı tipi.</p>
       <button type="button" onClick={() => document.getElementById('dirlik-stadi-bolumu')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className={DUGME_BOS}>
         <ArrowDown className="w-3.5 h-3.5" /> Dirlik Stadı bölümü
       </button>
+      {/* Oyun ikonları (15 Aralık'a kadar Oyunlar ana sayfasındaydı) */}
+      <OyunIkonlari />
       <BinaGalerisi
         onVikideAc={dirlikMaddesi && p.onSelectArea ? () => p.onSelectArea!('duzada', DIRLIK_MADDESI) : undefined}
         onMinigolfPlanlari={minigolf ? () => { setOrtakAcik(false); setIlkGorsel('plan'); setOyunId(minigolf.id); window.scrollTo({ top: 0 }); } : undefined} />
@@ -205,15 +267,6 @@ export const OyunStudyo: React.FC<OyunStudyoProps> = (p) => {
       <SayfaBasi baslik="Oyun">
         <button type="button" onClick={() => setYeniAd('')} className={DUGME_LAC}><Plus className="w-3.5 h-3.5" /> Yeni oyun</button>
       </SayfaBasi>
-      <button type="button" onClick={() => { setOrtakAcik(true); window.scrollTo({ top: 0 }); }}
-        className={`${KART} w-full p-4 flex items-center gap-4 text-left cursor-pointer hover:ring-2 hover:ring-[#F26B6F]/40`}>
-        <span className="w-12 h-12 rounded-xl bg-[#0E1C4F] dark:bg-[#2C3C72] flex items-center justify-center shrink-0"><Layers className="w-6 h-6 text-[#F26B6F]" /></span>
-        <span className="flex-1 min-w-0">
-          <span className={`block text-[16px] font-bold ${YAZI}`}>Ortak assetler</span>
-          <span className={`block text-[13px] ${IKINCIL}`}>Birden fazla oyunda ve haritada kullanılanlar: 3B bina kütüphanesi, logolar, imza, yazı tipi</span>
-        </span>
-        <ArrowRight className={`w-5 h-5 shrink-0 ${IKINCIL}`} />
-      </button>
       <BolumBasligi baslik="Oyunlar" sayi={liste.length} />
       {yeniAd !== null && (
         <form onSubmit={yeniOyun} className={`${KART} p-3 flex items-center gap-2`}>
@@ -223,46 +276,19 @@ export const OyunStudyo: React.FC<OyunStudyoProps> = (p) => {
           <button type="button" onClick={() => setYeniAd(null)} aria-label="Vazgeç" className={`w-11 h-11 flex items-center justify-center ${IKINCIL} cursor-pointer`}><X className="w-4 h-4" /></button>
         </form>
       )}
-      <div className="grid gap-3 grid-cols-1 lg:grid-cols-2 min-w-0">
-        {liste.map(o => {
-          const ad = oyunAdi(o.kayit);
-          const asama = projeAsamasi(items, o.id);
-          const belge = gddBolumleri(items, o.id);
-          const dolu = ADIM_SIRASI.filter(id => bolumYapildi(belge.find(k => (k.metadata as any)?.bolumId === id))).length;
-          // Kapak (11 Kasım): oyunun deposundaki kapak ekran görüntüsü; depo yoksa eski görsel
-          const kapakDeposu = String((o.kayit?.metadata as any)?.depo || '').trim() || undefined;
-          const yedekKapak = yasayanGorseller(o.kayit?.images)[0];
-          const ozet = String((o.kayit?.metadata as any)?.ozet || '').trim();
-          // Onaylı uygulama ikonu (30 Kasım): depodan ya da addan bulunur; yoksa eski kapak
-          const ikon = oyunIkonuBul(kapakDeposu, ad);
-          // Ad Kemal'in künyede yazdığı; boşsa yalnız ekranda ikon listesindeki ad görünür (kayda yazılmaz)
-          const gorunenAd = ad || ikon?.ad || '';
-          return (
-            <button key={o.id} type="button" onClick={() => { setOyunId(o.id); window.scrollTo({ top: 0 }); }}
-              className={`${KART} w-full min-w-0 p-4 flex flex-col sm:flex-row gap-3 sm:gap-4 text-left cursor-pointer hover:ring-2 hover:ring-[#F26B6F]/40`}>
-              {ikon
-                ? <img src={`${IKON_KLASORU}/${ikon.dosya}-kucuk.webp`} alt="" width={192} height={192} loading="lazy" className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover shrink-0 shadow-sm" />
-                : <OyunKapagi depo={kapakDeposu} yedek={kapakDeposu ? undefined : yedekKapak} className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl shrink-0" />}
-              <span className="flex-1 min-w-0 w-full space-y-1.5 break-words [overflow-wrap:anywhere]">
-                <span className="flex flex-wrap gap-1.5">
-                  {asama ? <Rozet renk="dikkat">{asama.ad}</Rozet> : <Rozet renk="bekliyor">başlamadı</Rozet>}
-                  {kapakDeposu && <YayinRozeti depo={kapakDeposu} />}
-                </span>
-                <span className={`block text-[18px] font-bold leading-tight ${gorunenAd ? YAZI : IKINCIL}`}>{gorunenAd || 'Adsız oyun · adı künyede yazılır'}</span>
-                {!ad && ikon && <span className={`block text-[12px] ${IKINCIL}`}>Künyede ad boş; ikonun adı gösteriliyor</span>}
-                <span className={`block text-[13px] line-clamp-3 sm:line-clamp-2 ${IKINCIL}`}>{ozet || 'Özet boş'}</span>
-                <span className="flex items-center gap-2 min-w-0">
-                  <span className="flex-1 min-w-0 h-1.5 rounded-full bg-[#E4DCCD] dark:bg-[#2C3C72] overflow-hidden"><span className="block h-full bg-[#336659]" style={{ width: `${(dolu / ADIM_SIRASI.length) * 100}%` }} /></span>
-                  <span className={`text-[12px] tabular-nums shrink-0 whitespace-nowrap ${IKINCIL}`}>{dolu}/{ADIM_SIRASI.length} adım</span>
-                </span>
-              </span>
-              <ArrowRight className={`hidden sm:block w-5 h-5 self-center shrink-0 ${IKINCIL}`} />
-            </button>
-          );
-        })}
+      <div className="grid gap-2.5 grid-cols-1 lg:grid-cols-2 min-w-0">
+        {liste.map(o => (
+          <OyunKarti key={o.id} items={items} oyunId={o.id} kayit={o.kayit}
+            onAc={() => { setOyunId(o.id); window.scrollTo({ top: 0 }); }} />
+        ))}
       </div>
-      <OyunBelgeleri />
-      <OyunIkonlari />
+      {/* Ortak assetler (15 Aralık: büyük kart tek satıra indi; oyun ikonları da orada) */}
+      <button type="button" onClick={() => { setOrtakAcik(true); window.scrollTo({ top: 0 }); }}
+        className={`${KART} w-full min-h-12 px-4 py-2.5 flex items-center gap-3 text-left cursor-pointer hover:ring-2 hover:ring-[#F26B6F]/40`}>
+        <Layers className="w-4 h-4 text-[#F26B6F] shrink-0" />
+        <span className={`flex-1 min-w-0 text-[14px] font-semibold ${YAZI}`}>Ortak assetler <span className={`font-normal text-[12.5px] ${IKINCIL}`}>· bina kütüphanesi, oyun ikonları, logolar</span></span>
+        <ArrowRight className={`w-4 h-4 shrink-0 ${IKINCIL}`} />
+      </button>
     </div>
   );
 };
@@ -684,6 +710,7 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
         <DepoBelgesi key="magaza" depo={depo} yollar={MAGAZA_REHBERI_YOLLARI}
           bulunamazsa="Bu oyunun deposunda mağaza rehberi yok (docs/magaza/BENIOKU.md ya da README.md). Oyun ajanı yazınca burada görünür." />
       </Acilir>
+      <OyunBelgeleri />
     </div>
   ) : null;
 
