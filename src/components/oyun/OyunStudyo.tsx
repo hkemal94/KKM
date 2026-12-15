@@ -19,6 +19,7 @@ import { GddBolumu } from './GddBolumu';
 import { DepoBelgesi } from './DepoBelgesi';
 import { OyunAyarlari } from './OyunAyarlari';
 import { YayinHazirligiSekmesi, YayinRozeti } from './YayinHazirligi';
+import { OyunBaglantilari } from './OyunBaglantilari';
 import { KartKozmetikleri } from './KartKozmetikleri';
 import { kartDeposuBul } from '../../lib/kartKozmetikleri';
 import { DkLitePaneli } from './DkLitePaneli';
@@ -45,7 +46,9 @@ import { DUGME_BOS, DUGME_LAC, DUGME_VURGU, IKINCIL, KART, YAZI } from '../anasa
  * oluşturmuyor" ve "basit bir otomasyon, sektörü bilmediğim için bana ne
  * istediğimi anlatabilen". Üç sekme:
  *
- *   Künye ve konsept   — tanıtım künyesi + kimlik bölümleri
+ *   Künye ve konsept   — tanıtım künyesi + kimlik bölümleri; künyenin altında
+ *                        Bağlantılar (15 Aralık: oyun, GitHub, konsollar, mağaza,
+ *                        gizlilik, app-ads.txt, Canva, Drive; `OyunBaglantilari`)
  *   Adım adım süreç    — "Şimdi odaklan": sıradaki boş adım, sade açıklamasıyla
  *   Mekanikler ve notlar — oynanış bölümleri + kategorili fikir notları
  *   Depodaki belge     — künyede oyunun deposu yazılıysa, oradaki tasarım
@@ -407,7 +410,11 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
         <div className="min-w-0 order-2 lg:order-1">
           <OyunVitrini key={oyunId} items={items} oyunId={oyunId} asama={suAn} gddDolu={gddSayim.dolu} gddToplam={gddSayim.toplam} onAddItem={onAddItem} onUpdateItem={onUpdateItem} />
         </div>
-        <div className="order-1 lg:order-2">{KunyeKarti}</div>
+        {/* Bağlantılar (15 Aralık): telefonda künyenin hemen altında, masaüstünde sağ sütunda */}
+        <div className="min-w-0 order-1 lg:order-2 space-y-5">
+          {KunyeKarti}
+          <OyunBaglantilari depo={depo} oyunKaydi={oyunKaydi} onUpdateItem={onUpdateItem} />
+        </div>
       </div>
       <section className="space-y-3">
         <BolumBasligi baslik="Konsept" sayi={`${KONSEPT_BOLUMLERI.filter(id => bolumYapildi(kayitBul(id))).length}/${KONSEPT_BOLUMLERI.length}`} />
