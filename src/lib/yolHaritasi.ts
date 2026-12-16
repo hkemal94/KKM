@@ -794,6 +794,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Oyunlar ana sayfası sadeleşti: her oyun tek kompakt kart (ikon, ad, tek satır durum, "Yayın: x/25" çubuğu, Oyna). Oyun belgeleri her oyunun Yayın sekmesine, oyun ikonları Ortak assetler\'e taşındı; Ortak assetler kartı tek satır', not: 'Yalnız ekran düzeni; veri silinmedi. Durum deponun yol haritasından, yayın sayısı docs/cikis-hazirlik.json\'dan okunur (oturumda bir kez). Deposu olmayan oyunda KKM\'deki aşama ve adım sayısı. Kayda yazan kod yok, tek seferlik düğme yok.' },
   { id: 'marka-kiti-ekran', paket: 'M', kimde: 'claude', nereden: '15 Aralık · Kemal (marka kitinin tek kaynağı ajanstaki marka-kiti/; KKM oradan göstersin, farklar Eksikler\'de)', bitti: true,
     ad: 'Marka ve merch: seçili markanın sayfasında ajansın marka kitinden "Marka kiti" kutusu (logolar, ikonlar, renkler, yazı tipi, kısa not, brand board). Durum → Eksikler\'de "Marka kiti farkları" kartı', not: 'Ajansın marka-kiti/kit.json\'unu ve önizlemelerini bu tarayıcıdaki GitHub anahtarıyla okur; kopya tutulmaz. Salt okunur: kayda yazan kod yok, tek seferlik düğme yok. Kart yalnız fark varken görünür.' },
+  { id: 'marka-kiti-yazi-tipi-farki', paket: 'M', kimde: 'claude', nereden: '15 Aralık · Kemal (Marka kiti 4 küçük karar, 3. madde: kitte yazı tipi adı kayıtlı değilken KKM\'deki tarif fark sayılmasın)', bitti: true,
+    ad: 'Durum → Eksikler → "Marka kiti farkları": "Yazı tipi: KKM\'de …, kitte yazı tipi adı kayıt yok" satırları görünmez. Kitte yazı tipi adı yazılıysa ve KKM\'deki tarifte geçmiyorsa satır yine çıkar', not: 'Yalnız karşılaştırma değişti; kayda yazan kod yok, tek seferlik düğme yok.' },
 ];
 
 /** Kemal'in ekrandan eklediği iş (kkm_ayar → isler) */

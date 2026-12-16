@@ -231,7 +231,10 @@ const renkAdi = (r: KitRengi) => (r.ad ? `${r.hex} (${r.ad})` : r.hex);
 /** Kitteki yazı tipi adları: "Fraunces + Plus Jakarta Sans" → ["Fraunces", "Plus Jakarta Sans"] */
 const yaziTipiAdlari = (s: string) => s.replace(/\(.*?\)/g, '').split(/\+|,| ve /).map(x => x.trim()).filter(Boolean);
 
-/** Eşleşen kart ile kit klasörünün farkları; sıra: renk, logo, yazı tipi */
+/**
+ * Eşleşen kart ile kit klasörünün farkları; sıra: renk, logo, yazı tipi. Yazı tipi yalnız kitte
+ * yazı tipi adı kayıtlıyken karşılaştırılır.
+ */
 export function kartFarklari(kit: KitMarkasi, kart: KkmMarkaKarti, genelRenkler: KitRengi[] = []): string[] {
   const satirlar: string[] = [];
   const kkmRenkleri = [...new Set((kart.kart.colorPalette || []).filter(r => HEX.test(r.trim())).map(r => r.trim().toUpperCase()))];
@@ -255,9 +258,8 @@ export function kartFarklari(kit: KitMarkasi, kart: KkmMarkaKarti, genelRenkler:
     const kucuk = kkmYazi.toLocaleLowerCase('tr');
     const eksik = yaziTipiAdlari(kit.yaziTipi).filter(a => !kucuk.includes(a.toLocaleLowerCase('tr')));
     if (eksik.length) satirlar.push(`Yazı tipi: kitte ${kit.yaziTipi}, KKM'de ${kkmYazi ? `"${kkmYazi}"` : 'boş'}`);
-  } else if (kkmYazi) {
-    satirlar.push(`Yazı tipi: KKM'de "${kkmYazi}", kitte yazı tipi adı kayıt yok`);
   }
+  // Kitte yazı tipi adı kayıtlı değilken KKM'deki tarif fark sayılmaz (Kemal, 15 Aralık).
   return satirlar;
 }
 
