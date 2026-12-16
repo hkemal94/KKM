@@ -71,8 +71,9 @@ yazılır ("Faaliyette: 1988"); "–" ve "beri" yazılmaz (Kemal, 2 Aralık 2026
 - **Merkez / Düzada Köyü** — antik kökenli; Ada Tepesi'nde kalıntı var.
 - **Kemsköy** — otelden (1954) önce köyün iskelesi ve birkaç balıkçı evi.
   "Kemsköy" adı 1923'ten sonra anılır; öncesinde yalnız "köyün iskelesi" denir (Kemal, 16 Kasım 2026).
-- **Adaya ulaşım** — 1950'lere kadar Küçükkuyu'dan düzensiz kayıklar (yelkenli ve motorlu); sonra
-  1985'e kadar Küçükkuyu'dan düzenli yolcu motoru; 1985'te feribot başladı (Kemal, 10 Aralık 2026).
+- **Adaya ulaşım** — 1950'lere kadar Küçükkuyu'dan düzensiz kayıklar (yelkenli ve motorlu); 1950'lerden
+  sonra Küçükkuyu'dan düzenli yolcu motoru; 1985'te feribot başladı, yolcu motoru ve feribot birlikte
+  çalışır (Kemal, 10 Aralık 2026; 15 Aralık 2026).
 - **The Imperial Kemsköy** — bina 1954'te devlet misafirhanesi olarak açıldı;
   1966'da özelleştirilip otel oldu (Kemal, 22 Ekim; yıl 2 Aralık).
 - **Deniz Feneri** — 19. yüzyıl.
@@ -396,6 +397,11 @@ Bunlar kanon, kullanılabilir:
 - **Belediye Binası** — Merkez Mahallesi
 - Yollar: **Sahil Yolu** (adayı dolanan halka), **Kemsköy Caddesi**,
   **Sahil Merdiveni**, **Otel Yolu**
+- Yollar (Kemal, 16 Aralık 2026; mahalleler tek haritanın yol verisinden):
+  **Stadyum Bağlantısı** (Stadyum), **Güney Sırt Yolu** (İskele),
+  **Merkez Bağlantısı** (Merkez ile Çiftlik arası, Stadyum'dan geçer),
+  **Çetmi Sırtı Yolu** (Merkez ile Stadyum arası), **Merkez Dağ Yolu** (Merkez),
+  **Çiftlik Bağlantısı** (Çiftlik), **Liman Kordonu** (Liman)
 
 Numaralı adlar ("İskele 3. Sokak") geçicidir; gerçek adı Kemal koyacak.
 

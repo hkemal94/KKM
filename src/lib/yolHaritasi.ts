@@ -796,6 +796,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Marka ve merch: seçili markanın sayfasında ajansın marka kitinden "Marka kiti" kutusu (logolar, ikonlar, renkler, yazı tipi, kısa not, brand board). Durum → Eksikler\'de "Marka kiti farkları" kartı', not: 'Ajansın marka-kiti/kit.json\'unu ve önizlemelerini bu tarayıcıdaki GitHub anahtarıyla okur; kopya tutulmaz. Salt okunur: kayda yazan kod yok, tek seferlik düğme yok. Kart yalnız fark varken görünür.' },
   { id: 'marka-kiti-yazi-tipi-farki', paket: 'M', kimde: 'claude', nereden: '15 Aralık · Kemal (Marka kiti 4 küçük karar, 3. madde: kitte yazı tipi adı kayıtlı değilken KKM\'deki tarif fark sayılmasın)', bitti: true,
     ad: 'Durum → Eksikler → "Marka kiti farkları": "Yazı tipi: KKM\'de …, kitte yazı tipi adı kayıt yok" satırları görünmez. Kitte yazı tipi adı yazılıysa ve KKM\'deki tarifte geçmiyorsa satır yine çıkar', not: 'Yalnız karşılaştırma değişti; kayda yazan kod yok, tek seferlik düğme yok.' },
+  { id: 'kunye-yollar-yolcu-motoru', paket: 'W', kimde: 'claude', nereden: '16 Aralık · Kemal (yedi yol adı kanon; yolcu motoru 15 Aralık kararı)', bitti: true,
+    ad: 'Künye: tek haritadaki yedi yol adı kanon; adaya ulaşım satırı düzeldi (yolcu motoru 1950\'lerden, feribot 1985, ikisi birlikte)', not: 'Yalnız belge; kayda ve vikiye bir şey yazılmaz.' },
 ];
 
 /** Kemal'in ekrandan eklediği iş (kkm_ayar → isler) */
