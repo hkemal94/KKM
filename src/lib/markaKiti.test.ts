@@ -61,7 +61,7 @@ test('seçili kaydın kit klasörü adla bulunur; olmayan null', () => {
 const kart = (baslik: string, renkler: string[], birincil: boolean, selectedFont?: string): KkmMarkaKarti =>
   ({ id: adAnahtari(baslik), baslik, tur: 'kulüp', kart: { colorPalette: renkler, ...(selectedFont ? { selectedFont } : {}) }, logo: { birincil } });
 
-test('farklar: kitte olup KKM\'de olmayan, KKM\'de olup kitte olmayan, eşleşende renk / logo / yazı', () => {
+test('farklar: kitte olup KKM\'de olmayan, KKM\'de olup kitte olmayan, eşleşende renk / logo; kitte yazı tipi adı yokken KKM\'deki tarif fark değil', () => {
   const kit = kitiCoz(KIT_YAZISI);
   const f = markaKitiFarklari(kit, [
     // Sessiz Bej genel renk: KKM'de olması fark sayılmaz; krem küçük harfle yazılmış olsa da aynı
@@ -75,7 +75,6 @@ test('farklar: kitte olup KKM\'de olmayan, KKM\'de olup kitte olmayan, eşleşen
     "KKM'deki renk kitte yok: #0E1C4F",
     "Kitteki renk KKM'de yok: #131313 (Mürekkep)",
     'Kitte onaylı logo var, KKM kartında birincil logo yok',
-    'Yazı tipi: KKM\'de "El yazısı", kitte yazı tipi adı kayıt yok',
   ]);
   assert.equal(farkVarMi(f), true);
 });
