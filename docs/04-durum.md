@@ -10,6 +10,13 @@
 Bu belge sık değişir. Brief "bu proje nedir"i anlatır ve aylarca durur;
 burası "şu an neredeyiz"i söyler. Kısa tutulur.
 
+## 16 Aralık: künyede yedi yol adı ve adaya ulaşım (W, `kunye-yollar-yolcu-motoru`)
+
+Kemal (16 Aralık): tek haritadaki yedi yol adı kanon ("hepsi kanon"): Stadyum Bağlantısı, Güney Sırt Yolu,
+Merkez Bağlantısı, Çetmi Sırtı Yolu, Merkez Dağ Yolu, Çiftlik Bağlantısı, Liman Kordonu. Künyede "Konmuş adlar"a
+girdi; mahalleleri tek haritanın yol verisinden. Adaya ulaşım satırı düzeldi (Kemal, 15 Aralık): 1950'lerden
+sonra düzenli yolcu motoru, 1985'te feribot, ikisi birlikte çalışır. Yalnız belge; kayda ve vikiye dokunmaz.
+
 ## 15 Aralık: Oyunlar ana sayfası sadeleşti (K, `yayin-hazirligi-4`)
 
 Yayın hazırlığı planının 5. adımı (Kemal, 15 Aralık). Her oyun tek kompakt kart: ikon, ad, tek satır durum
@@ -100,7 +107,7 @@ Kayıtlara dokunmaz.
 Kemal (10 Aralık): Düzada kitabının zaman çizelgesi için verdiği genel cevaplar künyeye kısa satır olarak
 girsin; öykü ayrıntıları girmez (2 Aralık: ayrıntılar kanon sayılmaz). `docs/03-duzada-kunyesi.md`'ye altı
 satır: Mahalleler → iki katman; Tarihçe iskeleti → genel çizgi (tek kırılma yok), Antik Çağ ve Bizans arka
-planda, "Kemsköy" adı 1923 sonrası, adaya ulaşım (düzensiz kayık → 1985'e kadar yolcu motoru → 1985 feribot);
+planda, "Kemsköy" adı 1923 sonrası, adaya ulaşım (düzensiz kayık → 1950'lerden sonra düzenli yolcu motoru → 1985 feribot, ikisi birlikte; 15 Aralık);
 Ada hayatı → Mevsim: iki mevsimli ada. Yalnız belge; kayda ve vikiye dokunmaz.
 
 ## 9 Aralık: KKM ikonu kalıcı (K, `kkm-ikon-kalici`)
