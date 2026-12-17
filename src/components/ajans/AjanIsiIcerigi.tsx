@@ -24,7 +24,7 @@ import { DUGME_LAC, IKINCIL, YAZI } from '../anasayfa/stil';
  *             15 Aralık (Kemal): sorunun kendi `gorseller`ı varsa o resimler tam o sorunun üstünde
  *             (aynı şerit; tek resim geniş); genel şeritte tekrar görünmez.
  *   Sorular — satırdaki `sorular`: her soru seçenek düğmeleriyle; istersen
- *             kendi cevabın. Telefonda bir soru bir ekran (9 Aralık). "Cevapları gönder" kararı ajansa yazar
+ *             kendi cevabın. Her ekranda satırın içinde (17 Aralık); telefonda istenirse bir soru bir ekran (9 Aralık). "Cevapları gönder" kararı ajansa yazar
  *             (`oneri-kararlari.json`, durum "duzenle" + `cevaplar`)
  *
  * Yalnız okur; tek yazma Kemal "Cevapları gönder"e basınca.
@@ -265,11 +265,12 @@ export const Metin: React.FC<{ md: string }> = ({ md }) => {
   );
 };
 
-const cip = (on: boolean) => `text-left min-h-9 px-3 py-1.5 rounded-xl text-[12px] border cursor-pointer ${on ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] border-transparent text-[#F3EFE8]' : `border-[#CFC5B4] dark:border-[#2C3C72] ${YAZI} hover:border-[#F26B6F]`}`;
+const cip = (on: boolean) => `text-left min-h-11 lg:min-h-9 px-3 py-1.5 rounded-xl text-[12px] border cursor-pointer ${on ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] border-transparent text-[#F3EFE8]' : `border-[#CFC5B4] dark:border-[#2C3C72] ${YAZI} hover:border-[#F26B6F]`}`;
 
 /**
- * Sorular. Masaüstünde hepsi alt alta (bugünkü liste). Telefonda (9 Aralık, Kemal) "Soruları cevapla"
- * tam ekran bir soru ekranı açar: bir soru, bir ekran; şık seçince sıradakine kendiliğinden geçer, yana
+ * Sorular. 17 Aralık (Kemal: "sorular neden hâlâ ayrı sayfa olarak geliyor"): her ekran boyunda satırın
+ * içinde, hepsi alt alta; "Cevapları gönder" orada. Telefonda isteğe bağlı "Tek tek, tam ekranda cevapla"
+ * 9 Aralık'taki soru ekranını açar (yalnız basılınca): bir soru, bir ekran; şık seçince sıradakine kendiliğinden geçer, yana
  * kaydırılır, Geri ile dönülür, sonuncuda "Cevapları gönder". Önerilen şıklar iki görünümde de seçili gelir.
  * Seçimler iki görünümde ortaktır; kayda tek yazma yine Kemal "Cevapları gönder"e basınca.
  */
@@ -433,19 +434,10 @@ const Sorular: React.FC<{ sorular: AjanSorusu[]; baslik?: string; medya?: React.
 
   return (
     <>
-      {/* TELEFON: soru ekranını açan kutu */}
-      <div className="lg:hidden rounded-xl border border-[#CFC5B4]/80 dark:border-[#2C3C72] p-3 space-y-2">
-        <p className={`text-[13px] font-semibold ${YAZI}`}>{sorular.length} soru · {sayi} cevaplı</p>
-        <p className={`text-[12px] leading-snug ${IKINCIL}`}>Önerilen cevaplar seçili gelir; istediğini değiştir. Boş bıraktığın soru ajansa gitmez.</p>
-        <button type="button" onClick={ekraniAc} className="w-full min-h-12 rounded-xl bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8] text-[14px] font-semibold flex items-center justify-center gap-2 cursor-pointer">
-          Soruları cevapla <ChevronRight className="w-4 h-4" />
-        </button>
-        {hata && !ekranAcik && <p className="text-[12px] text-[#D6484C] dark:text-[#F26B6F]">{hata}</p>}
-      </div>
       {soruEkrani}
 
-      {/* MASAÜSTÜ: bütün sorular alt alta */}
-      <div className="hidden lg:block space-y-3">
+      {/* 17 Aralık (Kemal: "ayrı sayfa açılıyor"): sorular her ekranda satırın içinde, alt alta */}
+      <div className="space-y-3">
         {sorular.map((s, n) => (
           <div key={s.id} className="rounded-xl border border-[#CFC5B4]/80 dark:border-[#2C3C72] p-2.5 space-y-1.5">
             {soruGorseli(s)}
@@ -462,15 +454,23 @@ const Sorular: React.FC<{ sorular: AjanSorusu[]; baslik?: string; medya?: React.
                 );
               })}
               <input value={serbest[s.id] || ''} onChange={e => setSerbest(x => ({ ...x, [s.id]: e.target.value }))} placeholder="Ya da kendi cevabın…"
-                className={`min-h-9 px-3 rounded-xl text-[12px] bg-[#F3EFE8] dark:bg-[#0B132B] ${YAZI} border border-transparent focus:border-[#F26B6F] focus:outline-hidden`} />
+                className={`min-h-11 lg:min-h-9 px-3 rounded-xl text-[12px] bg-[#F3EFE8] dark:bg-[#0B132B] ${YAZI} border border-transparent focus:border-[#F26B6F] focus:outline-hidden`} />
             </div>
           </div>
         ))}
         {hata && <p className="text-[12px] text-[#D6484C]">{hata}</p>}
-        <button type="button" disabled={!sayi || gonderiliyor} className={DUGME_LAC} onClick={() => void gonder()}>
-          <Send className="w-3.5 h-3.5" /> {gonderiliyor ? 'Gönderiliyor…' : `Cevapları gönder (${sayi}/${sorular.length})`}
-        </button>
-        <p className={`text-[11px] ${IKINCIL}`}>Boş bıraktığın soru ajansa gitmez; sonra yine sorulabilir.</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" disabled={!sayi || gonderiliyor} className={DUGME_LAC} onClick={() => void gonder()}>
+            <Send className="w-3.5 h-3.5" /> {gonderiliyor ? 'Gönderiliyor…' : `Cevapları gönder (${sayi}/${sorular.length})`}
+          </button>
+          {/* Eski telefon ekranı (9 Aralık) yalnız istenirse açılır; kendiliğinden açılmaz */}
+          {sorular.length > 1 && (
+            <button type="button" onClick={ekraniAc} className={`lg:hidden min-h-11 px-2 text-[12px] underline ${IKINCIL} cursor-pointer`}>
+              Tek tek, tam ekranda cevapla
+            </button>
+          )}
+        </div>
+        <p className={`text-[11px] ${IKINCIL}`}>Önerilen cevaplar seçili gelir. Boş bıraktığın soru ajansa gitmez; sonra yine sorulabilir.</p>
       </div>
     </>
   );
