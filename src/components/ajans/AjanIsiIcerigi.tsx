@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ExternalLink, FileText, PenLine, Send, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, ExternalLink, FileText, Send } from 'lucide-react';
 import { AJANS_DEPOSU } from '../../lib/ajansDeposu';
 import { isMedyalari, soruMedyalari, type IsMedyasi } from '../../lib/ajanIsiMedyasi';
 import { BuyukGorsel } from '../oyun/PlanGalerisi';
@@ -18,13 +18,12 @@ import { DUGME_LAC, IKINCIL, YAZI } from '../anasayfa/stil';
  *   Görsel  — bağlantı ajansın deposundaki bir görselse burada görünür. 13 Aralık (Kemal:
  *             "o şeyi sorunun üzerinde göstermen gerekir"): bağlantıdaki ve metinde geçen
  *             bütün resim ve videolar (`lib/ajanIsiMedyasi.ts`) soruların hemen üstünde; birden
- *             çoksa yan yana kayan şerit, kaç tane olduğu yazar. Telefondaki soru ekranında da
- *             soruların üstünde. Resme dokununca büyür; video satırda oynar. 14 Aralık: PDF ve
+ *             çoksa yan yana kayan şerit, kaç tane olduğu yazar. Resme dokununca büyür; video satırda oynar. 14 Aralık: PDF ve
  *             Google belgesi de orada: geniş ekranda küçük önizleme, her ekranda "Aç" düğmesi.
  *             15 Aralık (Kemal): sorunun kendi `gorseller`ı varsa o resimler tam o sorunun üstünde
  *             (aynı şerit; tek resim geniş); genel şeritte tekrar görünmez.
  *   Sorular — satırdaki `sorular`: her soru seçenek düğmeleriyle; istersen
- *             kendi cevabın. Her ekranda satırın içinde (17 Aralık); telefonda istenirse bir soru bir ekran (9 Aralık). "Cevapları gönder" kararı ajansa yazar
+ *             kendi cevabın. Her ekranda satırın içinde (17 Aralık); 9 Aralık'taki tam ekran soru ekranı aynı gün kalktı. "Cevapları gönder" kararı ajansa yazar
  *             (`oneri-kararlari.json`, durum "duzenle" + `cevaplar`)
  *
  * Yalnız okur; tek yazma Kemal "Cevapları gönder"e basınca.
@@ -69,7 +68,7 @@ const genisEkran = () => typeof window !== 'undefined' && !!window.matchMedia?.(
  * PDF ya da Google belgesi (14 Aralık): soruların üstünde kart; geniş ekranda küçük önizleme,
  * her ekranda "Aç". Telefonda PDF yalnız "Aç"a basınca okunur (yeni sekmede açılır). Yalnız okur.
  */
-const BelgeKarti: React.FC<{ m: IsMedyasi; anahtar: string; kucuk?: boolean }> = ({ m, anahtar, kucuk }) => {
+const BelgeKarti: React.FC<{ m: IsMedyasi; anahtar: string }> = ({ m, anahtar }) => {
   const google = !!m.onizleme;
   const [genis] = useState(genisEkran);
   const [src, setSrc] = useState<string | null>(m.onizleme || null);
@@ -103,7 +102,7 @@ const BelgeKarti: React.FC<{ m: IsMedyasi; anahtar: string; kucuk?: boolean }> =
   return (
     <div className="rounded-xl border border-[#CFC5B4] dark:border-[#2C3C72] bg-[#F3EFE8] dark:bg-[#0B132B] overflow-hidden max-w-md">
       {genis && src && !hata && (
-        <iframe src={src} title={m.ad} loading="lazy" className={`block w-full ${kucuk ? 'h-[26vh]' : 'h-72'} bg-white border-b border-[#CFC5B4] dark:border-[#2C3C72]`} />
+        <iframe src={src} title={m.ad} loading="lazy" className={`block w-full h-72 bg-white border-b border-[#CFC5B4] dark:border-[#2C3C72]`} />
       )}
       <div className="flex items-center gap-2 px-3 py-2 min-w-0">
         <FileText className="w-4 h-4 shrink-0 text-[#F26B6F]" />
@@ -150,7 +149,7 @@ export const KucukResim: React.FC<{ adres: string; anahtar: string; className?: 
 };
 
 /** Tek resim ya da video: adayları sırayla dener (ilk açılan görünür); hiçbiri açılmazsa `onBozuk` */
-const MedyaOgesi: React.FC<{ m: IsMedyasi; anahtar: string; tek: boolean; no?: number; kucuk?: boolean; onBuyut: (src: string) => void; onBozuk: () => void }> = ({ m, anahtar, tek, no, kucuk, onBuyut, onBozuk }) => {
+const MedyaOgesi: React.FC<{ m: IsMedyasi; anahtar: string; tek: boolean; no?: number; onBuyut: (src: string) => void; onBozuk: () => void }> = ({ m, anahtar, tek, no, onBuyut, onBozuk }) => {
   const [sira, setSira] = useState(0);
   const [src, setSrc] = useState<string | null>(null);
   const bozukRef = useRef(onBozuk);
@@ -167,22 +166,22 @@ const MedyaOgesi: React.FC<{ m: IsMedyasi; anahtar: string; tek: boolean; no?: n
   }, [m, sira, anahtar]);
   const sonraki = () => setSira(n => n + 1);
   // boyut: tek görsel geniş; şeritte aynı yükseklikte yan yana (telefonda bir sonrakinin ucu görünür)
-  const boy = `w-full max-w-md ${kucuk ? 'max-h-[30vh]' : 'max-h-[55vh]'} object-contain`;
+  const boy = 'w-full max-w-md max-h-[55vh] object-contain';
   const cerceve = 'rounded-xl border border-[#CFC5B4] dark:border-[#2C3C72] bg-[#F3EFE8] dark:bg-[#0B132B]';
   if (!src) return (
-    <span aria-label="Yükleniyor" className={`${tek ? `block w-full max-w-md ${kucuk ? 'h-[20vh]' : 'aspect-video'}` : `${kucuk ? 'h-[26vh]' : 'h-44 sm:h-56'} w-40 shrink-0 snap-start`} ${cerceve} animate-pulse`} />
+    <span aria-label="Yükleniyor" className={`${tek ? 'block w-full max-w-md aspect-video' : 'h-44 sm:h-56 w-40 shrink-0 snap-start'} ${cerceve} animate-pulse`} />
   );
   // şeritte köşede sıra numarası: soru "2. görsel" derse hangisi olduğu görünsün
   const numara = no ? <span className="absolute top-1.5 left-1.5 min-w-6 h-6 px-1.5 rounded-full bg-[#0E1C4F]/85 text-[#F3EFE8] text-[11px] font-semibold tabular-nums flex items-center justify-center pointer-events-none">{no}</span> : null;
   if (m.tur === 'video') return (
     <span className={`relative ${tek ? 'block w-full max-w-md' : 'shrink-0 snap-start max-w-[80%]'}`}>
-      <video src={src} controls playsInline preload="metadata" onError={sonraki} aria-label={m.ad} className={`${tek ? boy : `${kucuk ? 'h-[26vh]' : 'h-44 sm:h-56'} w-auto max-w-full`} ${cerceve} bg-black`} />
+      <video src={src} controls playsInline preload="metadata" onError={sonraki} aria-label={m.ad} className={`${tek ? boy : 'h-44 sm:h-56 w-auto max-w-full'} ${cerceve} bg-black`} />
       {numara}
     </span>
   );
   return (
     <button type="button" onClick={() => onBuyut(src)} aria-label={`${m.ad}: büyüt`} className={`relative ${tek ? 'block w-full max-w-md' : 'shrink-0 snap-start max-w-[80%]'} cursor-zoom-in`}>
-      <img src={src} alt={m.ad} onError={sonraki} className={`${tek ? boy : `${kucuk ? 'h-[26vh]' : 'h-44 sm:h-56'} w-auto max-w-full object-cover`} ${cerceve}`} />
+      <img src={src} alt={m.ad} onError={sonraki} className={`${tek ? boy : 'h-44 sm:h-56 w-auto max-w-full object-cover'} ${cerceve}`} />
       {numara}
     </button>
   );
@@ -193,7 +192,7 @@ const MedyaOgesi: React.FC<{ m: IsMedyasi; anahtar: string; tek: boolean; no?: n
  * çoksa yatay kayan şerit ve üstünde kaç tane olduğu ("3 resim · yana kaydır"). Resme dokununca
  * büyük açılır (Planlar ve çizimler'deki büyütme). Açılmayan dosya sessizce düşer. Yalnız okur.
  */
-export const MedyaSeridi: React.FC<{ medyalar: IsMedyasi[]; anahtar: string; baslik: string; kucuk?: boolean }> = ({ medyalar, anahtar, baslik, kucuk }) => {
+export const MedyaSeridi: React.FC<{ medyalar: IsMedyasi[]; anahtar: string; baslik: string }> = ({ medyalar, anahtar, baslik }) => {
   const [bozuk, setBozuk] = useState<Set<string>>(() => new Set());
   const [buyuk, setBuyuk] = useState<string | null>(null);
   const belgeler = medyalar.filter(m => m.tur === 'belge');
@@ -208,11 +207,11 @@ export const MedyaSeridi: React.FC<{ medyalar: IsMedyasi[]; anahtar: string; bas
       {gorunen.length > 1 && <p className={`text-[11px] ${IKINCIL}`}>{sayi} · yana kaydır</p>}
       {gorunen.length > 0 && <div className={tek ? '' : 'flex gap-2 overflow-x-auto overscroll-x-contain snap-x snap-mandatory pb-1 [scrollbar-width:thin]'}>
         {gorunen.map((m, n) => (
-          <MedyaOgesi key={m.adaylar[0]} m={m} anahtar={anahtar} tek={tek} no={tek ? undefined : n + 1} kucuk={kucuk} onBuyut={setBuyuk}
+          <MedyaOgesi key={m.adaylar[0]} m={m} anahtar={anahtar} tek={tek} no={tek ? undefined : n + 1} onBuyut={setBuyuk}
             onBozuk={() => setBozuk(b => new Set(b).add(m.adaylar[0]))} />
         ))}
       </div>}
-      {belgeler.map(m => <BelgeKarti key={m.adaylar[0]} m={m} anahtar={anahtar} kucuk={kucuk} />)}
+      {belgeler.map(m => <BelgeKarti key={m.adaylar[0]} m={m} anahtar={anahtar} />)}
       {buyuk && createPortal(
         <div className="fixed inset-0 z-[80]"><BuyukGorsel adres={buyuk} baslik={baslik} onKapat={() => setBuyuk(null)} /></div>,
         document.body
@@ -269,16 +268,14 @@ const cip = (on: boolean) => `text-left min-h-11 lg:min-h-9 px-3 py-1.5 rounded-
 
 /**
  * Sorular. 17 Aralık (Kemal: "sorular neden hâlâ ayrı sayfa olarak geliyor"): her ekran boyunda satırın
- * içinde, hepsi alt alta; "Cevapları gönder" orada. Telefonda isteğe bağlı "Tek tek, tam ekranda cevapla"
- * 9 Aralık'taki soru ekranını açar (yalnız basılınca): bir soru, bir ekran; şık seçince sıradakine kendiliğinden geçer, yana
- * kaydırılır, Geri ile dönülür, sonuncuda "Cevapları gönder". Önerilen şıklar iki görünümde de seçili gelir.
- * Seçimler iki görünümde ortaktır; kayda tek yazma yine Kemal "Cevapları gönder"e basınca.
+ * içinde, hepsi alt alta; "Cevapları gönder" orada. 9 Aralık'taki tam ekran soru ekranı (bir soru bir ekran) 17 Aralık'ta
+ * kalktı (Kemal). Önerilen şıklar seçili gelir; kayda tek yazma Kemal "Cevapları gönder"e basınca.
  */
-const Sorular: React.FC<{ sorular: AjanSorusu[]; baslik?: string; medya?: React.ReactNode; soruMedyasi?: Record<string, IsMedyasi[]>; anahtar?: string; onGonder: (cevaplar: Record<string, string>) => Promise<void> }> = ({ sorular, baslik, medya, soruMedyasi, anahtar, onGonder }) => {
+const Sorular: React.FC<{ sorular: AjanSorusu[]; baslik?: string; soruMedyasi?: Record<string, IsMedyasi[]>; anahtar?: string; onGonder: (cevaplar: Record<string, string>) => Promise<void> }> = ({ sorular, baslik, soruMedyasi, anahtar, onGonder }) => {
   /** Sorunun kendi resimleri (15 Aralık): sorunun hemen üstünde; yoksa hiçbir şey */
-  const soruGorseli = (s: AjanSorusu, kucuk?: boolean) => {
+  const soruGorseli = (s: AjanSorusu) => {
     const l = soruMedyasi?.[s.id];
-    return l?.length ? <MedyaSeridi medyalar={l} anahtar={anahtar || ''} baslik={baslik || s.soru} kucuk={kucuk} /> : null;
+    return l?.length ? <MedyaSeridi medyalar={l} anahtar={anahtar || ''} baslik={baslik || s.soru} /> : null;
   };
   const onerilenler = (s: AjanSorusu) => (Array.isArray(s.onerilen) ? s.onerilen : typeof s.onerilen === 'number' ? [s.onerilen] : [])
     .filter(k => typeof k === 'number' && s.adaylar[k] !== undefined);
@@ -287,34 +284,6 @@ const Sorular: React.FC<{ sorular: AjanSorusu[]; baslik?: string; medya?: React.
   const [serbest, setSerbest] = useState<Record<string, string>>({});
   const [gonderiliyor, setGonderiliyor] = useState(false);
   const [hata, setHata] = useState<string | null>(null);
-  /** Telefondaki soru ekranı açık mı, kaçıncı soruda */
-  const [ekranAcik, setEkranAcik] = useState(false);
-  const [sira, setSira] = useState(0);
-  const kaydirici = useRef<HTMLDivElement | null>(null);
-  const gecisSaati = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // Soru ekranı açıkken: yana kaydırınca hangi sorudayız, Esc kapatır, arkadaki sayfa kaymaz,
-  // telefonun geri tuşu önce bu ekranı kapatır (geçmişe bir adım yazılır; kayda yazılmaz)
-  useEffect(() => {
-    if (!ekranAcik) return;
-    const k = kaydirici.current;
-    const izle = () => { if (k && k.clientWidth) setSira(Math.round(k.scrollLeft / k.clientWidth)); };
-    k?.addEventListener('scroll', izle, { passive: true });
-    const tus = (e: KeyboardEvent) => { if (e.key === 'Escape') ekraniKapat(); };
-    document.addEventListener('keydown', tus);
-    const geri = () => { if (!(history.state as Record<string, unknown> | null)?.soruEkrani) setEkranAcik(false); };
-    window.addEventListener('popstate', geri);
-    const eskiTasma = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      k?.removeEventListener('scroll', izle);
-      document.removeEventListener('keydown', tus);
-      window.removeEventListener('popstate', geri);
-      document.body.style.overflow = eskiTasma;
-      if (gecisSaati.current) clearTimeout(gecisSaati.current);
-    };
-  }, [ekranAcik]); // eslint-disable-line react-hooks/exhaustive-deps
-
   const cevap = (id: string) => {
     const adaylar = sorular.find(s => s.id === id)?.adaylar || [];
     return (serbest[id]?.trim() || adaylar.filter(a => (secim[id] || []).includes(a)).join(' · ')).trim();
@@ -328,151 +297,40 @@ const Sorular: React.FC<{ sorular: AjanSorusu[]; baslik?: string; medya?: React.
     setGonderiliyor(true); setHata(null);
     try {
       await onGonder(Object.fromEntries(sorular.filter(s => cevap(s.id)).map(s => [s.id, cevap(s.id)])));
-      if (ekranAcik) ekraniKapat();
     } catch (e) { setHata(`Gönderilemedi: ${e instanceof Error ? e.message : String(e)}`); setGonderiliyor(false); }
   };
 
-  /** Soru ekranında n. soruya kaydırır */
-  const git = (n: number) => {
-    const k = kaydirici.current;
-    if (!k) return;
-    const hedef = Math.max(0, Math.min(sorular.length - 1, n));
-    k.scrollTo({ left: hedef * k.clientWidth, behavior: 'smooth' });
-    setSira(hedef);
-  };
-  const ekraniAc = () => {
-    setSira(0);
-    history.pushState({ ...((history.state as Record<string, unknown> | null) || {}), soruEkrani: true }, '');
-    setEkranAcik(true);
-  };
-  function ekraniKapat() {
-    if ((history.state as Record<string, unknown> | null)?.soruEkrani) history.back();
-    else setEkranAcik(false);
-  }
-  /** Telefonda tek seçimli şık: seçince kısa bir an sonra sıradaki soru (son soruda kalır) */
-  const secVeGec = (s: AjanSorusu, a: string, on: boolean, n: number) => {
-    sec(s, a, on);
-    if (s.coklu || n >= sorular.length - 1) return;
-    if (gecisSaati.current) clearTimeout(gecisSaati.current);
-    gecisSaati.current = setTimeout(() => git(n + 1), 280);
-  };
-
-  const son = sira >= sorular.length - 1;
-  const soruEkrani = ekranAcik && createPortal(
-    <div role="dialog" aria-modal="true" aria-label="Sorular" className="lg:hidden fixed inset-0 z-[70] flex flex-col bg-[#FAF8F5] dark:bg-[#0B132B] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
-      <header className="shrink-0 px-2 pt-[max(0.25rem,env(safe-area-inset-top))] pb-1 flex items-center gap-1 border-b border-[#E4DCCD] dark:border-[#1E2B57]">
-        <button type="button" onClick={ekraniKapat} aria-label="Kapat" className={`w-11 h-11 shrink-0 rounded-full flex items-center justify-center ${YAZI} active:bg-[#E4DCCD] dark:active:bg-[#17345A] cursor-pointer`}><X className="w-5 h-5" /></button>
-        <span className={`flex-1 min-w-0 truncate text-[15px] font-semibold ${YAZI}`}>{baslik || 'Sorular'}</span>
-        <span className={`pr-3 shrink-0 text-[13px] font-mono tabular-nums ${IKINCIL}`}>{sira + 1} / {sorular.length}</span>
-      </header>
-      <div className="shrink-0 h-1 bg-[#E4DCCD] dark:bg-[#1E2B57]"><div className="h-1 bg-[#F26B6F] transition-all" style={{ width: `${((sira + 1) / sorular.length) * 100}%` }} /></div>
-
-      {/* 13 Aralık: sorulan şeyin resmi / videosu soruların hemen üstünde; soru değişince yerinde kalır */}
-      {medya && <div className="shrink-0 px-4 pt-3">{medya}</div>}
-      <div ref={kaydirici} className="flex-1 min-h-0 flex overflow-x-auto overscroll-contain snap-x snap-mandatory [scrollbar-width:none]">
-        {sorular.map((s, n) => {
-          const onerilen = onerilenler(s);
-          return (
-            <section key={s.id} aria-hidden={n !== sira} className="w-full shrink-0 snap-center overflow-y-auto px-5 pt-5 pb-4">
-              {soruMedyasi?.[s.id] && <div className="mb-3">{soruGorseli(s, true)}</div>}
-              <h2 className={`text-[19px] leading-snug font-semibold ${YAZI}`}><Satir metin={s.soru} /></h2>
-              {s.neden && <p className={`mt-2 text-[13px] leading-snug ${IKINCIL}`}><Satir metin={s.neden} /></p>}
-              {s.coklu && <p className={`mt-2 text-[12px] ${IKINCIL}`}>Birden çok seçebilirsin.</p>}
-              <div className="mt-4 space-y-2.5" role={s.coklu ? 'group' : 'radiogroup'} aria-label={s.soru}>
-                {s.adaylar.map((a, k) => {
-                  const on = !serbest[s.id]?.trim() && (secim[s.id] || []).includes(a);
-                  return (
-                    <button key={k} type="button" role={s.coklu ? 'checkbox' : 'radio'} aria-checked={on} tabIndex={n === sira ? 0 : -1}
-                      onClick={() => secVeGec(s, a, on, n)}
-                      className={`w-full min-h-14 px-4 py-3 rounded-xl flex items-center gap-3 text-left border-2 cursor-pointer ${on ? 'border-[#F26B6F] bg-[#F26B6F]/10 dark:bg-[#F26B6F]/15' : 'border-[#E4DCCD] dark:border-[#1E2B57] bg-[#F3EFE8] dark:bg-[#13204A]'}`}>
-                      <span className={`w-6 h-6 shrink-0 flex items-center justify-center border-2 ${s.coklu ? 'rounded-md' : 'rounded-full'} ${on ? 'border-[#F26B6F] bg-[#F26B6F] text-white' : 'border-[#CFC5B4] dark:border-[#2C3C72]'}`}>
-                        {on && <Check className="w-4 h-4" />}
-                      </span>
-                      <span className={`flex-1 min-w-0 text-[15px] leading-snug ${YAZI}`}><Satir metin={a} /></span>
-                      {onerilen.includes(k) && <span className="shrink-0 px-2 py-0.5 rounded-full bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8] text-[10px]">önerilen</span>}
-                    </button>
-                  );
-                })}
-                <label className={`flex items-center gap-3 min-h-12 px-4 rounded-xl border-2 border-dashed border-[#CFC5B4] dark:border-[#2C3C72] focus-within:border-[#F26B6F] ${IKINCIL}`}>
-                  <PenLine className="w-5 h-5 shrink-0" />
-                  <input value={serbest[s.id] || ''} onChange={e => setSerbest(x => ({ ...x, [s.id]: e.target.value }))} tabIndex={n === sira ? 0 : -1}
-                    placeholder="Ya da kendi cevabın…" className={`flex-1 min-w-0 min-h-11 bg-transparent text-[15px] ${YAZI} placeholder:text-[#6A5E4C] dark:placeholder:text-[#A6B0C9] focus:outline-hidden`} />
-                </label>
-              </div>
-              {n === 0 && sorular.length > 1 && <p className={`mt-5 text-center text-[11px] ${IKINCIL}`}>Şık seçince sıradaki soru gelir; yana da kaydırabilirsin.</p>}
-            </section>
-          );
-        })}
-      </div>
-
-      <div className="shrink-0 flex justify-center gap-1.5 py-2" aria-hidden="true">
-        {sorular.map((s, n) => (
-          <span key={s.id} className={`h-2 rounded-full transition-all ${n === sira ? 'w-5 bg-[#F26B6F]' : cevap(s.id) ? 'w-2 bg-[#0E1C4F] dark:bg-[#A6B0C9]' : 'w-2 bg-[#CFC5B4] dark:bg-[#2C3C72]'}`} />
-        ))}
-      </div>
-      {hata && <p className="shrink-0 px-4 pb-1 text-[12px] text-[#D6484C] dark:text-[#F26B6F]">{hata}</p>}
-      <footer className="shrink-0 px-4 pt-1 pb-[max(1rem,env(safe-area-inset-bottom))] flex gap-2">
-        <button type="button" onClick={() => git(sira - 1)} disabled={sira === 0}
-          className={`min-h-12 px-4 rounded-xl border border-[#CFC5B4] dark:border-[#2C3C72] flex items-center gap-1 text-[14px] disabled:opacity-40 cursor-pointer ${YAZI}`}>
-          <ChevronLeft className="w-4 h-4" /> Geri
-        </button>
-        {son ? (
-          <button type="button" onClick={() => void gonder()} disabled={!sayi || gonderiliyor}
-            className="flex-1 min-h-12 rounded-xl bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8] text-[15px] font-semibold flex items-center justify-center gap-2 disabled:opacity-40 cursor-pointer">
-            <Send className="w-4 h-4" /> {gonderiliyor ? 'Gönderiliyor…' : `Cevapları gönder (${sayi}/${sorular.length})`}
-          </button>
-        ) : (
-          <button type="button" onClick={() => git(sira + 1)}
-            className="flex-1 min-h-12 rounded-xl bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8] text-[15px] font-semibold flex items-center justify-center gap-1 cursor-pointer">
-            Sonraki <ChevronRight className="w-4 h-4" />
-          </button>
-        )}
-      </footer>
-    </div>,
-    document.body
-  );
-
+  // 17 Aralık (Kemal: "ayrı sayfa açılıyor"): sorular her ekranda satırın içinde, alt alta
   return (
-    <>
-      {soruEkrani}
-
-      {/* 17 Aralık (Kemal: "ayrı sayfa açılıyor"): sorular her ekranda satırın içinde, alt alta */}
-      <div className="space-y-3">
-        {sorular.map((s, n) => (
-          <div key={s.id} className="rounded-xl border border-[#CFC5B4]/80 dark:border-[#2C3C72] p-2.5 space-y-1.5">
-            {soruGorseli(s)}
-            <div className={`text-[13px] font-semibold ${YAZI}`}>{n + 1}. <Satir metin={s.soru} /></div>
-            {s.coklu && <p className={`text-[11px] ${IKINCIL}`}>Birden çok seçebilirsin.</p>}
-            {s.neden && <p className={`text-[11.5px] leading-snug ${IKINCIL}`}><Satir metin={s.neden} /></p>}
-            <div className="flex flex-col gap-1.5">
-              {s.adaylar.map((a, k) => {
-                const on = !serbest[s.id]?.trim() && (secim[s.id] || []).includes(a);
-                return (
-                  <button key={k} type="button" onClick={() => sec(s, a, on)} aria-pressed={on} className={cip(on)}>
-                    {on && <Check className="inline w-3 h-3 mr-1" />}<Satir metin={a} />{onerilenler(s).includes(k) && <span className="opacity-70"> · önerilen</span>}
-                  </button>
-                );
-              })}
-              <input value={serbest[s.id] || ''} onChange={e => setSerbest(x => ({ ...x, [s.id]: e.target.value }))} placeholder="Ya da kendi cevabın…"
-                className={`min-h-11 lg:min-h-9 px-3 rounded-xl text-[12px] bg-[#F3EFE8] dark:bg-[#0B132B] ${YAZI} border border-transparent focus:border-[#F26B6F] focus:outline-hidden`} />
-            </div>
+    <div className="space-y-3">
+      {sorular.map((s, n) => (
+        <div key={s.id} className="rounded-xl border border-[#CFC5B4]/80 dark:border-[#2C3C72] p-2.5 space-y-1.5">
+          {soruGorseli(s)}
+          <div className={`text-[13px] font-semibold ${YAZI}`}>{n + 1}. <Satir metin={s.soru} /></div>
+          {s.coklu && <p className={`text-[11px] ${IKINCIL}`}>Birden çok seçebilirsin.</p>}
+          {s.neden && <p className={`text-[11.5px] leading-snug ${IKINCIL}`}><Satir metin={s.neden} /></p>}
+          <div className="flex flex-col gap-1.5">
+            {s.adaylar.map((a, k) => {
+              const on = !serbest[s.id]?.trim() && (secim[s.id] || []).includes(a);
+              return (
+                <button key={k} type="button" onClick={() => sec(s, a, on)} aria-pressed={on} className={cip(on)}>
+                  {on && <Check className="inline w-3 h-3 mr-1" />}<Satir metin={a} />{onerilenler(s).includes(k) && <span className="opacity-70"> · önerilen</span>}
+                </button>
+              );
+            })}
+            <input value={serbest[s.id] || ''} onChange={e => setSerbest(x => ({ ...x, [s.id]: e.target.value }))} placeholder="Ya da kendi cevabın…"
+              className={`min-h-11 lg:min-h-9 px-3 rounded-xl text-[12px] bg-[#F3EFE8] dark:bg-[#0B132B] ${YAZI} border border-transparent focus:border-[#F26B6F] focus:outline-hidden`} />
           </div>
-        ))}
-        {hata && <p className="text-[12px] text-[#D6484C]">{hata}</p>}
-        <div className="flex flex-wrap items-center gap-2">
-          <button type="button" disabled={!sayi || gonderiliyor} className={DUGME_LAC} onClick={() => void gonder()}>
-            <Send className="w-3.5 h-3.5" /> {gonderiliyor ? 'Gönderiliyor…' : `Cevapları gönder (${sayi}/${sorular.length})`}
-          </button>
-          {/* Eski telefon ekranı (9 Aralık) yalnız istenirse açılır; kendiliğinden açılmaz */}
-          {sorular.length > 1 && (
-            <button type="button" onClick={ekraniAc} className={`lg:hidden min-h-11 px-2 text-[12px] underline ${IKINCIL} cursor-pointer`}>
-              Tek tek, tam ekranda cevapla
-            </button>
-          )}
         </div>
-        <p className={`text-[11px] ${IKINCIL}`}>Önerilen cevaplar seçili gelir. Boş bıraktığın soru ajansa gitmez; sonra yine sorulabilir.</p>
+      ))}
+      {hata && <p className="text-[12px] text-[#D6484C]">{hata}</p>}
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" disabled={!sayi || gonderiliyor} className={DUGME_LAC} onClick={() => void gonder()}>
+          <Send className="w-3.5 h-3.5" /> {gonderiliyor ? 'Gönderiliyor…' : `Cevapları gönder (${sayi}/${sorular.length})`}
+        </button>
       </div>
-    </>
+      <p className={`text-[11px] ${IKINCIL}`}>Önerilen cevaplar seçili gelir. Boş bıraktığın soru ajansa gitmez; sonra yine sorulabilir.</p>
+    </div>
   );
 };
 
@@ -494,8 +352,7 @@ export const AjanIsiIcerigi: React.FC<{ o: AjanOnerisi; anahtar: string; onCevap
   return (
     <div className="space-y-3">
       {medyalar.length > 0 && <MedyaSeridi medyalar={medyalar} anahtar={anahtar} baslik={o.baslik} />}
-      {o.sorular?.length ? <Sorular sorular={o.sorular} baslik={o.baslik} onGonder={onCevapla} soruMedyasi={soruMedyasi} anahtar={anahtar}
-        medya={medyalar.length ? <MedyaSeridi medyalar={medyalar} anahtar={anahtar} baslik={o.baslik} kucuk /> : undefined} /> : null}
+      {o.sorular?.length ? <Sorular sorular={o.sorular} baslik={o.baslik} onGonder={onCevapla} soruMedyasi={soruMedyasi} anahtar={anahtar} /> : null}
       {md && (
         <div className="rounded-xl bg-[#F3EFE8]/70 dark:bg-[#0B132B]/60 p-3">
           <div className={uzun && !acik ? 'max-h-72 overflow-hidden relative' : ''}>
