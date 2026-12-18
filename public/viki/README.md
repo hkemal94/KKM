@@ -188,3 +188,10 @@ maddesiz yapının kartında eşleme tablosundan (`src/lib/yasayanHarita.ts`, `g
 - `harita-merkez-terzi.jpg` → Terzi (Merkez çarşısı; 7 Aralık, yer ajansın önerisi)
 - `harita-merkez-kasap.jpg` → Kasap (Merkez çarşısı; 7 Aralık, yer ajansın önerisi)
 - `harita-merkez-berber.jpg` → Berber (Merkez çarşısı; 7 Aralık, yer ajansın önerisi)
+
+## 18 Aralık 2026 (Liman'daki kafe)
+
+`cizim-liman-kafe.jpg`: Liman'daki kafe (kalem-suluboya). Kems Ajans İllüstratör taslağı, 15 Aralık 2026; Kemal 17 Aralık'ta
+vikiye almayı onayladı (Liman Mahallesi maddesine görsel olarak). Yapay zekâ taslağı, kanon değil; yazı, logo, yüz yok.
+Kaynak: Kems Ajans `gece-turu-gorseller` dalı, `gorseller/2026-12-15/illustrator-viki-kafe.jpg` (1024×1344'ten 914×1200'e, JPG kalite 82).
+Maddeye ajansın `gorselEkle` kararıyla, Kemal "Uygula"ya basınca girer.
