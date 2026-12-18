@@ -800,6 +800,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Onay bekleyenler: ajanın işi açılınca sorular telefonda da satırın içinde, alt alta görünür; şıkları orada seç, "Cevapları gönder" orada. Telefonda ayrı soru ekranı artık kendiliğinden gelmez; yalnız "Tek tek, tam ekranda cevapla"ya basılınca açılır', not: 'Yalnız ekran düzeni; kayda tek yazma yine "Cevapları gönder". Masaüstü değişmedi. Tek seferlik düğme yok.' },
   { id: 'kunye-yollar-yolcu-motoru', paket: 'W', kimde: 'claude', nereden: '16 Aralık · Kemal (yedi yol adı kanon; yolcu motoru 15 Aralık kararı)', bitti: true,
     ad: 'Künye: tek haritadaki yedi yol adı kanon; adaya ulaşım satırı düzeldi (yolcu motoru 1950\'lerden, feribot 1985, ikisi birlikte)', not: 'Yalnız belge; kayda ve vikiye bir şey yazılmaz.' },
+  { id: 'viki-cizim-liman-kafe', paket: 'W', kimde: 'claude', nereden: '17 Aralık · Kemal (Onay: "Liman\'daki Kafe çizimi Liman Mahallesi maddesine görsel olarak eklensin")', bitti: true,
+    ad: 'Viki: Liman\'daki kafenin çizimi (İllüstratör taslağı, 15 Aralık) viki görsellerine eklendi; Liman Mahallesi maddesine ajansın kararıyla, "Uygula"yla girer', not: 'Yalnız resim dosyası; kayda yazan kod yok, tek seferlik düğme yok.' },
 ];
 
 /** Kemal'in ekrandan eklediği iş (kkm_ayar → isler) */
