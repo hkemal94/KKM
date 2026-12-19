@@ -195,3 +195,10 @@ maddesiz yapının kartında eşleme tablosundan (`src/lib/yasayanHarita.ts`, `g
 vikiye almayı onayladı (Liman Mahallesi maddesine görsel olarak). Yapay zekâ taslağı, kanon değil; yazı, logo, yüz yok.
 Kaynak: Kems Ajans `gece-turu-gorseller` dalı, `gorseller/2026-12-15/illustrator-viki-kafe.jpg` (1024×1344'ten 914×1200'e, JPG kalite 82).
 Maddeye ajansın `gorselEkle` kararıyla, Kemal "Uygula"ya basınca girer.
+
+## 19 Aralık 2026 (Deniz Feneri, Fener Evi'nin yeni çizimi)
+
+`cizim-deniz-feneri-2.jpg`: fener ve bekçi evi Fener Burnu'nun tepesinde, deniz aşağıda (kalem-suluboya). Kems Ajans İllüstratör
+taslağı, 18 Aralık 2026; Kemal 19 Aralık'ta Deniz Feneri maddesine almayı onayladı. Yapay zekâ taslağı, kanon değil; yazı, logo, yüz yok.
+Kaynak: Kems Ajans `gece-turu-gorseller` dalı, `gorseller/2026-12-18/illustrator-viki-fener-evi-2.jpg` (1344×1534'ten 1051×1200'e, JPG kalite 82).
+Eski `cizim-deniz-feneri.jpg` yerinde kalır (üzerine yazılmadı). Maddeye ajansın `gorselEkle` kararıyla, Kemal "Uygula"ya basınca girer.
