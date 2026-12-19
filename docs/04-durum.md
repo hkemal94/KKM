@@ -10,6 +10,10 @@
 Bu belge sık değişir. Brief "bu proje nedir"i anlatır ve aylarca durur;
 burası "şu an neredeyiz"i söyler. Kısa tutulur.
 
+## 19 Aralık: Onay bekleyenler hafifledi (K, `onay-ekrani-hafif`)
+
+Küçük resimler satır ekrana girince, varsa gece turunun küçük kopyasıyla; açılan işte şeritte yalnız görünen resimler; ajansın videosu "Oynat"a basınca iner (Kemal, 19 Aralık: telefon ısınıyor). Kayda dokunmaz.
+
 ## 16 Aralık: künyede yedi yol adı ve adaya ulaşım (W, `kunye-yollar-yolcu-motoru`)
 
 Kemal (16 Aralık): tek haritadaki yedi yol adı kanon ("hepsi kanon"): Stadyum Bağlantısı, Güney Sırt Yolu,
