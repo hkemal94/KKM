@@ -157,6 +157,7 @@ cevap verince sıradakine kendiliğinden geçsin.
   17 Aralık (Kemal: "sorular neden hâlâ ayrı sayfa olarak geliyor", K `onay-satir-yerinde-acilsin`): sorular her ekran
   boyunda satırın içinde, alt alta; "Cevapları gönder" orada. Telefondaki tam ekran soru ekranı kendiliğinden açılmaz,
   yalnız "Tek tek, tam ekranda cevapla"ya basılınca (birden çok soru varsa).
+  17 Aralık (Kemal, K `onay-tam-ekran-kalksin`): "Tek tek, tam ekranda cevapla" ve tam ekran soru ekranı kalktı; sorular yalnız satırın içinde.
 - Güvenli alan: alt çubuk telefonun alt çentiği kadar uzar (`viewport-fit=cover`). Kayda bir şey yazılmaz.
 
 ## 8 Aralık: İşler ve Onay bekleyenler sadeleşti (K, `sade-isler-onay`)
