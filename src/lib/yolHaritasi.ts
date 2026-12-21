@@ -812,6 +812,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Marka ve merch: Kems Company → Kanallar\'ın üstünde "Ajansın kanal listesi (İçerik → Profiller)": platform, hesap, bağlantı; açılmamış kanalda sönük "açılmadı". Kendi kanal kayıtların ve düğmeleri altta, olduğu gibi', not: 'İçerik → Profiller\'in okuduğu dosyayı aynı yolla okur; salt okunur, kayda yazan kod yok, tek seferlik düğme yok. Okunamazsa yerinde kısa not çıkar.' },
   { id: 'kanal-turleri-duzada-games', paket: 'M', kimde: 'claude', nereden: '21 Aralık · Kemal (Facebook kanal türü olsun; Düzada Games Markalar → Kanallar\'da kendi marka sayfasında görünsün; Threads ve WhatsApp da aynı işletme yapısına girecek)', bitti: true,
     ad: 'Kanallar: Facebook ve WhatsApp kanal türü (İçerik → Profiller çipleri, süzgeç, sayı kutusu, Markalar → Kanallar simgeleri); Düzada Games\'in kanalları kendi marka sayfasında', not: 'Profil kimlikle eşleşmezse markanın adıyla eşlenir (Türkçe harf, boşluk, büyük-küçük farkı yok). Kems Company dışındaki markada liste yalnız eşleşen profil varsa görünür. Salt okunur, kayda yazan kod yok, tek seferlik düğme yok.' },
+  { id: 'giris-popup-yonlendirme', paket: 'K', kimde: 'claude', nereden: '21 Aralık · Kemal (giriş ekranında "Bağlanılamadı: auth/popup-closed-by-user", giriş yapamadı)', bitti: true,
+    ad: 'Giriş: açılır pencere olmazsa bu sayfada (yönlendirmeyle) giriş; hata mesajları Türkçe, ham kod yalnız sönük ayrıntı satırında', not: 'Kendi adresten giriş (sunucu /__/auth aktarımı) hazır ama kapalı; açmak için önce Google Cloud\'da yönlendirme adresi eklenmeli. Kayda yazan kod yok, tek seferlik düğme yok.' },
 ];
 
 /** Kemal'in ekrandan eklediği iş (kkm_ayar → isler) */

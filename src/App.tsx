@@ -5,6 +5,8 @@ import { isaretle } from './lib/olcumler';
 import { 
   auth, 
   signInWithGoogle,
+  googleIleYonlendirerekGir,
+  yonlendirmeSonucu,
   logoutUser,
   driveIzniniYenile,
   subscribeToAllItemsWithArchived, 
@@ -130,6 +132,7 @@ import { AjanlarVeOtomasyonlar, type AjanlarSekmesi } from './components/ajans/A
 import { OnayBekleyenler } from './components/ajans/OnayBekleyenler';
 import { Zil } from './components/kabuk/Zil';
 import { useBildirimler, KANON_YOKSAY, type Bildirim, type KanonSatiri } from './lib/bildirimler';
+import { girisHatasiMetni, YONLENDIRME_BOS_METNI } from './lib/girisHatasi';
 
 /**
  * Uygulamanın sayfaları. 'ana' açılış (12 Kasım: tepsi, onaylar, notlar tek ekranda);
@@ -233,14 +236,40 @@ export default function App() {
   /** Google'a bağlı değil: giriş ekranı */
   const [girisGerekli, setGirisGerekli] = useState(false);
   const [baglanmaHatasi, setBaglanmaHatasi] = useState<string | null>(null);
+  /** Hatanın ham kodu: giriş ekranında küçük, sönük "ayrıntı" satırı (21 Aralık) */
+  const [baglanmaAyrintisi, setBaglanmaAyrintisi] = useState<string | null>(null);
+  /** Bir deneme olmadıysa "Pencere açılmıyorsa: bu sayfada devam et" yolu görünür */
+  const [buSayfadaYolu, setBuSayfadaYolu] = useState(false);
+  /** Google'a yönlendiriliyor (düğme ikinci kez basılmasın) */
+  const [yonlendiriliyor, setYonlendiriliyor] = useState(false);
+  const hataGoster = (e: any, gecenMs?: number) => {
+    const h = girisHatasiMetni(e?.code, { gecenMs, adres: typeof location !== 'undefined' ? location.hostname : undefined });
+    setBaglanmaHatasi(h.metin);
+    setBaglanmaAyrintisi(h.ayrinti || (e?.code ? null : e?.message || null));
+    return h;
+  };
+  /** Açılır pencere yerine sayfanın kendisi Google'a gider, giriş bitince geri döner */
+  const buSayfadaGir = async () => {
+    setYonlendiriliyor(true);
+    try { await googleIleYonlendirerekGir(); } catch (e: any) {
+      setYonlendiriliyor(false);
+      hataGoster(e);
+    }
+  };
+  /**
+   * Google ile bağlan (21 Aralık, Kemal: "auth/popup-closed-by-user" yüzünden giremedi).
+   * Önce açılır pencere; engellenir, desteklenmez ya da açılır açılmaz kapanırsa giriş
+   * kendiliğinden bu sayfada (yönlendirmeyle) sürer. Kemal pencereyi kendisi kapattıysa
+   * zorla yönlendirilmez; "bu sayfada devam et" yolu düğmenin altında görünür.
+   */
   const googleIleBaglan = async () => {
     setBaglanmaHatasi(null);
+    setBaglanmaAyrintisi(null);
+    const basla = Date.now();
     try { await signInWithGoogle(); } catch (e: any) {
-      setBaglanmaHatasi(e?.code === 'auth/popup-blocked'
-        ? 'Tarayıcı açılan pencereyi engelledi; izin verip yeniden dene.'
-        : e?.code === 'auth/unauthorized-domain'
-          ? 'Bu adres Firebase girişinde izinli değil (yetkili alan adları listesine eklenmeli).'
-          : `Bağlanılamadı: ${e?.code || e?.message || 'bilinmeyen'}`);
+      const h = hataGoster(e, Date.now() - basla);
+      setBuSayfadaYolu(true);
+      if (h.yonlendir) await buSayfadaGir();
     }
   };
   /**
@@ -255,7 +284,7 @@ export default function App() {
   };
   const driveIzni = async () => {
     setBaglanmaHatasi(null);
-    try { await driveIzniniYenile(); } catch (e: any) { setBaglanmaHatasi(`İzin alınamadı: ${e?.code || e?.message || 'bilinmeyen'}`); }
+    try { await driveIzniniYenile(); } catch (e: any) { setBaglanmaHatasi(`İzin alınamadı. ${girisHatasiMetni(e?.code).metin}`); }
   };
   const [activeItemId, setActiveItemId] = useState<string | null>(() => (typeof ilkEkran?.item === 'string' ? ilkEkran.item : null));
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -265,6 +294,13 @@ export default function App() {
   const [takvimSeri, setTakvimSeri] = useState<{ id: string; n: number } | null>(null);
   /** Üst köşedeki logo yüklenemediyse o adres (tekrar denenmez) */
   const [logoHatasi, setLogoHatasi] = useState<string | null>(null);
+
+  // Yönlendirmeli girişten dönüş (21 Aralık): sonuç ya da hata giriş ekranında görünür
+  useEffect(() => {
+    yonlendirmeSonucu().then(durum => {
+      if (durum === 'bos') { setBaglanmaHatasi(YONLENDIRME_BOS_METNI); setBuSayfadaYolu(true); }
+    }).catch((e: any) => { hataGoster(e); setBuSayfadaYolu(true); });
+  }, []);
 
   // Authentication & Settings observer (Google girişi zorunlu)
   useEffect(() => {
@@ -885,10 +921,16 @@ export default function App() {
           <div className="font-extrabold text-[28px] leading-none tracking-tight text-[#0E1C4F] dark:text-[#F3EFE8]">KEMS</div>
           <div className="mx-auto -mt-2 w-max bg-[#F26B6F] text-white text-[10px] font-bold tracking-[0.3em] pl-2.5 pr-2 py-0.5">COMPANY</div>
           <p className="text-[13px] leading-relaxed text-[#6A5E4C] dark:text-[#A6B0C9]">Komuta Merkezi Google hesabınla açılır. Kayıtların o hesabın alanında.</p>
-          <button type="button" onClick={googleIleBaglan} className="w-full py-2.5 rounded-xl bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8] text-[13px] font-semibold hover:opacity-90 cursor-pointer">
-            Google ile bağlan
+          <button type="button" onClick={googleIleBaglan} disabled={yonlendiriliyor} className="w-full py-2.5 rounded-xl bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8] text-[13px] font-semibold hover:opacity-90 cursor-pointer disabled:opacity-60 disabled:cursor-wait">
+            {yonlendiriliyor ? 'Google\'a gidiliyor…' : 'Google ile bağlan'}
           </button>
-          {baglanmaHatasi && <p className="text-[12px] text-[#B23A40] dark:text-[#F26B6F]">{baglanmaHatasi}</p>}
+          {baglanmaHatasi && <p role="alert" className="text-[12px] text-[#B23A40] dark:text-[#F26B6F]">{baglanmaHatasi}</p>}
+          {buSayfadaYolu && !yonlendiriliyor && (
+            <button type="button" onClick={buSayfadaGir} className="text-[12px] text-[#0E1C4F] dark:text-[#F3EFE8] underline underline-offset-2 cursor-pointer">
+              Pencere açılmıyorsa: bu sayfada devam et
+            </button>
+          )}
+          {baglanmaAyrintisi && <p className="text-[10px] text-[#A39886] dark:text-[#6B7697]">{baglanmaAyrintisi}</p>}
         </div>
       </div>
     );

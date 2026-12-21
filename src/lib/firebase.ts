@@ -1,10 +1,24 @@
 import { initializeApp } from "firebase/app";
-import { getAuth, GoogleAuthProvider, reauthenticateWithPopup, signInWithPopup, signOut } from "firebase/auth";
+import { getAuth, getRedirectResult, GoogleAuthProvider, reauthenticateWithPopup, signInWithPopup, signInWithRedirect, signOut } from "firebase/auth";
 import { getFirestore, doc, collection, setDoc, updateDoc, deleteDoc, deleteField, onSnapshot, query } from "firebase/firestore";
 import firebaseConfig from "../../firebase-applet-config.json";
 import { Item, UserSettings } from "../types";
 
-const config: any = firebaseConfig;
+const config: any = { ...firebaseConfig };
+/**
+ * Girişi KKM'nin kendi adresinden yapmak (21 Aralık; Firebase'in önerdiği yol). Açıkken
+ * Google girişi `<proje>.firebaseapp.com` yerine kemskomutamerkezi.cloud.run/__/auth/
+ * üzerinden olur; sunucu (`server.ts`) bu adresi Firebase'e aktarır. Telefonda ve
+ * yeni tarayıcılarda "bu sayfada devam et" (yönlendirmeli giriş) ancak böyle çalışır.
+ * KAPALI: önce Google Cloud'da OAuth istemcisine
+ * https://kemskomutamerkezi.cloud.run/__/auth/handler yönlendirme adresi eklenmeli;
+ * eklenmeden açılırsa giriş Google'da "redirect_uri_mismatch" verir.
+ */
+const KENDI_ALAN_GIRISI = false;
+const KKM_ADRESI = 'kemskomutamerkezi.cloud.run';
+if (KENDI_ALAN_GIRISI && typeof location !== 'undefined' && location.hostname === KKM_ADRESI) {
+  config.authDomain = location.host;
+}
 const app = initializeApp(config);
 export const auth = getAuth(app);
 export const db = getFirestore(app, config.firestoreDatabaseId || "(default)");
@@ -84,6 +98,34 @@ export const signInWithGoogle = async () => {
     console.error("Giriş yapılırken hata oluştu:", error);
     throw error;
   }
+};
+
+/** Yönlendirmeli girişin başladığını sekme içinde hatırlar (dönüşte boş sonucu ayırmak için; kayda yazılmaz) */
+const YONLENDIRME_ISARETI = 'kkm-giris-yonlendirme';
+
+/**
+ * "Bu sayfada devam et" (21 Aralık): açılır pencere yerine sayfa Google'a gider,
+ * giriş bitince KKM'ye geri döner. Sonucu açılışta `yonlendirmeSonucu` okur.
+ */
+export const googleIleYonlendirerekGir = async () => {
+  try { sessionStorage.setItem(YONLENDIRME_ISARETI, String(Date.now())); } catch { /* gizli sekme */ }
+  await signInWithRedirect(auth, googleProvider);
+};
+
+/**
+ * Sayfa açılışında yönlendirmeli girişin sonucu. `tamam`: giriş oldu; `bos`: Google'a
+ * gidilmişti ama giriş dönmedi; `yok`: yönlendirme yapılmamıştı. Hata varsa fırlatır.
+ */
+export const yonlendirmeSonucu = async (): Promise<'tamam' | 'bos' | 'yok'> => {
+  let isaret: string | null = null;
+  try { isaret = sessionStorage.getItem(YONLENDIRME_ISARETI); sessionStorage.removeItem(YONLENDIRME_ISARETI); } catch { /* gizli sekme */ }
+  const result = await getRedirectResult(auth);
+  if (result) {
+    const credential = GoogleAuthProvider.credentialFromResult(result);
+    if (credential?.accessToken) cachedAccessToken = credential.accessToken;
+    return 'tamam';
+  }
+  return isaret && !auth.currentUser ? 'bos' : 'yok';
 };
 
 /**
