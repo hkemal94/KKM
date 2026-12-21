@@ -13,6 +13,32 @@ const PORT = Number(process.env.PORT) || 3000;
 
 app.use(express.json({ limit: "50mb" }));
 
+/**
+ * Google girişini KKM'nin kendi adresinden yapmak için aktarma (21 Aralık; Firebase'in
+ * "kendi alan adında giriş" yolu). /__/auth/* istekleri olduğu gibi
+ * Firebase'in giriş sayfasına (<proje>.firebaseapp.com) gider. Uygulama bunu ancak
+ * `src/lib/firebase.ts` → KENDI_ALAN_GIRISI açılınca kullanır; kayıtlara dokunmaz.
+ */
+const FIREBASE_GIRIS_ADRESI = "https://mystical-transmitter-j4wsx.firebaseapp.com";
+const AKTARILAN_BASLIKLAR = ["content-type", "cache-control", "location", "content-security-policy", "x-frame-options", "cross-origin-opener-policy"];
+app.get(/^\/__\/auth\//, async (req, res) => {
+  try {
+    const cevap = await fetch(FIREBASE_GIRIS_ADRESI + req.originalUrl, {
+      redirect: "manual",
+      headers: { accept: String(req.headers.accept || "*/*"), "accept-language": String(req.headers["accept-language"] || "") },
+    });
+    res.status(cevap.status);
+    for (const ad of AKTARILAN_BASLIKLAR) {
+      const deger = cevap.headers.get(ad);
+      if (deger) res.setHeader(ad, deger);
+    }
+    res.send(Buffer.from(await cevap.arrayBuffer()));
+  } catch (hata) {
+    console.error("Giriş aktarımı olmadı:", hata);
+    res.status(502).send("Giriş sayfasına ulaşılamadı");
+  }
+});
+
 // Lazy initialize Gemini API Client
 let aiClient: GoogleGenAI | null = null;
 function getAI(): GoogleGenAI {
