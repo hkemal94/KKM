@@ -133,6 +133,7 @@ import { OnayBekleyenler } from './components/ajans/OnayBekleyenler';
 import { Zil } from './components/kabuk/Zil';
 import { useBildirimler, KANON_YOKSAY, type Bildirim, type KanonSatiri } from './lib/bildirimler';
 import { girisHatasiMetni, YONLENDIRME_BOS_METNI } from './lib/girisHatasi';
+import GirisEkrani from './components/GirisEkrani';
 
 /**
  * Uygulamanın sayfaları. 'ana' açılış (12 Kasım: tepsi, onaylar, notlar tek ekranda);
@@ -915,24 +916,15 @@ export default function App() {
   };
 
   if (girisGerekli && !user) {
+    // Görünüş: öneri A · Sakin kart (21 Aralık, Kemal); mantık yukarıda (googleIleBaglan, buSayfadaGir)
     return (
-      <div className="min-h-screen bg-[#F3EFE8] dark:bg-[#0B132B] flex items-center justify-center p-6">
-        <div className="max-w-sm w-full rounded-2xl bg-[#FAF8F5] dark:bg-[#13204A] border border-[#CFC5B4] dark:border-[#2C3C72] p-6 text-center space-y-4">
-          <div className="font-extrabold text-[28px] leading-none tracking-tight text-[#0E1C4F] dark:text-[#F3EFE8]">KEMS</div>
-          <div className="mx-auto -mt-2 w-max bg-[#F26B6F] text-white text-[10px] font-bold tracking-[0.3em] pl-2.5 pr-2 py-0.5">COMPANY</div>
-          <p className="text-[13px] leading-relaxed text-[#6A5E4C] dark:text-[#A6B0C9]">Komuta Merkezi Google hesabınla açılır. Kayıtların o hesabın alanında.</p>
-          <button type="button" onClick={googleIleBaglan} disabled={yonlendiriliyor} className="w-full py-2.5 rounded-xl bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8] text-[13px] font-semibold hover:opacity-90 cursor-pointer disabled:opacity-60 disabled:cursor-wait">
-            {yonlendiriliyor ? 'Google\'a gidiliyor…' : 'Google ile bağlan'}
-          </button>
-          {baglanmaHatasi && <p role="alert" className="text-[12px] text-[#B23A40] dark:text-[#F26B6F]">{baglanmaHatasi}</p>}
-          {buSayfadaYolu && !yonlendiriliyor && (
-            <button type="button" onClick={buSayfadaGir} className="text-[12px] text-[#0E1C4F] dark:text-[#F3EFE8] underline underline-offset-2 cursor-pointer">
-              Pencere açılmıyorsa: bu sayfada devam et
-            </button>
-          )}
-          {baglanmaAyrintisi && <p className="text-[10px] text-[#A39886] dark:text-[#6B7697]">{baglanmaAyrintisi}</p>}
-        </div>
-      </div>
+      <GirisEkrani
+        onBaglan={googleIleBaglan}
+        yonlendiriliyor={yonlendiriliyor}
+        hata={baglanmaHatasi}
+        ayrinti={baglanmaAyrintisi}
+        onBuSayfada={buSayfadaYolu ? buSayfadaGir : undefined}
+      />
     );
   }
 

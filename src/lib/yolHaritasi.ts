@@ -814,6 +814,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Kanallar: Facebook ve WhatsApp kanal türü (İçerik → Profiller çipleri, süzgeç, sayı kutusu, Markalar → Kanallar simgeleri); Düzada Games\'in kanalları kendi marka sayfasında', not: 'Profil kimlikle eşleşmezse markanın adıyla eşlenir (Türkçe harf, boşluk, büyük-küçük farkı yok). Kems Company dışındaki markada liste yalnız eşleşen profil varsa görünür. Salt okunur, kayda yazan kod yok, tek seferlik düğme yok.' },
   { id: 'giris-popup-yonlendirme', paket: 'K', kimde: 'claude', nereden: '21 Aralık · Kemal (giriş ekranında "Bağlanılamadı: auth/popup-closed-by-user", giriş yapamadı)', bitti: true,
     ad: 'Giriş: açılır pencere olmazsa bu sayfada (yönlendirmeyle) giriş; hata mesajları Türkçe, ham kod yalnız sönük ayrıntı satırında', not: 'Kendi adresten giriş (sunucu /__/auth aktarımı) hazır ama kapalı; açmak için önce Google Cloud\'da yönlendirme adresi eklenmeli. Kayda yazan kod yok, tek seferlik düğme yok.' },
+  { id: 'giris-ekrani-sakin-kart', paket: 'K', kimde: 'claude', nereden: '21 Aralık · Kemal (giriş ekranı için öneri A · Sakin kart seçildi, künye satırı "Kems Company · Düzada")', bitti: true,
+    ad: 'Giriş ekranı: kâğıt dokulu krem zemin, pul kenarlı kart (çift ince lacivert çerçeve, büyük logo, tek "Google ile bağlan" düğmesi), altında "Kems Company · Düzada" satırı; hata Türkçe, sakin kiremit kutuda', not: 'Yalnız görünüş değişti; giriş ve hata mantığı #431\'deki gibi. Kayda yazan kod yok, tek seferlik düğme yok.' },
 ];
 
 /** Kemal'in ekrandan eklediği iş (kkm_ayar → isler) */
