@@ -804,6 +804,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Künye: tek haritadaki yedi yol adı kanon; adaya ulaşım satırı düzeldi (yolcu motoru 1950\'lerden, feribot 1985, ikisi birlikte)', not: 'Yalnız belge; kayda ve vikiye bir şey yazılmaz.' },
   { id: 'viki-cizim-liman-kafe', paket: 'W', kimde: 'claude', nereden: '17 Aralık · Kemal (Onay: "Liman\'daki Kafe çizimi Liman Mahallesi maddesine görsel olarak eklensin")', bitti: true,
     ad: 'Viki: Liman\'daki kafenin çizimi (İllüstratör taslağı, 15 Aralık) viki görsellerine eklendi; Liman Mahallesi maddesine ajansın kararıyla, "Uygula"yla girer', not: 'Yalnız resim dosyası; kayda yazan kod yok, tek seferlik düğme yok.' },
+  { id: 'viki-cizim-deniz-feneri', paket: 'W', kimde: 'claude', nereden: '17 ve 19 Aralık · Kemal (Fener Evi\'nin yeni çizimi Deniz Feneri maddesine girsin)', bitti: true,
+    ad: 'Viki: Fener Evi\'nin yeni çizimi (fener ve bekçi evi Fener Burnu\'nun tepesinde; İllüstratör taslağı, 18 Aralık) viki görsellerine eklendi; Deniz Feneri maddesine ajansın kararıyla, "Uygula"yla girer', not: 'Yalnız resim dosyası (cizim-deniz-feneri-2.jpg; eski çizim yerinde kalır); kayda yazan kod yok, tek seferlik düğme yok.' },
 ];
 
 /** Kemal'in ekrandan eklediği iş (kkm_ayar → isler) */
