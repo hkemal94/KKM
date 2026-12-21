@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Edit3, ExternalLink, Instagram, Trash2, Twitter, Youtube } from 'lucide-react';
 import type { Item } from '../../types';
+import { AjansKanalListesi } from './AjansKanalListesi';
 
 /**
  * Kanallar — Kems Company'nin yayın bağlantıları (YouTube, Instagram…).
@@ -8,6 +9,8 @@ import type { Item } from '../../types';
  * 29 Eylül: Durum sayfası sadeleşti (Kemal: "yüzdeler güzel, alttakiler
  * artık gereksiz"); kanallar oradan Markalar → Kems Company sayfasına
  * taşındı. Kanal yokken gösterilen uydurma örnek bağlantılar kaldırıldı.
+ * 21 Aralık (Kemal): üstte ajansın kanal listesi (İçerik → Profiller), salt
+ * okunur; Kemal'in kendi kayıtları ve düğmeleri altta, olduğu gibi.
  */
 
 type Platform = 'youtube' | 'tiktok' | 'instagram' | 'twitter' | 'custom';
@@ -17,9 +20,11 @@ interface Props {
   onAddItem: (item: Omit<Item, 'id' | 'createdAt' | 'updatedAt' | 'userId'>) => Promise<void>;
   onUpdateItem: (item: Item) => Promise<void>;
   onDeleteItem?: (id: string) => Promise<void>;
+  /** seçili markanın kimliği; ajansın kanal listesi bununla eşlenir */
+  markaId: string;
 }
 
-export const Kanallar: React.FC<Props> = ({ items, onAddItem, onUpdateItem, onDeleteItem }) => {
+export const Kanallar: React.FC<Props> = ({ items, onAddItem, onUpdateItem, onDeleteItem, markaId }) => {
   const [isEditingChannels, setIsEditingChannels] = useState(false);
   const [newChannelTitle, setNewChannelTitle] = useState('');
   const [newChannelUrl, setNewChannelUrl] = useState('');
@@ -53,6 +58,9 @@ export const Kanallar: React.FC<Props> = ({ items, onAddItem, onUpdateItem, onDe
             <span>{isEditingChannels ? 'Kanalları Kilitle' : 'Düzenle'}</span>
           </button>
         </div>
+
+        <AjansKanalListesi markaId={markaId} />
+        <div className="text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-[#6A5E4C] dark:text-[#A6B0C9]">Kendi kanal kayıtların</div>
 
         {/* Channels display / editing container */}
         {isEditingChannels ? (

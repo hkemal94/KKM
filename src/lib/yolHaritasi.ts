@@ -808,6 +808,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Viki: Liman\'daki kafenin çizimi (İllüstratör taslağı, 15 Aralık) viki görsellerine eklendi; Liman Mahallesi maddesine ajansın kararıyla, "Uygula"yla girer', not: 'Yalnız resim dosyası; kayda yazan kod yok, tek seferlik düğme yok.' },
   { id: 'viki-cizim-deniz-feneri', paket: 'W', kimde: 'claude', nereden: '17 ve 19 Aralık · Kemal (Fener Evi\'nin yeni çizimi Deniz Feneri maddesine girsin)', bitti: true,
     ad: 'Viki: Fener Evi\'nin yeni çizimi (fener ve bekçi evi Fener Burnu\'nun tepesinde; İllüstratör taslağı, 18 Aralık) viki görsellerine eklendi; Deniz Feneri maddesine ajansın kararıyla, "Uygula"yla girer', not: 'Yalnız resim dosyası (cizim-deniz-feneri-2.jpg; eski çizim yerinde kalır); kayda yazan kod yok, tek seferlik düğme yok.' },
+  { id: 'kanallar-icerik-listesi', paket: 'M', kimde: 'claude', nereden: '21 Aralık · Kemal (Markalar → Kems Company → Kanallar da İçerik → Profiller\'deki listeyi göstersin)', bitti: true,
+    ad: 'Marka ve merch: Kems Company → Kanallar\'ın üstünde "Ajansın kanal listesi (İçerik → Profiller)": platform, hesap, bağlantı; açılmamış kanalda sönük "açılmadı". Kendi kanal kayıtların ve düğmeleri altta, olduğu gibi', not: 'İçerik → Profiller\'in okuduğu dosyayı aynı yolla okur; salt okunur, kayda yazan kod yok, tek seferlik düğme yok. Okunamazsa yerinde kısa not çıkar.' },
 ];
 
 /** Kemal'in ekrandan eklediği iş (kkm_ayar → isler) */
