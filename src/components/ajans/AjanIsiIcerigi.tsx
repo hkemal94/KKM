@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, ChevronDown, ChevronUp, ExternalLink, FileText, Send } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, ExternalLink, FileText, Play, Send } from 'lucide-react';
 import { AJANS_DEPOSU } from '../../lib/ajansDeposu';
 import { isMedyalari, soruMedyalari, type IsMedyasi } from '../../lib/ajanIsiMedyasi';
 import { BuyukGorsel } from '../oyun/PlanGalerisi';
@@ -120,6 +120,39 @@ const BelgeKarti: React.FC<{ m: IsMedyasi; anahtar: string }> = ({ m, anahtar })
 /** Küçük resimlerin adresleri bir kez okunur (14 Kasım, Kemal: "Bu küçük resimler hiç görünmüyor") */
 const kucukResimler = new Map<string, Promise<string>>();
 
+/**
+ * Öğe ekrana girdi mi (19 Aralık, Kemal: "telefonu yorabilecek üç şey düzeltilsin"): bir kez
+ * göründükten sonra hep `true`. Resim yalnız ekrana yaklaşınca okunur; ekranın dışındaki satır
+ * ve şeridin kaydırılmamış ucu hiçbir şey indirmez. Tarayıcı bunu bilmiyorsa hemen `true`.
+ */
+function useGorunur<T extends Element>(ref: React.RefObject<T | null>, acik = true, ebeveyn = false): boolean {
+  const [gorunur, setGorunur] = useState(() => typeof IntersectionObserver === 'undefined');
+  useEffect(() => {
+    if (gorunur || !acik) return;
+    const hedef = ebeveyn ? ref.current?.parentElement : ref.current;
+    if (!hedef) return;
+    const g = new IntersectionObserver(k => { if (k.some(x => x.isIntersecting)) { setGorunur(true); g.disconnect(); } }, { rootMargin: '200px' });
+    g.observe(hedef);
+    return () => g.disconnect();
+  }, [gorunur, acik, ebeveyn, ref]);
+  return gorunur;
+}
+
+/**
+ * Gece turu görselinin küçük kopyası (Kems Ajans `araclar/onizleme.py`, 3 Aralık): aynı dalda
+ * `onizleme/<yol>.jpg` (uzun kenar ≤640 px). Yalnız `gece-turu-gorseller` dalındaki `gorseller/…`
+ * resmi için; öbürlerinde null. Kopya yoksa küçük resim büyük hâline düşer.
+ */
+const ONIZLEME_YOLU = /^(https:\/\/github\.com\/[^/]+\/[^/]+\/blob\/gece-turu-gorseller\/)(gorseller\/.+)\.[A-Za-z0-9]+$/;
+function onizlemeAdresi(adres: string): string | null {
+  const m = adres.match(BLOB);
+  if (!m || m[1].toLowerCase() !== AJANS_DEPOSU.toLowerCase()) return null;
+  const o = adres.match(ONIZLEME_YOLU);
+  return o ? `${o[1]}onizleme/${o[2]}.jpg` : null;
+}
+/** Küçük kopyası olmayan resimler (bir kez denenir, sonra doğrudan büyük hâli) */
+const onizlemesiYok = new Set<string>();
+
 /** Ajansın deposundaki resim / video: anahtarla bir kez okunur, adresi paylaşılır; başka adres olduğu gibi */
 function medyaAdresi(anahtar: string, adres: string): Promise<string> {
   if (!BLOB.test(adres)) return Promise.resolve(adres);
@@ -137,14 +170,22 @@ export const KucukResim: React.FC<{ adres: string; anahtar: string; className?: 
   const ajansin = BLOB.test(adres);
   const [src, setSrc] = useState<string | null>(ajansin ? null : adres);
   const [hata, setHata] = useState(false);
+  // 19 Aralık: satır ekrana girmeden okunmaz. Yer tutucu görünmez (yer kaplamaz); bakılan satırın kendisi
+  const isaret = useRef<HTMLSpanElement>(null);
+  const gorunur = useGorunur(isaret, ajansin && !!anahtar, true);
   useEffect(() => {
     if (!ajansin) { setSrc(adres); setHata(false); return; }
     if (!anahtar) { setSrc(null); return; }
+    if (!gorunur) return;
     let iptal = false;
-    medyaAdresi(anahtar, adres).then(u => { if (!iptal) { setSrc(u); setHata(false); } }).catch(() => { if (!iptal) setHata(true); });
+    const kucuk = onizlemeAdresi(adres);
+    const oku = kucuk && !onizlemesiYok.has(kucuk)
+      ? medyaAdresi(anahtar, kucuk).catch(() => { onizlemesiYok.add(kucuk); return medyaAdresi(anahtar, adres); })
+      : medyaAdresi(anahtar, adres);
+    oku.then(u => { if (!iptal) { setSrc(u); setHata(false); } }).catch(() => { if (!iptal) setHata(true); });
     return () => { iptal = true; };
-  }, [adres, anahtar, ajansin]);
-  if (!src || hata) return null;
+  }, [adres, anahtar, ajansin, gorunur]);
+  if (!src || hata) return ajansin && !!anahtar && !gorunur ? <span ref={isaret} hidden /> : null;
   return <img src={src} alt="" loading="lazy" onError={() => setHata(true)} className={className} />;
 };
 
@@ -154,28 +195,42 @@ const MedyaOgesi: React.FC<{ m: IsMedyasi; anahtar: string; tek: boolean; no?: n
   const [src, setSrc] = useState<string | null>(null);
   const bozukRef = useRef(onBozuk);
   bozukRef.current = onBozuk;
+  // 19 Aralık: şeritte yalnız ekrana giren resim okunur; ajansın deposundaki video "Oynat"a basınca iner
+  const yerTutucu = useRef<HTMLSpanElement>(null);
+  const gorunur = useGorunur(yerTutucu);
+  const ajansVideosu = m.tur === 'video' && m.adaylar.some(a => BLOB.test(a));
+  const [oynat, setOynat] = useState(false);
   useEffect(() => { setSira(0); }, [m]);
   useEffect(() => {
     setSrc(null);
     if (sira >= m.adaylar.length) { bozukRef.current(); return; }
     const aday = m.adaylar[sira];
     if (BLOB.test(aday) && !anahtar) return;
+    if (ajansVideosu ? !oynat : !gorunur) return;
     let iptal = false;
     medyaAdresi(anahtar, aday).then(u => { if (!iptal) setSrc(u); }).catch(() => { if (!iptal) setSira(n => n + 1); });
     return () => { iptal = true; };
-  }, [m, sira, anahtar]);
+  }, [m, sira, anahtar, gorunur, ajansVideosu, oynat]);
   const sonraki = () => setSira(n => n + 1);
   // boyut: tek görsel geniş; şeritte aynı yükseklikte yan yana (telefonda bir sonrakinin ucu görünür)
   const boy = 'w-full max-w-md max-h-[55vh] object-contain';
   const cerceve = 'rounded-xl border border-[#CFC5B4] dark:border-[#2C3C72] bg-[#F3EFE8] dark:bg-[#0B132B]';
+  if (!src && ajansVideosu && !oynat) return (
+    <button type="button" onClick={() => setOynat(true)} aria-label={`${m.ad}: oynat`}
+      className={`relative ${tek ? 'block w-full max-w-md aspect-video' : 'h-44 sm:h-56 aspect-video shrink-0 snap-start'} ${cerceve} bg-black flex flex-col items-center justify-center gap-1.5 cursor-pointer`}>
+      <Play className="w-9 h-9 text-[#F3EFE8]" />
+      <span className="px-3 text-[11px] text-[#F3EFE8]/80 truncate max-w-full">{m.ad}</span>
+      {no ? <span className="absolute top-1.5 left-1.5 min-w-6 h-6 px-1.5 rounded-full bg-[#0E1C4F]/85 text-[#F3EFE8] text-[11px] font-semibold tabular-nums flex items-center justify-center pointer-events-none">{no}</span> : null}
+    </button>
+  );
   if (!src) return (
-    <span aria-label="Yükleniyor" className={`${tek ? 'block w-full max-w-md aspect-video' : 'h-44 sm:h-56 w-40 shrink-0 snap-start'} ${cerceve} animate-pulse`} />
+    <span ref={yerTutucu} aria-label="Yükleniyor" className={`${tek ? 'block w-full max-w-md aspect-video' : 'h-44 sm:h-56 w-40 shrink-0 snap-start'} ${cerceve} animate-pulse`} />
   );
   // şeritte köşede sıra numarası: soru "2. görsel" derse hangisi olduğu görünsün
   const numara = no ? <span className="absolute top-1.5 left-1.5 min-w-6 h-6 px-1.5 rounded-full bg-[#0E1C4F]/85 text-[#F3EFE8] text-[11px] font-semibold tabular-nums flex items-center justify-center pointer-events-none">{no}</span> : null;
   if (m.tur === 'video') return (
     <span className={`relative ${tek ? 'block w-full max-w-md' : 'shrink-0 snap-start max-w-[80%]'}`}>
-      <video src={src} controls playsInline preload="metadata" onError={sonraki} aria-label={m.ad} className={`${tek ? boy : 'h-44 sm:h-56 w-auto max-w-full'} ${cerceve} bg-black`} />
+      <video src={src} controls playsInline preload="metadata" autoPlay={oynat} onError={sonraki} aria-label={m.ad} className={`${tek ? boy : 'h-44 sm:h-56 w-auto max-w-full'} ${cerceve} bg-black`} />
       {numara}
     </span>
   );
