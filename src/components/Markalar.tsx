@@ -1706,7 +1706,7 @@ export default function Markalar({
 
               {/* Kanallar (29 Eylül): Durum sayfasından buraya taşındı; yalnız Kems Company */}
               {!isUnassignedSelected && activeBrand && ANA_MARKA_KIMLIKLERI.includes(activeBrand.id) && (
-                <Kanallar items={items} onAddItem={onAddItem} onUpdateItem={onUpdateItem} onDeleteItem={onDeleteItem} />
+                <Kanallar items={items} onAddItem={onAddItem} onUpdateItem={onUpdateItem} onDeleteItem={onDeleteItem} markaId={activeBrand.id} />
               )}
 
               {/* CHILD ENTITIES SEGMENT */}
