@@ -30,6 +30,7 @@ import { SayfaRayi } from './SayfaRayi';
 import { markaYapisi, kurumMu, dropBaglari } from '../lib/markaYapisi';
 import { KurumOzeti } from './marka/KurumOzeti';
 import { Kanallar } from './marka/Kanallar';
+import { AjansKanalListesi } from './marka/AjansKanalListesi';
 import { ANA_MARKA_KIMLIKLERI } from '../lib/markaYapisi';
 import { maddeGorseli } from '../lib/maddeGorseli';
 import { useGorselSurumu } from '../lib/gorselOnbellek';
@@ -1704,9 +1705,13 @@ export default function Markalar({
               </div>
               )}
 
-              {/* Kanallar (29 Eylül): Durum sayfasından buraya taşındı; yalnız Kems Company */}
+              {/* Kanallar (29 Eylül): Durum sayfasından buraya taşındı; kendi kayıtlarıyla yalnız Kems Company */}
               {!isUnassignedSelected && activeBrand && ANA_MARKA_KIMLIKLERI.includes(activeBrand.id) && (
-                <Kanallar items={items} onAddItem={onAddItem} onUpdateItem={onUpdateItem} onDeleteItem={onDeleteItem} markaId={activeBrand.id} />
+                <Kanallar items={items} onAddItem={onAddItem} onUpdateItem={onUpdateItem} onDeleteItem={onDeleteItem} markaId={activeBrand.id} markaAdi={activeBrand.title} />
+              )}
+              {/* 21 Aralık (Kemal): öbür markalarda yalnız ajansın kanal listesi; profil adı markanın adıyla eşleşirse görünür (ör. Düzada Games) */}
+              {!isUnassignedSelected && activeBrand && !ANA_MARKA_KIMLIKLERI.includes(activeBrand.id) && (
+                <AjansKanalListesi key={activeBrand.id} markaId={activeBrand.id} markaAdi={activeBrand.title} tekBasina />
               )}
 
               {/* CHILD ENTITIES SEGMENT */}

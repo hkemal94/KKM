@@ -810,6 +810,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Viki: Fener Evi\'nin yeni çizimi (fener ve bekçi evi Fener Burnu\'nun tepesinde; İllüstratör taslağı, 18 Aralık) viki görsellerine eklendi; Deniz Feneri maddesine ajansın kararıyla, "Uygula"yla girer', not: 'Yalnız resim dosyası (cizim-deniz-feneri-2.jpg; eski çizim yerinde kalır); kayda yazan kod yok, tek seferlik düğme yok.' },
   { id: 'kanallar-icerik-listesi', paket: 'M', kimde: 'claude', nereden: '21 Aralık · Kemal (Markalar → Kems Company → Kanallar da İçerik → Profiller\'deki listeyi göstersin)', bitti: true,
     ad: 'Marka ve merch: Kems Company → Kanallar\'ın üstünde "Ajansın kanal listesi (İçerik → Profiller)": platform, hesap, bağlantı; açılmamış kanalda sönük "açılmadı". Kendi kanal kayıtların ve düğmeleri altta, olduğu gibi', not: 'İçerik → Profiller\'in okuduğu dosyayı aynı yolla okur; salt okunur, kayda yazan kod yok, tek seferlik düğme yok. Okunamazsa yerinde kısa not çıkar.' },
+  { id: 'kanal-turleri-duzada-games', paket: 'M', kimde: 'claude', nereden: '21 Aralık · Kemal (Facebook kanal türü olsun; Düzada Games Markalar → Kanallar\'da kendi marka sayfasında görünsün; Threads ve WhatsApp da aynı işletme yapısına girecek)', bitti: true,
+    ad: 'Kanallar: Facebook ve WhatsApp kanal türü (İçerik → Profiller çipleri, süzgeç, sayı kutusu, Markalar → Kanallar simgeleri); Düzada Games\'in kanalları kendi marka sayfasında', not: 'Profil kimlikle eşleşmezse markanın adıyla eşlenir (Türkçe harf, boşluk, büyük-küçük farkı yok). Kems Company dışındaki markada liste yalnız eşleşen profil varsa görünür. Salt okunur, kayda yazan kod yok, tek seferlik düğme yok.' },
 ];
 
 /** Kemal'in ekrandan eklediği iş (kkm_ayar → isler) */

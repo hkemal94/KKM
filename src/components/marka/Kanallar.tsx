@@ -22,9 +22,11 @@ interface Props {
   onDeleteItem?: (id: string) => Promise<void>;
   /** seçili markanın kimliği; ajansın kanal listesi bununla eşlenir */
   markaId: string;
+  /** seçili markanın adı; kimlik tutmazsa liste adla eşlenir */
+  markaAdi?: string;
 }
 
-export const Kanallar: React.FC<Props> = ({ items, onAddItem, onUpdateItem, onDeleteItem, markaId }) => {
+export const Kanallar: React.FC<Props> = ({ items, onAddItem, onUpdateItem, onDeleteItem, markaId, markaAdi }) => {
   const [isEditingChannels, setIsEditingChannels] = useState(false);
   const [newChannelTitle, setNewChannelTitle] = useState('');
   const [newChannelUrl, setNewChannelUrl] = useState('');
@@ -59,7 +61,7 @@ export const Kanallar: React.FC<Props> = ({ items, onAddItem, onUpdateItem, onDe
           </button>
         </div>
 
-        <AjansKanalListesi markaId={markaId} />
+        <AjansKanalListesi markaId={markaId} markaAdi={markaAdi} />
         <div className="text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-[#6A5E4C] dark:text-[#A6B0C9]">Kendi kanal kayıtların</div>
 
         {/* Channels display / editing container */}

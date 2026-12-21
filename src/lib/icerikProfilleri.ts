@@ -22,7 +22,7 @@ export { ASAMALAR, AKIS, akisKomsulari, asamaAdi, beklemeyeAlinabilir, siraDonus
 
 export const ICERIK_YOLU = 'kkm/icerik.json';
 
-export type Platform = 'youtube' | 'tiktok' | 'instagram' | 'x' | 'threads' | 'pinterest';
+export type Platform = 'youtube' | 'tiktok' | 'instagram' | 'x' | 'threads' | 'pinterest' | 'facebook' | 'whatsapp';
 export type IcerikTuru = 'video' | 'short' | 'gonderi' | 'hikaye';
 
 export interface Kanal { platform: Platform; hesap: string; adres?: string; acik: boolean }
@@ -50,7 +50,7 @@ export interface Icerik {
 }
 export interface IcerikDosyasi { profiller: Profil[]; icerikler: Icerik[] }
 
-export const PLATFORM_ADI: Record<Platform, string> = { youtube: 'YouTube', tiktok: 'TikTok', instagram: 'Instagram', x: 'X', threads: 'Threads', pinterest: 'Pinterest' };
+export const PLATFORM_ADI: Record<Platform, string> = { youtube: 'YouTube', tiktok: 'TikTok', instagram: 'Instagram', x: 'X', threads: 'Threads', pinterest: 'Pinterest', facebook: 'Facebook', whatsapp: 'WhatsApp' };
 export const TUR_ADI: Record<IcerikTuru, string> = { video: 'Video', short: 'Short / Reels', gonderi: 'Gönderi', hikaye: 'Hikâye' };
 
 /** Dosya yoksa: açık kanallar (docs/kaynak-haritasi.md), açılacaklar kapalı */
