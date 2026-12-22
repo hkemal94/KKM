@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, ChevronLeft, ChevronRight, ExternalLink, RefreshCw, X, ZoomIn, ZoomOut } from 'lucide-react';
-import { BolumBasligi, Rozet } from '../kabuk/Parcalar';
+import { ChevronLeft, ChevronRight, ExternalLink, RefreshCw, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { Rozet } from '../kabuk/Parcalar';
 import { DUGME_BOS, IKINCIL, KART, YAZI } from '../anasayfa/stil';
+import { Katla } from './OyunParcalari';
 import { YakinlasanGorsel, type YakinlasanGorselTutamagi } from '../urunler/YakinlasanGorsel';
 import { onizlemeAdimi, onizlemeAdimiMi, sayfaGec, sayfaSirasi } from '../../lib/icerikOnizleme';
 import { depoSayfasi } from '../../lib/depoBelgesi';
@@ -13,6 +14,7 @@ import { CIZIM_SIRASI, durumYazisi, galeriyiOku, GALERI_YOLU, kumele, type Galer
  * galerisinde saklansın). Oyunun deposundaki `docs/galeri.json`'u okur
  * (`lib/planGalerisi.ts`); bölümler listeden gelir, "Delikler" her deliğin
  * çizimlerini yan yana, "Eski sürümler" kümeleriyle gösterir. Yalnız gösterir.
+ * 22 Aralık: bölümler ve içlerindeki kümeler kapalı gelir (telefonda 64 ekrandı).
  */
 
 const KART_DUGME = `${KART} p-2 flex flex-col gap-1 text-left cursor-zoom-in hover:ring-2 hover:ring-[#F26B6F]/40`;
@@ -38,15 +40,14 @@ const DelikSatirlari: React.FC<{ gorseller: GaleriGorseli[]; onAc: (g: GaleriGor
   const kumeler = useMemo(() => kumele(gorseller, g => g.delik ?? null)
     .sort((a, b) => (a.anahtar ?? 999) - (b.anahtar ?? 999)), [gorseller]);
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       {kumeler.map(k => (
-        <div key={String(k.anahtar)} className="space-y-1.5">
-          {k.anahtar !== null && <p className={`text-[13px] font-semibold ${YAZI}`}>Delik {k.anahtar}</p>}
+        <Katla key={String(k.anahtar)} baslik={k.anahtar !== null ? `Delik ${k.anahtar}` : 'Öbürleri'} sag={k.gorseller.length}>
           <div className="grid grid-cols-3 gap-2">
             {[...k.gorseller].sort((a, b) => CIZIM_SIRASI.indexOf(a.tur ?? 'sema') - CIZIM_SIRASI.indexOf(b.tur ?? 'sema'))
               .map(g => <Kart key={g.yol} g={g} onAc={onAc} />)}
           </div>
-        </div>
+        </Katla>
       ))}
     </div>
   );
@@ -177,7 +178,6 @@ export const BuyukGorsel: React.FC<{ ogeler: BuyukOge[]; ilk?: number; onKapat: 
 export const PlanGalerisi: React.FC<{ depo: string }> = ({ depo }) => {
   const [bolumler, setBolumler] = useState<GaleriBolumu[] | null | undefined>(undefined);
   const [tur, setTur] = useState(0);
-  const [eskiAcik, setEskiAcik] = useState(false);
   const [buyuk, setBuyuk] = useState<GaleriGorseli | null>(null);
 
   useEffect(() => {
@@ -190,7 +190,7 @@ export const PlanGalerisi: React.FC<{ depo: string }> = ({ depo }) => {
   const toplam = (bolumler || []).reduce((t, b) => t + b.gorseller.length, 0);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
         <span className={`text-[13px] ${IKINCIL}`}>{bolumler ? `${toplam} çizim` : ''}</span>
         <span className="flex-1" />
@@ -210,24 +210,17 @@ export const PlanGalerisi: React.FC<{ depo: string }> = ({ depo }) => {
       {bolumler && bolumler.length === 0 && <p className={`${KART} px-4 py-3 text-[14px] ${IKINCIL}`}>Listede henüz çizim yok.</p>}
 
       {(bolumler || []).map(b => (
-        <section key={b.id} className="space-y-2">
-          {b.id === 'eski' ? (
-            <button type="button" onClick={() => setEskiAcik(a => !a)} className="w-full flex items-center gap-1.5 cursor-pointer">
-              {eskiAcik ? <ChevronDown className={`w-4 h-4 ${IKINCIL}`} /> : <ChevronRight className={`w-4 h-4 ${IKINCIL}`} />}
-              <BolumBasligi baslik={b.baslik} sayi={b.gorseller.length} renk="bekliyor" className="flex-1" />
-            </button>
-          ) : (
-            <BolumBasligi baslik={b.baslik} sayi={b.gorseller.length} renk="lacivert" />
-          )}
+        <Katla key={b.id} baslik={b.baslik} sag={b.gorseller.length}>
           {b.id === 'delik' && <DelikSatirlari gorseller={b.gorseller} onAc={setBuyuk} />}
-          {b.id === 'eski' && eskiAcik && kumele(b.gorseller, g => g.grup ?? '').map(k => (
-            <div key={k.anahtar} className="space-y-1.5">
-              {k.anahtar && <p className={`text-[13px] font-semibold ${YAZI}`}>{k.anahtar} <span className={`font-normal ${IKINCIL}`}>· {k.gorseller.length}</span></p>}
-              <Izgara gorseller={k.gorseller} onAc={setBuyuk} />
+          {b.id === 'eski' && (
+            <div className="space-y-2">
+              {kumele(b.gorseller, g => g.grup ?? '').map(k => (
+                <Katla key={k.anahtar} baslik={k.anahtar || 'Öbürleri'} sag={k.gorseller.length}><Izgara gorseller={k.gorseller} onAc={setBuyuk} /></Katla>
+              ))}
             </div>
-          ))}
+          )}
           {b.id !== 'delik' && b.id !== 'eski' && <Izgara gorseller={b.gorseller} onAc={setBuyuk} />}
-        </section>
+        </Katla>
       ))}
 
       {buyuk && <BuyukGorsel ogeler={[{ adres: buyuk.adres, baslik: buyuk.baslik, beyazZemin: buyuk.yol.endsWith('.svg'),

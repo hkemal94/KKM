@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Check, ExternalLink, RefreshCw, Send } from 'lucide-react';
-import { BolumBasligi } from '../kabuk/Parcalar';
 import { DUGME_BOS, DUGME_LAC, IKINCIL, YAZI } from '../anasayfa/stil';
 import { depoSayfasi } from '../../lib/depoBelgesi';
 import { tarihYazisi } from '../../lib/ekranGoruntuleri';
 import { anahtariOku } from '../../lib/oyunAyarlari';
 import { istekEkle } from '../../lib/kemalIstekleri';
 import { bolumleriOku, BOLUMLER_YOLU, delikNotu, type BolumDeligi, type BolumTuru } from '../../lib/minigolfBolumleri';
+import { Katla } from './OyunParcalari';
 import { BuyukGorsel } from './PlanGalerisi';
 
 /**
@@ -14,7 +14,7 @@ import { BuyukGorsel } from './PlanGalerisi';
  * sağda oyundan görüntü; başta tur, delik no, yer adı, par, zorluk. Oyunun
  * deposundaki `docs/bolumler.json`'dan (`lib/minigolfBolumleri.ts`); dosya yoksa
  * "henüz hazır değil" der. Kartın not alanı yalnız Kemal "Gönder"e basınca
- * ajansa istek yazar (`kkm/istekler.json`, Ajana yaptır'ın yolu).
+ * ajansa istek yazar (`kkm/istekler.json`, Ajana yaptır'ın yolu). 22 Aralık: turlar kapalı gelir.
  */
 
 type Acik = { adres: string; baslik: string; svg: boolean; satir: string };
@@ -118,7 +118,7 @@ export const MinigolfBolumleri: React.FC<{ depo: string }> = ({ depo }) => {
   }, [depo, yenile]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
         <span className="flex-1" />
         <button type="button" onClick={() => setYenile(t => t + 1)} className={DUGME_BOS}><RefreshCw className="w-3.5 h-3.5" /> Yenile</button>
@@ -131,12 +131,11 @@ export const MinigolfBolumleri: React.FC<{ depo: string }> = ({ depo }) => {
       )}
 
       {(turlar || []).map(t => (
-        <section key={t.id} className="space-y-2">
-          <BolumBasligi baslik={t.ad} sayi={`${t.delikler.length} delik`} renk="lacivert" />
+        <Katla key={t.id} baslik={t.ad} sag={`${t.delikler.length} delik`}>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {t.delikler.map(d => <DelikKarti key={`${t.id}-${d.no}`} tur={t} d={d} onAc={setAcik} />)}
           </div>
-        </section>
+        </Katla>
       ))}
 
       {acik && <BuyukGorsel ogeler={[{ adres: acik.adres, baslik: acik.baslik, beyazZemin: acik.svg, satirlar: [acik.satir] }]} onKapat={() => setAcik(null)} />}

@@ -3,7 +3,7 @@ import { SayfaBasi } from '../kabuk/SayfaBasi';
 import { BolumBasligi, BosSatir, IlerlemeHalkasi, Rozet } from '../kabuk/Parcalar';
 import {
   Plus, ChevronLeft, ChevronRight, ChevronDown, UserPlus, Trash2, X, Check, Download, Lightbulb, Target, ArrowLeft, ArrowRight, Send, Layers, ArrowDown, Play, MoreHorizontal,
-  Archive, FileText, IdCard, Link2, Map as HaritaSimgesi, SlidersHorizontal, Sparkles
+  Archive, Box, Building2, FileText, Flag, IdCard, Image as ImageIcon, Link2, Map as HaritaSimgesi, SlidersHorizontal, Sparkles
 } from 'lucide-react';
 import type { Item, AreaType } from '../../types';
 import {
@@ -44,7 +44,6 @@ import { YOL_HARITASI_YOLLARI, oynaAdresi as oynanacakAdres } from '../../lib/de
 import { ayrilmayaIzinVar } from '../../lib/kaydedilmemis';
 import { DIRLIK_MADDESI } from '../../lib/dirlikStadi';
 import { DUGME_BOS, DUGME_LAC, IKINCIL, KART, YAZI } from '../anasayfa/stil';
-import { SekmeCipleri } from '../urunler/SekmeCipleri';
 import { durumOzetiniOkuOnbellekli, kisaDurum, oyunKimliginiOku, type DurumOzeti } from '../../lib/oyunKimligi';
 
 /**
@@ -57,7 +56,7 @@ import { durumOzetiniOkuOnbellekli, kisaDurum, oyunKimliginiOku, type DurumOzeti
  *               beklenen, dene; son değişenler, sırada, pullar altta kapalı
  *   Yayın     — Kemal'in bitmemiş payı üstte; ortak 25 madde (`YayinHazirligi`), mağaza rehberi ve
  *               ajansın oyun belgeleri (`OyunBelgeleri`) kapalı
- *   Görseller — ekran görüntüleri, assetler, logo ve ilham; oyuna özel olanlar (Minigolf: Bölümler,
+ *   Görseller — son altı ekran görüntüsü (gerisi düğmeyle); kendi sayfalarında assetler, logo ve ilham; oyuna özel olanlar (Minigolf: Bölümler,
  *               Planlar ve çizimler · Imperial: Bina ve kat planları)
  *   Dosyalar  — 22 Aralık (eski Tasarım ve Ayarlar'ın yerine): oyunun ayarları, Cards Club'ın kozmetikleri,
  *               tasarım belgesi ve yol haritası (bölüm bölüm açılır), fikir notları, bağlantılar, künye ve
@@ -72,8 +71,8 @@ import { durumOzetiniOkuOnbellekli, kisaDurum, oyunKimliginiOku, type DurumOzeti
 type Sekme = 'bugun' | 'yayin' | 'gorsel' | 'dosya';
 /** Dosyalar'da kendi sayfasında açılanlar */
 type Dosya = 'ayar' | 'kozmetik' | 'belge' | 'yol' | 'fikir' | 'baglanti' | 'kunye' | 'surec';
-/** Görseller sekmesinin alt bölümleri */
-type GorselAlt = 'ekran' | 'bolumler' | 'plan' | 'bina' | 'asset' | 'logo';
+/** Görseller'de kendi sayfasında açılanlar */
+type GorselAlt = 'bolumler' | 'plan' | 'bina' | 'asset' | 'logo';
 /** Mağaza rehberi oyunun deposunda (DK Lite: BENIOKU.md, Cards Club: README.md) */
 const MAGAZA_REHBERI_YOLLARI = ['docs/magaza/BENIOKU.md', 'docs/magaza/README.md'];
 
@@ -389,7 +388,7 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
   const kartDeposu = kartDeposuBul(depo, oyunAdi(oyunKaydi) || '');
 
   const [sekme, setSekme] = useState<Sekme>(ilkGorsel ? 'gorsel' : 'bugun');
-  const [gorselAlt, setGorselAlt] = useState<GorselAlt>(ilkGorsel ?? 'ekran');
+  const [gorselAlt, setGorselAlt] = useState<GorselAlt | null>(ilkGorsel ?? null);
   /** Dosyalar'da açık olan; null: liste */
   const [dosya, setDosya] = useState<Dosya | null>(null);
   const oyunBelgeleri = useOyunBelgeleri();
@@ -540,7 +539,7 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
   const dosyaAc = (id: Dosya | null) => { if (!ayrilmayaIzinVar()) return; setDosya(id); window.scrollTo({ top: 0 }); };
   const Bugun = (
     <OyunBugun depo={depo} ad={oyunAdi(oyunKaydi) || ''} oynaAdresi={oynaAdresi} asama={suAn ? `${suAn.ad} (${suAn.terim})` : undefined}
-      onGorseller={() => { setGorselAlt('ekran'); sekmeSec('gorsel'); }} onKunye={() => { sekmeSec('dosya'); setDosya('kunye'); }} onGit={(h, a) => onGit?.(h, a)} />
+      onGorseller={() => { sekmeSec('gorsel'); }} onKunye={() => { sekmeSec('dosya'); setDosya('kunye'); }} onGit={(h, a) => onGit?.(h, a)} />
   );
 
   const odakBolum = odak ? GDD_BOLUMLERI.find(x => x.id === odak)! : null;
@@ -748,28 +747,37 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
       </div>
     );
 
-  /** Görseller: alt bölümler çip olarak; oyuna özel olanlar (Bölümler, Planlar, Bina, Kozmetik) burada */
-  const gorselBolumleri: Array<{ id: GorselAlt; ad: string }> = [
-    ...(depo ? [{ id: 'ekran' as const, ad: 'Ekran görüntüleri' }] : []),
-    ...(minigolfDeposu ? [{ id: 'bolumler' as const, ad: 'Bölümler' }, { id: 'plan' as const, ad: 'Planlar ve çizimler' }] : []),
-    ...(imperial ? [{ id: 'bina' as const, ad: 'Bina ve kat planları' }] : []),
-    ...(depo ? [{ id: 'asset' as const, ad: 'Assetler' }] : []),
-    { id: 'logo', ad: depo ? 'Logo ve ilham' : 'İlham ve taslak' }
+  /** Görseller (22 Aralık, 4. adım): son ekran görüntüleri üstte; öbürleri kendi sayfasında, grupları kapalı */
+  const gorselSayfalari: SayfaSatiri<GorselAlt>[] = [
+    ...(minigolfDeposu ? [
+      { id: 'bolumler' as const, ad: 'Bölümler', alt: 'Her deliğin krokisi ve oyundaki hâli; not gönder', simge: Flag },
+      { id: 'plan' as const, ad: 'Planlar ve çizimler', simge: HaritaSimgesi }
+    ] : []),
+    ...(imperial ? [{ id: 'bina' as const, ad: 'Bina ve kat planları', simge: Building2 }] : []),
+    ...(depo ? [{ id: 'asset' as const, ad: 'Assetler', alt: 'Oyunun görsel ve model dosyaları; ajana değiştirt', simge: Box }] : []),
+    { id: 'logo', ad: depo ? 'Logo ve ilham' : 'İlham ve taslak', simge: ImageIcon }
   ];
-  const gorselAktif = gorselBolumleri.some(b => b.id === gorselAlt) ? gorselAlt : gorselBolumleri[0].id;
-  const Gorseller = (
-    <div className="space-y-3">
-      {gorselBolumleri.length > 1 && <SekmeCipleri<GorselAlt> etiket="Görseller" sekmeler={gorselBolumleri} aktif={gorselAktif} onSec={id => setGorselAlt(id)} />}
-      {gorselAktif === 'ekran' && depo && <EkranGoruntuleri depo={depo} />}
-      {/* Minigolf bölümleri (9 Aralık): her delik bir kart, kroki ve oyundan görüntü; docs/bolumler.json'dan */}
-      {gorselAktif === 'bolumler' && minigolfDeposu && <MinigolfBolumleri depo={minigolfDeposu} />}
-      {gorselAktif === 'plan' && minigolfDeposu && <PlanGalerisi depo={minigolfDeposu} />}
-      {gorselAktif === 'bina' && imperial && <BinaPlanlari />}
-      {gorselAktif === 'asset' && depo && <OyunAssetleri depo={depo} kaynak={oyunAdi(oyunKaydi) || 'Oyun'} ajan="oyun-gelistiricisi"
-        bosYazi="Bu oyunun deposunda görsel ya da 3B model dosyası yok; çizimleri kodla yapılıyor olabilir." />}
-      {gorselAktif === 'logo' && <OyunGorselVitrini key={oyunId} items={items} oyunId={oyunId} onAddItem={onAddItem} onUpdateItem={onUpdateItem} />}
-    </div>
-  );
+  const acikGorsel = gorselSayfalari.find(g => g.id === gorselAlt);
+  const gorselIcerigi: Record<GorselAlt, () => React.ReactNode> = {
+    // Minigolf bölümleri (9 Aralık): her delik bir kart, kroki ve oyundan görüntü; docs/bolumler.json'dan
+    bolumler: () => <MinigolfBolumleri depo={minigolfDeposu} />,
+    plan: () => <PlanGalerisi depo={minigolfDeposu} />,
+    bina: () => <BinaPlanlari />,
+    asset: () => <OyunAssetleri depo={depo} kaynak={oyunAdi(oyunKaydi) || 'Oyun'} ajan="oyun-gelistiricisi"
+      bosYazi="Bu oyunun deposunda görsel ya da 3B model dosyası yok; çizimleri kodla yapılıyor olabilir." />,
+    logo: () => <OyunGorselVitrini key={oyunId} items={items} oyunId={oyunId} onAddItem={onAddItem} onUpdateItem={onUpdateItem} />
+  };
+  const gorselAc = (id: GorselAlt | null) => { setGorselAlt(id); window.scrollTo({ top: 0 }); };
+  const Gorseller = !depo && gorselSayfalari.length === 1
+    ? gorselIcerigi.logo()
+    : acikGorsel
+      ? <AltSayfa baslik={acikGorsel.ad} geri="Görseller" onGeri={() => gorselAc(null)}>{gorselIcerigi[acikGorsel.id]()}</AltSayfa>
+      : (
+        <div className="space-y-3">
+          {depo && <EkranGoruntuleri depo={depo} />}
+          <SatirListesi satirlar={gorselSayfalari} onSec={gorselAc} />
+        </div>
+      );
 
   /** Yayın: Kemal'in payı üstte; 25 madde, mağaza rehberi (depoda varsa) ve ajansın oyun belgeleri kapalı */
   const Yayin = depo ? (
@@ -789,7 +797,7 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
     { id: 'dosya', label: 'Dosyalar' }
   ];
   const ikon = oyunIkonuBul(depo || undefined, oyunAdi(oyunKaydi) || '');
-  const sekmeSec = (id: Sekme) => { if (!ayrilmayaIzinVar()) return; setSekme(id); setDosya(null); window.scrollTo({ top: 0 }); };
+  const sekmeSec = (id: Sekme) => { if (!ayrilmayaIzinVar()) return; setSekme(id); setDosya(null); setGorselAlt(null); window.scrollTo({ top: 0 }); };
 
   return (
     <div className="space-y-4 animate-in fade-in duration-300">
