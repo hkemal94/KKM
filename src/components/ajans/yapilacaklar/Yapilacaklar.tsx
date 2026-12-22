@@ -155,20 +155,22 @@ export const Yapilacaklar: React.FC<{
   items: Item[]; onAjans: () => void;
   /** Bu kodla açılır: satırın sekmesi seçili, aramada kodu yazılı (oyunun "Senden beklenen"inden, 22 Aralık) */
   satir?: string | null; onSatirAcildi?: () => void;
+  /** "Senden bekliyor" grubu seçili açılır ("senden bekleyen: N" satırlarından) */
+  bekliyor?: boolean;
   /** Kimde ne var: işler ajan ajan */
   onKimde?: () => void;
-}> = ({ items, onAjans, satir, onSatirAcildi, onKimde }) => {
+}> = ({ items, onAjans, satir, onSatirAcildi, bekliyor, onKimde }) => {
   const anahtar = anahtariOku();
   const d = useTablo();
   useCanliOkuma(!!anahtar);
   const [kol, setKol] = useKolModu();
   const [ilk] = useState(() => (satir ? d.tablo?.satirlar.find(s => s.code === satir) : undefined));
-  const [gorunum, setGorunum] = useState<Gorunum>(ilk ? satirYeri(ilk) : 'liste');
+  const [gorunum, setGorunum] = useState<Gorunum>(ilk ? satirYeri(ilk) : bekliyor ? 'gonder' : 'liste');
   const [ara, setAra] = useState(ilk?.code || '');
   const [durum, setDurum] = useState('');
   const [faz, setFaz] = useState('');
   const [bolum, setBolum] = useState('');
-  const [kova, setKova] = useState<GonderiKovasi | ''>((ilk && gonderiKovasi(ilk)) || '');
+  const [kova, setKova] = useState<GonderiKovasi | ''>(ilk ? gonderiKovasi(ilk) || '' : bekliyor ? 'bekliyor' : '');
   const [formAcik, setFormAcik] = useState(false);
   const [bilgi, setBilgi] = useState<Bilgi | null>(null);
   const [buyuk, setBuyuk] = useState<{ adres: string; baslik: string } | null>(null);
@@ -198,7 +200,7 @@ export const Yapilacaklar: React.FC<{
   const sekmeSec = (g: Gorunum, d: { durum?: string; kova?: GonderiKovasi } = {}) => { birak(); setGorunum(g); setDurum(d.durum || ''); setKova(d.kova || ''); };
   const sekmeler = useRef<HTMLDivElement>(null);
   // Telefonda satır not kutusunun altında kalır; oraya kayılır
-  useEffect(() => { if (satir) { if (ilk) requestAnimationFrame(() => sekmeler.current?.scrollIntoView()); onSatirAcildi?.(); } }, [satir, ilk, onSatirAcildi]);
+  useEffect(() => { if (satir || bekliyor) { if (ilk || bekliyor) requestAnimationFrame(() => sekmeler.current?.scrollIntoView()); onSatirAcildi?.(); } }, [satir, ilk, bekliyor, onSatirAcildi]);
   const acikGrup = gorunum === 'gonder' ? kova : gorunum;
   const grupSec = (g: SeritGrubu) => {
     if (g === 'liste' || g === 'kapandi') sekmeSec(g === acikGrup ? 'liste' : g);

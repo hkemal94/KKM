@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Clock, Plus } from 'lucide-react';
-import { BOLUM_ADLARI, kolunSatiri, NOT_SINIRI, sonHareketler, yeniSatir, type GenelNot, type YapilacakSatiri } from '../../../lib/yapilacaklar';
+import { BOLUM_ADLARI, kolunSatiri, NOT_SINIRI, sonHareketler, ustlenenAdi, yeniSatir, type GenelNot, type YapilacakSatiri } from '../../../lib/yapilacaklar';
 import { DUGME_BOS, DUGME_LAC, KART, YAZI } from '../../anasayfa/stil';
 import { tablo } from './tablo';
 import { ALAN, SECIM } from './stil';
@@ -43,7 +43,7 @@ export const HareketKutusu: React.FC<{ satirlar: YapilacakSatiri[]; okunan: Gene
       <h4>Son hareketler</h4>
       {l.length === 0 && <p>Henüz bir hareket yok.</p>}
       {l.slice(0, 8).map((h, i) => (
-        <div key={i} className="yt-hareket"><b>{h.who} · {h.code}</b> {h.text}<small>{[h.title, h.when].filter(Boolean).join(' · ')}</small></div>
+        <div key={i} className="yt-hareket"><b>{ustlenenAdi(h.who)} · {h.code}</b> {h.text}<small>{[h.title, h.when].filter(Boolean).join(' · ')}</small></div>
       ))}
       {okunan.length > 0 && <h4>Okunan notların</h4>}
       {okunan.map(n => <div key={n.id} className="yt-hareket not">{n.text}<small>{[n.when, 'Kol okudu'].filter(Boolean).join(' · ')}</small></div>)}

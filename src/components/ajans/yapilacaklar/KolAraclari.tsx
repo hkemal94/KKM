@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Check, PenLine, RotateCcw, X } from 'lucide-react';
 import {
-  baskasi, DURUM_ADLARI, KOL, listeyeAlDegisikligi, NOT_SINIRI, satirKimligi, type YapilacakDurumu, type YapilacakSatiri
+  baskasi, DURUM_ADLARI, KOL, listeyeAlDegisikligi, NOT_SINIRI, satirKimligi, ustlenenAdi, type YapilacakDurumu, type YapilacakSatiri
 } from '../../../lib/yapilacaklar';
 import { DUGME_BOS, DUGME_LAC, DUGME_VURGU, IKINCIL, YAZI } from '../../anasayfa/stil';
 import { tablo } from './tablo';
@@ -55,7 +55,7 @@ export const KolAraclari: React.FC<{ satir: YapilacakSatiri }> = ({ satir: s }) 
     <div role="group" aria-label={`${s.code} Kol araçları`} className="p-2.5 rounded-xl border border-[#F26B6F] space-y-1.5">
       <div className="flex flex-wrap items-center gap-1.5">
         {!s.handled && (s.takenBy
-          ? <span className={`min-h-11 lg:min-h-9 inline-flex items-center px-1 text-[12.5px] font-semibold ${YAZI}`}>{s.takenBy} üstlendi</span>
+          ? <span className={`min-h-11 lg:min-h-9 inline-flex items-center px-1 text-[12.5px] font-semibold ${YAZI}`}>{ustlenenAdi(s.takenBy)} üstlendi</span>
           : <button type="button" onClick={() => tablo.kimeGecti(s, 'kol')} className={`${DUGME_LAC} lg:min-h-9`}>Üstlen</button>)}
         <label className={`flex-1 min-w-40 lg:flex-none flex items-center gap-1.5 text-[12px] ${IKINCIL}`}>
           <span className="shrink-0">Kimde</span>

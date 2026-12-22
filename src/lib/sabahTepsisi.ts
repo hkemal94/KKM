@@ -3,7 +3,7 @@ import { aracHakkiSatirlari } from './aracHaklari';
 
 /**
  * Kısa sabah tepsisi (8 Aralık, Kemal soru turu: "Gece turu sabah tepsisi daha kısa olsun";
- * KKM'yi en çok telefondan kullanıyor). İlk bakışta yalnız senden beklenenler, turun en
+ * KKM'yi en çok telefondan kullanıyor). İlk bakışta yalnız senden bekleyenlerin sayısı, turun en
  * önemli 3 sonucu ve tek satır uyarı; gerisi "Ayrıntılar"da.
  *
  * Saf işler; ağ yok, kayda hiçbir şey yazılmaz (test `sabahTepsisi.test.ts`).

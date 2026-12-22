@@ -54,6 +54,10 @@ const HATLAR: Record<string, { hat: string; ekran: string }> = {
   'oyun-gelistiricisi': { hat: 'Oyun', ekran: 'Oyunlar' },
   'kod-bakimcisi': { hat: 'Kod', ekran: 'Ajanlar ve otomasyonlar' },
   'kod-gelistiricisi': { hat: 'Kod', ekran: 'Ajanlar ve otomasyonlar' },
+  'magaza-hazirlikcisi': { hat: 'Oyun', ekran: 'Oyunlar' },
+  'karakter-sanatcisi': { hat: 'Oyun', ekran: 'Oyunlar' },
+  'ses-tasarimcisi': { hat: 'Oyun', ekran: 'Oyunlar' },
+  'marka-tasarimcisi': { hat: 'Merch', ekran: 'Marka ve merch' },
   illustrator: { hat: 'Görsel', ekran: 'Oyunlar' }
 };
 /** Bir KKM ekranına bağlı ajanlar (ajan düğmesinde seçim için) */

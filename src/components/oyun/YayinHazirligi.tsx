@@ -152,7 +152,7 @@ const SeninPayin: React.FC<{ l: YayinMaddesi[]; depo: string; oyun: string; onGi
   return (
     <section className={`${KART} pt-3 overflow-hidden`}>
       <h2 className={`px-4 pb-1 text-[15px] font-bold ${YAZI}`}>Senin payın · <span className={`tabular-nums ${l.length ? KIREMIT : IKINCIL}`}>{l.length}</span></h2>
-      {l.length === 0 && <p className={`px-4 pb-4 text-[13px] ${IKINCIL}`}>Yayın için senden beklenen madde yok.</p>}
+      {l.length === 0 && <p className={`px-4 pb-4 text-[13px] ${IKINCIL}`}>Yayın listesinde senin payın kalmadı.</p>}
       <ul>{gorunen.map(m => <PaySatiri key={m.id} m={m} depo={depo} oyun={oyun} onGitti={onGitti} />)}</ul>
       {l.length > ILK_PAY + 1 && (
         <button type="button" onClick={() => setHepsi(h => !h)} aria-expanded={hepsi}

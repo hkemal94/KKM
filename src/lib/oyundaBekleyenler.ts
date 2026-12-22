@@ -1,12 +1,11 @@
 import { depoAdi } from './depoBelgesi';
-import { gonderiKovasi, satirYeri, type YapilacakSatiri } from './yapilacaklar';
+import { sendenBekleyenler, type YapilacakSatiri } from './yapilacaklar';
 
 /**
  * Oyunun Yapılacaklar'da Kemal'de duran işleri (22 Aralık, Kemal: oyunu açınca "senden beklenen" görünsün).
  * Yalnız okur; tabloya ve kayda bir şey yazılmaz.
  *
- * - Kemal'de duran: "Senin listen"deki ve "Senden bekliyor"daki satırlar. Yeri tablonun kendi işlevlerinden
- *   (`satirYeri`, `gonderiKovasi`) öğrenilir; oyun sayfası, oyun listesi ve tablo aynı satırı sayar.
+ * - Kemal'de duran: Yapılacaklar'daki "Senden bekliyor" satırları (`sendenBekliyorMu`; KKM'nin her yerinde aynı kural).
  * - Oyunu: satırın bölümü (D–H). Birden çok konuyu toplayan V ve W bölümlerinde başlığı oyunun adıyla
  *   başlayan satır o oyunundur ("Cards Club: …"). Bir satır en çok bir oyunda sayılır.
  */
@@ -41,13 +40,10 @@ export function satirinOyunu(s: YapilacakSatiri): string | null {
   return OYUN_BOLUMLERI.find(o => o.adlar.some(ad => adlaBaslar(baslik, ad)))?.bolum ?? null;
 }
 
-export const kemaldeMi = (s: YapilacakSatiri) => satirYeri(s) === 'liste' || gonderiKovasi(s) === 'bekliyor';
-
-/** Oyunun Kemal'de duran satırları: önce ajansın cevap beklediği, sonra faza ve tablodaki sıraya göre */
+/** Oyunun Kemal'de duran satırları: faza ve tablodaki sıraya göre */
 export function oyundaBekleyenler(satirlar: YapilacakSatiri[], bolum: string | null): YapilacakSatiri[] {
   if (!bolum) return [];
   const faz = (s: YapilacakSatiri) => s.phase || '9';
-  return satirlar.filter(s => kemaldeMi(s) && satirinOyunu(s) === bolum).sort((a, b) =>
-    Number(satirYeri(a) === 'liste') - Number(satirYeri(b) === 'liste')
-    || faz(a).localeCompare(faz(b)) || (a.order ?? 0) - (b.order ?? 0) || a.code.localeCompare(b.code));
+  return sendenBekleyenler(satirlar).filter(s => satirinOyunu(s) === bolum).sort((a, b) =>
+    faz(a).localeCompare(faz(b)) || (a.order ?? 0) - (b.order ?? 0) || a.code.localeCompare(b.code));
 }

@@ -1,4 +1,4 @@
-// İş akışı özeti: kimde ne var, sırada ne var, senden beklenen: `npm test`
+// İş akışı özeti: kimde ne var, sırada ne var: `npm test`
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { AjansIsi } from './isler';
@@ -25,11 +25,11 @@ test('oncelikliMi: yalnız açık iş ve büyük harfle ÖNCELİK', () => {
   assert.equal(oncelikliMi(is('d', { metin: 'ÖNCELİK', durum: 'bitti' })), false);
 });
 
-test('isAkisiOzeti: üç öbek', () => {
+test('isAkisiOzeti: iki öbek; Kemal yazan iş girmez', () => {
   const isler = [
     is('oncelik', { metin: 'GEZİ ÖNCELİK. Sıra: 1) not 2, 2) not 1, 3) not 7', konu: 'gezi' }),
     is('n1', { metin: 'Gezi · not 1: logo', konu: 'gezi', kimde: 'Kemal', durum: 'calisiyor' }),
-    is('n2', { metin: 'Gezi · not 2: kart', konu: 'gezi', kimde: 'kod-gelistiricisi', durum: 'calisiyor' }),
+    is('n2', { metin: 'Gezi · not 2: kart', konu: 'gezi', kimde: 'kod-gelistiricisi', durum: 'calisiyor', basladi: '2026-12-02T08:00:00Z' }),
     is('n2-baska', { metin: 'Başka · not 2: başka konu', konu: 'baska', tarih: '2026-12-02T00:00:00Z' }),
     is('eski', { tarih: '2026-11-01T00:00:00Z', kimde: 'illustrator' }),
     is('yeni', { tarih: '2026-12-01T00:00:00Z', kimde: 'illustrator' }),
@@ -41,7 +41,6 @@ test('isAkisiOzeti: üç öbek', () => {
   assert.deepEqual(o.oncelikler[0].adimlar.map(a => [a.no, a.is?.id]), [[2, 'n2'], [1, 'n1'], [7, undefined]]);
   // Öncelik adımına bağlanan iş "Ardından"da ikinci kez görünmez; başka konudaki not 2 görünür
   assert.deepEqual(o.sirada.map(i => i.id), ['eski', 'yeni', 'n2-baska']);
-  assert.deepEqual(o.senden.map(i => i.id), ['n1', 'kemal-yeni']);
-  assert.deepEqual(o.kimde.map(k => k.kimde), ['Kems', 'kod-gelistiricisi', 'illustrator', 'Kemal']);
+  assert.deepEqual(o.kimde.map(k => k.kimde), ['Kems', 'kod-gelistiricisi', 'illustrator']);
   assert.equal(o.kimde.find(k => k.kimde === 'illustrator')!.sirada.length, 2);
 });

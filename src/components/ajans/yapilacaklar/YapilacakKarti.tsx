@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ImageOff, ImagePlus, RotateCw, X } from 'lucide-react';
 import {
   enYeniUstte, DURUM_ADLARI, DURUM_DUGMELERI, durumDegisikligi, FAZLAR, fazAdi, geriAlDegisikligi, gonderDegisikligi, gonderiKovasi, listeyeAlDegisikligi, NOT_SINIRI,
-  satirDurumu, satirKimligi, satirYeri, TUR_ADLARI, type SatirDegisikligi, type YapilacakSatiri
+  satirDurumu, satirKimligi, satirYeri, TUR_ADLARI, ustlenenAdi, type SatirDegisikligi, type YapilacakSatiri
 } from '../../../lib/yapilacaklar';
 import type { GorselIsi } from '../../../lib/yapilacaklarDurumu';
 import { compressImageBase64, compressPngKeepAlpha, dosyayiOku } from '../../../lib/imageCompressor';
@@ -140,8 +140,8 @@ export const YapilacakKarti = React.memo<Props>(({ satir: s, yuklenen, kol, onIs
       </div>
 
       <div className="yt-gonder">
-        {s.handled ? <small>İşlendi{s.handledBy ? ` · ${s.handledBy}` : ''}</small>
-          : yer === 'gonder' && <small>{kova === 'bekliyor' ? 'Cevabını bekliyor' : kova === 'park' ? 'Park' : s.takenBy ? `${s.takenBy} üstlendi` : 'Kol / Kems kutusunda'}</small>}
+        {s.handled ? <small>İşlendi{s.handledBy ? ` · ${ustlenenAdi(s.handledBy)}` : ''}</small>
+          : yer === 'gonder' && <small>{kova === 'bekliyor' ? 'Cevabını bekliyor' : kova === 'park' ? 'Park' : s.takenBy ? `${ustlenenAdi(s.takenBy)} üstlendi` : 'Kol / Kems kutusunda'}</small>}
         {!kol && (yer === 'liste' ? gonder('Gönder') : (
           <>
             {kova === 'bekliyor' && gonder('Gönder')}
@@ -154,7 +154,7 @@ export const YapilacakKarti = React.memo<Props>(({ satir: s, yuklenen, kol, onIs
       </div>
       {konusma.length > 0 && (
         <div className="yt-konusma">
-          {konusma.map(l => <div key={l.i}><b>{l.who}</b> {l.text} {l.when && <span>{l.when}</span>}</div>)}
+          {konusma.map(l => <div key={l.i}><b>{ustlenenAdi(l.who)}</b> {l.text} {l.when && <span>{l.when}</span>}</div>)}
         </div>
       )}
       {kol && <div className="yt-kolkutu"><KolAraclari satir={s} /></div>}

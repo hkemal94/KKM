@@ -1,18 +1,17 @@
-import type { AjansIsi } from './isler';
+import { suAnMi, type AjansIsi } from './isler';
 
 /**
  * İş akışı sayfasının özeti (2 Aralık, Kemal; KKM gezisi not 6: "tek bakışta
  * kimde ne var, sırada ne var, benden ne bekleniyor"). Saf iş: ajansın iş
- * dosyasından (`kkm/isler.json`, `lib/isler.ts` okur) üç öbek çıkarır. KKM
- * hiçbir yere yazmaz.
+ * dosyasından (`kkm/isler.json`, `lib/isler.ts` okur) iki öbek çıkarır. KKM
+ * hiçbir yere yazmaz. Senden beklenen burada yok: tek yeri Yapılacaklar tablosu (22 Aralık).
  *
- *   - Kimde ne var: açık işi olan herkes (Kems, ajanlar, Kemal); çalışılan ve
+ *   - Kimde ne var: açık işi olan herkes (Kems, ajanlar); çalışılan ve
  *     sırada bekleyen işler ayrı.
  *   - Sırada: önce öncelik satırları. Kems öncelik işini metninde ya da notunda
  *     büyük harfle "ÖNCELİK" diye yazar; satırda "not 1, not 22…" diye sayılan
  *     notlar o sırayla adım olur (her adım, metni "· not N:" olan işe bağlanır).
  *     Ardından ajansta bekleyen öbür işler, en eskisi önde.
- *   - Senden beklenen: `kimde: Kemal` açık işler, çalışılanlar önde.
  */
 
 const acikMi = (i: AjansIsi) => i.durum !== 'bitti';
@@ -53,12 +52,10 @@ export interface IsAkisiOzeti {
   oncelikler: Oncelik[];
   /** Öncelik dışında ajansta bekleyen (yeni, görüldü) işler; en eskisi önde */
   sirada: AjansIsi[];
-  /** Kemal'deki açık işler; çalışılanlar önde, sonra en yeni güncellenen */
-  senden: AjansIsi[];
 }
 
 export function isAkisiOzeti(isler: AjansIsi[]): IsAkisiOzeti {
-  const acik = isler.filter(acikMi);
+  const acik = isler.filter(i => acikMi(i) && i.kimde !== 'Kemal');
 
   // Öncelikler: en yenisi üstte; her adım aynı konudaki "not N" işine bağlanır
   const oncelikler: Oncelik[] = acik.filter(oncelikliMi)
@@ -75,24 +72,20 @@ export function isAkisiOzeti(isler: AjansIsi[]): IsAkisiOzeti {
   const adimda = new Set(oncelikler.flatMap(o => [o.is.id, ...o.adimlar.map(a => a.is?.id).filter(Boolean) as string[]]));
 
   const sirada = acik
-    .filter(i => i.kimde !== 'Kemal' && i.durum !== 'calisiyor' && !adimda.has(i.id))
+    .filter(i => !suAnMi(i) && !adimda.has(i.id))
     .sort((a, b) => zaman(a.tarih || a.guncellendi) - zaman(b.tarih || b.guncellendi));
 
-  const senden = acik
-    .filter(i => i.kimde === 'Kemal')
-    .sort((a, b) => Number(b.durum === 'calisiyor') - Number(a.durum === 'calisiyor') || zaman(b.guncellendi || b.tarih) - zaman(a.guncellendi || a.tarih));
-
-  // Kimde ne var: Kems önde, sonra çalışanı çok olan ajan, Kemal en sonda
+  // Kimde ne var: Kems önde, sonra çalışanı çok olan ajan
   const m = new Map<string, KimdeSatiri>();
   for (const i of acik) {
     const s = m.get(i.kimde) ?? { kimde: i.kimde, calisiyor: [], sirada: [] };
-    (i.durum === 'calisiyor' ? s.calisiyor : s.sirada).push(i);
+    (suAnMi(i) ? s.calisiyor : s.sirada).push(i);
     m.set(i.kimde, s);
   }
-  const yer = (k: string) => (k === 'Kems' ? 0 : k === 'Kemal' ? 2 : 1);
+  const yer = (k: string) => (k === 'Kems' ? 0 : 1);
   const kimde = [...m.values()].sort((a, b) =>
     yer(a.kimde) - yer(b.kimde) || b.calisiyor.length - a.calisiyor.length
     || (b.calisiyor.length + b.sirada.length) - (a.calisiyor.length + a.sirada.length) || a.kimde.localeCompare(b.kimde, 'tr'));
 
-  return { kimde, oncelikler, sirada, senden };
+  return { kimde, oncelikler, sirada };
 }

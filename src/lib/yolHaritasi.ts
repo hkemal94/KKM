@@ -867,6 +867,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'KKM yeni sürüm alınca açık sayfada "KKM yenilendi · Yenile" şeridi; satır konuşması mesajın saatine göre, en yeni üstte', not: 'Sayfa kendiliğinden yenilenmez. Kayda yazan kod yok, tek seferlik düğme yok.' },
   { id: 'kimde-ne-var-ajan-ajan', paket: 'K', kimde: 'claude', nereden: '22 Aralık · Kemal ("ajansta olanları ajan ajan listelenecek ve önceliklerine göre listelenecek bir hale getirir misin")', bitti: true,
     ad: 'İşler ve takvim → Kimde ne var: her ajan bir satır (iş sayısı, çalıştığı iş); basınca işleri önceliğe göre. Tablodaki ajansta satırları ile ajansın iş listesi tek yerde; Yapılacaklar\'dan "Kimde ne var →"', not: 'Yalnız gösterim: öncelik ekrandan değişmez, kayda yazan kod yok, tek seferlik düğme yok.' },
+  { id: 'ajan-izleme', paket: 'K', kimde: 'claude', nereden: 'Kemal, 22 Aralık: "bu ne?" (Senden beklenenler · 14); ajanları tek tek izlemek', bitti: true,
+    ad: 'Senden bekleyen her yerde yalnız Yapılacaklar\'dan; "Senden beklenenler" sekmesi kalktı. Kimde ne var izleme ekranı oldu: her ajanın şu anki işi ve başlama saati, sıradaki üç işi, son biteni, boşta mı. Ana sayfada tek şerit', not: 'Yalnız gösterir; KKM kayıtlarına bir şey yazılmaz. "Şu an" yalnız başlama saati yazılmış iştir.' },
 ];
 
 /** Kemal'in ekrandan eklediği iş (kkm_ayar → isler) */

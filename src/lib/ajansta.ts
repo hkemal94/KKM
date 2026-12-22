@@ -127,8 +127,6 @@ export interface TakipSatiri {
   durum: AsamaBilgisi;
   /** Düzenle notu ajansa gitti mi (tepsiyle); bilinmiyorsa undefined */
   gitti?: boolean;
-  /** 3 Aralık: Senden beklenenler'de kapatılan iş ("Bitti" / "Artık gerekmiyor"); Kems kapatınca dosyadan çıkar */
-  kapat?: boolean;
 }
 
 const notYazi = (k: { not?: string; secenekler?: string[] }) => [...(k.secenekler || []), k.not].filter(Boolean).join(' · ') || undefined;
@@ -180,7 +178,7 @@ export function takipListesi(items: Item[], veri: AjanstaVeri): TakipSatiri[] {
   for (const i of veri.istekler) {
     ekle({
       kaynak: i.id, tur: 'istek', baslik: i.metin, zaman: Date.parse(i.tarih) || 0,
-      ...(i.ekran ? { ekran: i.ekran } : {}), ...(i.ajan ? { ajan: i.ajan } : {}), ...(i.tur === 'kapat' ? { kapat: true } : {})
+      ...(i.ekran ? { ekran: i.ekran } : {}), ...(i.ajan ? { ajan: i.ajan } : {})
     });
   }
 

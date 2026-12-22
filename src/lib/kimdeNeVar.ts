@@ -1,28 +1,29 @@
 import type { TakipSatiri } from './ajansta';
-import { AJAN_DOSYALARI, kimdeAdi, type AjansIsi } from './isler';
-import { kemaldeMi } from './oyundaBekleyenler';
-import { fazAdi, gonderiKovasi, type YapilacakSatiri } from './yapilacaklar';
+import { AJAN_DOSYALARI, bitisZamani, kimdeAdi, suAnMi, type AjansIsi } from './isler';
+import { fazAdi, gonderiKovasi, sendenBekliyorMu, type YapilacakSatiri } from './yapilacaklar';
 
 /**
- * Kimde ne var (22 Aralık, Kemal: "ajansta olanları ajan ajan listelenecek ve önceliklerine göre listelenecek bir
- * hale getirir misin"). Yapılacaklar tablosunda ajansta duran satırlar ile ajansın iş listesindeki
- * (`kkm/isler.json`) açık işler tek listede, kişi kişi. Saf iş; hiçbir yere yazılmaz.
+ * Kimde ne var: ajanları tek tek izleme (22 Aralık, Kemal: her ajan şu an ne yapıyor, sırada ne var). Ajansın iş
+ * listesi (`kkm/isler.json`) ile Yapılacaklar tablosunda ajansta duran satırlar, ajan ajan. Saf iş; hiçbir yere yazılmaz.
  *
- * - Öncelik: işte `oncelik` (1 acil, 2 sırada, 3 sonra), tabloda satırın fazı (1–3). Kişinin işleri: önce çalışılan,
- *   sonra 1, 2, 3, önceliksiz; eşitse eskisi önde.
+ * - Şu an: yalnız başlama anı yazılı çalışan iş (`suAnMi`). Tablodaki "sürüyor" ve başlamamış "çalışıyor" sıradadır.
+ * - Sırada: işte `oncelik` (1 acil, 2 sırada, 3 sonra), tabloda satırın fazı (1–3); önce 1, 2, 3, önceliksiz; eşitse eskisi.
  * - Aynı iş iki yerdeyse bir kez görünür. Yalnız kesin bağ sayılır (`isinSatiri`); emin olunamayan ayrı kalır.
- * - Park'taki satırlar ve bekletilen işler girmez.
+ * - Kemal'i bekleyen iş burada yok; tek yeri tablodaki "Senden bekliyor". Gönderilmemiş ve Park'taki satırlar da girmez.
  */
 export type Oncelik = 1 | 2 | 3;
-/** Kişi: `Kemal`, `Kems`, `Kol`, ajan dosyasının adı ya da `sahipsiz` (tabloda henüz üstlenilmemiş) */
-export const SAHIPSIZ = 'sahipsiz';
+/** Kadro: iş olmasa da görünenler (`Kems`, ajan dosyaları, Antigravity, `Kol`) */
+export const KADRO = ['Kems', ...AJAN_DOSYALARI, 'antigravity', 'Kol'];
+/** Tabloda ya da isteklerde duran, henüz üstlenilmemiş işler */
+const SAHIPSIZ = 'sahipsiz';
 
 export interface KisiIsi {
   anahtar: string;
   kisa: string;
   /** Tamamı: basınca okunur */
   metin: string;
-  calisiyor: boolean;
+  /** Şu an çalışılıyorsa başlama anı (ISO) */
+  basladi?: string;
   oncelik?: Oncelik;
   /** Önceliğin nereden geldiği, okunur yazı ("Faz 1 · Şimdi") */
   oncelikKaynagi?: string;
@@ -31,8 +32,15 @@ export interface KisiIsi {
   satir?: YapilacakSatiri;
   takip?: TakipSatiri;
 }
-export interface Kisi { kim: string; ad: string; isler: KisiIsi[]; calisan: number }
-export interface KimdeNeVarListesi { ajanlar: Kisi[]; kol?: Kisi; sende?: Kisi; sahipsiz?: Kisi; toplam: number }
+export interface SonBiten { kisa: string; metin: string; /** ISO ya da yalnız gün; yazılmamışsa yok */ zaman?: string }
+export interface AjanKarti { kim: string; ad: string; suan: KisiIsi[]; sirada: KisiIsi[]; sonBiten?: SonBiten }
+export interface Izleme {
+  /** Önce çalışanlar, sonra sırada işi olanlar, en sonda boştakiler */
+  ajanlar: AjanKarti[];
+  /** Şu an çalışan ajan sayısı (aynı ajanın iki işi bir sayılır) */
+  calisan: number;
+  sahipsiz: KisiIsi[];
+}
 
 const oncelikOku = (v: unknown): Oncelik | undefined => { const n = Number(v); return n === 1 || n === 2 || n === 3 ? n : undefined; };
 
@@ -43,9 +51,13 @@ export function kisiyeCevir(kim: string): string {
   if (sade === 'kol' || sade === 'ajan kolu') return 'Kol';
   if (sade === 'kems' || sade === 'ceo') return 'Kems';
   if (sade === 'kemal') return 'Kemal';
+  if (sade === 'antigravity') return 'antigravity';
   return AJAN_DOSYALARI.find(a => a === k.toLowerCase() || kimdeAdi(a).toLocaleLowerCase('tr') === sade) || k;
 }
-export const kisiAdi = (k: string) => (k === 'Kol' ? 'Ajan Kolu' : k === 'Kemal' ? 'Senden beklenen' : k === SAHIPSIZ ? 'Henüz üstlenilmedi' : kimdeAdi(k));
+const kisiAdi = (k: string) => (k === 'Kol' ? 'Ajan Kolu' : kimdeAdi(k));
+
+/** Şu an çalışan ajan sayısı; Ana sayfadaki şerit ve izleme ekranı aynı sayıyı gösterir */
+export const calisanAjanSayisi = (isler: AjansIsi[]) => new Set(isler.filter(suAnMi).map(i => kisiyeCevir(i.kimde))).size;
 
 const KOD = /\b[A-Z]\d{2,3}\b/g;
 /** Karşılaştırma için kelimeler: en az dört harfli, ekler sayılmasın diye ilk dört harfi */
@@ -85,15 +97,29 @@ export function kisaMetin(metin: string, enFazla = 90): string {
 }
 
 const sirala = (a: KisiIsi, b: KisiIsi) =>
-  Number(b.calisiyor) - Number(a.calisiyor) || (a.oncelik ?? 9) - (b.oncelik ?? 9) || (a.zaman || Infinity) - (b.zaman || Infinity) || a.kisa.localeCompare(b.kisa, 'tr');
-const enOnce = (k: Kisi) => Math.min(...k.isler.map(i => i.oncelik ?? 9));
+  (a.oncelik ?? 9) - (b.oncelik ?? 9) || (a.zaman || Infinity) - (b.zaman || Infinity) || a.kisa.localeCompare(b.kisa, 'tr');
+const enOnce = (k: AjanKarti) => k.sirada[0]?.oncelik ?? 9;
+
+/** Ajanın son biten işi; zamanı `bitti`, yoksa son güncelleme (yalnız açılış tarihi varsa saat gösterilmez) */
+function sonBitenler(bitenler: AjansIsi[]): Map<string, SonBiten> {
+  const m = new Map<string, AjansIsi>();
+  for (const i of bitenler) {
+    const kim = kisiyeCevir(i.kimde), eski = m.get(kim);
+    if (!eski || bitisZamani(i) >= bitisZamani(eski)) m.set(kim, i);
+  }
+  return new Map([...m].map(([kim, i]) => {
+    const zaman = [i.bitti, i.guncellendi].find(z => !!Date.parse(z || ''));
+    return [kim, { kisa: kisaMetin(i.metin), metin: i.metin, ...(zaman ? { zaman } : {}) }];
+  }));
+}
 
 /**
- * `isler`: açık işler (bitenler, bekletilenler ve kapatılanlar çıkarılmış). `satirlar`: tablonun bütün satırları.
+ * `acikIsler` ve `bitenler`: iş listesinin iki öbeği (`isler.ts` → `oebekle`). `satirlar`: tablonun bütün satırları.
  * `takip`: Kemal'in istekleri ve Düzenle notları; bağlı işi olanın aşaması o işte, olmayan "Henüz üstlenilmedi"de.
  */
-export function kimdeNeVar(isler: AjansIsi[], satirlar: YapilacakSatiri[], takip: TakipSatiri[] = []): KimdeNeVarListesi {
-  const tabloda = satirlar.filter(s => { const k = gonderiKovasi(s); return kemaldeMi(s) || k === 'ajansta' || k === 'sirada'; });
+export function ajanIzleme(acikIsler: AjansIsi[], bitenler: AjansIsi[], satirlar: YapilacakSatiri[], takip: TakipSatiri[] = []): Izleme {
+  const isler = acikIsler.filter(i => kisiyeCevir(i.kimde) !== 'Kemal');
+  const tabloda = satirlar.filter(s => { const k = gonderiKovasi(s); return k && k !== 'park'; });
   const kodla = new Map(tabloda.map(s => [s.code, s]));
   const kodunIsleri = new Map<string, AjansIsi[]>();
   for (const i of isler) {
@@ -106,42 +132,65 @@ export function kimdeNeVar(isler: AjansIsi[], satirlar: YapilacakSatiri[], takip
   const birlesen = new Set([...satirin.values()].map(s => s.code));
   const takipli = new Map(takip.filter(t => t.durum.is).map(t => [t.durum.is!.id, t]));
 
-  const kisiler = new Map<string, KisiIsi[]>();
+  const kisiler = new Map<string, KisiIsi[]>(KADRO.map(k => [k, []]));
   const koy = (kim: string, i: KisiIsi) => kisiler.set(kim, [...(kisiler.get(kim) || []), i]);
   const satirdan = (s: YapilacakSatiri) => ({
     satir: s, oncelik: oncelikOku(s.phase), ...(oncelikOku(s.phase) ? { oncelikKaynagi: `Faz ${fazAdi(s.phase!)}` } : {}),
-    calisiyor: s.status === 'suruyor', zaman: Date.parse(s.sentAt || '') || 0
+    zaman: Date.parse(s.sentAt || '') || 0
   });
-  const satirKimde = (s: YapilacakSatiri) => (kemaldeMi(s) ? 'Kemal' : s.takenBy ? kisiyeCevir(s.takenBy) : SAHIPSIZ);
 
   for (const i of isler) {
     const s = satirin.get(i.id);
-    const temel = s ? satirdan(s) : { calisiyor: false, zaman: Date.parse(i.tarih || i.guncellendi || '') || 0 };
+    if (s && sendenBekliyorMu(s) && !suAnMi(i)) continue; // Kemal'in cevabını bekliyor; tabloda sayılır
     const kendi = oncelikOku(i.oncelik);
-    // Satır Kemal'i bekliyorsa Kemal'de; iş bir ajandaysa ajanda; iş Kemal'de yazıp satır ajanstaysa tablo günceldir
-    const isKimde = kisiyeCevir(i.kimde);
-    const kim = s && (kemaldeMi(s) || (isKimde === 'Kemal' && satirKimde(s) !== SAHIPSIZ)) ? satirKimde(s) : isKimde;
     const t = takipli.get(i.id);
-    koy(kim, {
-      ...temel, anahtar: `is:${i.id}`, kisa: s ? s.title : kisaMetin(i.metin), metin: i.metin, is: i, ...(t ? { takip: t } : {}),
-      calisiyor: temel.calisiyor || i.durum === 'calisiyor', ...(kendi ? { oncelik: kendi, oncelikKaynagi: undefined } : {})
+    const suan = suAnMi(i);
+    koy(kisiyeCevir(i.kimde), {
+      ...(s ? satirdan(s) : { zaman: Date.parse(i.tarih || i.guncellendi || '') || 0 }),
+      anahtar: `is:${i.id}`, metin: i.metin, is: i, ...(t ? { takip: t } : {}),
+      kisa: (suan && typeof i.suan === 'string' && i.suan.trim()) || (s ? s.title : kisaMetin(i.metin)),
+      ...(suan ? { basladi: i.basladi } : {}), ...(kendi ? { oncelik: kendi, oncelikKaynagi: undefined } : {})
     });
   }
   for (const s of tabloda) {
-    if (!birlesen.has(s.code)) koy(satirKimde(s), { ...satirdan(s), anahtar: `satir:${s.code}:${s.from || ''}`, kisa: s.title, metin: s.title });
+    if (birlesen.has(s.code) || sendenBekliyorMu(s)) continue;
+    koy(s.takenBy ? kisiyeCevir(s.takenBy) : SAHIPSIZ, { ...satirdan(s), anahtar: `satir:${s.code}:${s.from || ''}`, kisa: s.title, metin: s.title });
   }
   for (const t of takip) {
-    if (!t.durum.is && !t.kapat) koy(SAHIPSIZ, { anahtar: `takip:${t.kaynak}`, kisa: kisaMetin(t.baslik), metin: t.baslik, calisiyor: false, zaman: t.zaman, takip: t });
+    // Bağlı işi iş listesinde Kemal yazan istek kaybolmasın: Kems'in elinde
+    const kim = !t.durum.is ? SAHIPSIZ : kisiyeCevir(t.durum.is.kimde) === 'Kemal' ? 'Kems' : null;
+    if (kim) koy(kim, { anahtar: `takip:${t.kaynak}`, kisa: kisaMetin(t.baslik), metin: t.baslik, zaman: t.zaman, takip: t });
   }
 
-  const kisi = (kim: string): Kisi | undefined => {
-    const l = kisiler.get(kim);
-    return l && { kim, ad: kisiAdi(kim), isler: [...l].sort(sirala), calisan: l.filter(i => i.calisiyor).length };
-  };
-  const ajanlar = [...kisiler.keys()].filter(k => !['Kemal', 'Kol', SAHIPSIZ].includes(k)).map(k => kisi(k)!)
-    .sort((a, b) => Number(b.calisan > 0) - Number(a.calisan > 0) || enOnce(a) - enOnce(b) || b.isler.length - a.isler.length || a.ad.localeCompare(b.ad, 'tr'));
-  return {
-    ajanlar, kol: kisi('Kol'), sende: kisi('Kemal'), sahipsiz: kisi(SAHIPSIZ),
-    toplam: [...kisiler.values()].reduce((n, l) => n + l.length, 0)
-  };
+  const son = sonBitenler(bitenler);
+  const sahipsiz = [...(kisiler.get(SAHIPSIZ) || [])].sort(sirala);
+  kisiler.delete(SAHIPSIZ);
+  const ajanlar = [...kisiler].map(([kim, l]): AjanKarti => ({
+    kim, ad: kisiAdi(kim), sirada: l.filter(i => !i.basladi).sort(sirala),
+    suan: l.filter(i => i.basladi).sort((a, b) => Date.parse(a.basladi!) - Date.parse(b.basladi!)),
+    ...(son.has(kim) ? { sonBiten: son.get(kim) } : {})
+  })).sort((a, b) => Number(b.suan.length > 0) - Number(a.suan.length > 0) || Number(b.sirada.length > 0) - Number(a.sirada.length > 0)
+    || enOnce(a) - enOnce(b) || b.sirada.length - a.sirada.length || a.ad.localeCompare(b.ad, 'tr'));
+  return { ajanlar, calisan: ajanlar.filter(k => k.suan.length).length, sahipsiz };
+}
+
+// ------------------------------------------------------------------ saat
+
+/** "22:08"; gün bugün değilse "21 Aralık 22:08". Yalnız gün yazılmışsa saat uydurulmaz: "21 Aralık" */
+export function saatYazisi(iso: string, simdi = Date.now()): string {
+  const d = new Date(iso);
+  const gun = d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
+  if (!iso.includes('T')) return gun;
+  const saat = d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+  return d.toDateString() === new Date(simdi).toDateString() ? saat : `${gun} ${saat}`;
+}
+const BIRLER = ['', 'den', 'den', 'ten', 'ten', 'ten', 'dan', 'den', 'den', 'dan'];
+const ONLAR = ['dan', 'dan', 'den', 'dan', 'tan', 'den'];
+/** "22:08'den beri"; ek okunan son sayıya göre, tam saatte saate göre ("22:00'den") */
+export function berisiYazisi(iso: string, simdi = Date.now()): string {
+  const yazi = saatYazisi(iso, simdi);
+  const m = /(\d\d):(\d\d)$/.exec(yazi);
+  if (!m) return `${yazi} gününden beri`;
+  const n = Number(m[2]) || Number(m[1]);
+  return `${yazi}'${n % 10 ? BIRLER[n % 10] : ONLAR[n / 10]} beri`;
 }

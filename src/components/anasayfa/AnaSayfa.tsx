@@ -1,13 +1,11 @@
 import { kararlariOku, type OneriKarari } from '../../lib/ajanOnerileri';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, ArrowRight, BarChart3, Bell, Bot, CalendarDays, ChevronDown, Gamepad2, Image as GorselSimgesi, Inbox, Moon, NotebookPen, X } from 'lucide-react';
+import { AlertTriangle, ArrowRight, BarChart3, Bot, CalendarDays, ChevronDown, Gamepad2, Image as GorselSimgesi, Inbox, Moon, NotebookPen, X } from 'lucide-react';
 import type { Item } from '../../types';
 import type { Bildirim } from '../../lib/bildirimler';
 import { ONAYLAR_TABLODA } from '../../lib/onaylar';
 import { anahtariOku } from '../../lib/oyunAyarlari';
-import { isleriOku, type IsDosyasi } from '../../lib/isler';
-import { istekleriOku, type KemalIstegi } from '../../lib/kemalIstekleri';
-import { sendenBekleyenler } from '../../lib/sendenBeklenen';
+import { isleriOku, suAnMi, type IsDosyasi } from '../../lib/isler';
 import { bugunSirada, siradakiTurGunu, VARSAYILAN_TUR_SAATI, zamanlayiciOku, type AjanZamani, type Zamanlayici } from '../../lib/ajanlar';
 import { ajanAdi, geceTurunuOku, gorselAdresi, gorselYolu, turGunuYazi, yazilarHazir, type GeceTuruDosyasi, type TurAjani, type TurGorseli } from '../../lib/geceTuru';
 import { onemliSonuclar, tekSatirUyari } from '../../lib/sabahTepsisi';
@@ -17,6 +15,7 @@ import { OyunLogosu } from '../oyun/OyunKapagi';
 import { oyunIkonuBul } from '../oyun/OyunIkonlari';
 import { NotDefteri } from './NotDefteri';
 import { AracHaklariKutusu } from '../ajans/AracHaklari';
+import { IzlemeSeridi } from '../ajans/SendenBekleyen';
 import { SayfaBasi } from '../kabuk/SayfaBasi';
 import { SosyalOzeti } from '../urunler/SosyalIstatistik';
 import { ETIKET, IKINCIL, KART, YAZI } from './stil';
@@ -27,8 +26,8 @@ import { ETIKET, IKINCIL, KART, YAZI } from './stil';
  * Kompakt ve dolu (DK Lite kuralıyla aynı: boş delik yok, ekrana yayılmaz).
  *
  *   Sabah tepsisi      — 8 Aralık (Kemal: "daha kısa olsun"; en çok telefondan):
- *                        ilk bakışta araç hakları tek satır, senden beklenenlerin
- *                        sayısı ve ilk 3'ü, gece turunun en önemli 3 sonucu
+ *                        ilk bakışta araç hakları tek satır, tek şerit: şu an
+ *                        çalışan ajan ve senden bekleyen sayısı (22 Aralık), gece turunun en önemli 3 sonucu
  *                        (`lib/sabahTepsisi.ts`, onaya düşenler önce). Kalan sonuçlar,
  *                        boş geçen ajanlar ve görseller "Ayrıntılar"da (varsayılan
  *                        kapalı; görseller yalnız açılınca iner)
@@ -45,7 +44,7 @@ import { ETIKET, IKINCIL, KART, YAZI } from './stil';
  * Hepsi okunur; kayda ve depoya hiçbir şey yazılmaz.
  */
 
-type Hedef = 'onay' | 'notlar' | 'isler' | 'sendenbeklenen' | 'ajanlar' | 'oyun' | 'profiller';
+type Hedef = 'onay' | 'notlar' | 'isler' | 'sendenbeklenen' | 'kimde' | 'ajanlar' | 'oyun' | 'profiller';
 
 interface Props {
   items: Item[];
@@ -154,7 +153,6 @@ export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onIsAc, o
   const anahtar = anahtariOku();
   const [tur, setTur] = useState<GeceTuruDosyasi | null | undefined>(undefined);
   const [isler, setIsler] = useState<IsDosyasi | null>(null);
-  const [istekler, setIstekler] = useState<KemalIstegi[]>([]);
   const [zaman, setZaman] = useState<Zamanlayici | null>(null);
   const [kararlar, setKararlar] = useState<Record<string, OneriKarari>>({});
   const [galeriGunu, setGaleriGunu] = useState<string | null>(null);
@@ -168,8 +166,6 @@ export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onIsAc, o
     const okumalar = [
       geceTurunuOku(anahtar).then(t => { if (!iptal) setTur(t); }),
       isleriOku(anahtar).then(i => { if (!iptal) setIsler(i); }).catch(() => { /* yok */ }),
-      // 3 Aralık: Senden beklenenler'de kapatılan işler (istekler dosyasındaki 'kapat' satırları) kutuda görünmez
-      istekleriOku(anahtar).then(l => { if (!iptal) setIstekler(l); }).catch(() => { /* okunamazsa süzülmez */ }),
       kararlariOku(anahtar).then(k => { if (!iptal) setKararlar(k); }).catch(() => { /* okunamazsa "Oku ve karar ver" kalır */ }),
       zamanlayiciOku(anahtar).then(z => { if (!iptal) setZaman(z); }).catch(() => { /* okunamazsa kart "—" kalır */ }),
     ];
@@ -215,8 +211,7 @@ export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onIsAc, o
       </button>
     );
   };
-  const bekleyenler = sendenBekleyenler(isler?.isler || [], istekler);
-  const calisilan = (isler?.isler || []).filter(i => i.kimde !== 'Kemal' && i.durum === 'calisiyor');
+  const calisilan = (isler?.isler || []).filter(suAnMi);
   const turSaati = zaman?.turSaati || VARSAYILAN_TUR_SAATI;
   const turGunu = siradakiTurGunu(turSaati);
   const turId = `${turGunu.getFullYear()}-${String(turGunu.getMonth() + 1).padStart(2, '0')}-${String(turGunu.getDate()).padStart(2, '0')}`;
@@ -252,7 +247,7 @@ export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onIsAc, o
       )}
       <div className="grid gap-3 lg:grid-cols-3 items-start">
         <div className="grid gap-3 lg:col-span-2 min-w-0">
-        {/* Sabah tepsisi (8 Aralık, kısa): senden beklenenler, en önemli 3 sonuç, tek satır uyarı; gerisi Ayrıntılar'da */}
+        {/* Sabah tepsisi (8 Aralık, kısa): çalışan ajan ve senden bekleyen sayısı, en önemli 3 sonuç, tek satır uyarı; gerisi Ayrıntılar'da */}
         <Kart baslik={sonTur ? `Sabah tepsisi · ${turGunuYazi(sonTur.tarih)}` : 'Sabah tepsisi'} simge={Moon} git={() => onGit('onay')} gitAdi="Onaylar">
           <div className="space-y-2.5">
             {uyari && (
@@ -261,25 +256,7 @@ export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onIsAc, o
                 <span className="min-w-0 truncate">{uyari}</span>
               </p>
             )}
-            {/* Senden beklenen: sayı ve en fazla 3 satır */}
-            <div>
-              <button type="button" onClick={() => onGit('sendenbeklenen')} className="w-full min-h-11 flex items-center gap-2 text-left cursor-pointer group">
-                <Bell className="w-4 h-4 shrink-0 text-[#F26B6F]" />
-                <span className={`flex-1 text-[14px] font-semibold ${YAZI} group-hover:text-[#F26B6F]`}>
-                  Senden beklenen{isler ? ` · ${bekleyenler.length}` : ''}
-                </span>
-                <span className={`inline-flex items-center gap-1 text-[12px] font-semibold ${IKINCIL}`}>Tümü <ArrowRight className="w-3.5 h-3.5" /></span>
-              </button>
-              {bekleyenler.length ? (
-                <ul>
-                  {bekleyenler.slice(0, 3).map(i => (
-                    <li key={i.id}>
-                      <button type="button" onClick={() => onGit('sendenbeklenen')} className={`w-full min-h-11 text-left text-[14px] leading-snug ${YAZI} hover:text-[#F26B6F] cursor-pointer`}><span className="line-clamp-2">· {i.metin}</span></button>
-                    </li>
-                  ))}
-                </ul>
-              ) : <p className={`text-[13px] ${IKINCIL}`}>{isler ? 'Senden beklenen bir şey yok.' : '—'}</p>}
-            </div>
+            <IzlemeSeridi onIzle={() => onGit('kimde')} onBekleyen={() => onGit('sendenbeklenen')} />
             {/* Gece turunun en önemli 3 sonucu */}
             <div className="pt-1 border-t border-[#CFC5B4]/60 dark:border-[#3A3A3A]">
               {tur === undefined && anahtar ? <p className={`py-2 text-[13px] ${IKINCIL}`}>Gece turu okunuyor…</p>

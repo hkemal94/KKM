@@ -34,7 +34,7 @@ export function asamaNotu(s: Pick<TakipSatiri, 'durum' | 'gitti'>): string {
     if (s.gitti === false) return 'Not henüz ajansa gitmedi: Ajans bağlantısı → "Tepsiyi ajansa gönder".';
     return 'Kems sıradaki çalışmasında alacak.';
   }
-  if (durum.asama === 'kems') return durum.kimde === 'Kemal' ? 'Kems aldı; senden bir şey bekliyor (Kimde ne var → Senden beklenenler).' : 'Kems aldı; ilgili ajana verecek.';
+  if (durum.asama === 'kems') return durum.kimde === 'Kemal' ? 'Kems aldı. Senden beklenen varsa Yapılacaklar\'da yazar.' : 'Kems aldı; ilgili ajana verecek.';
   if (durum.asama === 'ajanda') return `${kimdeAdi(durum.kimde || '')} üzerinde çalışıyor ya da sırasını bekliyor.`;
   return 'Yeni hâli Onay bekleyenler\'de.';
 }
