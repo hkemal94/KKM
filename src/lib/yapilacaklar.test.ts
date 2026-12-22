@@ -2,8 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  birlestir, bosBekleyen, durumDegisikligi, ESKI_ONEK, eskiIslerdenSatirlar, geriAlDegisikligi, gonderDegisikligi, gonderiDurumlari, kumeler, notlariAyir, resimEkle,
-  satirDegistir, satirKimligi, sayilar, siradakiKod, sonHareketler, tabloMetni, tabloyuCoz, yazilaniCikar, yeniSatir,
+  birlestir, bosBekleyen, durumDegisikligi, ESKI_ONEK, eskiIslerdenSatirlar, geriAlDegisikligi, gonderDegisikligi, gonderiKovasi, KOVA_ADLARI, kumeler, notlariAyir, resimEkle,
+  satirDegistir, satirDurumu, satirKimligi, sayaclar, siradakiKod, sonHareketler, tabloMetni, tabloyuCoz, yazilaniCikar, yeniSatir,
   type Bekleyen, type YapilacakSatiri, type YapilacaklarDosyasi
 } from './yapilacaklar';
 
@@ -126,16 +126,16 @@ test('eski yol haritası işleri bir kez alınır; aynı başlık atlanır', () 
 
 test('sekmeler, gruplar, süzgeçler ve sayılar', () => {
   const l = [
-    satir('B01', { status: 'yap', phase: '1' }), satir('A01', { comment: 'İSKELE' }), satir('C01', { sent: true, bucket: 'kol' }), satir('C02', { sent: true }),
+    satir('B01', { status: 'yap', phase: '1' }), satir('A01', { comment: 'İSKELE' }), satir('C01', { sent: true, bucket: 'kol', takenBy: 'Kol' }), satir('C02', { sent: true }),
     satir('C03', { sent: true, handled: true, handledAt: '1' }), satir('C04', { sent: true, handled: true, handledAt: '2' }), satir('C05', { sent: true, bucket: 'bilinmeyen' })
   ];
   assert.deepEqual(kumeler(l, 'liste', SUZGEC).map(k => k.anahtar), ['A', 'B']);
   assert.deepEqual(kumeler(l, 'liste', { ...SUZGEC, faz: '-' }).map(k => k.anahtar), ['A']);
   assert.deepEqual(kumeler(l, 'liste', { ...SUZGEC, durum: 'yap' }).map(k => k.anahtar), ['B']);
   assert.deepEqual(kumeler(l, 'liste', { ...SUZGEC, ara: 'iskele' }).map(k => k.anahtar), ['A']);
-  assert.deepEqual(kumeler(l, 'gonder', SUZGEC).map(k => [k.anahtar, k.satirlar.length]), [['kol', 1], ['sirasiz', 2]]);
+  assert.deepEqual(kumeler(l, 'gonder', SUZGEC).map(k => [k.anahtar, k.satirlar.length]), [['ustlenildi', 1], ['sirada', 2]]);
   assert.deepEqual(kumeler(l, 'kapandi', SUZGEC)[0].satirlar.map(s => s.code), ['C04', 'C03']);
-  assert.deepEqual([sayilar(l).satir, sayilar(l).bekleyen, sayilar(l).kapandi], [7, 3, 2]);
+  assert.deepEqual([sayaclar(l).satir, sayaclar(l).bekleyen, sayaclar(l).kova.kapandi], [7, 3, 2]);
 });
 
 test('son hareketler `at`\'e göre, Kemal\'in satırları olmadan', () => {
@@ -144,20 +144,66 @@ test('son hareketler `at`\'e göre, Kemal\'in satırları olmadan', () => {
   assert.equal(sonHareketler(l, 1).length, 1);
 });
 
-test('gönderilenlerin durumu: her satır tek durumda, toplam tutar', () => {
-  const g = (code: string, d: Partial<YapilacakSatiri> = {}) => satir(code, { sent: true, ...d });
-  const l = [
-    satir('A01'), satir('A02', { sent: false, bucket: 'kemal' }), satir('A03', { handled: true }),
-    g('B01'), g('B02', { bucket: '', takenBy: '' }),
-    g('C01', { bucket: 'kol', takenBy: 'Kol' }), g('C02', { takenBy: 'Kems' }), g('C03', { bucket: 'park' }),
-    g('D01', { bucket: 'kemal' }), g('D02', { bucket: 'kemal', takenBy: 'Kol' }),
-    g('E01', { handled: true }), g('E02', { handled: true, bucket: 'kemal' }), g('E03', { handled: true, takenBy: 'Kems' }), g('E04', { handled: true })
-  ];
-  const d = gonderiDurumlari(l);
-  assert.deepEqual(d, { gonderdim: 11, sirada: 2, ustlenildi: 3, sendenBekliyor: 2, kapandi: 4 });
-  assert.equal(d.sirada + d.ustlenildi + d.sendenBekliyor + d.kapandi, d.gonderdim);
-  assert.equal(d.kapandi, sayilar(l).kapandi);
-  assert.deepEqual(gonderiDurumlari([]), { gonderdim: 0, sirada: 0, ustlenildi: 0, sendenBekliyor: 0, kapandi: 0 });
+// Bütün durum × kova × üstlenen × gönderildi × kapandı bileşimleri; boş ve tanınmayan değerler de
+const BILESIMLER = (() => {
+  const l: YapilacakSatiri[] = [];
+  for (const status of ['acik', 'yap', 'suruyor', 'kontrol', 'degis', 'bitti', 'sil', undefined, '', 'yeni-durum', 'constructor'])
+    for (const bucket of ['kol', 'kems', 'kemal', 'park', undefined, '', 'yeni-kova'])
+      for (const takenBy of ['Kol', 'Kems', 'Başka', undefined, ''])
+        for (const sent of [true, false, undefined])
+          for (const handled of [true, false, undefined])
+            l.push(satir(`A${l.length + 1}`, { status, bucket, takenBy, sent, handled } as Partial<YapilacakSatiri>));
+  return l;
+})();
+const topla = (o: Record<string, number>) => Object.values(o).reduce((a, b) => a + b, 0);
+
+test('sayaç tutar: Satır = durumların, Gönderdim = kovaların toplamı; hiçbir satır dışarıda ya da iki yerde değil', () => {
+  const s = sayaclar(BILESIMLER);
+  assert.equal(s.satir, 11 * 7 * 5 * 3 * 3);
+  assert.equal(topla(s.durum), s.satir);
+  assert.equal(s.durum.kontrol, s.satir / 11);
+  assert.equal(s.durum.acik, (s.satir / 11) * 5); // açık, boş, yok ve tanınmayan iki durum
+  assert.equal(s.gonderdim, BILESIMLER.filter(x => x.sent).length);
+  assert.equal(topla(s.kova), s.gonderdim);
+  assert.ok([...Object.values(s.durum), ...Object.values(s.kova)].every(n => n > 0));
+  assert.equal(topla(sayaclar([]).durum) + topla(sayaclar([]).kova), 0);
+});
+
+test('sekme ve grup sayıları sayaçla birebir; her satır tek sekmede, tek grupta', () => {
+  const s = sayaclar(BILESIMLER);
+  const gonder = kumeler(BILESIMLER, 'gonder', SUZGEC), kapandi = kumeler(BILESIMLER, 'kapandi', SUZGEC), liste = kumeler(BILESIMLER, 'liste', SUZGEC);
+  for (const k of [...gonder, ...kapandi]) {
+    const kova = k.anahtar as keyof typeof s.kova;
+    assert.deepEqual([k.baslik, k.satirlar.length, k.toplam], [KOVA_ADLARI[kova], s.kova[kova], s.kova[kova]]);
+  }
+  assert.equal(gonder.reduce((n, k) => n + k.satirlar.length, 0), s.bekleyen);
+  const alt = gonder.find(k => k.anahtar === 'ustlenildi')!.alt!;
+  assert.deepEqual(alt.map(k => k.anahtar), ['kol', 'kems', 'baska']);
+  assert.equal(alt.reduce((n, k) => n + k.satirlar.length, 0), s.kova.ustlenildi);
+  const kodlar = [...liste, ...gonder, ...kapandi].flatMap(k => k.satirlar.map(x => x.code));
+  assert.deepEqual([kodlar.length, new Set(kodlar).size], [s.satir, s.satir]);
+  // Durum süzgeci de aynı kuralı kullanır
+  assert.equal(topla(Object.fromEntries(Object.keys(s.durum).map(durum => [durum, kumeler(BILESIMLER, 'liste', { ...SUZGEC, durum }).reduce((n, k) => n + k.satirlar.length, 0)]))), s.satir - s.gonderdim);
+  // Arama açıkken `toplam` sayaçtaki sayı kalır
+  assert.deepEqual(kumeler([satir('A01', { sent: true }), satir('A02', { sent: true })], 'gonder', { ...SUZGEC, ara: 'a01' }).map(k => [k.satirlar.length, k.toplam]), [[1, 2]]);
+});
+
+test('W (Onaydan) bölümü listede en sonda, adıyla; satırları sayaca öbürleri gibi girer', () => {
+  const l = [satir('W01', { kind: 'soru', desc: 'Örnek soru\n1) Bir\n2) İki' }), satir('V01', { kind: 'soru' }), satir('A01'), satir('W02', { kind: 'soru', sent: true })];
+  assert.deepEqual(kumeler(l, 'liste', SUZGEC).map(k => k.baslik).slice(-2), ['V · Ajanlardan gelen sorular', 'W · Onaydan (geçici)']);
+  const s = sayaclar(l);
+  assert.deepEqual([s.satir, topla(s.durum), s.gonderdim, s.kova.sirada], [4, 4, 1, 1]);
+  assert.equal(siradakiKod(l, 'W'), 'W03');
+});
+
+test('satırın kovası: Park ayrı, Üstlenildi yalnız üstlenen varsa, kapanan her zaman Kapandı', () => {
+  const k = (d: Partial<YapilacakSatiri>) => gonderiKovasi(satir('A01', { sent: true, ...d }));
+  assert.deepEqual([k({}), k({ bucket: 'kol', takenBy: 'Kol' }), k({ takenBy: 'Kems' }), k({ bucket: 'kemal', takenBy: 'Kol' }), k({ bucket: 'park' }), k({ bucket: 'park', handled: true }), k({ sent: false, handled: true })],
+    ['sirada', 'ustlenildi', 'ustlenildi', 'bekliyor', 'park', 'kapandi', null]);
+  // Kapanmış satır yeniden gönderilince eski grubu dosyada durur ama üstlenen boşalır: Sırada
+  const yeniden = birlestir(dosya(satir('A01', { sent: true, handled: true, takenBy: 'Kems', bucket: 'kems' })), bekleyen(['A01', gonderDegisikligi(T('10:00'))])).dosya.satirlar[0];
+  assert.deepEqual([yeniden.bucket, gonderiKovasi(yeniden)], ['kems', 'sirada']);
+  assert.equal(satirDurumu(satir('A01', { status: undefined })), 'acik');
 });
 
 test('genel notlar: okunan ayrılır, ikisi de yeniden eskiye, verilen liste değişmez', () => {

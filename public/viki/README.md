@@ -202,3 +202,11 @@ Maddeye ajansın `gorselEkle` kararıyla, Kemal "Uygula"ya basınca girer.
 taslağı, 18 Aralık 2026; Kemal 19 Aralık'ta Deniz Feneri maddesine almayı onayladı. Yapay zekâ taslağı, kanon değil; yazı, logo, yüz yok.
 Kaynak: Kems Ajans `gece-turu-gorseller` dalı, `gorseller/2026-12-18/illustrator-viki-fener-evi-2.jpg` (1344×1534'ten 1051×1200'e, JPG kalite 82).
 Eski `cizim-deniz-feneri.jpg` yerinde kalır (üzerine yazılmadı). Maddeye ajansın `gorselEkle` kararıyla, Kemal "Uygula"ya basınca girer.
+
+## 22 Aralık 2026 (eksik beş portre)
+
+Kemal'in "Vikideki herkese portre" isteği: Cards Club 1992 için Antigravity'nin çizdiği sade tarz portrelerden
+3:4 kırpım (900×1200). Kişilerin 1992'deki hâli, meslek eşyalarıyla. Yapay zekâ taslağı, kanon değil.
+
+`portre-kenan.jpg`, `portre-sinan-kaya.jpg`, `portre-nebahat-ozdemir.jpg`, `portre-muzeyyen.jpg`,
+`portre-cemil-ataman.jpg` (maddelere ajansın `gorselEkle` kararıyla girer).

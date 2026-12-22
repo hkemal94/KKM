@@ -3,7 +3,8 @@ import { ExternalLink, RefreshCw, Undo2, X } from 'lucide-react';
 import type { Item } from '../../../types';
 import { anahtariOku } from '../../../lib/oyunAyarlari';
 import {
-  DURUM_ADLARI, eskiIslerdenSatirlar, FAZLAR, geriAlDegisikligi, gonderiDurumlari, kumeler, notlariAyir, satirKimligi, sayilar, type Gorunum, type YapilacakSatiri
+  DURUM_ADLARI, eskiIslerdenSatirlar, FAZLAR, geriAlDegisikligi, KOVA_ADLARI, kumeler, notlariAyir, satirKimligi, sayaclar,
+  type GonderiKovasi, type Gorunum, type Kume, type Sayaclar, type YapilacakDurumu, type YapilacakSatiri
 } from '../../../lib/yapilacaklar';
 import { OKUMA_ARALIGI_MS } from '../../../lib/yapilacaklarDurumu';
 import { butunIsler, kkmAyari } from '../../../lib/yolHaritasi';
@@ -81,23 +82,33 @@ const KayitSeridi: React.FC<{ bilgi: Bilgi | null; onBilgi: (b: Bilgi | null) =>
 };
 interface Bilgi { metin: string; geriAl?: () => void }
 
-/** Üst şerit: solda satırların, ayraçtan sonra gönderdiklerinin durumu */
-const Serit: React.FC<{ satirlar: YapilacakSatiri[] }> = ({ satirlar }) => {
-  const s = sayilar(satirlar), g = gonderiDurumlari(satirlar);
-  const kutu = (sinif: string) => ([ad, n]: [string, number]) => <div key={ad} className={sinif}><b>{n}</b><span>{ad}</span></div>;
-  return (
-    <div className="yt-serit" role="group" aria-label="Sayaçlar">
-      {([['Satır', s.satir], ['Açık', s.acik], ['Yapılacak', s.yap], ['Sürüyor', s.suruyor], ['Bitti', s.bitti], ['Silinsin', s.sil]] as Array<[string, number]>).map(kutu(''))}
-      <div className="yt-ayrac" />
-      {([['Gönderdim', g.gonderdim], ['Sırada', g.sirada], ['Üstlenildi', g.ustlenildi], ['Senden bekliyor', g.sendenBekliyor], ['Kapandı', g.kapandi]] as Array<[string, number]>).map(kutu('yt-gonderi'))}
+/** Bir toplam ve parçaları: "208 = 91 + 35 + …"; işaretler kutunun içinde durur ki alt satıra geçince de okunsun */
+const SayacGrubu: React.FC<{ etiket: string; sinif: string; toplam: [string, number]; parcalar: Array<[string, number]> }> = ({ etiket, sinif, toplam, parcalar }) => (
+  <div role="group" aria-label={etiket} className={`yt-sayac ${sinif}`}>
+    {[toplam, ...parcalar].map(([ad, n], i) => (
+      <div key={ad} className={i ? '' : 'yt-toplam'}><b>{i > 0 && <i aria-hidden>{i === 1 ? '=' : '+'}</i>}{n}</b><span>{ad}</span></div>
+    ))}
+  </div>
+);
+/** Üst şerit: satırların durumu, sonra gönderdiklerinin yeri. İki grupta da ilk kutu öbürlerinin toplamı. */
+const Serit: React.FC<{ sayi: Sayaclar }> = ({ sayi }) => (
+  <div className="yt-serit">
+    <div className="yt-sayaclar">
+      <SayacGrubu etiket="Satırların durumu" sinif="yt-durumlar" toplam={['Satır', sayi.satir]}
+        parcalar={(Object.keys(DURUM_ADLARI) as YapilacakDurumu[]).map(d => [DURUM_ADLARI[d], sayi.durum[d]])} />
+      <SayacGrubu etiket="Gönderdiklerinin yeri" sinif="yt-gonderi" toplam={['Gönderdim', sayi.gonderdim]}
+        parcalar={(Object.keys(KOVA_ADLARI) as GonderiKovasi[]).map(k => [KOVA_ADLARI[k], sayi.kova[k]])} />
     </div>
-  );
-};
+  </div>
+);
+
+/** Başlıktaki sayı sayaçtakiyle aynı; arama ya da bölüm süzgeci açıkken "3 / 12 satır" */
+const satirSayisi = (k: Kume) => `${k.toplam !== undefined && k.toplam !== k.satirlar.length ? `${k.satirlar.length} / ${k.toplam}` : k.satirlar.length} satır`;
 
 const Sekmeler: React.FC<{ secili: Gorunum; onSec: (g: Gorunum) => void; bekleyen: number; kapandi: number }> = ({ secili, onSec, bekleyen, kapandi }) => (
   <div role="tablist" aria-label="Tablo görünümü" className="yt-sekmeler">
-    {([['liste', 'Liste', 0], ['gonder', 'Gönderdiklerim', bekleyen], ['kapandi', 'Kapandı', kapandi]] as Array<[Gorunum, string, number]>).map(([g, ad, n]) => (
-      <button key={g} type="button" role="tab" aria-selected={secili === g} onClick={() => onSec(g)} className={g === 'kapandi' ? 'yt-mini' : ''}>{ad}{n > 0 && <span> ({n})</span>}</button>
+    {([['liste', 'Liste', null], ['gonder', 'Gönderdiklerim', bekleyen], ['kapandi', 'Kapandı', kapandi]] as Array<[Gorunum, string, number | null]>).map(([g, ad, n]) => (
+      <button key={g} type="button" role="tab" aria-selected={secili === g} onClick={() => onSec(g)} className={g === 'kapandi' ? 'yt-mini' : ''}>{ad}{n !== null && <span> ({n})</span>}</button>
     ))}
   </div>
 );
@@ -118,7 +129,7 @@ export const Yapilacaklar: React.FC<{ items: Item[]; onAjans: () => void }> = ({
   const gecAra = useDeferredValue(ara);
 
   const satirlar = useMemo(() => (d.tablo?.satirlar || []).filter(s => s && typeof s.code === 'string' && typeof s.title === 'string'), [d.tablo]);
-  const sayi = useMemo(() => sayilar(satirlar), [satirlar]);
+  const sayi = useMemo(() => sayaclar(satirlar), [satirlar]);
   const notlar = useMemo(() => notlariAyir(d.tablo?.notlar || []), [d.tablo]);
   const gruplar = useMemo(() => kumeler(satirlar, gorunum, { ara: gecAra, durum, faz, bolum }), [satirlar, gorunum, gecAra, durum, faz, bolum]);
   const eskiler = useMemo(() => (d.tablo ? eskiIslerdenSatirlar(butunIsler(kkmAyari(items)).filter(i => i.kendi && !i.bitti), satirlar) : []), [items, satirlar, d.tablo]);
@@ -165,15 +176,20 @@ export const Yapilacaklar: React.FC<{ items: Item[]; onAjans: () => void }> = ({
 
   const suzuldu = ara || bolum || (gorunum === 'liste' && (durum || faz));
   const uyari = !kol && d.uyari;
+  const liste = (l: YapilacakSatiri[]) => (
+    <ul>
+      {l.map(s => <YapilacakKarti key={satirKimligi(s)} satir={s} yuklenen={yuklenenler.get(satirKimligi(s))} kol={kol} onGonderildi={gonderildi} onBuyut={buyut} />)}
+    </ul>
+  );
 
   return (
     <div className={`yt ${kol ? 'yt-kol' : ''}`}>
       {kol && <KolSeridi uyari={d.uyari} onKapat={() => setKol(false)} />}
-      <Serit satirlar={satirlar} />
+      <Serit sayi={sayi} />
 
       <div className="yt-govde">
         <div>
-          <Sekmeler secili={gorunum} onSec={setGorunum} bekleyen={sayi.bekleyen} kapandi={sayi.kapandi} />
+          <Sekmeler secili={gorunum} onSec={setGorunum} bekleyen={sayi.bekleyen} kapandi={sayi.kova.kapandi} />
           <div className="yt-ara">
             <input type="search" value={ara} onChange={e => setAra(e.target.value)} placeholder="Ara: kod, başlık, not…" aria-label="Ara" />
             {gorunum === 'liste' && (
@@ -200,11 +216,11 @@ export const Yapilacaklar: React.FC<{ items: Item[]; onAjans: () => void }> = ({
           )}
           {gruplar.map(k => (
             <section key={k.anahtar} aria-label={k.baslik} className="yt-kume">
-              <h2>{k.baslik} <small>{k.satirlar.length} satır</small></h2>
+              <h2>{k.baslik} <small>{satirSayisi(k)}</small></h2>
               {k.aciklama && <p className="yt-aciklama">{k.aciklama}</p>}
-              <ul>
-                {k.satirlar.map(s => <YapilacakKarti key={satirKimligi(s)} satir={s} yuklenen={yuklenenler.get(satirKimligi(s))} kol={kol} onGonderildi={gonderildi} onBuyut={buyut} />)}
-              </ul>
+              {k.alt ? k.alt.map(x => (
+                <React.Fragment key={x.anahtar}><h3>{x.baslik} <small>{satirSayisi(x)}</small></h3>{liste(x.satirlar)}</React.Fragment>
+              )) : liste(k.satirlar)}
             </section>
           ))}
         </div>
