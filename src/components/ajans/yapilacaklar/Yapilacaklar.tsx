@@ -85,7 +85,7 @@ interface Bilgi { metin: string; geriAl?: () => void }
 type SeritGrubu = 'liste' | GonderiKovasi | 'kapandi';
 const GRUP_ADLARI: Record<SeritGrubu, string> = { liste: YER_ADLARI.liste, ...KOVA_ADLARI, kapandi: YER_ADLARI.kapandi };
 /** Üst şerit: her satır tek grupta. Sayıya basınca grup açılır, açık gruba yeniden basınca süzgeç kalkar. */
-const Serit: React.FC<{ sayi: Sayaclar; acik: SeritGrubu | ''; onSec: (g: SeritGrubu) => void }> = ({ sayi, acik, onSec }) => {
+const Serit: React.FC<{ sayi: Sayaclar; acik: SeritGrubu | ''; onSec: (g: SeritGrubu) => void; onKimde?: () => void }> = ({ sayi, acik, onSec, onKimde }) => {
   const n: Record<SeritGrubu, number> = { liste: sayi.yer.liste, ...sayi.kova, kapandi: sayi.yer.kapandi };
   return (
     <div className="yt-serit" role="group" aria-label="Satırların yeri">
@@ -93,6 +93,7 @@ const Serit: React.FC<{ sayi: Sayaclar; acik: SeritGrubu | ''; onSec: (g: SeritG
         <button key={g} type="button" aria-pressed={acik === g} onClick={() => onSec(g)}>{GRUP_ADLARI[g]} <b>{n[g]}</b></button>
       ))}
       <span>Toplam <b>{sayi.toplam}</b></span>
+      {onKimde && <button type="button" onClick={onKimde} className="yt-kimde">Kimde ne var →</button>}
     </div>
   );
 };
@@ -154,7 +155,9 @@ export const Yapilacaklar: React.FC<{
   items: Item[]; onAjans: () => void;
   /** Bu kodla açılır: satırın sekmesi seçili, aramada kodu yazılı (oyunun "Senden beklenen"inden, 22 Aralık) */
   satir?: string | null; onSatirAcildi?: () => void;
-}> = ({ items, onAjans, satir, onSatirAcildi }) => {
+  /** Kimde ne var: işler ajan ajan */
+  onKimde?: () => void;
+}> = ({ items, onAjans, satir, onSatirAcildi, onKimde }) => {
   const anahtar = anahtariOku();
   const d = useTablo();
   useCanliOkuma(!!anahtar);
@@ -252,7 +255,7 @@ export const Yapilacaklar: React.FC<{
   return (
     <div className={`yt ${kol ? 'yt-kol' : ''}`}>
       {kol && <KolSeridi uyari={d.uyari} onKapat={() => setKol(false)} />}
-      <Serit sayi={sayi} acik={acikGrup} onSec={grupSec} />
+      <Serit sayi={sayi} acik={acikGrup} onSec={grupSec} onKimde={onKimde} />
 
       <div className="yt-govde">
         <div onFocus={odak} onBlur={odakBitti}>

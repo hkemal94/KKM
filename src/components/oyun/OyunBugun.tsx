@@ -7,8 +7,7 @@ import { denemeGirisleri, yatayOyunMu, type DenemeGirisi } from '../../lib/oyunD
 import { oyunBolumu, oyundaBekleyenler } from '../../lib/oyundaBekleyenler';
 import { pulDurumu, pullariOku, pulOyunuKimligi } from '../../lib/pullar';
 import { playDurumu, yayiniOkuOnbellekli, type YayinHazirligi } from '../../lib/yayinHazirligi';
-import type { YapilacakSatiri } from '../../lib/yapilacaklar';
-import { tablo, useTablo } from '../ajans/yapilacaklar/tablo';
+import { useYapilacakSatirlari, type SatirOkumasi } from '../ajans/yapilacaklar/useSatirlar';
 import { DUGME_BOS, IKINCIL, KART, YAZI } from '../anasayfa/stil';
 import { OyunDenemesi } from './OyunDenemesi';
 import { Ayrintilar, CIZGI, KIREMIT, type Ayrinti } from './OyunParcalari';
@@ -28,20 +27,7 @@ const BASLIK = `text-[15px] font-bold ${YAZI}`;
 /** Kapalıyken görünen iş sayısı */
 const ILK_IS = 3;
 
-export type OyunIsleri = { satirlar: YapilacakSatiri[] } | { satirlar: null; neden: string; ajans?: boolean };
-/** Yapılacaklar'ın bütün satırları; tablo bir kez okunur (değişmediyse inmez) */
-export function useYapilacakSatirlari(): OyunIsleri {
-  const d = useTablo();
-  const anahtar = anahtariOku();
-  useEffect(() => { if (anahtar) void tablo.oku(); }, [anahtar]);
-  const satirlar = d.tablo?.satirlar;
-  return useMemo((): OyunIsleri => {
-    if (!anahtar) return { satirlar: null, ajans: true, neden: 'Bu tarayıcıda GitHub anahtarı yok; Yapılacaklar okunamıyor.' };
-    if (satirlar) return { satirlar: satirlar.filter(s => s && typeof s.code === 'string' && typeof s.title === 'string') };
-    if (d.okumaHatasi) return { satirlar: null, neden: `Yapılacaklar okunamadı: ${d.okumaHatasi}.` };
-    return { satirlar: null, neden: d.yok ? 'Yapılacaklar tablosu bulunamadı.' : 'Yapılacaklar okunuyor…' };
-  }, [anahtar, satirlar, d.okumaHatasi, d.yok]);
-}
+type OyunIsleri = SatirOkumasi;
 /** Oyunun Kemal'de duran satırları */
 function useOyunIsleri(depo: string, ad: string): OyunIsleri {
   const t = useYapilacakSatirlari();

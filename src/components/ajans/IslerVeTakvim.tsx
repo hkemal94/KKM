@@ -29,6 +29,8 @@ interface Props {
   /** Yapılacaklar'da açılacak satırın kodu */
   satir?: string | null;
   onSatirAcildi?: () => void;
+  /** Yapılacaklar'ı o satırla açar (Kimde ne var'dan) */
+  onSatirAc: (kod: string) => void;
   takvim: React.ReactNode;
   yolHaritasi: React.ReactNode;
   onAjans: () => void;
@@ -43,13 +45,13 @@ const BOLUMLER = [
   { id: 'yolharitasi', label: 'Yol haritası' }
 ];
 
-export const IslerVeTakvim: React.FC<Props> = ({ items, sekme, onSekme, satir, onSatirAcildi, takvim, yolHaritasi, onAjans }) => (
+export const IslerVeTakvim: React.FC<Props> = ({ items, sekme, onSekme, satir, onSatirAcildi, onSatirAc, takvim, yolHaritasi, onAjans }) => (
   <div className="space-y-5 animate-in fade-in duration-300">
     <SayfaBasi baslik="İşler ve takvim" />
     <HaftalikOzet />
     <SayfaRayi baslik="İşler ve takvim" bolumler={BOLUMLER} aktifId={sekme} onSec={id => onSekme(id as IslerSekmesi)} />
-    {sekme === 'yapilacaklar' && <Yapilacaklar items={items} onAjans={onAjans} satir={satir} onSatirAcildi={onSatirAcildi} />}
-    {sekme === 'kimde' && <><YapilacakEkle /><KimdeNeVar items={items} onAjans={onAjans} /></>}
+    {sekme === 'yapilacaklar' && <Yapilacaklar items={items} onAjans={onAjans} satir={satir} onSatirAcildi={onSatirAcildi} onKimde={() => onSekme('kimde')} />}
+    {sekme === 'kimde' && <><YapilacakEkle /><KimdeNeVar items={items} onAjans={onAjans} onSatir={onSatirAc} onSende={() => onSekme('sende')} /></>}
     {sekme === 'sende' && <SendenBeklenenler onAjans={onAjans} />}
     {sekme === 'ozelgunler' && <OzelGunler />}
     <GomuluSayfa.Provider value={true}>

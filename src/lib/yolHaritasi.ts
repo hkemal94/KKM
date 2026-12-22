@@ -865,6 +865,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Oyunlar: Görseller\'de son altı ekran görüntüsü; bölümler, planlar, assetler ve bina planları kendi sayfasında, grupları kapalı', not: 'Hiçbir görsel kalkmadı. Ekran görüntüleri KKM\'nin ortak büyütme penceresinde açılır. Kayda yazan kod yok, tek seferlik düğme yok.' },
   { id: 'yeni-surum-seridi', paket: 'K', kimde: 'claude', nereden: '22 Aralık · Kemal (konuşma sırası düzeldiği hâlde açık sayfada eskisi görünüyordu)', bitti: true,
     ad: 'KKM yeni sürüm alınca açık sayfada "KKM yenilendi · Yenile" şeridi; satır konuşması mesajın saatine göre, en yeni üstte', not: 'Sayfa kendiliğinden yenilenmez. Kayda yazan kod yok, tek seferlik düğme yok.' },
+  { id: 'kimde-ne-var-ajan-ajan', paket: 'K', kimde: 'claude', nereden: '22 Aralık · Kemal ("ajansta olanları ajan ajan listelenecek ve önceliklerine göre listelenecek bir hale getirir misin")', bitti: true,
+    ad: 'İşler ve takvim → Kimde ne var: her ajan bir satır (iş sayısı, çalıştığı iş); basınca işleri önceliğe göre. Tablodaki ajansta satırları ile ajansın iş listesi tek yerde; Yapılacaklar\'dan "Kimde ne var →"', not: 'Yalnız gösterim: öncelik ekrandan değişmez, kayda yazan kod yok, tek seferlik düğme yok.' },
 ];
 
 /** Kemal'in ekrandan eklediği iş (kkm_ayar → isler) */
