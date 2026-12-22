@@ -17,6 +17,10 @@ iki fener) Sahil Merdiveni'nin başına geldi; eski yeri korkulukla kapandı. Me
 `tek/modelEsleme.ts` → `MODEL_KIRPMA` (`kutu`, `aciklik`). Uzak kopya yalnız otel için yeniden üretildi
 (`uzakModelleriUret.mjs --yalniz`).
 
+**Aynı gün, uzak kopyalar ve kumsal** (H, `harita-uzak-modeller`): Dirlik Spor Kulübü'nün ve yangın gözetleme kulesinin
+uzak kopyaları bugünkü modellerinden üretildi. Kumsaldaki yedi şemsiye direği, büfe ve duş 3,5 m inip kuma oturdu
+(`MODEL_KIRPMA` → `indirKutu`). Model değişince `uzakModelleriUret.mjs` yeniden çalıştırılır.
+
 ## 22 Aralık: Yapılacaklar eski tablonun düzeninde (K, `yapilacaklar-duzen`)
 
 Üstte kömür zeminli, altı kiremit çizgili sayaç şeridi. Sağda sırayla: Kol'a genel not, kapalı duran saat simgeli kutu

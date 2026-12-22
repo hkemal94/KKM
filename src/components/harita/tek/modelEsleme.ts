@@ -46,11 +46,13 @@ export const MODEL_KIRPMA: Record<string, KirpmaAyari> = {
     atla: new Set(['deniz', 'cimen', 'tas2', 'saksi', 'tekne_mavi', 'tekne_beyaz']), suIci: { z: 36, y: -14 },
     // modelin merdiveninin öbür parçaları (basamak, gövde, korkuluk, fener, saksı bitkisi; yarın merdiven oyuğunda). İlk
     // basamaklar ve korkuluğu sahanlığın önünden (z 21,3) başlar, 0,64 m yukarı çıkar (22 Aralık: kalıntı kalmıştı)
-    kutu: { adlar: new Set(['demir', 'fener', 'ahsap', 'ahsap_koyu', 'kesme', 'kesme2', 'silme', 'badana', 'asma2', 'tas3', 'zeytin']), x: [26, 40], z: [21.29, 34], y: 0.7 },
+    kutu: { adlar: new Set(['demir', 'fener', 'ahsap_koyu', 'kesme', 'kesme2', 'silme', 'badana', 'asma2', 'tas3', 'zeytin']), x: [26, 40], z: [21.29, 34], y: 0.7 },
     // Sahanlık korkuluğunun açıklığı (iki baba, iki fener) modelin merdiveninin başındaydı (x 29,7–31,7); taş merdivenin
     // başına (x 14, `gen/kompakt_zemin.py` → IMP_MODEL_MERDIVEN) gelir. Kayma korkuluk çubuğu aralığının (0,32 m) 49 katı
     aciklik: { adlar: new Set(['kesme', 'silme', 'demir', 'fener']), x: [29.05, 32.35], y: [0, 3.8], z: [20.65, 21.35], kay: -15.68 },
     // Sahanlık 20 m (`gen/kompakt_zemin.py` → IMP_MODEL_KOT 20,1): modelin cep plajı 3,5 m iner, deniz seviyesine
-    indir: { adlar: new Set(['kum', 'kum2', 'islak_kum', 'sezlong', 'havlu', 'semsiye', 'semsiye2']), y: -3.5 }
+    indir: { adlar: new Set(['kum', 'kum2', 'islak_kum', 'sezlong', 'havlu', 'semsiye', 'semsiye2']), y: -3.5 },
+    // Şemsiyelerin direkleri (`ahsap`), kumsaldaki büfe ve duş direği de onunla iner: adlarını otelle paylaşırlar
+    indirKutu: { adlar: new Set(['ahsap', 'badana', 'demir']), x: [32, 47], y: [-16.2, -13.5], z: [26, 35], iner: -3.5 }
   }
 };
