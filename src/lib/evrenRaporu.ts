@@ -14,7 +14,8 @@ import { faaliyetiSuz } from './zamanCizgisi';
  * kaynağı bu dosya: içerik yalnız kayıtlardan gelir — ada ve mahalle
  * maddelerinin künyesi ve metni, kurum / mekân / kişi maddeleri, künyedeki
  * tarihler. Elle yazılmış kurgu cümlesi yok; boş olan "boş" görünür.
- * Ekran (DuzadaRaporu), .md ve PDF (raporPdf) aynı yapıyı okur.
+ * Ekran (DuzadaRaporu), .md ve PDF (raporPdf) aynı yapıyı okur. 22 Aralık: ekran kısaldı (kapalı bölümler, kısa
+ * özet); .md ve PDF tam kalır.
  */
 
 /** Künyedeki ölçüler (tek haritadan ölçüldü; Kemal, 23 Kasım; yeniden ölçüm 2 Aralık) */
@@ -107,6 +108,18 @@ function yaklasikYil(s: string): number {
   if (yy) return (Number(yy[1]) - 1) * 100;
   if (/antik/i.test(s)) return -500;
   return 9999;
+}
+
+/**
+ * Ekrandaki Tarihçe (22 Aralık, Kemal: "yalnız tarihi olanlar"): yıl ya da yüzyıl taşıyan satırlar. "Köken" alanları
+ * tarih değil açıklamadır, girmez; uzun yazıdan yalnız tarihli parça alınır. PDF ve .md bütün satırları yazar.
+ */
+export function tarihliSatirlar(satirlar: TarihSatiri[]): TarihSatiri[] {
+  return satirlar.flatMap(t => {
+    const parca = /köken|koken/i.test(t.alan) ? undefined
+      : t.tarih.split(/;|(?<!\d)\.(?:\s|$)/).map(x => x.trim()).find(x => /\b(1\d{3}|20\d{2})\b|yüzyıl/i.test(x));
+    return parca ? [{ ...t, tarih: parca }] : [];
+  });
 }
 
 export function evrenRaporu(items: Item[]): EvrenRaporu {

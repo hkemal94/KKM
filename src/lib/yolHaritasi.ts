@@ -875,6 +875,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Ajanlar sayfası: üstte mesai modu ya da gece modu; kartta gerçek durum (şu an çalışıyor, sırada N iş, boşta); sabit günler Gece turu takvimi\'nde kapalı; Ajan Kolu ve Antigravity kartları', not: 'Zamanlayıcı kaydı ve ayar ekranı aynı. KKM kayıtlarına bir şey yazılmaz.' },
   { id: 'icerik-profil-sade', paket: 'K', kimde: 'claude', nereden: 'Kemal, 22 Aralık: sadeleştirme taslağına "gayet iyi"', bitti: true,
     ad: 'İçerik → bir profil: fikirler oyuna ve konuya göre gruplu, tek satır; özet, ajan adı ve düğmeler yalnız açık fikirde; tür ve kanal "Süz"de', not: 'Fikirlerin dosyası ve başlıkları aynı; yalnız ekranda toplanır.' },
+  { id: 'evren-raporu-sade', paket: 'K', kimde: 'claude', nereden: 'Kemal, 22 Aralık: sadeleştirme taslağına "gayet iyi"', bitti: true,
+    ad: 'Evren Raporu: bölümler kapalı başlar, madde tek satır, basınca kısa özeti; arama bütün bölümlerde; Yazdır kalktı; Tarihçe\'de yalnız tarihi olanlar', not: 'PDF ve .md çıktısı aynı ve tam. Kayıtlara bir şey yazılmaz.' },
 ];
 
 /** Kemal'in ekrandan eklediği iş (kkm_ayar → isler) */

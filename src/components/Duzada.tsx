@@ -93,7 +93,6 @@ export default function Duzada({
           <DuzadaRaporu
             items={items}
             onMaddeSec={haritaMaddesi.ac}
-            onHaritayaGit={() => onAtolye()}
           />
         </Suspense>
       )}
