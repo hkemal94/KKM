@@ -80,7 +80,8 @@ export const YapilacakKarti = React.memo<Props>(({ satir: s, yuklenen, kol, onIs
   const yer = satirYeri(s), kova = gonderiKovasi(s);
   const gonder = (ad: string, sinif?: string) => <button type="button" onClick={() => onIslem(s, gonderDegisikligi(new Date()))} className={sinif}>{ad}</button>;
   const resimler = Array.isArray(s.images) ? s.images : [];
-  const konusma = Array.isArray(s.log) ? s.log : [];
+  // En yeni mesaj en üstte (Kemal, 22 Aralık); kayıttaki sıra değişmez, sona eklenir
+  const konusma = (Array.isArray(s.log) ? s.log.map((l, i) => ({ ...l, i })) : []).reverse();
 
   const resimSec = async (dosya?: File) => {
     if (!dosya) return;
@@ -154,7 +155,7 @@ export const YapilacakKarti = React.memo<Props>(({ satir: s, yuklenen, kol, onIs
       </div>
       {konusma.length > 0 && (
         <div className="yt-konusma">
-          {konusma.map((l, i) => <div key={i}><b>{l.who}</b> {l.text} {l.when && <span>{l.when}</span>}</div>)}
+          {konusma.map(l => <div key={l.i}><b>{l.who}</b> {l.text} {l.when && <span>{l.when}</span>}</div>)}
         </div>
       )}
       {kol && <div className="yt-kolkutu"><KolAraclari satir={s} /></div>}
