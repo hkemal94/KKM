@@ -151,8 +151,7 @@ export async function dosyaYoksa<T>(anahtar: string, depo: string, e: unknown, y
   return yoksa;
 }
 
-/** GitHub'a anahtarla istek (Ajansa gönder de kullanır, `lib/ajansaGonder.ts`) */
-export async function github<T>(anahtar: string, yol: string, secenek: { method?: string; govde?: unknown } = {}): Promise<T> {
+async function githubIstegi(anahtar: string, yol: string, secenek: { method?: string; govde?: unknown; etag?: string }): Promise<Response> {
   const r = await fetch(`https://api.github.com${yol}`, {
     method: secenek.method || 'GET',
     headers: {
@@ -160,19 +159,30 @@ export async function github<T>(anahtar: string, yol: string, secenek: { method?
       Authorization: `Bearer ${anahtar}`,
       'X-GitHub-Api-Version': '2022-11-28',
       ...(secenek.govde ? { 'Content-Type': 'application/json' } : {}),
+      ...(secenek.etag ? { 'If-None-Match': secenek.etag } : {}),
     },
     body: secenek.govde ? JSON.stringify(secenek.govde) : undefined,
     cache: 'no-store',
   });
-  if (!r.ok) {
-    let govde = '';
-    try { govde = await r.text(); } catch { /* boş */ }
-    const { mesaj, sinir } = githubHataIletisi(r.status, {
-      kalan: r.headers.get('x-ratelimit-remaining'), sifirlanma: r.headers.get('x-ratelimit-reset'), tekrarDene: r.headers.get('retry-after')
-    }, govde);
-    throw new GithubHatasi(r.status, mesaj, sinir);
-  }
-  return r.json() as Promise<T>;
+  if (r.ok || (secenek.etag && r.status === 304)) return r;
+  let govde = '';
+  try { govde = await r.text(); } catch { /* boş */ }
+  const { mesaj, sinir } = githubHataIletisi(r.status, {
+    kalan: r.headers.get('x-ratelimit-remaining'), sifirlanma: r.headers.get('x-ratelimit-reset'), tekrarDene: r.headers.get('retry-after')
+  }, govde);
+  throw new GithubHatasi(r.status, mesaj, sinir);
+}
+
+/** GitHub'a anahtarla istek (Ajansa gönder de kullanır, `lib/ajansaGonder.ts`) */
+export async function github<T>(anahtar: string, yol: string, secenek: { method?: string; govde?: unknown } = {}): Promise<T> {
+  return (await githubIstegi(anahtar, yol, secenek)).json() as Promise<T>;
+}
+
+/** Koşullu okuma: içerik `etag`'den beri değişmediyse null (304; saatlik sınırdan düşmez) */
+export async function githubKosullu<T>(anahtar: string, yol: string, etag?: string): Promise<{ veri: T; etag?: string } | null> {
+  const r = await githubIstegi(anahtar, yol, { etag });
+  if (r.status === 304) return null;
+  return { veri: await r.json() as T, etag: r.headers.get('etag') || undefined };
 }
 
 /** UTF-8 metni base64'e (Türkçe harfler bozulmasın) */

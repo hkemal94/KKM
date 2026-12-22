@@ -249,7 +249,13 @@ kimlik kalktı. `firestore.rules`'ta her alana yalnız sahibi girer.
 yayındaki hâli), `gece_hazirlik` (gece önerilerinin defteri), `kkm_ayar`
 (Durum hedefleri, yol haritasında bitenler, Kemal'in ekrandan eklediği
 işler, vikinin alan şablonu `vikiSablonu`, bağ ağının eski elle yerleşimi `bagAgiYerlesim` (20 Kasım'dan beri okunmaz, yazılmaz), zaman çizgisinin dönemleri `donemler` ve önerilmeyecek dönem adayları `reddedilenDonemler`). Temizlik bunlara dokunmaz.
-**Yol haritası açık işlerin tek yeridir** (7 Ekim): plan `src/lib/yolHaritasi.ts`'te
+**Kemal'in işlerinin tek yeri Yapılacaklar tablosudur** (22 Aralık, Kemal): İşler ve takvim → Yapılacaklar.
+Veri ajansın gizli deposunda (`yapilacaklar` dalı, `yapilacaklar.json`, resimler `gorseller/`); KKM ve Kems aynı
+dosyaya yazar. KKM yalnız Kemal'in dokunduğu satırın dokunduğu alanını dosyanın taze hâline uygular
+(`src/lib/yapilacaklar.ts` → `birlestir`); `log`, `bucket`, `handledAt` Kems ve Kol'un. Kayda (Firestore) yazılmaz;
+tablonun satırları bu herkese açık depoya konmaz. Geçiş ikinci PR'la tamamlanır (Kimde ne var, Senden beklenenler,
+Yol haritası ekranları Kemal onaylayınca kalkar).
+**Yol haritası** (7 Ekim) o zamana kadar PR paketlerinin kaydıdır: plan `src/lib/yolHaritasi.ts`'te
 (paket H/W/M/K, gece, kimde). Her PR kendi paketini `bitti: true` yapar;
 Kemal birleştirince ekranda "bitti" olur. Kemal'in eklediği işler `kkm_ayar`'da.
 7 Ekim planı ve kararlar: `docs/04-durum.md`.

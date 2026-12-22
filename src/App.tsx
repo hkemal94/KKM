@@ -146,8 +146,8 @@ const KALKAN_SAYFALAR = new Set(['komuta', 'site', 'araclar', 'studyo']);
 const DURUM_SEKMELERI: DurumSekmesi[] = ['eksikler', 'bosluklar', 'boyut'];
 const AJANLAR_SEKMELERI: AjanlarSekmesi[] = ['ajanlar', 'zamanlayici', 'isakisi', 'baglanti'];
 const ajanlarSekmesi = (s: unknown): AjanlarSekmesi => (AJANLAR_SEKMELERI.includes(s as AjanlarSekmesi) ? s as AjanlarSekmesi : 'ajanlar');
-const ISLER_SEKMELERI: IslerSekmesi[] = ['kimde', 'sende', 'takvim', 'ozelgunler', 'yolharitasi'];
-const islerSekmesi = (s: unknown): IslerSekmesi => (ISLER_SEKMELERI.includes(s as IslerSekmesi) ? s as IslerSekmesi : 'kimde');
+const ISLER_SEKMELERI: IslerSekmesi[] = ['yapilacaklar', 'kimde', 'sende', 'takvim', 'ozelgunler', 'yolharitasi'];
+const islerSekmesi = (s: unknown): IslerSekmesi => (ISLER_SEKMELERI.includes(s as IslerSekmesi) ? s as IslerSekmesi : 'yapilacaklar');
 /** Geçmişten gelen Durum sekmesi (eski 'yuzdeler' dahil) geçerli değilse Eksikler */
 const durumSekmesi = (s: unknown): DurumSekmesi => (DURUM_SEKMELERI.includes(s as DurumSekmesi) ? s as DurumSekmesi : 'eksikler');
 /**
@@ -749,7 +749,7 @@ export default function App() {
       // 2 Kasım: Takvim ve Yol haritası İşler ve takvim'de
       case 'takvim': setIslerSekme('takvim'); setActiveTab('isler'); break;
       case 'yolharitasi': setIslerSekme('yolharitasi'); setActiveTab('isler'); break;
-      case 'isler': setIslerSekme('kimde'); setActiveTab('isler'); break;
+      case 'isler': setIslerSekme('yapilacaklar'); setActiveTab('isler'); break;
       // 3 Aralık: Ana sayfa → Senden beklenenler → "Tümünü gör"
       case 'sendenbeklenen': setIslerSekme('sende'); setActiveTab('isler'); break;
       // 2 Kasım: Durum → Ajans, Ajanlar ve otomasyonlar → Ajans bağlantısı oldu
