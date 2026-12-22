@@ -125,7 +125,7 @@ const kucukResimler = new Map<string, Promise<string>>();
  * göründükten sonra hep `true`. Resim yalnız ekrana yaklaşınca okunur; ekranın dışındaki satır
  * ve şeridin kaydırılmamış ucu hiçbir şey indirmez. Tarayıcı bunu bilmiyorsa hemen `true`.
  */
-function useGorunur<T extends Element>(ref: React.RefObject<T | null>, acik = true, ebeveyn = false): boolean {
+export function useGorunur<T extends Element>(ref: React.RefObject<T | null>, acik = true, ebeveyn = false): boolean {
   const [gorunur, setGorunur] = useState(() => typeof IntersectionObserver === 'undefined');
   useEffect(() => {
     if (gorunur || !acik) return;

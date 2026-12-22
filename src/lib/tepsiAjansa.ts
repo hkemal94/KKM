@@ -119,7 +119,7 @@ function sirayaKoy<T>(is: () => Promise<T>): Promise<T> {
 }
 
 /** Ajansın deposu gizli mi; ana dalın adını döner. Açıksa hiçbir şey yazılmaz. */
-async function gizliDepoDali(anahtar: string, ad: string): Promise<string> {
+export async function gizliDepoDali(anahtar: string, ad: string): Promise<string> {
   const bilgi = await github<{ default_branch: string; private: boolean }>(anahtar, `/repos/${AJANS_DEPOSU}`);
   if (!bilgi.private) throw new Error(`Kems-Ajans deposu herkese açık; ${ad} gönderilmedi. Önce depoyu GitHub'da gizli (Private) yap.`);
   return bilgi.default_branch;

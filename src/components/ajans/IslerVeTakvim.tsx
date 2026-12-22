@@ -7,6 +7,7 @@ import { YapilacakEkle } from './YapilacakEkle';
 import { HaftalikOzet } from './HaftalikOzet';
 import { SendenBeklenenler } from './SendenBeklenenler';
 import { OzelGunler } from './OzelGunler';
+import { Yapilacaklar } from './yapilacaklar/Yapilacaklar';
 
 /**
  * Ajans → İşler ve takvim (2 Kasım, yol haritası 3. adım; Kemal'in yerleşimi).
@@ -15,9 +16,11 @@ import { OzelGunler } from './OzelGunler';
  * 7. adım (2 Kasım): Kimde ne var'ın üstünde "Yapılacak ekle".
  * 3 Kasım: pazartesileri en üstte "Bu hafta" özeti (`HaftalikOzet`).
  * 3 Aralık: "Senden beklenenler" sekmesi; Ana sayfa kutusunun "Tümünü gör"ü buraya açılır.
+ * 22 Aralık: ilk sekme ve açılış "Yapılacaklar" (Kemal'in tablosu artık burada). Öbür sekmeler Kemal onaylayınca
+ * ayrı PR'la sadeleşir.
  * 8 Aralık: "Özel günler" sekmesi (ortak liste `public/ozel-gunler.json`).
  */
-export type IslerSekmesi = 'kimde' | 'sende' | 'takvim' | 'ozelgunler' | 'yolharitasi';
+export type IslerSekmesi = 'yapilacaklar' | 'kimde' | 'sende' | 'takvim' | 'ozelgunler' | 'yolharitasi';
 
 interface Props {
   items: Item[];
@@ -29,6 +32,7 @@ interface Props {
 }
 
 const BOLUMLER = [
+  { id: 'yapilacaklar', label: 'Yapılacaklar' },
   { id: 'kimde', label: 'Kimde ne var' },
   { id: 'sende', label: 'Senden beklenenler' },
   { id: 'takvim', label: 'Takvim' },
@@ -41,6 +45,7 @@ export const IslerVeTakvim: React.FC<Props> = ({ items, sekme, onSekme, takvim, 
     <SayfaBasi baslik="İşler ve takvim" />
     <HaftalikOzet />
     <SayfaRayi baslik="İşler ve takvim" bolumler={BOLUMLER} aktifId={sekme} onSec={id => onSekme(id as IslerSekmesi)} />
+    {sekme === 'yapilacaklar' && <Yapilacaklar items={items} onAjans={onAjans} />}
     {sekme === 'kimde' && <><YapilacakEkle /><KimdeNeVar items={items} onAjans={onAjans} /></>}
     {sekme === 'sende' && <SendenBeklenenler onAjans={onAjans} />}
     {sekme === 'ozelgunler' && <OzelGunler />}
