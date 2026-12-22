@@ -6,7 +6,7 @@ import { depoAdi } from '../../lib/depoBelgesi';
 
 /**
  * Oyunların uygulama ikonları (30 Kasım, Kemal: "Hepsi uygun"; Cards Club'ın yenisi
- * 1 Aralık'ta onaylandı: "uygun görünüyor, kullanabiliriz"). Veri sabit: dosyalar `public/oyun/ikonlar/` altında,
+ * 22 Aralık'ta geldi: maça, ada ve deniz). Veri sabit: dosyalar `public/oyun/ikonlar/` altında,
  * her ikonun büyük (en çok 512) ve küçük (192) hâli. Kayda bir şey yazılmaz.
  * Cards Club ile Imperial'in ikonu 1024'lük tam boydan küçültüldü.
  */
@@ -55,7 +55,7 @@ export const OyunIkonlari: React.FC = () => {
 
   return (
     <section className="space-y-2">
-      <BolumBasligi baslik="Oyun ikonları (onaylı, 30 Kasım)" sayi={IKONLAR.length} renk="bitti" />
+      <BolumBasligi baslik="Oyun ikonları (onaylı)" sayi={IKONLAR.length} renk="bitti" />
       <div className={`${KART} p-3 grid grid-cols-3 sm:grid-cols-5 gap-3`}>
         {IKONLAR.map(ik => (
           <button key={ik.dosya} type="button" onClick={() => setBuyuk(ik)}
