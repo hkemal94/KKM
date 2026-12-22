@@ -184,7 +184,6 @@ export const GonderiKarti: React.FC<Props> = ({ item, items, onUpdateItem, onDel
         <div className="flex flex-wrap gap-2 pt-1">
           <button type="button" onClick={kopyala} className={`${DUGME_BOS} inline-flex items-center gap-1`}><Copy className="w-3 h-3" /> Metni kopyala</button>
           {gorsel && <a href={gorsel} download target="_blank" rel="noreferrer" className={`${DUGME_BOS} inline-flex items-center gap-1`}><Download className="w-3 h-3" /> Görseli indir</a>}
-          <span title="İkinci adımda: Buffer hesabı ve anahtarı gerekiyor" className={`${DUGME_BOS} opacity-40 cursor-not-allowed`}>Buffer'a gönder · 2. adım</span>
         </div>
 
         <div className="pt-3 border-t border-[#CFC5B4] dark:border-[#3A3A3A]">
