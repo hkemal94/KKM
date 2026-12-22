@@ -4,8 +4,8 @@ import { anahtariOku } from '../../../lib/oyunAyarlari';
 import { gorselAdresi } from '../../../lib/geceTuru';
 import { GORSEL_KLASORU, YAPILACAKLAR_DALI } from '../../../lib/yapilacaklarDeposu';
 import {
-  DURUM_ADLARI, DURUM_DUGMELERI, durumDegisikligi, FAZLAR, fazAdi, geriAlDegisikligi, gonderDegisikligi, NOT_SINIRI, satirDurumu, satirKimligi, TUR_ADLARI,
-  type YapilacakSatiri
+  DURUM_ADLARI, DURUM_DUGMELERI, durumDegisikligi, FAZLAR, fazAdi, geriAlDegisikligi, gonderDegisikligi, gonderiKovasi, listeyeAlDegisikligi, NOT_SINIRI,
+  satirDurumu, satirKimligi, satirYeri, TUR_ADLARI, type SatirDegisikligi, type YapilacakSatiri
 } from '../../../lib/yapilacaklar';
 import type { GorselIsi } from '../../../lib/yapilacaklarDurumu';
 import { compressImageBase64, compressPngKeepAlpha, dosyayiOku } from '../../../lib/imageCompressor';
@@ -68,15 +68,18 @@ interface Props {
   yuklenen: GorselIsi[] | undefined;
   /** "Kol olarak yaz" açık: Kol araçları görünür, Kemal'in notu salt okunur, Gönder / Geri al gizli */
   kol: boolean;
-  onGonderildi: (s: YapilacakSatiri) => void;
+  /** Satırın yerini değiştirebilen basışlar (durum, Gönder, Geri al, Listeye al); ekran "Geri al"ı gösterir */
+  onIslem: (s: YapilacakSatiri, d: SatirDegisikligi) => void;
   onBuyut: (adres: string, baslik: string) => void;
 }
 
 /** Tablonun bir satırı (22 Aralık). Değişmeyen satır yeniden çizilmez; ekran dışındakini tarayıcı çizmez. */
-export const YapilacakKarti = React.memo<Props>(({ satir: s, yuklenen, kol, onGonderildi, onBuyut }) => {
+export const YapilacakKarti = React.memo<Props>(({ satir: s, yuklenen, kol, onIslem, onBuyut }) => {
   const [resimHatasi, setResimHatasi] = useState<string | null>(null);
   const kimlik = satirKimligi(s);
   const durum = satirDurumu(s);
+  const yer = satirYeri(s), kova = gonderiKovasi(s);
+  const gonder = (ad: string, sinif?: string) => <button type="button" onClick={() => onIslem(s, gonderDegisikligi(new Date()))} className={sinif}>{ad}</button>;
   const resimler = Array.isArray(s.images) ? s.images : [];
   const konusma = Array.isArray(s.log) ? s.log : [];
 
@@ -105,7 +108,7 @@ export const YapilacakKarti = React.memo<Props>(({ satir: s, yuklenen, kol, onGo
 
       <div className="yt-dugmeler" role="group" aria-label={`${s.code} durumu`}>
         {DURUM_DUGMELERI.map(([d, ad]) => (
-          <button key={d} type="button" aria-pressed={durum === d} onClick={() => tablo.satir(kimlik, durumDegisikligi(s, d, new Date()))} className={`yt-dugme ${d === 'sil' ? 'sil' : ''}`}>{ad}</button>
+          <button key={d} type="button" aria-pressed={durum === d} onClick={() => onIslem(s, durumDegisikligi(s, d, new Date()))} className={`yt-dugme ${d === 'sil' ? 'sil' : ''}`}>{ad}</button>
         ))}
         <select value={s.phase || ''} onChange={e => tablo.satir(kimlik, { phase: e.target.value })} aria-label={`${s.code} fazı`}>
           <option value="">Faz yok</option>
@@ -138,10 +141,17 @@ export const YapilacakKarti = React.memo<Props>(({ satir: s, yuklenen, kol, onGo
       </div>
 
       <div className="yt-gonder">
-        {s.sent && <small>{s.handled ? `İşlendi${s.handledBy ? ` · ${s.handledBy}` : ''}` : s.takenBy ? `${s.takenBy} üstlendi` : 'Kol / Kems kutusunda'}</small>}
-        {!kol && (s.sent
-          ? <button type="button" onClick={() => tablo.satir(kimlik, geriAlDegisikligi(), true)} className="geri">Geri al</button>
-          : <button type="button" onClick={() => { tablo.satir(kimlik, gonderDegisikligi(new Date()), true); onGonderildi(s); }}>Gönder</button>)}
+        {s.handled ? <small>İşlendi{s.handledBy ? ` · ${s.handledBy}` : ''}</small>
+          : yer === 'gonder' && <small>{kova === 'bekliyor' ? 'Cevabını bekliyor' : kova === 'park' ? 'Park' : s.takenBy ? `${s.takenBy} üstlendi` : 'Kol / Kems kutusunda'}</small>}
+        {!kol && (yer === 'liste' ? gonder('Gönder') : (
+          <>
+            {kova === 'bekliyor' && gonder('Gönder')}
+            {yer === 'gonder'
+              ? <button type="button" onClick={() => onIslem(s, geriAlDegisikligi())} className="geri">Geri al</button>
+              : <button type="button" onClick={() => onIslem(s, listeyeAlDegisikligi(s, new Date()))} className="geri">Listeye al</button>}
+            {(kova === 'park' || yer === 'kapandi') && gonder('Yeniden gönder', 'geri')}
+          </>
+        ))}
       </div>
       {konusma.length > 0 && (
         <div className="yt-konusma">

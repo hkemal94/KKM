@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Check, PenLine, RotateCcw, X } from 'lucide-react';
 import {
-  baskasi, DURUM_ADLARI, KOL, NOT_SINIRI, satirKimligi, type YapilacakDurumu, type YapilacakSatiri
+  baskasi, DURUM_ADLARI, KOL, listeyeAlDegisikligi, NOT_SINIRI, satirKimligi, type YapilacakDurumu, type YapilacakSatiri
 } from '../../../lib/yapilacaklar';
 import { DUGME_BOS, DUGME_LAC, DUGME_VURGU, IKINCIL, YAZI } from '../../anasayfa/stil';
 import { tablo } from './tablo';
@@ -64,7 +64,7 @@ export const KolAraclari: React.FC<{ satir: YapilacakSatiri }> = ({ satir: s }) 
           </select>
         </label>
         {s.handled
-          ? <button type="button" onClick={() => tablo.yenidenAc(s)} className={`${DUGME_BOS} lg:min-h-9`}><RotateCcw className="w-3.5 h-3.5" /> Yeniden aç</button>
+          ? <button type="button" onClick={() => (s.sent ? tablo.yenidenAc(s) : tablo.satir(kimlik, listeyeAlDegisikligi(s, new Date()), true))} className={`${DUGME_BOS} lg:min-h-9`}><RotateCcw className="w-3.5 h-3.5" /> Yeniden aç</button>
           : <button type="button" onClick={() => setKapaniyor(k => !k)} aria-expanded={kapaniyor} className={`${DUGME_BOS} lg:min-h-9`}><Check className="w-3.5 h-3.5" /> Kapat</button>}
       </div>
 

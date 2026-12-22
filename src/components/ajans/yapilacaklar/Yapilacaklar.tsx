@@ -1,10 +1,10 @@
-import React, { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { ExternalLink, RefreshCw, Undo2, X } from 'lucide-react';
 import type { Item } from '../../../types';
 import { anahtariOku } from '../../../lib/oyunAyarlari';
 import {
-  DURUM_ADLARI, eskiIslerdenSatirlar, FAZLAR, geriAlDegisikligi, KOVA_ADLARI, kumeler, notlariAyir, satirKimligi, sayaclar,
-  type GonderiKovasi, type Gorunum, type Kume, type Sayaclar, type YapilacakDurumu, type YapilacakSatiri
+  DURUM_ADLARI, eskiIslerdenSatirlar, FAZLAR, KOVA_ADLARI, kumeler, notlariAyir, satirKimligi, satirYeri, sayaclar, tersi,
+  YER_ADLARI, yerleriAl, yerleriTut, type GonderiKovasi, type Gorunum, type Kume, type SatirDegisikligi, type Sayaclar, type YapilacakDurumu, type YapilacakSatiri, type Yerler
 } from '../../../lib/yapilacaklar';
 import { OKUMA_ARALIGI_MS } from '../../../lib/yapilacaklarDurumu';
 import { butunIsler, kkmAyari } from '../../../lib/yolHaritasi';
@@ -21,7 +21,7 @@ import './yapilacaklar.css';
  * İşler ve takvim → Yapılacaklar (22 Aralık, Kemal: "Bu tabloyu KKM'ye entegre edebilecek miyiz?
  * Edebilirsek yap."). Kemal'in işlerinin tek yeri. Veri ajansın gizli deposunda (`yapilacaklar` dalı);
  * kayda (Firestore) hiçbir şey yazılmaz. Kemal işaretler, not yazar, "Gönder"e basar; Kol ve Kems
- * üstlenip sonucu satırın altına yazar. Düzen eski tablonun birebiri (`yapilacaklar.css`). Kol, Kemal'in tarayıcısından yazarken "Kol olarak yaz"ı açar.
+ * üstlenip sonucu satırın altına yazar. Liste'de yalnız açık iş durur; gönderilen Gönderdiklerim'e, biten Kapandı'ya geçer. Düzen eski tablonun birebiri (`yapilacaklar.css`). Kol, Kemal'in tarayıcısından yazarken "Kol olarak yaz"ı açar.
  */
 const ESKI_TABLO = 'https://claude.ai/artifact/9oR8vLEh4N8Rd2gdWqCZq7';
 const saat = (ms: number) => new Date(ms).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
@@ -63,7 +63,7 @@ const KayitSeridi: React.FC<{ bilgi: Bilgi | null; onBilgi: (b: Bilgi | null) =>
   }, [d.kayit, d.okundu]);
   useEffect(() => {
     if (!bilgi) return;
-    const z = setTimeout(() => onBilgi(null), 6000);
+    const z = setTimeout(() => onBilgi(null), bilgi.geriAl ? 8000 : 6000);
     return () => clearTimeout(z);
   }, [bilgi, onBilgi]);
   const hata = d.kayit === 'hata';
@@ -90,28 +90,72 @@ const SayacGrubu: React.FC<{ etiket: string; sinif: string; toplam: [string, num
     ))}
   </div>
 );
-/** Üst şerit: satırların durumu, sonra gönderdiklerinin yeri. İki grupta da ilk kutu öbürlerinin toplamı. */
+/** Üst şerit: satırların durumu, sekmesi, gönderdiklerinin yeri. Her grupta ilk kutu öbürlerinin toplamı. */
 const Serit: React.FC<{ sayi: Sayaclar }> = ({ sayi }) => (
   <div className="yt-serit">
     <div className="yt-sayaclar">
       <SayacGrubu etiket="Satırların durumu" sinif="yt-durumlar" toplam={['Satır', sayi.satir]}
         parcalar={(Object.keys(DURUM_ADLARI) as YapilacakDurumu[]).map(d => [DURUM_ADLARI[d], sayi.durum[d]])} />
-      <SayacGrubu etiket="Gönderdiklerinin yeri" sinif="yt-gonderi" toplam={['Gönderdim', sayi.gonderdim]}
+      <SayacGrubu etiket="Satırların yeri" sinif="yt-yerler" toplam={['Satır', sayi.satir]}
+        parcalar={(Object.keys(YER_ADLARI) as Gorunum[]).map(y => [YER_ADLARI[y], sayi.yer[y]])} />
+      <SayacGrubu etiket="Gönderdiklerinin yeri" sinif="yt-gonderi" toplam={[YER_ADLARI.gonder, sayi.yer.gonder]}
         parcalar={(Object.keys(KOVA_ADLARI) as GonderiKovasi[]).map(k => [KOVA_ADLARI[k], sayi.kova[k]])} />
     </div>
   </div>
 );
 
-/** Başlıktaki sayı sayaçtakiyle aynı; arama ya da bölüm süzgeci açıkken "3 / 12 satır" */
+/** Başlıktaki sayı sayaçtakiyle aynı; süzgeç açıkken "3 / 12 satır" */
 const satirSayisi = (k: Kume) => `${k.toplam !== undefined && k.toplam !== k.satirlar.length ? `${k.satirlar.length} / ${k.toplam}` : k.satirlar.length} satır`;
 
-const Sekmeler: React.FC<{ secili: Gorunum; onSec: (g: Gorunum) => void; bekleyen: number; kapandi: number }> = ({ secili, onSec, bekleyen, kapandi }) => (
+const Sekmeler: React.FC<{ secili: Gorunum; onSec: (g: Gorunum) => void; yer: Sayaclar['yer'] }> = ({ secili, onSec, yer }) => (
   <div role="tablist" aria-label="Tablo görünümü" className="yt-sekmeler">
-    {([['liste', 'Liste', null], ['gonder', 'Gönderdiklerim', bekleyen], ['kapandi', 'Kapandı', kapandi]] as Array<[Gorunum, string, number | null]>).map(([g, ad, n]) => (
-      <button key={g} type="button" role="tab" aria-selected={secili === g} onClick={() => onSec(g)} className={g === 'kapandi' ? 'yt-mini' : ''}>{ad}{n !== null && <span> ({n})</span>}</button>
+    {(Object.keys(YER_ADLARI) as Gorunum[]).map(g => (
+      <button key={g} type="button" role="tab" aria-selected={secili === g} onClick={() => onSec(g)} className={g === 'kapandi' ? 'yt-mini' : ''}>{g === 'liste' ? 'Liste' : YER_ADLARI[g]}<span> ({yer[g]})</span></button>
     ))}
   </div>
 );
+
+/** Not kutusundan çıkınca satırların yerine oturması için beklenen süre: aynı satırdaki düğmeye basmaya yeter */
+const YER_BEKLEMESI_MS = 1500;
+/**
+ * Kemal bir satırın notunu yazarken hiçbir satır arkadan gelen güncellemeyle yer değiştirmez; yazdığı kaydedilene
+ * kadar kendi satırı da durur. Kendi basışı (`birak`) satırı hemen taşır.
+ */
+function useYerTutma(gercek: YapilacakSatiri[], bekleyenler: string[], onKaydi: (s: YapilacakSatiri) => void) {
+  const [tutulan, setTutulan] = useState<Yerler>(() => new Map());
+  const [yazilan, setYazilan] = useState<string | null>(null);
+  const son = useRef<string | null>(null);
+  const satirlar = useMemo(() => yerleriTut(gercek, tutulan), [gercek, tutulan]);
+  useEffect(() => {
+    if (yazilan || !tutulan.size) return;
+    const z = setTimeout(() => {
+      const kalan: Yerler = new Map([...tutulan].filter(([k]) => bekleyenler.includes(k)));
+      if (kalan.size === tutulan.size) return;
+      const s = son.current && !kalan.has(son.current) ? gercek.find(x => satirKimligi(x) === son.current) : undefined;
+      const eski = s && tutulan.get(satirKimligi(s));
+      if (s && eski && satirYeri(s) !== satirYeri({ ...s, ...eski })) onKaydi(s);
+      setTutulan(kalan);
+    }, YER_BEKLEMESI_MS);
+    return () => clearTimeout(z);
+  }, [yazilan, tutulan, bekleyenler, gercek, onKaydi]);
+  return {
+    satirlar,
+    odak: (e: React.FocusEvent) => {
+      const kod = (e.target as HTMLElement).matches('.yt-satir .yt-yazi') && (e.target as HTMLElement).closest<HTMLElement>('.yt-satir')?.dataset.kod;
+      const s = kod && satirlar.find(x => x.code === kod);
+      if (!s) return;
+      son.current = satirKimligi(s);
+      setYazilan(son.current);
+      setTutulan(yerleriAl(satirlar));
+    },
+    odakBitti: () => setYazilan(null),
+    birak: useCallback((kimlik?: string) => {
+      if (!kimlik) setYazilan(null);
+      setTutulan(t => { if (!kimlik) return new Map(); const y = new Map(t); y.delete(kimlik); return y; });
+    }, [])
+  };
+}
+const YERE = { liste: "Liste'ye döndü", gonder: "Gönderdiklerim'e geçti", kapandi: "Kapandı'ya geçti" };
 
 export const Yapilacaklar: React.FC<{ items: Item[]; onAjans: () => void }> = ({ items, onAjans }) => {
   const anahtar = anahtariOku();
@@ -128,17 +172,28 @@ export const Yapilacaklar: React.FC<{ items: Item[]; onAjans: () => void }> = ({
   const [buyuk, setBuyuk] = useState<{ adres: string; baslik: string } | null>(null);
   const gecAra = useDeferredValue(ara);
 
-  const satirlar = useMemo(() => (d.tablo?.satirlar || []).filter(s => s && typeof s.code === 'string' && typeof s.title === 'string'), [d.tablo]);
+  const gercek = useMemo(() => (d.tablo?.satirlar || []).filter(s => s && typeof s.code === 'string' && typeof s.title === 'string'), [d.tablo]);
+  const kaydi = useCallback((s: YapilacakSatiri) => setBilgi({ metin: `${s.code} bu arada ${YERE[satirYeri(s)]}` }), []);
+  const { satirlar, odak, odakBitti, birak } = useYerTutma(gercek, d.bekleyenSatirlar, kaydi);
   const sayi = useMemo(() => sayaclar(satirlar), [satirlar]);
   const notlar = useMemo(() => notlariAyir(d.tablo?.notlar || []), [d.tablo]);
   const gruplar = useMemo(() => kumeler(satirlar, gorunum, { ara: gecAra, durum, faz, bolum }), [satirlar, gorunum, gecAra, durum, faz, bolum]);
+  /** Açık sekmedeki satırlar: Bölümler ve fazlar bunları sayar */
+  const yerdeki = useMemo(() => satirlar.filter(s => satirYeri(s) === gorunum), [satirlar, gorunum]);
   const eskiler = useMemo(() => (d.tablo ? eskiIslerdenSatirlar(butunIsler(kkmAyari(items)).filter(i => i.kendi && !i.bitti), satirlar) : []), [items, satirlar, d.tablo]);
   const yuklenenler = useMemo(() => new Map(d.gorseller.map(g => [g.kimlik, d.gorseller.filter(x => x.kimlik === g.kimlik)])), [d.gorseller]);
 
   const tabloVar = !!d.tablo;
   useEffect(() => { if (tabloVar) yazilarHazir(); }, [tabloVar]);
-  const gonderildi = useCallback((s: YapilacakSatiri) =>
-    setBilgi({ metin: `${s.code} gönderildi`, geriAl: () => tablo.satir(satirKimligi(s), geriAlDegisikligi(), true) }), []);
+  const islem = useCallback((s: YapilacakSatiri, d: SatirDegisikligi) => {
+    const kimlik = satirKimligi(s);
+    const simdiki = tablo.durum().tablo?.satirlar.find(x => satirKimligi(x) === kimlik) || s; // yeri tutulan satır eski hâliyle görünür
+    const yer = satirYeri({ ...simdiki, ...d }), hemen = 'sent' in d;
+    birak(kimlik);
+    tablo.satir(kimlik, d, hemen);
+    if (d.sent || yer !== satirYeri(s)) setBilgi({ metin: `${s.code} ${d.sent ? 'gönderildi' : YERE[yer]}`, geriAl: () => tablo.satir(kimlik, tersi(simdiki, d), hemen) });
+  }, [birak]);
+  const sekmeSec = (g: Gorunum, yeniDurum = '') => { birak(); setGorunum(g); setDurum(yeniDurum); };
   const buyut = useCallback((adres: string, baslik: string) => setBuyuk({ adres, baslik }), []);
 
   if (!anahtar) {
@@ -174,11 +229,13 @@ export const Yapilacaklar: React.FC<{ items: Item[]; onAjans: () => void }> = ({
     );
   }
 
-  const suzuldu = ara || bolum || (gorunum === 'liste' && (durum || faz));
+  const suzuldu = ara || bolum || durum || (gorunum === 'liste' && faz);
   const uyari = !kol && d.uyari;
+  /** Liste'de aranan durum Kapandı'daysa yol gösterilir */
+  const kapandida = gorunum === 'liste' && durum && !gruplar.length ? kumeler(satirlar, 'kapandi', { ara: gecAra, durum, faz: '', bolum })[0]?.satirlar.length || 0 : 0;
   const liste = (l: YapilacakSatiri[]) => (
     <ul>
-      {l.map(s => <YapilacakKarti key={satirKimligi(s)} satir={s} yuklenen={yuklenenler.get(satirKimligi(s))} kol={kol} onGonderildi={gonderildi} onBuyut={buyut} />)}
+      {l.map(s => <YapilacakKarti key={satirKimligi(s)} satir={s} yuklenen={yuklenenler.get(satirKimligi(s))} kol={kol} onIslem={islem} onBuyut={buyut} />)}
     </ul>
   );
 
@@ -188,22 +245,22 @@ export const Yapilacaklar: React.FC<{ items: Item[]; onAjans: () => void }> = ({
       <Serit sayi={sayi} />
 
       <div className="yt-govde">
-        <div>
-          <Sekmeler secili={gorunum} onSec={setGorunum} bekleyen={sayi.bekleyen} kapandi={sayi.kova.kapandi} />
+        <div onFocus={odak} onBlur={odakBitti}>
+          <Sekmeler secili={gorunum} onSec={sekmeSec} yer={sayi.yer} />
           <div className="yt-ara">
             <input type="search" value={ara} onChange={e => setAra(e.target.value)} placeholder="Ara: kod, başlık, not…" aria-label="Ara" />
+            {gorunum !== 'gonder' && (
+              <select value={durum} onChange={e => setDurum(e.target.value)} aria-label="Durum süzgeci">
+                <option value="">Tüm durumlar</option>
+                {Object.entries(DURUM_ADLARI).map(([k, ad]) => <option key={k} value={k}>{ad}</option>)}
+              </select>
+            )}
             {gorunum === 'liste' && (
-              <>
-                <select value={durum} onChange={e => setDurum(e.target.value)} aria-label="Durum süzgeci">
-                  <option value="">Tüm durumlar</option>
-                  {Object.entries(DURUM_ADLARI).map(([k, ad]) => <option key={k} value={k}>{ad}</option>)}
-                </select>
-                <select value={faz} onChange={e => setFaz(e.target.value)} aria-label="Faz süzgeci">
-                  <option value="">Tüm fazlar</option>
-                  {FAZLAR.map(([k, ad]) => <option key={k} value={k}>{ad}</option>)}
-                  <option value="-">Fazsız</option>
-                </select>
-              </>
+              <select value={faz} onChange={e => setFaz(e.target.value)} aria-label="Faz süzgeci">
+                <option value="">Tüm fazlar</option>
+                {FAZLAR.map(([k, ad]) => <option key={k} value={k}>{ad} ({yerdeki.filter(s => s.phase === k).length})</option>)}
+                <option value="-">Fazsız ({yerdeki.filter(s => !s.phase).length})</option>
+              </select>
             )}
           </div>
           {d.okumaHatasi && <p role="status" className="yt-kucuk mb-2">Okunamadı: {d.okumaHatasi}{d.okundu ? ` · ${saat(d.okundu)} hâli` : ' · son bilinen hâl'}</p>}
@@ -211,7 +268,8 @@ export const Yapilacaklar: React.FC<{ items: Item[]; onAjans: () => void }> = ({
 
           {gruplar.length === 0 && (
             <div className="yt-bos">
-              {suzuldu ? 'Bu süzgece uyan satır yok.' : gorunum === 'kapandi' ? 'Henüz kapanan gönderi yok.' : gorunum === 'gonder' ? 'Bekleyen gönderin yok.' : 'Listede satır yok.'}
+              {kapandida > 0 ? <button type="button" onClick={() => sekmeSec('kapandi', durum)} className="yt-dugme">Kapandı'da {kapandida} satır</button>
+                : suzuldu ? 'Bu süzgece uyan satır yok.' : gorunum === 'kapandi' ? 'Henüz kapanan satır yok.' : gorunum === 'gonder' ? 'Bekleyen gönderin yok.' : 'Listede açık iş yok.'}
             </div>
           )}
           {gruplar.map(k => (
@@ -228,7 +286,7 @@ export const Yapilacaklar: React.FC<{ items: Item[]; onAjans: () => void }> = ({
         <aside className="yt-yan">
           <GenelNotlar notlar={notlar.okunmayan} kol={kol} />
           <HareketKutusu satirlar={satirlar} okunan={notlar.okunan} />
-          <Bolumler satirlar={satirlar} secili={bolum} onSec={setBolum} />
+          <Bolumler satirlar={yerdeki} secili={bolum} onSec={setBolum} />
           <div className="yt-araclar">
             <button type="button" onClick={() => setFormAcik(a => !a)} aria-expanded={formAcik}>Yeni satır ekle</button>
             <button type="button" onClick={() => void tablo.oku(true)} disabled={d.okunuyor}>Yenile</button>
