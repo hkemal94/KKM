@@ -3,8 +3,8 @@ import { ExternalLink, RefreshCw, Undo2, X } from 'lucide-react';
 import type { Item } from '../../../types';
 import { anahtariOku } from '../../../lib/oyunAyarlari';
 import {
-  DURUM_ADLARI, eskiIslerdenSatirlar, FAZLAR, KOVA_ADLARI, kumeler, notlariAyir, satirKimligi, satirYeri, sayaclar, tersi,
-  YER_ADLARI, yerleriAl, yerleriTut, type GonderiKovasi, type Gorunum, type Kume, type SatirDegisikligi, type Sayaclar, type YapilacakDurumu, type YapilacakSatiri, type Yerler
+  DURUM_ADLARI, eskiIslerdenSatirlar, FAZLAR, gonderiKovasi, KOVA_ADLARI, kumeler, notlariAyir, satirKimligi, satirYeri, sayaclar, tersi,
+  YER_ADLARI, yerleriAl, yerleriTut, type GonderiKovasi, type Gorunum, type Kume, type SatirDegisikligi, type Sayaclar, type YapilacakSatiri, type Yerler
 } from '../../../lib/yapilacaklar';
 import { OKUMA_ARALIGI_MS } from '../../../lib/yapilacaklarDurumu';
 import { butunIsler, kkmAyari } from '../../../lib/yolHaritasi';
@@ -82,35 +82,28 @@ const KayitSeridi: React.FC<{ bilgi: Bilgi | null; onBilgi: (b: Bilgi | null) =>
 };
 interface Bilgi { metin: string; geriAl?: () => void }
 
-/** Bir toplam ve parçaları: "208 = 91 + 35 + …"; işaretler kutunun içinde durur ki alt satıra geçince de okunsun */
-const SayacGrubu: React.FC<{ etiket: string; sinif: string; toplam: [string, number]; parcalar: Array<[string, number]> }> = ({ etiket, sinif, toplam, parcalar }) => (
-  <div role="group" aria-label={etiket} className={`yt-sayac ${sinif}`}>
-    {[toplam, ...parcalar].map(([ad, n], i) => (
-      <div key={ad} className={i ? '' : 'yt-toplam'}><b>{i > 0 && <i aria-hidden>{i === 1 ? '=' : '+'}</i>}{n}</b><span>{ad}</span></div>
-    ))}
-  </div>
-);
-/** Üst şerit: satırların durumu, sekmesi, gönderdiklerinin yeri. Her grupta ilk kutu öbürlerinin toplamı. */
-const Serit: React.FC<{ sayi: Sayaclar }> = ({ sayi }) => (
-  <div className="yt-serit">
-    <div className="yt-sayaclar">
-      <SayacGrubu etiket="Satırların durumu" sinif="yt-durumlar" toplam={['Satır', sayi.satir]}
-        parcalar={(Object.keys(DURUM_ADLARI) as YapilacakDurumu[]).map(d => [DURUM_ADLARI[d], sayi.durum[d]])} />
-      <SayacGrubu etiket="Satırların yeri" sinif="yt-yerler" toplam={['Satır', sayi.satir]}
-        parcalar={(Object.keys(YER_ADLARI) as Gorunum[]).map(y => [YER_ADLARI[y], sayi.yer[y]])} />
-      <SayacGrubu etiket="Gönderdiklerinin yeri" sinif="yt-gonderi" toplam={[YER_ADLARI.gonder, sayi.yer.gonder]}
-        parcalar={(Object.keys(KOVA_ADLARI) as GonderiKovasi[]).map(k => [KOVA_ADLARI[k], sayi.kova[k]])} />
+type SeritGrubu = 'liste' | GonderiKovasi | 'kapandi';
+const GRUP_ADLARI: Record<SeritGrubu, string> = { liste: YER_ADLARI.liste, ...KOVA_ADLARI, kapandi: YER_ADLARI.kapandi };
+/** Üst şerit: her satır tek grupta. Sayıya basınca grup açılır, açık gruba yeniden basınca süzgeç kalkar. */
+const Serit: React.FC<{ sayi: Sayaclar; acik: SeritGrubu | ''; onSec: (g: SeritGrubu) => void }> = ({ sayi, acik, onSec }) => {
+  const n: Record<SeritGrubu, number> = { liste: sayi.yer.liste, ...sayi.kova, kapandi: sayi.yer.kapandi };
+  return (
+    <div className="yt-serit" role="group" aria-label="Satırların yeri">
+      {(Object.keys(GRUP_ADLARI) as SeritGrubu[]).map(g => (
+        <button key={g} type="button" aria-pressed={acik === g} onClick={() => onSec(g)}>{GRUP_ADLARI[g]} <b>{n[g]}</b></button>
+      ))}
+      <span>Toplam <b>{sayi.toplam}</b></span>
     </div>
-  </div>
-);
+  );
+};
 
-/** Başlıktaki sayı sayaçtakiyle aynı; süzgeç açıkken "3 / 12 satır" */
+/** Başlıktaki sayı şerittekiyle aynı; süzgeç açıkken "3 / 12 satır" */
 const satirSayisi = (k: Kume) => `${k.toplam !== undefined && k.toplam !== k.satirlar.length ? `${k.satirlar.length} / ${k.toplam}` : k.satirlar.length} satır`;
 
 const Sekmeler: React.FC<{ secili: Gorunum; onSec: (g: Gorunum) => void; yer: Sayaclar['yer'] }> = ({ secili, onSec, yer }) => (
   <div role="tablist" aria-label="Tablo görünümü" className="yt-sekmeler">
     {(Object.keys(YER_ADLARI) as Gorunum[]).map(g => (
-      <button key={g} type="button" role="tab" aria-selected={secili === g} onClick={() => onSec(g)} className={g === 'kapandi' ? 'yt-mini' : ''}>{g === 'liste' ? 'Liste' : YER_ADLARI[g]}<span> ({yer[g]})</span></button>
+      <button key={g} type="button" role="tab" aria-selected={secili === g} onClick={() => onSec(g)} className={g === 'kapandi' ? 'yt-mini' : ''}>{YER_ADLARI[g]}<span> ({yer[g]})</span></button>
     ))}
   </div>
 );
@@ -155,7 +148,7 @@ function useYerTutma(gercek: YapilacakSatiri[], bekleyenler: string[], onKaydi: 
     }, [])
   };
 }
-const YERE = { liste: "Liste'ye döndü", gonder: "Gönderdiklerim'e geçti", kapandi: "Kapandı'ya geçti" };
+const YERE = { liste: 'listene döndü', gonder: "Gönderdiklerim'e geçti", kapandi: "Kapandı'ya geçti" };
 
 export const Yapilacaklar: React.FC<{ items: Item[]; onAjans: () => void }> = ({ items, onAjans }) => {
   const anahtar = anahtariOku();
@@ -167,6 +160,7 @@ export const Yapilacaklar: React.FC<{ items: Item[]; onAjans: () => void }> = ({
   const [durum, setDurum] = useState('');
   const [faz, setFaz] = useState('');
   const [bolum, setBolum] = useState('');
+  const [kova, setKova] = useState<GonderiKovasi | ''>('');
   const [formAcik, setFormAcik] = useState(false);
   const [bilgi, setBilgi] = useState<Bilgi | null>(null);
   const [buyuk, setBuyuk] = useState<{ adres: string; baslik: string } | null>(null);
@@ -177,9 +171,9 @@ export const Yapilacaklar: React.FC<{ items: Item[]; onAjans: () => void }> = ({
   const { satirlar, odak, odakBitti, birak } = useYerTutma(gercek, d.bekleyenSatirlar, kaydi);
   const sayi = useMemo(() => sayaclar(satirlar), [satirlar]);
   const notlar = useMemo(() => notlariAyir(d.tablo?.notlar || []), [d.tablo]);
-  const gruplar = useMemo(() => kumeler(satirlar, gorunum, { ara: gecAra, durum, faz, bolum }), [satirlar, gorunum, gecAra, durum, faz, bolum]);
-  /** Açık sekmedeki satırlar: Bölümler ve fazlar bunları sayar */
-  const yerdeki = useMemo(() => satirlar.filter(s => satirYeri(s) === gorunum), [satirlar, gorunum]);
+  const gruplar = useMemo(() => kumeler(satirlar, gorunum, { ara: gecAra, durum, faz, bolum, kova }), [satirlar, gorunum, gecAra, durum, faz, bolum, kova]);
+  /** Açık sekmedeki (ve seçili gruptaki) satırlar: Bölümler ve fazlar bunları sayar */
+  const yerdeki = useMemo(() => satirlar.filter(s => satirYeri(s) === gorunum && (!kova || gonderiKovasi(s) === kova)), [satirlar, gorunum, kova]);
   const eskiler = useMemo(() => (d.tablo ? eskiIslerdenSatirlar(butunIsler(kkmAyari(items)).filter(i => i.kendi && !i.bitti), satirlar) : []), [items, satirlar, d.tablo]);
   const yuklenenler = useMemo(() => new Map(d.gorseller.map(g => [g.kimlik, d.gorseller.filter(x => x.kimlik === g.kimlik)])), [d.gorseller]);
 
@@ -193,7 +187,16 @@ export const Yapilacaklar: React.FC<{ items: Item[]; onAjans: () => void }> = ({
     tablo.satir(kimlik, d, hemen);
     if (d.sent || yer !== satirYeri(s)) setBilgi({ metin: `${s.code} ${d.sent ? 'gönderildi' : YERE[yer]}`, geriAl: () => tablo.satir(kimlik, tersi(simdiki, d), hemen) });
   }, [birak]);
-  const sekmeSec = (g: Gorunum, yeniDurum = '') => { birak(); setGorunum(g); setDurum(yeniDurum); };
+  const sekmeSec = (g: Gorunum, d: { durum?: string; kova?: GonderiKovasi } = {}) => { birak(); setGorunum(g); setDurum(d.durum || ''); setKova(d.kova || ''); };
+  const sekmeler = useRef<HTMLDivElement>(null);
+  const acikGrup = gorunum === 'gonder' ? kova : gorunum;
+  const grupSec = (g: SeritGrubu) => {
+    if (g === 'liste' || g === 'kapandi') sekmeSec(g === acikGrup ? 'liste' : g);
+    else sekmeSec('gonder', { kova: g === acikGrup ? undefined : g });
+    setAra(''); setBolum(''); // şeritteki sayı kadar satır gelsin
+    // Telefonda liste not kutusunun ve bölümlerin altında; basınca görünsün
+    requestAnimationFrame(() => { if ((sekmeler.current?.getBoundingClientRect().top || 0) > window.innerHeight / 2) sekmeler.current?.scrollIntoView(); });
+  };
   const buyut = useCallback((adres: string, baslik: string) => setBuyuk({ adres, baslik }), []);
 
   if (!anahtar) {
@@ -242,11 +245,11 @@ export const Yapilacaklar: React.FC<{ items: Item[]; onAjans: () => void }> = ({
   return (
     <div className={`yt ${kol ? 'yt-kol' : ''}`}>
       {kol && <KolSeridi uyari={d.uyari} onKapat={() => setKol(false)} />}
-      <Serit sayi={sayi} />
+      <Serit sayi={sayi} acik={acikGrup} onSec={grupSec} />
 
       <div className="yt-govde">
         <div onFocus={odak} onBlur={odakBitti}>
-          <Sekmeler secili={gorunum} onSec={sekmeSec} yer={sayi.yer} />
+          <div ref={sekmeler} className="yt-sekmeyeri"><Sekmeler secili={gorunum} onSec={g => sekmeSec(g)} yer={sayi.yer} /></div>
           <div className="yt-ara">
             <input type="search" value={ara} onChange={e => setAra(e.target.value)} placeholder="Ara: kod, başlık, not…" aria-label="Ara" />
             {gorunum !== 'gonder' && (
@@ -268,8 +271,8 @@ export const Yapilacaklar: React.FC<{ items: Item[]; onAjans: () => void }> = ({
 
           {gruplar.length === 0 && (
             <div className="yt-bos">
-              {kapandida > 0 ? <button type="button" onClick={() => sekmeSec('kapandi', durum)} className="yt-dugme">Kapandı'da {kapandida} satır</button>
-                : suzuldu ? 'Bu süzgece uyan satır yok.' : gorunum === 'kapandi' ? 'Henüz kapanan satır yok.' : gorunum === 'gonder' ? 'Bekleyen gönderin yok.' : 'Listede açık iş yok.'}
+              {kapandida > 0 ? <button type="button" onClick={() => sekmeSec('kapandi', { durum })} className="yt-dugme">Kapandı'da {kapandida} satır</button>
+                : suzuldu ? 'Bu süzgece uyan satır yok.' : 'Burada satır yok.'}
             </div>
           )}
           {gruplar.map(k => (

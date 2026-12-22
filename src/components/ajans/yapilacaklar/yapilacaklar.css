@@ -17,30 +17,15 @@
 }
 .yt :is(button, input, select, textarea, summary):focus-visible { outline: 2px solid var(--yt-vurgu); outline-offset: 2px; }
 
-/* Üst şerit: iki temada da kömür. İlk kutu toplam, öbürleri "=" ve "+" ile parçaları; durumlar bir sıra, yerler altında. */
-.yt-serit { background: #262626; color: #ececea; border-bottom: 3px solid var(--yt-vurgu); padding: 14px 16px 10px; container-type: inline-size; }
-.yt-sayaclar { display: flex; flex-wrap: wrap; gap: 8px 18px; }
-.yt-sayac { display: flex; flex-wrap: wrap; gap: 6px 12px; }
-.yt-sayac + .yt-sayac { flex: 1 0 100%; border-top: 1px solid #525252; padding-top: 8px; }
-.yt-durumlar { flex: 1 0 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.yt-sayac b { display: block; font-size: 17px; line-height: 1; font-weight: 700; white-space: nowrap; }
-.yt-sayac i { font-style: normal; font-size: 14px; font-weight: 500; color: #a3a3a0; margin-right: 5px; }
-.yt-sayac span { font-size: 11.5px; color: #b5b5b2; }
-.yt-sayac .yt-toplam span { color: #ececea; font-weight: 600; }
-.yt-gonderi b { color: var(--yt-vurgu); }
-@container (min-width: 322px) and (max-width: 619px) {
-  .yt-sayac.yt-gonderi { display: grid; grid-template-columns: repeat(5, auto); gap: 6px 8px; }
-  .yt-gonderi span { display: block; line-height: 1.25; }
-}
-@container (min-width: 620px) {
-  .yt-sayac { gap: 6px 16px; }
-  .yt-durumlar { display: flex; }
-  .yt-sayac b { font-size: 19px; }
-}
-@container (min-width: 760px) {
-  .yt-sayac.yt-yerler { flex: none; padding-right: 18px; }
-  .yt-sayac.yt-gonderi { flex: 1 0 auto; }
-}
+/* Üst şerit: iki temada da kömür, tek ince satır; telefonda iki. Basma alanı 40 px. */
+.yt-serit { background: #262626; border-bottom: 2px solid var(--yt-vurgu); padding: 0 14px; display: flex; flex-wrap: wrap; column-gap: 20px; font-size: 12px; color: #c9c9c6; }
+.yt-serit > * { min-height: 40px; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.yt-serit button { cursor: pointer; }
+.yt-serit button:hover { color: #fff; }
+.yt-serit b { font-size: 15px; font-weight: 600; color: #ececea; }
+.yt-serit button[aria-pressed=true], .yt-serit button[aria-pressed=true] b { color: var(--yt-vurgu); }
+.yt-serit > span, .yt-serit > span b { color: #a3a3a0; font-weight: 400; }
+.yt-sekmeyeri { scroll-margin-top: var(--yt-ust); }
 
 .yt-govde { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 18px; padding-block: 12px 48px; }
 /* "Kol olarak yazıyorsun" şeridi asılıyken arama ve sağ sütun onun altında durur */
@@ -155,6 +140,7 @@
   .yt-bolum { border-color: var(--yt-cizgi); }
 }
 @media (max-width: 600px) {
+  .yt-serit { padding: 0 10px; column-gap: 13px; font-size: 11.5px; }
   .yt-satir { grid-template-columns: 34px minmax(0, 1fr); contain-intrinsic-size: auto 230px; }
   .yt-gonder { grid-column: 2; grid-row: auto; flex-direction: row; align-items: center; margin-top: 5px; }
 }
@@ -162,7 +148,7 @@
    görünen kutusundan büyük (::after; satır aralığını doldurur, yandaki düğmeye taşmaz) */
 @media (max-width: 1023px) {
   .yt :is(.yt-ara input, .yt-ara select, .yt-yazi, .yt-dugmeler select) { font-size: 16px; min-height: 40px; }
-  .yt-serit span, .yt-kume :is(h2, h3) small, .yt-etiketler, .yt-yukle, .yt-gonder small, .yt-konusma span, .yt-bolum span, .yt-araclar, .yt-ciktiserit > span,
+  .yt-kume :is(h2, h3) small, .yt-etiketler, .yt-yukle, .yt-gonder small, .yt-konusma span, .yt-bolum span, .yt-araclar, .yt-ciktiserit > span,
   .yt-sekmeler .yt-mini, :is(.yt-not, .yt-hareket) small { font-size: 12px; }
   .yt-dugmeler { gap: 8px 6px; }
   .yt-bolumler { gap: 8px 4px; }

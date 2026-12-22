@@ -81,20 +81,18 @@ export const FAZLAR: Array<[string, string, string]> = [
 export const fazAdi = (faz: string) => FAZLAR.find(f => f[0] === faz)?.[2] || faz;
 /** Satırın sekmesi; ekrandaki sırayla */
 export type Gorunum = 'liste' | 'gonder' | 'kapandi';
-export const YER_ADLARI: Record<Gorunum, string> = { liste: 'Listede', gonder: 'Gönderdiklerim', kapandi: 'Kapandı' };
-/** Gönderdiklerim'deki satırın yeri; ekranda sayaçtaki sırayla */
-export type GonderiKovasi = 'sirada' | 'ustlenildi' | 'bekliyor' | 'park';
-export const KOVA_ADLARI: Record<GonderiKovasi, string> = {
-  sirada: 'Sırada', ustlenildi: 'Üstlenildi', bekliyor: 'Senden bekliyor', park: 'Park'
+export const YER_ADLARI: Record<Gorunum, string> = { liste: 'Senin listen', gonder: 'Gönderdiklerim', kapandi: 'Kapandı' };
+/** Gönderdiklerim'deki satırın yeri; şeritteki sırayla */
+export type GonderiKovasi = 'bekliyor' | 'ajansta' | 'sirada' | 'park';
+export const KOVA_ADLARI: Record<GonderiKovasi, string> = { bekliyor: 'Senden bekliyor', ajansta: 'Ajansta', sirada: 'Sırada', park: 'Park' };
+/** Gönderdiklerim'in gruplarının açıklaması; başlıkları şeritteki adlar */
+const KOVA_ACIKLAMALARI: Record<GonderiKovasi, string> = {
+  bekliyor: 'Giriş, doğrulama ya da karar senin. Cevabını satırın notuna yaz, Gönder\'e bas.',
+  ajansta: 'Kol ya da Kems üstlendi; bitince sonuç satırın altına yazılır.',
+  sirada: 'Henüz üstlenen yok. Kol ya da Kems birazdan üstlenir.',
+  park: 'Şimdilik bekliyor; sebebi satırda.'
 };
-/** Gönderdiklerim'in grupları: [kova, açıklama]. Başlıklar sayaçtaki adlar. */
-const GRUPLAR: Array<[GonderiKovasi, string]> = [
-  ['bekliyor', 'Giriş, doğrulama ya da karar senin. Cevabını satırın notuna yaz, Gönder\'e bas.'],
-  ['ustlenildi', 'Yürütülüyor; bitince sonuç satırın altına yazılır.'],
-  ['park', 'Şimdilik bekliyor; sebebi satırda.'],
-  ['sirada', 'Henüz üstlenen yok. Kol ya da Kems birazdan üstlenir.']
-];
-/** Üstlenildi'nin alt başlıkları; üçü birlikte Üstlenildi'yi verir */
+/** Ajansta'nın alt başlıkları; üçü birlikte Ajansta'yı verir */
 const USTLENENLER: Array<[string, string, (s: YapilacakSatiri) => boolean]> = [
   ['kol', "Kol'da", s => s.takenBy === 'Kol'], ['kems', "Kems'te", s => s.takenBy === 'Kems'],
   ['baska', 'Başkasında', s => s.takenBy !== 'Kol' && s.takenBy !== 'Kems']
@@ -351,7 +349,8 @@ export function yazilaniCikar(b: Bekleyen, yazilan: Bekleyen): Bekleyen {
 
 // ------------------------------------------------------------------- görünüm
 
-export interface Suzgec { ara: string; durum: string; faz: string; bolum: string }
+/** `kova`: Gönderdiklerim'de yalnız o grup; boşsa hepsi */
+export interface Suzgec { ara: string; durum: string; faz: string; bolum: string; kova?: GonderiKovasi | '' }
 
 const uyar = (s: YapilacakSatiri, f: Suzgec) => {
   const q = sade(f.ara);
@@ -359,7 +358,7 @@ const uyar = (s: YapilacakSatiri, f: Suzgec) => {
 };
 const sirala = (a: YapilacakSatiri, b: YapilacakSatiri) => (a.order ?? 0) - (b.order ?? 0) || a.code.localeCompare(b.code);
 
-// Sayaç, sekmeler, bölümler ve grup başlıkları satırın yerini yalnız bu üç işlevden öğrenir; sayılar bu yüzden hep tutar.
+// Şerit, sekmeler, bölümler ve grup başlıkları satırın yerini yalnız bu üç işlevden öğrenir; sayılar bu yüzden hep tutar.
 /** Satırın tek durumu; boş ya da tanınmayan durum Açık sayılır */
 export const satirDurumu = (s: YapilacakSatiri): YapilacakDurumu => (s.status && Object.hasOwn(DURUM_ADLARI, s.status) ? s.status : 'acik');
 /**
@@ -368,17 +367,17 @@ export const satirDurumu = (s: YapilacakSatiri): YapilacakDurumu => (s.status &&
  */
 export const satirYeri = (s: YapilacakSatiri): Gorunum => (s.handled ? 'kapandi' : s.sent ? 'gonder' : kapali(s.status) ? 'kapandi' : 'liste');
 /**
- * Gönderdiklerim'deki satırın tek kovası, öbürlerinde null. Üstlenildi: satırda üstlenen adı var (kartta "Kol üstlendi").
+ * Gönderdiklerim'deki satırın tek kovası, öbürlerinde null. Ajansta: satırda üstlenen adı var (kartta "Kol üstlendi").
  * Üstlenen yoksa `bucket` kol, kems, boş ya da tanınmayan olsa da satır Sırada'dır.
  */
 export function gonderiKovasi(s: YapilacakSatiri): GonderiKovasi | null {
   if (satirYeri(s) !== 'gonder') return null;
   if (s.bucket === 'kemal') return 'bekliyor';
   if (s.bucket === 'park') return 'park';
-  return s.takenBy ? 'ustlenildi' : 'sirada';
+  return s.takenBy ? 'ajansta' : 'sirada';
 }
 
-/** `toplam`: süzgeç olmadan gruptaki satır sayısı (sayaçtaki sayı); `alt`: Üstlenildi'de kimde olduğu */
+/** `toplam`: süzgeç olmadan gruptaki satır sayısı (şeritteki sayı); `alt`: Ajansta'da kimde olduğu */
 export interface Kume { anahtar: string; baslik: string; aciklama?: string; satirlar: YapilacakSatiri[]; toplam?: number; alt?: Kume[] }
 
 const kapanisZamani = (s: YapilacakSatiri) => (s.handled ? s.handledAt : s.changedAt) || '';
@@ -391,25 +390,21 @@ export function kumeler(tum: YapilacakSatiri[], g: Gorunum, f: Suzgec): Kume[] {
     return a.length ? [{ anahtar: g, baslik: YER_ADLARI[g], satirlar: a, toplam: yerdeki.length }] : [];
   }
   if (g === 'gonder') {
-    return GRUPLAR.map(([k, aciklama]): Kume => {
+    return (Object.keys(KOVA_ADLARI) as GonderiKovasi[]).filter(k => !f.kova || f.kova === k).map((k): Kume => {
       const hepsi = yerdeki.filter(s => gonderiKovasi(s) === k), satirlar = a.filter(s => gonderiKovasi(s) === k);
       const alt = USTLENENLER.map(([anahtar, baslik, onda]) => ({ anahtar, baslik, satirlar: satirlar.filter(onda), toplam: hepsi.filter(onda).length }));
-      return { anahtar: k, baslik: KOVA_ADLARI[k], aciklama, satirlar, toplam: hepsi.length, ...(k === 'ustlenildi' ? { alt: alt.filter(x => x.satirlar.length) } : {}) };
+      return { anahtar: k, baslik: KOVA_ADLARI[k], aciklama: KOVA_ACIKLAMALARI[k], satirlar, toplam: hepsi.length, ...(k === 'ajansta' ? { alt: alt.filter(x => x.satirlar.length) } : {}) };
     }).filter(k => k.satirlar.length);
   }
   const l = a.filter(s => !f.faz || (f.faz === '-' ? !s.phase : s.phase === f.faz));
   return [...new Set(l.map(s => s.cat))].sort().map(c => ({ anahtar: c, baslik: `${c} · ${BOLUM_ADLARI[c] || c}`, satirlar: l.filter(s => s.cat === c) }));
 }
 
-export interface Sayaclar { satir: number; durum: Record<YapilacakDurumu, number>; yer: Record<Gorunum, number>; kova: Record<GonderiKovasi, number> }
-/** Sayfadaki bütün sayılar: Satır = durumların toplamı = yerlerin toplamı, Gönderdiklerim = kovaların toplamı. Genel notlar satır değildir, sayılmaz. */
+export interface Sayaclar { toplam: number; yer: Record<Gorunum, number>; kova: Record<GonderiKovasi, number> }
+/** Şeridin ve sekmelerin sayıları: liste + dört kova + kapandı = toplam (testte). Genel notlar satır değildir, sayılmaz. */
 export function sayaclar(tum: YapilacakSatiri[]): Sayaclar {
-  const s: Sayaclar = {
-    satir: tum.length, durum: { acik: 0, yap: 0, suruyor: 0, kontrol: 0, degis: 0, bitti: 0, sil: 0 },
-    yer: { liste: 0, gonder: 0, kapandi: 0 }, kova: { sirada: 0, ustlenildi: 0, bekliyor: 0, park: 0 }
-  };
+  const s: Sayaclar = { toplam: tum.length, yer: { liste: 0, gonder: 0, kapandi: 0 }, kova: { bekliyor: 0, ajansta: 0, sirada: 0, park: 0 } };
   for (const x of tum) {
-    s.durum[satirDurumu(x)]++;
     s.yer[satirYeri(x)]++;
     const k = gonderiKovasi(x);
     if (k) s.kova[k]++;
