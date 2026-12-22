@@ -7,7 +7,7 @@ import { ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/stil';
 /**
  * İşler ve takvim → "Bu hafta" kartı (3 Kasım, Kemal: "pazartesi sabahı
  * haftalık özet"). Yalnız pazartesi (yerel saat) görünür. Ajansın iş
- * dosyasından okunur, kayda hiçbir şey yazmaz. "Kapat" yalnız o hafta için
+ * dosyasından okunur (senden bekleyenler hemen altta, Yapılacaklar'da), kayda hiçbir şey yazmaz. "Kapat" yalnız o hafta için
  * bu tarayıcıda saklanır (kayıt değil).
  */
 const KAPALI_ANAHTARI = 'kkm_haftalik_ozet_kapali';
@@ -35,8 +35,7 @@ export const HaftalikOzet: React.FC = () => {
   if (!anahtar || !pazartesi || kapali || !isler) return null;
 
   const biten = isler.filter(i => i.durum === 'bitti' && sonGunlerde(i.bitti || i.guncellendi, 7)).sort((a, b) => bitisZamani(b) - bitisZamani(a));
-  const acik = isler.filter(i => i.durum !== 'bitti');
-  const sende = acik.filter(i => i.kimde === 'Kemal');
+  const acik = isler.filter(i => i.durum !== 'bitti' && i.kimde !== 'Kemal');
 
   const kapat = () => {
     try { localStorage.setItem(KAPALI_ANAHTARI, hafta); } catch { /* tarayıcı saklamıyorsa yalnız bu açılışta kapanır */ }
@@ -55,8 +54,8 @@ export const HaftalikOzet: React.FC = () => {
         <p className={`flex-1 text-[13px] font-semibold ${YAZI}`}>Bu hafta</p>
         <button type="button" onClick={kapat} aria-label="Bu hafta için kapat" title="Bu hafta için kapat" className={`p-1.5 rounded-lg cursor-pointer ${IKINCIL} hover:text-[#F26B6F]`}><X className="w-4 h-4" /></button>
       </div>
-      <div className="grid grid-cols-3 gap-2 text-center">
-        {[['Geçen 7 günde biten', biten.length], ['Açık iş', acik.length], ['Senden beklenen', sende.length]].map(([ad, n]) => (
+      <div className="grid grid-cols-2 gap-2 text-center">
+        {[['Geçen 7 günde biten', biten.length], ['Ajansta açık iş', acik.length]].map(([ad, n]) => (
           <div key={ad} className="rounded-xl bg-[#F3EFE8] dark:bg-[#2F2F2F] px-2 py-2">
             <div className={`text-[18px] font-bold leading-none ${YAZI}`}>{n}</div>
             <div className={`mt-1 text-[10px] ${IKINCIL}`}>{ad}</div>
@@ -64,7 +63,6 @@ export const HaftalikOzet: React.FC = () => {
         ))}
       </div>
       {biten.length > 0 && <div><div className={ETIKET}>Geçen 7 günde bitenler</div>{liste(biten)}</div>}
-      {sende.length > 0 && <div><div className={ETIKET}>Senden beklenenler</div>{liste(sende)}</div>}
     </section>
   );
 };

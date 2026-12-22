@@ -43,6 +43,10 @@ export const AJAN_ADLARI: Record<string, string> = {
   'oyun-gelistiricisi': 'Oyun Geliştiricisi',
   'kod-bakimcisi': 'Kod Bakımcısı',
   'kod-gelistiricisi': 'Kod Geliştiricisi',
+  'magaza-hazirlikcisi': 'Mağaza Hazırlıkçısı',
+  'marka-tasarimcisi': 'Marka Tasarımcısı',
+  'karakter-sanatcisi': '3B Sanatçı',
+  'ses-tasarimcisi': 'Ses Tasarımcısı',
 };
 export const ajanAdi = (ad: string) => AJAN_ADLARI[ad] || ad;
 

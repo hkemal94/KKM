@@ -1,7 +1,6 @@
 import { base64Coz, dosyaYoksa, github } from './oyunAyarlari';
 import { AJANS_DEPOSU } from './ajansDeposu';
-import { ajansDosyasiOku } from './ajansOkuma';
-import { bekletilenMi } from './ajansBaglantisi';
+import { ajansDosyasiOku, type OkumaSecenegi } from './ajansOkuma';
 
 /**
  * Kimde ne var (2 Kasım, yol haritası 3. adım; 9. adımdan beri işlerin tek
@@ -38,6 +37,10 @@ export interface AjansIsi {
   oncelik?: number;
   tarih?: string;
   guncellendi?: string;
+  /** Şu an çalışılıyorsa başlama anı (UTC ISO); yoksa iş "şu an" sayılmaz (`suAnMi`) */
+  basladi?: string;
+  /** Şu an ne yapıldığı, ekranda gösterilecek kısa cümle (isteğe bağlı) */
+  suan?: string;
   bitti?: string;
 }
 
@@ -49,9 +52,9 @@ export interface IsDosyasi { guncellendi: string; isler: AjansIsi[]; limit?: Lim
 const DURUMLAR = new Set<IsDurumu>(['yeni', 'goruldu', 'calisiyor', 'bitti']);
 
 /** Ajansın iş dosyasını okur; dosya yoksa null. Anahtar depoyu göremiyorsa hata. */
-export async function isleriOku(anahtar: string): Promise<IsDosyasi | null> {
+export async function isleriOku(anahtar: string, secenek?: OkumaSecenegi): Promise<IsDosyasi | null> {
   try {
-    const d = await ajansDosyasiOku(anahtar, ISLER_YOLU);
+    const d = await ajansDosyasiOku(anahtar, ISLER_YOLU, secenek);
     const j = JSON.parse(base64Coz(d.content || '')) as Partial<IsDosyasi>;
     const isler = (Array.isArray(j.isler) ? j.isler : [])
       .filter((i): i is AjansIsi => !!i && typeof i.id === 'string' && typeof i.metin === 'string')
@@ -87,7 +90,9 @@ const AJAN_ADLARI: Record<string, string> = {
   'merch-tasarimcisi': 'Merch Tasarımcısı', illustrator: 'İllüstratör', 'lore-arastirmacisi': 'Lore Araştırmacısı',
   'viki-editoru': 'Viki Editörü', 'kanon-denetcisi': 'Kanon Denetçisi', 'harita-ajani': 'Harita Ajanı',
   'bulten-ajani': 'Bülten Ajanı', 'oyun-tasarimcisi': 'Oyun Tasarımcısı', 'oyun-gelistiricisi': 'Oyun Geliştiricisi',
-  'kod-bakimcisi': 'Kod Bakımcısı', 'kod-gelistiricisi': 'Kod Geliştiricisi'
+  'kod-bakimcisi': 'Kod Bakımcısı', 'kod-gelistiricisi': 'Kod Geliştiricisi',
+  'magaza-hazirlikcisi': 'Mağaza Hazırlıkçısı', 'marka-tasarimcisi': 'Marka Tasarımcısı', 'karakter-sanatcisi': '3B Sanatçı',
+  'ses-tasarimcisi': 'Ses Tasarımcısı'
 };
 /** Kadrodaki ajan dosyalarının adları (Yapılacak ekle'de isteğe bağlı seçim için) */
 export const AJAN_DOSYALARI = Object.keys(AJAN_ADLARI);
@@ -101,20 +106,25 @@ export const kimdeAdi = (k: string) => (k === 'Kemal' ? 'Sende' : AJAN_ADLARI[k]
 
 export const DURUM_ADI: Record<IsDurumu, string> = { yeni: 'Yeni', goruldu: 'Görüldü', calisiyor: 'Çalışıyor', bitti: 'Bitti' };
 
+/**
+ * Gerçekten şu an çalışılan iş: durumu çalışıyor ve başlama anı yazılı (22 Aralık, Kemal: ajanları tek tek izlemek).
+ * Kemal yazan iş ajan işi değildir.
+ */
+export const suAnMi = (i: AjansIsi) => i.durum === 'calisiyor' && i.kimde !== 'Kemal' && !!Date.parse(String(i.basladi || ''));
+/** Durumun ekrandaki adı; başlamamış "çalışıyor" sırada demektir */
+export const durumAdi = (i: AjansIsi) => (i.durum === 'calisiyor' && !suAnMi(i) ? 'Sırada' : DURUM_ADI[i.durum]);
+
 /** Tarih son `gun` gün içinde mi (tarih yoksa hayır) */
 export const sonGunlerde = (iso: string | undefined, gun: number) => !!iso && Date.now() - Date.parse(iso) < gun * 86_400_000;
 
 /**
- * Ekrandaki öbekler: sende bekleyenler, bekletilenler, ajansta olanlar, bitenler.
- * 8 Aralık (Kemal: "işler listesi uzun"): Kemal'in "sonra / beklesin" dediği işler
- * (`konu: 'bekletilen'`) sendekilere girmez, kendi öbeğinde durur.
+ * Ekrandaki öbekler: ajansta olanlar ve bitenler. Kemal yazan açık iş buradan gösterilmez; Kemal'den
+ * beklenenin tek yeri Yapılacaklar tablosu (22 Aralık).
  */
 export function oebekle(isler: AjansIsi[], birlesen: Set<string>) {
-  const bittiMi = (i: AjansIsi) => i.durum === 'bitti' || birlesen.has(i.id);
+  const bittiMi = (i: AjansIsi) => i.durum === 'bitti' || (birlesen.has(i.id) && !suAnMi(i));
   const acik = isler.filter(i => !bittiMi(i));
   return {
-    sende: acik.filter(i => i.kimde === 'Kemal' && !bekletilenMi(i)),
-    bekletilen: acik.filter(i => i.kimde === 'Kemal' && bekletilenMi(i)),
     ajansta: acik.filter(i => i.kimde !== 'Kemal'),
     // 3 Kasım (Kemal): biten işlerin hepsi, en yeni üstte (ekranda açılır-kapanır kutuda)
     biten: isler.filter(bittiMi).sort((a, b) => bitisZamani(b) - bitisZamani(a))

@@ -47,7 +47,7 @@ interface Props {
   onAddItem?: (item: Omit<Item, 'id' | 'createdAt' | 'updatedAt' | 'userId'> & { id?: string }) => Promise<void>;
   /** İş akışındaki ekran kutusu: KKM'de o ekrana git */
   onGit?: (hedef: string) => void;
-  /** Ajans bağlantısı → Senden beklenen: Onay bekleyenler'deki iş sayısı (zilden) */
+  /** Ajans bağlantısı: Onay bekleyenler'deki iş sayısı (zilden) */
   onaySayisi?: number;
   /** Ajans bağlantısı → boş künye grubundan maddeyi aç */
   onMaddeAc?: (item: Item) => void;
@@ -436,7 +436,7 @@ export const AjanlarVeOtomasyonlar: React.FC<Props> = ({ items, sekme, onSekme, 
       {sekme === 'isakisi' && <IsAkisiSayfasi bildirimler={bildirimler} onGit={onGit} onAjan={ajanKartinaGit} odak={akisOdagi} />}
 
       {sekme === 'baglanti' && <AjansSayfasi items={items} onUpdateItem={onUpdateItem} onDeleteItem={onDeleteItem} onAddItem={onAddItem}
-        onaySayisi={onaySayisi} onOnayaGit={onGit ? () => onGit('onay') : undefined} onMaddeAc={onMaddeAc} />}
+        onaySayisi={onaySayisi} onOnayaGit={onGit ? () => onGit('onay') : undefined} onBekleyen={() => onGit?.('sendenbeklenen')} onMaddeAc={onMaddeAc} />}
     </div>
   );
 };

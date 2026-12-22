@@ -1,20 +1,18 @@
 import React from 'react';
 import { ArrowRight, ChevronRight } from 'lucide-react';
 import type { Item } from '../../types';
-import type { AjansIsi } from '../../lib/isler';
-import { DURUM_ADI } from '../../lib/isler';
-import { kemaldekiIsler, kunyeGruplari, type KunyeGrubu } from '../../lib/ajansBaglantisi';
+import { kunyeGruplari, type KunyeGrubu } from '../../lib/ajansBaglantisi';
 import { bekleyenAdaylar, eskiOneriler, sorulacaklar } from '../../lib/adaylar';
 import { yapayZekaOnerisi } from '../../lib/studyo';
 import { TYPE_LABELS } from '../wiki/wikiSchema';
+import { SendenBekleyen } from '../ajans/SendenBekleyen';
 import { KisaListe } from '../kabuk/KisaListe';
 import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from './stil';
 
 /**
- * Ajans bağlantısı → "Senden beklenen" (2 Aralık, Kemal; KKM gezisi 8. not).
- * Sayfanın en üstünde tek blok: Onay bekleyenler'in sayısı ve bağlantısı,
- * tepsideki eski öneriler, ajansın iş dosyasında Kemal'de duran açık işler
- * ve vikideki boş künye alanları maddeye göre. Yalnız okur; kayda hiçbir
+ * Ajans bağlantısının üst bloğu (2 Aralık, Kemal; KKM gezisi 8. not): Yapılacaklar'da
+ * senden bekleyenlerin sayısı (22 Aralık; tek kaynak o tablo), Onay bekleyenler'in sayısı
+ * ve bağlantısı, tepsideki eski öneriler ve vikideki boş künye alanları maddeye göre. Yalnız okur; kayda hiçbir
  * şey yazmaz, eski önerilere dokunmaz.
  */
 
@@ -35,34 +33,26 @@ export function eskiOneriSayisi(items: Item[]): number {
   return gece + eskiOneriler(items).length;
 }
 
-export type IslerDurumu = AjansIsi[] | 'yukleniyor' | 'anahtarsiz' | { hata: string };
-
-const tarihYazisi = (iso?: string) => {
-  const t = Date.parse(iso || '');
-  return t ? new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }) : '';
-};
-
 const AltBaslik: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <h3 className={`text-[14px] font-semibold ${YAZI}`}>{children}</h3>
 );
 
-export const SendenBeklenen: React.FC<{
+export const OnayVeKunye: React.FC<{
   /** Onay bekleyenler'deki iş sayısı (zildeki "onay bekleyen öneri" ve "ajanstan onay bekleyen" toplamı) */
   onaySayisi?: number;
   onOnayaGit?: () => void;
+  onBekleyen: () => void;
   eskiOneri: number;
-  isler: IslerDurumu;
   kunye: KunyeGrubu[];
   onMaddeAc?: (maddeId: string) => void;
-}> = ({ onaySayisi, onOnayaGit, eskiOneri, isler, kunye, onMaddeAc }) => {
-  const kemalde = Array.isArray(isler) ? kemaldekiIsler(isler) : [];
+}> = ({ onaySayisi, onOnayaGit, onBekleyen, eskiOneri, kunye, onMaddeAc }) => {
   const alanSayisi = kunye.reduce((t, g) => t + g.alanlar.length, 0);
 
   return (
     <section className={`${KART} px-4 py-4 space-y-4`}>
       <div>
-        <div className={ETIKET}>Senden beklenen</div>
-        <p className={`text-[13px] ${IKINCIL}`}>Ajansın senin kararını ya da bilgini beklediği her şey burada. Bu sayfa yalnız gösterir; hiçbir kaydı değiştirmez.</p>
+        <div className={ETIKET}>İşler, onaylar ve boş künyeler</div>
+        <SendenBekleyen onAc={onBekleyen} />
       </div>
 
       {/* Onay bekleyenler ve eski öneriler */}
@@ -80,24 +70,6 @@ export const SendenBeklenen: React.FC<{
           tepside birikmenin nedeni bunlar. Ajans bunlara dokunmaz, silmez.
         </p>
       )}
-
-      {/* Ajansın iş dosyasında Kemal'deki açık işler */}
-      <div className="space-y-1.5">
-        <AltBaslik>Ajansın senden beklediği işler{Array.isArray(isler) ? ` · ${kemalde.length}` : ''}</AltBaslik>
-        {isler === 'yukleniyor' && <p className={`text-[13px] ${IKINCIL}`}>Okunuyor…</p>}
-        {isler === 'anahtarsiz' && <p className={`text-[13px] ${IKINCIL}`}>Bu tarayıcıda ajans anahtarı yok; ajansın iş listesi okunamıyor (anahtar aşağıda girilir).</p>}
-        {typeof isler === 'object' && !Array.isArray(isler) && <p className={`text-[13px] ${YAZI}`}>İş listesi okunamadı ({isler.hata}).</p>}
-        {Array.isArray(isler) && (kemalde.length ? (
-          <KisaListe className="divide-y divide-[#CFC5B4]/60 dark:divide-[#3A3A3A]" sinir={5}>
-            {kemalde.map(i => (
-              <li key={i.id} className="py-1.5">
-                <p className={`text-[13px] ${YAZI} break-words`}>{i.metin}</p>
-                <p className={`text-[11px] ${IKINCIL}`}>{[DURUM_ADI[i.durum], tarihYazisi(i.guncellendi || i.tarih)].filter(Boolean).join(' · ')}</p>
-              </li>
-            ))}
-          </KisaListe>
-        ) : <p className={`text-[13px] ${IKINCIL}`}>Ajansın senden beklediği iş yok.</p>)}
-      </div>
 
       {/* Boş künye alanları, maddeye göre */}
       <div className="space-y-1.5">
@@ -136,4 +108,4 @@ export const SendenBeklenen: React.FC<{
   );
 };
 
-export default SendenBeklenen;
+export default OnayVeKunye;

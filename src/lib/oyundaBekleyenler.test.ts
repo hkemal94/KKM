@@ -25,10 +25,11 @@ test('satırın oyunu bölümünden; V ve W satırlarında başlığın başınd
   assert.equal(satirinOyunu(satir('O06', { title: 'DK Lite tişörtü' })), null);
 });
 
-test('yalnız Kemal\'de duranlar: listesi ve "Senden bekliyor"; önce cevap beklenen', () => {
+test('yalnız "Senden bekliyor" satırları; önce faz, sonra tablodaki sıra', () => {
   const l = [
     satir('D01', { order: 1, phase: '2' }),
-    satir('D02', { order: 2, phase: '1' }),
+    satir('D02', { sent: true, bucket: 'kemal', order: 2, phase: '1' }),
+    satir('D10', { sent: true, bucket: 'kemal', order: 1 }),
     satir('D03', { sent: true, bucket: 'kemal', order: 3 }),
     satir('D04', { sent: true, bucket: 'kol', takenBy: 'Kol' }),
     satir('D05', { sent: true }),
@@ -37,7 +38,7 @@ test('yalnız Kemal\'de duranlar: listesi ve "Senden bekliyor"; önce cevap bekl
     satir('D08', { sent: true, handled: true, bucket: 'kemal' }),
     satir('E09')
   ];
-  assert.deepEqual(oyundaBekleyenler(l, 'D').map(s => s.code), ['D03', 'D02', 'D01']);
+  assert.deepEqual(oyundaBekleyenler(l, 'D').map(s => s.code), ['D02', 'D10', 'D03']);
   assert.deepEqual(oyundaBekleyenler(l, 'H'), []);
   assert.deepEqual(oyundaBekleyenler(l, null), []);
 });

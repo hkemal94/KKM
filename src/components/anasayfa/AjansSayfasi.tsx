@@ -10,8 +10,7 @@ import type { Item } from '../../types';
 import { TepsiAjansaKarti } from './TepsiAjansaKarti';
 import { VikiAjansaKarti } from './VikiAjansaKarti';
 import { AjansKararlariKarti } from './AjansKararlariKarti';
-import { SendenBeklenen, eskiOneriSayisi, kunyeGruplariniCikar, type IslerDurumu } from './SendenBeklenen';
-import { isleriOku } from '../../lib/isler';
+import { OnayVeKunye, eskiOneriSayisi, kunyeGruplariniCikar } from './OnayVeKunye';
 import { DUGME_BOS, ETIKET, IKINCIL, KART, YAZI } from './stil';
 import { ajansOnbelleginiTemizle } from '../../lib/ajansOkuma';
 
@@ -23,8 +22,8 @@ import { ajansOnbelleginiTemizle } from '../../lib/ajansOkuma';
  * (`TepsiAjansaKarti`); KKM kayıtlarını yalnız "Ajansın kararlarını uygula"
  * değiştirir (`AjansKararlariKarti`, Kemal basınca).
  *
- * 2 Aralık (Kemal, KKM gezisi 8. not): sade dil; en üstte "Senden beklenen"
- * (`SendenBeklenen`); kendiliğinden giden tepsi ve viki kartları, ajansın
+ * 2 Aralık (Kemal, KKM gezisi 8. not): sade dil; en üstte işler, onaylar ve boş künyeler
+ * (`OnayVeKunye`); kendiliğinden giden tepsi ve viki kartları, ajansın
  * klasörleri ve anahtar ayrıntısı en altta katlı "Ayrıntı" bölümünde.
  */
 
@@ -40,25 +39,15 @@ export const AjansSayfasi: React.FC<{
   /** Onay bekleyenler'deki iş sayısı (zilden) */
   onaySayisi?: number;
   onOnayaGit?: () => void;
+  onBekleyen: () => void;
   onMaddeAc?: (item: Item) => void;
-}> = ({ items, onUpdateItem, onDeleteItem, onAddItem, onaySayisi, onOnayaGit, onMaddeAc }) => {
+}> = ({ items, onUpdateItem, onDeleteItem, onAddItem, onaySayisi, onOnayaGit, onBekleyen, onMaddeAc }) => {
   const [anahtar, setAnahtar] = useState(anahtariOku);
   const [klasorler, setKlasorler] = useState<Record<string, KlasorDurumu>>({});
   const [tur, setTur] = useState(0);
   const [acik, setAcik] = useState<{ yol: string; ad: string } | null>(null);
-  const [isler, setIsler] = useState<IslerDurumu>('yukleniyor');
   const kunye = useMemo(() => kunyeGruplariniCikar(items), [items]);
   const eskiOneri = useMemo(() => eskiOneriSayisi(items), [items]);
-
-  useEffect(() => {
-    if (!anahtar) { setIsler('anahtarsiz'); return; }
-    let iptal = false;
-    setIsler('yukleniyor');
-    isleriOku(anahtar)
-      .then(d => { if (!iptal) setIsler(d ? d.isler : []); })
-      .catch(e => { if (!iptal) setIsler({ hata: e instanceof Error ? e.message : String(e) }); });
-    return () => { iptal = true; };
-  }, [tur, anahtar]);
 
   useEffect(() => {
     let iptal = false;
@@ -101,7 +90,7 @@ export const AjansSayfasi: React.FC<{
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         <p className={`text-[13px] ${IKINCIL} min-w-0 flex-1`}>
-          KKM ile ajans arasındaki bağ. En üstte senden beklenenler; ajansın dosyaları ve teknik bilgi en altta, "Ayrıntı"da.
+          KKM ile ajans arasındaki bağ. En üstte işler, onaylar ve boş künyeler; ajansın dosyaları ve teknik bilgi en altta, "Ayrıntı"da.
         </p>
         <button type="button" onClick={() => { ajansOnbelleginiTemizle(); setTur(t => t + 1); }} className={DUGME_BOS}><RefreshCw className="w-3.5 h-3.5" /> Yenile</button>
       </div>
@@ -109,7 +98,7 @@ export const AjansSayfasi: React.FC<{
       {/* Anahtar yoksa ajans okunamaz: kurulum en üstte; varsa Ayrıntı'da (2 Aralık) */}
       {!anahtar && anahtarKarti}
 
-      <SendenBeklenen onaySayisi={onaySayisi} onOnayaGit={onOnayaGit} eskiOneri={eskiOneri} isler={isler} kunye={kunye}
+      <OnayVeKunye onaySayisi={onaySayisi} onOnayaGit={onOnayaGit} onBekleyen={onBekleyen} eskiOneri={eskiOneri} kunye={kunye}
         onMaddeAc={onMaddeAc ? id => { const m = items.find(i => i.id === id); if (m) onMaddeAc(m); } : undefined} />
 
       <AjansKararlariKarti items={items} anahtar={anahtar} tur={tur} onUpdateItem={onUpdateItem} onDeleteItem={onDeleteItem} onAddItem={onAddItem} />

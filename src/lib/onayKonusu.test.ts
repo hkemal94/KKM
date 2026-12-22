@@ -69,14 +69,12 @@ test('seçili sekme: tarayıcı deposu yoksa ya da bozuksa sessizce geçer', () 
   } finally { if (eski === undefined) delete g.localStorage; else g.localStorage = eski; }
 });
 
-test('İşler: bekletilen sendekilere girmez, ajansın işleri ayrı', () => {
+test('İşler: Kemal yazan açık iş gösterilmez, ajansın işleri ve bitenler ayrı', () => {
   const is = (id: string, kimde: string, ek: Partial<AjansIsi> = {}): AjansIsi => ({ id, metin: id, durum: 'yeni', kimde, ...ek } as AjansIsi);
   const o = oebekle([
     is('a', 'Kemal'), is('b', 'Kemal', { konu: 'Bekletilen' }), is('c', 'viki-editoru'),
     is('d', 'Kemal', { durum: 'bitti' }), is('e', 'Kems')
   ], new Set(['e']));
-  assert.deepEqual(o.sende.map(i => i.id), ['a']);
-  assert.deepEqual(o.bekletilen.map(i => i.id), ['b']);
   assert.deepEqual(o.ajansta.map(i => i.id), ['c']);
   assert.deepEqual(o.biten.map(i => i.id).sort(), ['d', 'e']);
 });

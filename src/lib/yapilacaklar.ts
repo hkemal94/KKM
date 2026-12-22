@@ -15,6 +15,7 @@
  * `yapilacaklarDurumu.ts`).
  */
 
+import { kimdeAdi } from './isler';
 import type { SatirCiktisi } from './satirCiktilari';
 
 export type YapilacakDurumu = 'acik' | 'yap' | 'suruyor' | 'kontrol' | 'degis' | 'bitti' | 'sil';
@@ -95,8 +96,10 @@ const KOVA_ACIKLAMALARI: Record<GonderiKovasi, string> = {
 /** Ajansta'nın alt başlıkları; üçü birlikte Ajansta'yı verir */
 const USTLENENLER: Array<[string, string, (s: YapilacakSatiri) => boolean]> = [
   ['kol', "Kol'da", s => s.takenBy === 'Kol'], ['kems', "Kems'te", s => s.takenBy === 'Kems'],
-  ['baska', 'Başkasında', s => s.takenBy !== 'Kol' && s.takenBy !== 'Kems']
+  ['baska', 'Ajanlarda', s => s.takenBy !== 'Kol' && s.takenBy !== 'Kems']
 ];
+/** Üstlenenin ekrandaki adı: tabloda ajan dosyasının adı da yazabilir ("video-editoru" → "Video Editörü") */
+export const ustlenenAdi = (k: string) => (k === 'Kemal' ? k : kimdeAdi(k));
 export const NOT_SINIRI = 4000;
 
 // ------------------------------------------------------------------ dosya
@@ -204,7 +207,7 @@ export const notOkundu = (b: Bekleyen, id: string): Bekleyen => ({ ...b, okunan:
 /** Kol'un işini satıra uygular; araya giren olduysa o parça uygulanmaz, `soyle` ile bildirilir */
 function kolUygula(ilk: YapilacakSatiri, is: KolIsi, soyle: (ne: string) => void): YapilacakSatiri {
   let s = ilk;
-  const arayaGiren = (gorulen: string) => (baskasi(s) !== gorulen ? baskasi(s) : '');
+  const arayaGiren = (gorulen: string) => (baskasi(s) !== gorulen ? ustlenenAdi(baskasi(s)) : '');
   if (is.sahip) {
     const { gorulen, ...yeni } = is.sahip;
     const kim = arayaGiren(gorulen.takenBy);
@@ -406,6 +409,13 @@ export function kumeler(tum: YapilacakSatiri[], g: Gorunum, f: Suzgec): Kume[] {
   const l = a.filter(s => !f.faz || (f.faz === '-' ? !s.phase : s.phase === f.faz));
   return [...new Set(l.map(s => s.cat))].sort().map(c => ({ anahtar: c, baslik: `${c} · ${BOLUM_ADLARI[c] || c}`, satirlar: l.filter(s => s.cat === c) }));
 }
+
+/**
+ * Kemal'i bekleyen satır mı. KKM'nin her yerindeki "senden bekleyen / senden beklenen" yalnız bununla sayılır
+ * (22 Aralık, tek kaynak): şeritteki "Senden bekliyor"un kendisi.
+ */
+export const sendenBekliyorMu = (s: YapilacakSatiri) => gonderiKovasi(s) === 'bekliyor';
+export const sendenBekleyenler = (satirlar: YapilacakSatiri[]) => satirlar.filter(sendenBekliyorMu);
 
 export interface Sayaclar { toplam: number; yer: Record<Gorunum, number>; kova: Record<GonderiKovasi, number> }
 /** Şeridin ve sekmelerin sayıları: liste + dört kova + kapandı = toplam (testte). Genel notlar satır değildir, sayılmaz. */

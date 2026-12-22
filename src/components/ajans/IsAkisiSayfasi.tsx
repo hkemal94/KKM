@@ -1,17 +1,18 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, ChevronDown, ChevronRight, ExternalLink, Inbox, RefreshCw } from 'lucide-react';
 import { anahtariOku } from '../../lib/oyunAyarlari';
-import { AJAN_DOSYALARI, DURUM_ADI, isleriOku, kimdeAdi, type AjansIsi, type IsDosyasi } from '../../lib/isler';
+import { AJAN_DOSYALARI, durumAdi, isleriOku, suAnMi, kimdeAdi, type AjansIsi, type IsDosyasi } from '../../lib/isler';
 import { isAkisiOzeti, notMetni, type KimdeSatiri } from '../../lib/isAkisiOzeti';
 import type { Bildirim } from '../../lib/bildirimler';
+import { SendenBekleyen } from './SendenBekleyen';
 import { IsAkisi, type AkisOdagi } from './IsAkisi';
 import { DUGME_BOS, ETIKET, IKINCIL, KART, YAZI, neZaman } from '../anasayfa/stil';
 import { ajansOnbelleginiTemizle } from '../../lib/ajansOkuma';
 
 /**
  * Ajanlar ve otomasyonlar → İş akışı (2 Aralık, Kemal; KKM gezisi not 6).
- * Tek bakışta üç şey: kimde ne var, sırada ne var, senden ne bekleniyor.
- * Hepsi ajansın iş dosyasından (`kkm/isler.json`) okunur; Onay bekleyenler
+ * Tek bakışta üç şey: kimde ne var, sırada ne var (ajansın iş dosyası, `kkm/isler.json`),
+ * senden ne bekleniyor (yalnız Yapılacaklar tablosu, 22 Aralık); Onay bekleyenler
  * sayısı zilin saydığıyla aynı. Eski akış çizimi (Resmi akış, KKM ekranları)
  * sayfanın altında "Akış çizimi" olarak durur. KKM hiçbir yere yazmaz.
  */
@@ -28,7 +29,7 @@ interface Props {
 
 const hataYazi = (e: unknown) => (e instanceof Error ? e.message : String(e));
 const KISA = 5;
-const durumCipi = (i: AjansIsi) => `not-italic shrink-0 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold tracking-wider ${i.durum === 'calisiyor' ? 'bg-[#F26B6F] text-white' : i.durum === 'bitti' ? 'bg-[#E4DCCD] dark:bg-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2]' : 'bg-[#F3EFE8] dark:bg-[#2F2F2F] text-[#6A5E4C] dark:text-[#B8B6B2]'}`;
+const durumCipi = (i: AjansIsi) => `not-italic shrink-0 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold tracking-wider ${suAnMi(i) ? 'bg-[#F26B6F] text-white' : i.durum === 'bitti' ? 'bg-[#E4DCCD] dark:bg-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2]' : 'bg-[#F3EFE8] dark:bg-[#2F2F2F] text-[#6A5E4C] dark:text-[#B8B6B2]'}`;
 const kimAdi = (k: string) => (k === 'Kemal' ? 'Kemal' : kimdeAdi(k));
 
 export const IsAkisiSayfasi: React.FC<Props> = ({ bildirimler, onGit, onAjan, odak }) => {
@@ -39,7 +40,6 @@ export const IsAkisiSayfasi: React.FC<Props> = ({ bildirimler, onGit, onAjan, od
   const [hepsi, setHepsi] = useState<Record<string, boolean>>({});
   const [cizimAcik, setCizimAcik] = useState(!!odak);
   const cizimYeri = useRef<HTMLElement | null>(null);
-  const sendenYeri = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!anahtar) return;
@@ -83,7 +83,7 @@ export const IsAkisiSayfasi: React.FC<Props> = ({ bildirimler, onGit, onAjan, od
     return (
       <li key={k} className="border-t border-[#CFC5B4]/70 dark:border-[#3A3A3A] first:border-0">
         <button type="button" onClick={() => ac(k)} aria-expanded={buAcik} className="w-full min-h-10 flex items-start gap-2 py-1.5 text-left cursor-pointer">
-          <i className={`${durumCipi(i)} mt-0.5`}>{DURUM_ADI[i.durum].toLocaleUpperCase('tr')}</i>
+          <i className={`${durumCipi(i)} mt-0.5`}>{durumAdi(i).toLocaleUpperCase('tr')}</i>
           <span className={`flex-1 min-w-0 text-[12.5px] leading-snug ${buAcik ? '' : 'line-clamp-2'} ${YAZI}`}>{ek?.yazi ?? i.metin}</span>
           {ek?.kimde && <span className={`shrink-0 text-[10px] mt-0.5 ${IKINCIL}`}>{kimAdi(i.kimde)}</span>}
         </button>
@@ -144,7 +144,7 @@ export const IsAkisiSayfasi: React.FC<Props> = ({ bildirimler, onGit, onAjan, od
           <section className={`${KART} p-4`}>
             <div className={ETIKET}>Kimde ne var · {ozet.kimde.reduce((t, k) => t + k.calisiyor.length + k.sirada.length, 0)}</div>
             <ul className="mt-2 space-y-3">
-              {ozet.kimde.filter(k => k.kimde !== 'Kemal' && k.calisiyor.length).map(k => (
+              {ozet.kimde.filter(k => k.calisiyor.length).map(k => (
                 <li key={k.kimde}>
                   {kisiAdi(k)}
                   <ul className="mt-0.5">{k.calisiyor.map(i => satir(i, 'k'))}</ul>
@@ -152,8 +152,7 @@ export const IsAkisiSayfasi: React.FC<Props> = ({ bildirimler, onGit, onAjan, od
               ))}
             </ul>
             {(() => {
-              const yalnizSirada = ozet.kimde.filter(k => k.kimde !== 'Kemal' && !k.calisiyor.length);
-              const kemal = ozet.kimde.find(k => k.kimde === 'Kemal');
+              const yalnizSirada = ozet.kimde.filter(k => !k.calisiyor.length);
               const ad = (a: string, sayi?: number) => (
                 <button key={a} type="button" onClick={() => onAjan?.(a)} disabled={!onAjan}
                   className={`min-h-8 inline-flex items-center gap-1 px-2 rounded-full border border-[#CFC5B4] dark:border-[#3A3A3A] text-[11px] ${YAZI} hover:border-[#F26B6F] cursor-pointer disabled:cursor-default`}>
@@ -173,13 +172,6 @@ export const IsAkisiSayfasi: React.FC<Props> = ({ bildirimler, onGit, onAjan, od
                       <p className={`text-[11px] ${IKINCIL}`}>Boşta</p>
                       <div className="mt-1 flex flex-wrap gap-1">{bosta.map(a => ad(a))}</div>
                     </div>
-                  )}
-                  {kemal && (
-                    <button type="button" onClick={() => sendenYeri.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-                      className={`w-full flex items-baseline gap-2 text-left text-[12px] ${YAZI} hover:text-[#F26B6F] cursor-pointer`}>
-                      <b>Sende</b>
-                      <span className={`text-[11px] ${IKINCIL}`}>{kemal.calisiyor.length + kemal.sirada.length} iş · Senden beklenen'de</span>
-                    </button>
                   )}
                 </div>
               );
@@ -207,7 +199,7 @@ export const IsAkisiSayfasi: React.FC<Props> = ({ bildirimler, onGit, onAjan, od
                           {a.is
                             ? <>
                                 <span className={`flex-1 min-w-0 line-clamp-2 ${a.is.durum === 'bitti' ? `line-through ${IKINCIL}` : YAZI}`} title={a.is.metin}>not {a.no} · {notMetni(a.is)}</span>
-                                <span className={`shrink-0 max-w-[40%] text-right text-[10px] leading-tight ${a.is.durum === 'calisiyor' ? 'text-[#D6484C] dark:text-[#F26B6F] font-semibold' : IKINCIL}`}>{a.is.durum === 'bitti' ? 'bitti' : `${DURUM_ADI[a.is.durum].toLocaleLowerCase('tr')} · ${kimAdi(a.is.kimde)}`}</span>
+                                <span className={`shrink-0 max-w-[40%] text-right text-[10px] leading-tight ${suAnMi(a.is) ? 'text-[#D6484C] dark:text-[#F26B6F] font-semibold' : IKINCIL}`}>{a.is.durum === 'bitti' ? 'bitti' : `${durumAdi(a.is).toLocaleLowerCase('tr')}${a.is.kimde === 'Kemal' ? '' : ` · ${kimAdi(a.is.kimde)}`}`}</span>
                               </>
                             : <span className={`flex-1 ${IKINCIL}`}>not {a.no} · iş listesinde yok</span>}
                         </li>
@@ -224,9 +216,9 @@ export const IsAkisiSayfasi: React.FC<Props> = ({ bildirimler, onGit, onAjan, od
             {dahaFazla('sirada', ozet.sirada)}
           </section>
 
-          {/* 3 · Senden beklenen */}
-          <section ref={sendenYeri} className={`${KART} p-4 scroll-mt-20`}>
-            <div className={ETIKET}>Senden beklenen</div>
+          {/* 3 · Senden bekleyen */}
+          <section className={`${KART} p-4`}>
+            <div className={ETIKET}>Senden bekleyen</div>
             {bildirimler && (
               <button type="button" onClick={() => onGit?.('onay')} className="mt-2 w-full flex items-center gap-3 p-3 rounded-xl bg-[#F3EFE8] dark:bg-[#2F2F2F] text-left hover:ring-1 hover:ring-[#F26B6F] cursor-pointer">
                 <Inbox className="w-5 h-5 shrink-0 text-[#F26B6F]" />
@@ -237,14 +229,7 @@ export const IsAkisiSayfasi: React.FC<Props> = ({ bildirimler, onGit, onAjan, od
                 <ArrowRight className="w-4 h-4 shrink-0 text-[#F26B6F]" />
               </button>
             )}
-            <div className={`mt-3 ${ETIKET}`}>Sendeki işler · {ozet.senden.length}</div>
-            {ozet.senden.length
-              ? <ul className="mt-1">{kisalt('senden', ozet.senden, 8).map(i => satir(i, 'b'))}</ul>
-              : <p className={`mt-1 text-[12px] ${IKINCIL}`}>Senden beklenen iş yok.</p>}
-            <div className="mt-1 flex flex-wrap items-center gap-x-3">
-              {dahaFazla('senden', ozet.senden, 8)}
-              {onGit && <button type="button" onClick={() => onGit('isler')} className={`mt-1 text-[11px] font-semibold underline cursor-pointer ${IKINCIL}`}>İşler ve takvim'de aç</button>}
-            </div>
+            <div className="mt-2"><SendenBekleyen onAc={() => onGit?.('sendenbeklenen')} /></div>
           </section>
         </div>
       )}
