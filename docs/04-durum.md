@@ -20,6 +20,8 @@ iki fener) Sahil Merdiveni'nin başına geldi; eski yeri korkulukla kapandı. Me
 **Aynı gün, uzak kopyalar ve kumsal** (H, `harita-uzak-modeller`): Dirlik Spor Kulübü'nün ve yangın gözetleme kulesinin
 uzak kopyaları bugünkü modellerinden üretildi. Kumsaldaki yedi şemsiye direği, büfe ve duş 3,5 m inip kuma oturdu
 (`MODEL_KIRPMA` → `indirKutu`). Model değişince `uzakModelleriUret.mjs` yeniden çalıştırılır.
+Hafif modda kaba zemin kumsalı örtüyordu; yalnız kumsalın olduğu kutu 10 m aralıkla çizilir (`zeminKatmani.ts` →
+`inceler`, +1.512 üçgen). Kulenin hafif kopyasında camlı oda çizilir, üçgen sayısı aynı.
 
 ## 22 Aralık: Yapılacaklar eski tablonun düzeninde (K, `yapilacaklar-duzen`)
 
