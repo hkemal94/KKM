@@ -15,6 +15,8 @@ burası "şu an neredeyiz"i söyler. Kısa tutulur.
 - `public/oyun/ikonlar/cards-club*.webp` marka kitindeki uygulama ikonundan (1024) 512 ve 192'ye küçültüldü.
 - Ana sayfa → Projeler'de kapak görüntüsü yerine simgenin küçük boy çizimi (`public/oyunlar/kart-oyunu/ikon.svg`, kitteki `ikon-kucuk`, aynen).
 - Yazı logosu konmadı: kit en az 100 piksel genişlik istiyor, KKM'deki kutular 48-56 piksel; Minigolf'te de yazı logosu yok, adı yazıyla.
+- Kems Company'nin YouTube kanalı (@kemscompany, 22 Aralık'ta doğrulandı) İçerik profilinde açık; YouTube sayıları ayar yokken iki kanalı
+  da okur, Kemal yalnız `YOUTUBE_API_KEY` girer. Markalar → Kanallar'daki "Varsayılan Kanalları Klonla"nın dört adresi düzeldi.
 
 ## 22 Aralık: Hak ve limit listesi (K, `hak-ve-limit`)
 
@@ -27,7 +29,7 @@ burası "şu an neredeyiz"i söyler. Kısa tutulur.
 
 - Sunucu (`server.ts` → `/api/youtube`) YouTube Data API v3 `channels.list`ten okur; kanal başına günde 10.000 birimlik haktan 1 birim. 30 dk bellekte durur (hatada 1 dk). Biçim ve okuma `src/lib/youtubeSayilari.ts`.
 - **Saklanmaz:** YouTube şartı, anahtarla okunan sayı 30 günden uzun tutulamaz; bu yüzden kayda, dosyaya, büyüme grafiğine yazılmaz.
-- **Ayar (Cloud Run ortam değişkenleri):** `YOUTUBE_API_KEY`; isteğe bağlı `YOUTUBE_KANALLAR` ("profil=@ad, profil=@ad"; boşsa yalnız `eylul-altunkaya`). Anahtar tarayıcıya gitmez, loglanmaz, adreste değil başlıkta gider.
+- **Ayar (Cloud Run ortam değişkenleri):** `YOUTUBE_API_KEY`; isteğe bağlı `YOUTUBE_KANALLAR` ("profil=@ad, profil=@ad"; boşsa `eylul-altunkaya` ve `kems-company`). Anahtar tarayıcıya gitmez, loglanmaz, adreste değil başlıkta gider.
 - Abone gizliyse "gizli", gelmeyen sayı "veri yok". Gerçek anahtarla denenmedi.
 
 ## 22 Aralık: İçerik profili sadeleşti (K, `icerik-profil-sade`)

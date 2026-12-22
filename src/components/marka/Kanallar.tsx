@@ -193,10 +193,10 @@ export const Kanallar: React.FC<Props> = ({ items, onAddItem, onUpdateItem, onDe
                   <button
                     onClick={async () => {
                       const DEFAULTS = [
-                        { title: 'YouTube (Eylül)', notes: 'https://youtube.com/@eylul', platform: 'youtube' },
-                        { title: 'TikTok (Eylül)', notes: 'https://tiktok.com/@eylul', platform: 'custom' },
-                        { title: 'Instagram (Kems)', notes: 'https://instagram.com/kems', platform: 'instagram' },
-                        { title: 'Twitter (Kems)', notes: 'https://twitter.com/kems', platform: 'twitter' },
+                        { title: 'YouTube (Eylül)', notes: 'https://www.youtube.com/@eylulaltunkaya', platform: 'youtube' },
+                        { title: 'TikTok (Eylül)', notes: 'https://www.tiktok.com/@eylul.altunkaya', platform: 'custom' },
+                        { title: 'Instagram (Kems)', notes: 'https://www.instagram.com/kemscompany', platform: 'instagram' },
+                        { title: 'Twitter (Kems)', notes: 'https://x.com/kemscompany', platform: 'twitter' },
                       ];
                       for (const d of DEFAULTS) {
                         await onAddItem({

@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { VARSAYILAN } from './icerikProfilleri';
 import { kanalHesabi, kanallariCoz, youtubeHatasi, youtubeOku, type YoutubeGetirici } from './youtubeSayilari';
 
 const ANAHTAR = 'uydurma-anahtar';
@@ -16,7 +17,10 @@ test('kanal ayarı: ad, kimlik ya da adres; tanınmayan atlanır; ayar yoksa var
   assert.equal(kanalHesabi(`https://youtube.com/channel/UC${'a'.repeat(22)}`), `UC${'a'.repeat(22)}`);
   assert.equal(kanalHesabi('ornek'), null);
   assert.deepEqual(kanallariCoz('a=@ornek, b = https://www.youtube.com/@ikinci ,bozuk, c=?, a=@ucuncu'), [{ profil: 'a', hesap: '@ornek' }, { profil: 'b', hesap: '@ikinci' }]);
-  assert.equal(kanallariCoz(undefined).length, 1);
+  const varsayilan = [{ profil: 'eylul-altunkaya', hesap: '@eylulaltunkaya' }, { profil: 'kems-company', hesap: '@kemscompany' }];
+  assert.deepEqual([kanallariCoz(undefined), kanallariCoz('  ')], [varsayilan, varsayilan]);
+  // Varsayılanların her biri İçerik'te YouTube'u açık bir profildir, adresi de tutar
+  for (const k of varsayilan) assert.ok(VARSAYILAN.profiller.find(p => p.id === k.profil)?.kanallar.some(x => x.platform === 'youtube' && x.acik && (!x.adres || kanalHesabi(x.adres) === k.hesap)));
 });
 
 test('sayılar okunur; anahtar yalnız başlıkta, adreste ve cevapta yok', async () => {

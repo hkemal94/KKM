@@ -61,7 +61,7 @@ export const VARSAYILAN: IcerikDosyasi = {
         { platform: 'instagram', hesap: '@kemscompany', adres: 'https://www.instagram.com/kemscompany', acik: true },
         { platform: 'x', hesap: '@kemscompany', adres: 'https://x.com/kemscompany', acik: true },
         { platform: 'tiktok', hesap: '@kemscompany', acik: false },
-        { platform: 'youtube', hesap: 'Kems Company', acik: false },
+        { platform: 'youtube', hesap: '@kemscompany', adres: 'https://www.youtube.com/@kemscompany', acik: true },
         { platform: 'threads', hesap: '@kemscompany', acik: false },
         { platform: 'pinterest', hesap: 'kemscompany', adres: 'https://www.pinterest.com/kemscompany', acik: true },
       ]
