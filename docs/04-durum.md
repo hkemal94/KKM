@@ -16,6 +16,10 @@ burası "şu an neredeyiz"i söyler. Kısa tutulur.
 (son hareketler, okunan notlar), Bölümler. "Yeni satır ekle", "Yenile" ve "Kol olarak yaz" sağ sütunun altında küçük durur.
 Ölçüler ve renkler eski tablodan, `yapilacaklar.css` içinde (`yt-` sınıfları); zemin KKM'nin kremi.
 
+**Aynı gün, çıktılar satırda** (K, `satirda-cikti`; Kemal: "videoları oradan izler, sesleri dinlerim"): ajansın eklediği
+video, ses, görsel ve belge satırın "Çıktılar" şeridinde; dokununca iner ve orada açılır. Satırın `medya` alanını ajans
+yazar, dosya gizli deponun `yapilacaklar` dalında `medya/` altında; KKM yalnız okur (`lib/satirCiktilari.ts`).
+
 ## 22 Aralık: Yapılacaklar'da gönderdiklerinin durumu (K, `yapilacaklar-sayac`)
 
 Üstteki sayaca ikinci sıra geldi: Gönderdim, Sırada, Üstlenildi (Park dahil), Senden bekliyor, Kapandı. Okunan genel

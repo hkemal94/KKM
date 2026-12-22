@@ -151,11 +151,11 @@ export async function dosyaYoksa<T>(anahtar: string, depo: string, e: unknown, y
   return yoksa;
 }
 
-async function githubIstegi(anahtar: string, yol: string, secenek: { method?: string; govde?: unknown; etag?: string }): Promise<Response> {
+async function githubIstegi(anahtar: string, yol: string, secenek: { method?: string; govde?: unknown; etag?: string; ham?: boolean; signal?: AbortSignal }): Promise<Response> {
   const r = await fetch(`https://api.github.com${yol}`, {
     method: secenek.method || 'GET',
     headers: {
-      Accept: 'application/vnd.github+json',
+      Accept: secenek.ham ? 'application/vnd.github.raw+json' : 'application/vnd.github+json',
       Authorization: `Bearer ${anahtar}`,
       'X-GitHub-Api-Version': '2022-11-28',
       ...(secenek.govde ? { 'Content-Type': 'application/json' } : {}),
@@ -163,6 +163,7 @@ async function githubIstegi(anahtar: string, yol: string, secenek: { method?: st
     },
     body: secenek.govde ? JSON.stringify(secenek.govde) : undefined,
     cache: 'no-store',
+    signal: secenek.signal,
   });
   if (r.ok || (secenek.etag && r.status === 304)) return r;
   let govde = '';
@@ -177,6 +178,9 @@ async function githubIstegi(anahtar: string, yol: string, secenek: { method?: st
 export async function github<T>(anahtar: string, yol: string, secenek: { method?: string; govde?: unknown } = {}): Promise<T> {
   return (await githubIstegi(anahtar, yol, secenek)).json() as Promise<T>;
 }
+
+/** Dosyanın ham hâli: 1 MB'tan büyük dosyada da içerik gelir */
+export const githubHam = (anahtar: string, yol: string, signal?: AbortSignal): Promise<Response> => githubIstegi(anahtar, yol, { ham: true, signal });
 
 /** Koşullu okuma: içerik `etag`'den beri değişmediyse null (304; saatlik sınırdan düşmez) */
 export async function githubKosullu<T>(anahtar: string, yol: string, etag?: string): Promise<{ veri: T; etag?: string } | null> {
