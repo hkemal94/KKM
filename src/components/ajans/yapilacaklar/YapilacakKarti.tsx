@@ -1,8 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ImageOff, ImagePlus, RotateCw, X } from 'lucide-react';
-import { anahtariOku } from '../../../lib/oyunAyarlari';
-import { gorselAdresi } from '../../../lib/geceTuru';
-import { GORSEL_KLASORU, YAPILACAKLAR_DALI } from '../../../lib/yapilacaklarDeposu';
 import {
   DURUM_ADLARI, DURUM_DUGMELERI, durumDegisikligi, FAZLAR, fazAdi, geriAlDegisikligi, gonderDegisikligi, gonderiKovasi, listeyeAlDegisikligi, NOT_SINIRI,
   satirDurumu, satirKimligi, satirYeri, TUR_ADLARI, type SatirDegisikligi, type YapilacakSatiri
@@ -13,6 +10,7 @@ import { DUGME_BOS } from '../../anasayfa/stil';
 import { useGorunur } from '../AjanIsiIcerigi';
 import { KolAraclari } from './KolAraclari';
 import { SatirCiktilari } from './SatirCiktilari';
+import { resimAdresi } from './SatirBuyutme';
 import { tablo } from './tablo';
 
 /** Eklenen resmin uzun kenarı */
@@ -42,7 +40,7 @@ const NotAlani: React.FC<{ deger: string; etiket: string; onDegis: (v: string) =
 };
 
 /** Gizli depodaki resim; yalnız ekrana yaklaşınca iner */
-const SatirResmi: React.FC<{ ad: string; alt: string; onAc: (adres: string) => void }> = ({ ad, alt, onAc }) => {
+const SatirResmi: React.FC<{ ad: string; alt: string; onAc: () => void }> = ({ ad, alt, onAc }) => {
   const kutu = useRef<HTMLButtonElement>(null);
   const gorunur = useGorunur(kutu);
   const [adres, setAdres] = useState<string | null>(() => tablo.yerelResim(ad) || null);
@@ -50,11 +48,11 @@ const SatirResmi: React.FC<{ ad: string; alt: string; onAc: (adres: string) => v
   useEffect(() => {
     if (!gorunur || adres) return;
     let iptal = false;
-    gorselAdresi(anahtariOku(), YAPILACAKLAR_DALI, `${GORSEL_KLASORU}/${ad}`).then(a => { if (!iptal) setAdres(a); }).catch(() => { if (!iptal) setHata(true); });
+    resimAdresi(ad).then(a => { if (!iptal) setAdres(a); }).catch(() => { if (!iptal) setHata(true); });
     return () => { iptal = true; };
   }, [gorunur, adres, ad]);
   return (
-    <button ref={kutu} type="button" disabled={!adres} onClick={() => adres && onAc(adres)} aria-label={`${alt}, büyüt`}
+    <button ref={kutu} type="button" disabled={!adres} onClick={onAc} aria-label={`${alt}, büyüt`}
       className="yt-resim">
       {adres ? <img src={adres} alt={alt} /> : hata ? <ImageOff className="w-4 h-4" aria-label="Resim okunamadı" />
         : <span className="w-4 h-4 rounded-full border-2 border-current border-t-transparent animate-spin" aria-label="Resim yükleniyor" />}
@@ -70,7 +68,8 @@ interface Props {
   kol: boolean;
   /** Satırın yerini değiştirebilen basışlar (durum, Gönder, Geri al, Listeye al); ekran "Geri al"ı gösterir */
   onIslem: (s: YapilacakSatiri, d: SatirDegisikligi) => void;
-  onBuyut: (adres: string, baslik: string) => void;
+  /** `dosya`: görselin deposundaki adı */
+  onBuyut: (dosya: string, baslik: string) => void;
 }
 
 /** Tablonun bir satırı (22 Aralık). Değişmeyen satır yeniden çizilmez; ekran dışındakini tarayıcı çizmez. */
@@ -120,7 +119,7 @@ export const YapilacakKarti = React.memo<Props>(({ satir: s, yuklenen, kol, onIs
         {!kol ? <NotAlani deger={s.comment || ''} etiket={`${s.code} notu`} onDegis={v => tablo.satir(kimlik, { comment: v })} />
           : s.comment && <p className="whitespace-pre-wrap break-words"><b className="font-semibold">Kemal'in notu:</b> {s.comment}</p>}
         <div className="yt-resimler">
-          {resimler.map((ad, i) => <SatirResmi key={ad} ad={ad} alt={`${s.code} görseli ${i + 1}`} onAc={a => onBuyut(a, `${s.code} · ${s.title}`)} />)}
+          {resimler.map((ad, i) => <SatirResmi key={ad} ad={ad} alt={`${s.code} görseli ${i + 1}`} onAc={() => onBuyut(ad, `${s.code} · ${s.title}`)} />)}
           {yuklenen?.map(g => (
             <div key={g.ad} className="flex items-center gap-2 max-w-full">
               <img src={g.onizleme} alt={`${s.code} yüklenen görsel`} className="h-[90px] w-auto max-w-32 object-contain rounded-md opacity-60" />

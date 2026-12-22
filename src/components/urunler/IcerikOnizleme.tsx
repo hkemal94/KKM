@@ -160,7 +160,7 @@ export const OnizlemeBuyuk: React.FC<{ anahtar: string; yollar: string[]; baslik
         {coklu && <span className="sm:hidden">{ok(-1)}</span>}
         <span className="text-[11px] text-[#F3EFE8]/55 text-center">
           {coklu && <b className="block sm:hidden text-[12px] font-semibold tabular-nums text-[#F3EFE8]/80">{sira + 1} / {yollar.length}</b>}
-          <span className="hidden sm:inline">Tekerlek ya da çift tıklama: yakınlaştır{coklu ? ' · ← →: öbür sayfalar' : ''} · Esc: kapat</span>
+          <span className="hidden sm:inline">Tekerlek ya da tıklama: yakınlaştır{coklu ? ' · ← →: öbür sayfalar' : ''} · Esc: kapat</span>
           <span className="sm:hidden">İki parmak ya da çift dokunuş: yakınlaştır{coklu ? ' · yana kaydır: öbür sayfa' : ''}</span>
         </span>
         {coklu && <span className="sm:hidden">{ok(1)}</span>}

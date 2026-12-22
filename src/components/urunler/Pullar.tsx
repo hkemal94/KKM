@@ -442,7 +442,7 @@ function seriPullari(oyun: PulOyunu, seri: SeriYili[], pulAnahtari: string): str
 
 /**
  * Pulun büyük görünümü (24 Kasım, Kemal): ekranı kaplar, pulun resmi kendi
- * dosyasından tam boyutuyla gelir. Yakınlaştırma tekerlek, çift tıklama, iki
+ * dosyasından tam boyutuyla gelir. Yakınlaştırma tekerlek, tıklama, iki
  * parmak ya da +/−; ←/→, ekrandaki oklar ve telefonda yana kaydırma aynı
  * çeyreğin resmi olan öbür pullarına geçer. X, Esc ya da boşluğa tıklama kapatır.
  * Hiçbir şey yazmaz.
@@ -518,7 +518,7 @@ const PulBuyukGorunum: React.FC<{
       <div className="flex items-center justify-center gap-3 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
         {coklu && <span className="sm:hidden">{ok(-1)}</span>}
         <span className="text-[11px] text-[#F3EFE8]/55 text-center">
-          <span className="hidden sm:inline">Tekerlek ya da çift tıklama: yakınlaştır{coklu ? ' · ← →: serinin öbür pulları' : ''} · Esc: kapat</span>
+          <span className="hidden sm:inline">Tekerlek ya da tıklama: yakınlaştır{coklu ? ' · ← →: serinin öbür pulları' : ''} · Esc: kapat</span>
           <span className="sm:hidden">İki parmak ya da çift dokunuş: yakınlaştır{coklu ? ' · yana kaydır: öbür pul' : ''}</span>
         </span>
         {coklu && <span className="sm:hidden">{ok(1)}</span>}
