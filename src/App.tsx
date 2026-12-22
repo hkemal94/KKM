@@ -131,6 +131,7 @@ import { IslerVeTakvim, type IslerSekmesi } from './components/ajans/IslerVeTakv
 import { AjanlarVeOtomasyonlar, type AjanlarSekmesi } from './components/ajans/AjanlarVeOtomasyonlar';
 import { OnayBekleyenler } from './components/ajans/OnayBekleyenler';
 import { Zil } from './components/kabuk/Zil';
+import { YeniSurumSeridi } from './components/kabuk/YeniSurumSeridi';
 import { useBildirimler, KANON_YOKSAY, type Bildirim, type KanonSatiri } from './lib/bildirimler';
 import { girisHatasiMetni, YONLENDIRME_BOS_METNI } from './lib/girisHatasi';
 import GirisEkrani from './components/GirisEkrani';
@@ -1024,6 +1025,8 @@ export default function App() {
           <button type="button" onClick={() => { setKayitHatasi(null); setKayitAskida(false); }} aria-label="Kapat" className="shrink-0 px-1 font-bold cursor-pointer">×</button>
         </div>
       )}
+
+      <YeniSurumSeridi />
 
       {/* MASAÜSTÜ: ince simge çubuğu; üstüne gelince açılır, adlar görünür */}
       <nav className="group/ray hidden lg:flex fixed inset-y-0 left-0 z-40 w-16 hover:w-60 has-[:focus-visible]:w-60 hover:delay-150 transition-[width,box-shadow] duration-200 hover:shadow-2xl flex-col py-3 overflow-x-hidden overflow-y-auto [scrollbar-width:none] bg-[#0E1C4F] dark:bg-[#161616]">

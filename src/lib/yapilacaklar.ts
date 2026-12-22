@@ -232,6 +232,13 @@ const ayniKonusma = (a: KonusmaSatiri, b: KonusmaSatiri) => a.at === b.at && a.w
 const konusmayaEkle = (log: KonusmaSatiri[] | undefined, yeniler: KonusmaSatiri[]) =>
   yeniler.reduce((l, y) => (l.some(x => ayniKonusma(x, y)) ? l : [...l, y]), Array.isArray(log) ? log : []);
 
+/** Ekranda en yeni mesaj en üstte (Kemal, 22 Aralık): saatine göre; saati olmayan kayıttaki yerini korur. Kayıt değişmez. */
+export const enYeniUstte = (log: KonusmaSatiri[] | undefined) => {
+  let son = '';
+  return (Array.isArray(log) ? log : []).map((l, i) => ({ ...l, i, sira: l.at ? (son = l.at) : son }))
+    .sort((a, b) => b.sira.localeCompare(a.sira) || b.i - a.i);
+};
+
 /** Kol'un açtığı satır: yazısı Kemal'in notuna değil açıklamaya girer; `from` tanıma önekiyle başlar */
 export function kolunSatiri(s: YapilacakSatiri, simdi: Date): YapilacakSatiri {
   const gun = simdi.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: 'Europe/Istanbul' });
