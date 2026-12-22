@@ -25,9 +25,10 @@
  *
  * Kayda yazmaz; yalnız depodaki dosyayı yazar.
  * Kullanım:  npx tsx scripts/uzakModelleriUret.mjs
+ *            npx tsx scripts/uzakModelleriUret.mjs --yalniz binalar/x.glb   (öbür modeller dosyadaki gibi kalır)
  */
 import { readFileSync, writeFileSync } from 'node:fs';
-import { gzipSync } from 'node:zlib';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as THREE from 'three';
@@ -178,7 +179,18 @@ function azalt(geo, oran, enAz) {
   return cikti.length / 9 >= Math.min(4, n) ? cikti : Array.from(geo.getAttribute('position').array);
 }
 
+/** Eldeki dosya: başlık ve konumlar (`--yalniz` öbür modelleri buradan aynen taşır) */
+function eldekiDosya() {
+  const b = gunzipSync(readFileSync(CIKTI));
+  const n = b.readUInt32LE(4);
+  const veri = b.subarray(8 + n);
+  return { baslik: JSON.parse(b.subarray(8, 8 + n).toString('utf8')), konum: i => veri.readInt16LE(i * 2) };
+}
+
 async function main() {
+  const yalnizSira = process.argv.indexOf('--yalniz');
+  const yalniz = yalnizSira > 0 ? process.argv[yalnizSira + 1] : '';
+  const eldeki = yalnizSira > 0 ? eldekiDosya() : null;
   const yapilar = JSON.parse(readFileSync(join(KOK, 'public', 'harita', 'duzada-yapilar.geojson'), 'utf8'));
   const dosyalar = new Set();
   for (const f of yapilar.features) if (f.properties.katman === 'yapi' && f.properties.dosya) dosyalar.add(f.properties.dosya);
@@ -186,13 +198,25 @@ async function main() {
   // İskele ve mendirek (limanModelleri.ts)
   dosyalar.add('deniz/ahsap-iskele-duz.glb');
   dosyalar.add('deniz/mendirek-duz.glb');
-  const sirali = [...dosyalar].sort();
+  if (eldeki && !dosyalar.has(yalniz)) throw new Error(`--yalniz: haritada böyle bir model yok: ${yalniz}`);
+  const sirali = [...dosyalar].sort().filter(d => !eldeki || d === yalniz || eldeki.baslik.modeller[d]);
 
   const baslik = { modeller: {} };
   const konumlar = [];
   let kose = 0;
   const rapor = [];
   for (const dosya of sirali) {
+    if (eldeki && dosya !== yalniz) {
+      const k = eldeki.baslik.modeller[dosya];
+      const seviyeler = k.seviyeler.map(s => s.map(x => {
+        const bas = kose;
+        for (let i = x.bas * 3; i < (x.bas + x.adet) * 3; i++) konumlar.push(eldeki.konum(i));
+        kose += x.adet;
+        return { ...x, bas };
+      }));
+      baslik.modeller[dosya] = { ...k, seviyeler };
+      continue;
+    }
     const g = await modelOku(dosya);
     const m = hazirla(g.scene, MODEL_KIRPMA[dosya]);
     const merkez = new THREE.Vector3(m.cx, 0, m.cz);

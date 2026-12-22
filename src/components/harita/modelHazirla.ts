@@ -25,8 +25,23 @@ export interface KirpmaAyari {
   suIci: { z: number; y: number };
   /** Bu adlardaki parçaların kutudaki (x, z aralığı) ve en yükseği `y`'nin altında kalan üçgenleri atılır (modelin kendi merdiveni) */
   kutu?: { adlar: ReadonlySet<string>; x: [number, number]; z: [number, number]; y: number };
+  /**
+   * Korkuluk açıklığını taşır: kutudaki (x, y, z aralığı) köşeler `kay` kadar x'te kayar, vardıkları aralıktaki köşeler
+   * de geri gelir (iki aralık yer değiştirir). Açıklık, babaları ve fenerleri yeni yerine; eski yeri çubuklarla dolar.
+   */
+  aciklik?: { adlar: ReadonlySet<string>; x: [number, number]; y: [number, number]; z: [number, number]; kay: number };
   /** Bu adlardaki parçalar `y` kadar aşağı (modelin cep plajı deniz seviyesine) */
   indir?: { adlar: ReadonlySet<string>; y: number };
+}
+
+/** `KirpmaAyari.aciklik`: iki x aralığındaki köşeler yer değiştirir (konumlar yerinde değişir) */
+export function aciklikTasi(p: Float32Array, a: NonNullable<KirpmaAyari['aciklik']>) {
+  for (let i = 0; i < p.length; i += 3) {
+    const x = p[i], y = p[i + 1], z = p[i + 2];
+    if (y < a.y[0] || y > a.y[1] || z < a.z[0] || z > a.z[1]) continue;
+    if (x >= a.x[0] && x <= a.x[1]) p[i] = x + a.kay;
+    else if (x >= a.x[0] + a.kay && x <= a.x[1] + a.kay) p[i] = x - a.kay;
+  }
 }
 
 /**
@@ -53,6 +68,7 @@ export function hazirla(sahne: THREE.Object3D, kirpma?: KirpmaAyari): HaritaMode
     if (kaynak.index) g.setIndex(Array.from(kaynak.index.array as ArrayLike<number>));
     g.applyMatrix4(m.matrixWorld);
     if (kirpma?.indir?.adlar.has(m.name)) g.translate(0, kirpma.indir.y, 0);
+    if (kirpma?.aciklik?.adlar.has(m.name)) aciklikTasi(p, kirpma.aciklik);
     g.computeBoundingBox();
     if (!kirpma && g.boundingBox!.max.y <= ZEMIN_ESIGI) { g.dispose(); return; }
     // Düz gölgeli low-poly: normaller yüzlerden

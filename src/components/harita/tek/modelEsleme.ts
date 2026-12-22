@@ -44,8 +44,12 @@ export const MODEL_KIRPMA: Record<string, KirpmaAyari> = {
     // tas2 / saksi: modelin kendi zikzak merdiveni ve saksıları (Kemal: merdiven tek dönüşlü; haritanın taş merdiveni)
     // cep plajı kıyıdan biraz denize uzanır (Kemal, 25 Kasım: "gerçek küçük koy"); kayıklar çizilmez
     atla: new Set(['deniz', 'cimen', 'tas2', 'saksi', 'tekne_mavi', 'tekne_beyaz']), suIci: { z: 36, y: -14 },
-    // modelin merdiveninin öbür parçaları (basamak, korkuluk; yarın merdiven oyuğunda, sahanlığın 1 m altından aşağısı)
-    kutu: { adlar: new Set(['demir', 'fener', 'ahsap', 'ahsap_koyu', 'kesme', 'kesme2', 'silme', 'badana', 'asma2']), x: [26, 40], z: [21.5, 34], y: -1 },
+    // modelin merdiveninin öbür parçaları (basamak, gövde, korkuluk, fener, saksı bitkisi; yarın merdiven oyuğunda). İlk
+    // basamaklar ve korkuluğu sahanlığın önünden (z 21,3) başlar, 0,64 m yukarı çıkar (22 Aralık: kalıntı kalmıştı)
+    kutu: { adlar: new Set(['demir', 'fener', 'ahsap', 'ahsap_koyu', 'kesme', 'kesme2', 'silme', 'badana', 'asma2', 'tas3', 'zeytin']), x: [26, 40], z: [21.29, 34], y: 0.7 },
+    // Sahanlık korkuluğunun açıklığı (iki baba, iki fener) modelin merdiveninin başındaydı (x 29,7–31,7); taş merdivenin
+    // başına (x 14, `gen/kompakt_zemin.py` → IMP_MODEL_MERDIVEN) gelir. Kayma korkuluk çubuğu aralığının (0,32 m) 49 katı
+    aciklik: { adlar: new Set(['kesme', 'silme', 'demir', 'fener']), x: [29.05, 32.35], y: [0, 3.8], z: [20.65, 21.35], kay: -15.68 },
     // Sahanlık 20 m (`gen/kompakt_zemin.py` → IMP_MODEL_KOT 20,1): modelin cep plajı 3,5 m iner, deniz seviyesine
     indir: { adlar: new Set(['kum', 'kum2', 'islak_kum', 'sezlong', 'havlu', 'semsiye', 'semsiye2']), y: -3.5 }
   }
