@@ -12,6 +12,7 @@ import { compressImageBase64, compressPngKeepAlpha, dosyayiOku } from '../../../
 import { DUGME_BOS } from '../../anasayfa/stil';
 import { useGorunur } from '../AjanIsiIcerigi';
 import { KolAraclari } from './KolAraclari';
+import { SatirCiktilari } from './SatirCiktilari';
 import { tablo } from './tablo';
 
 /** Eklenen resmin uzun kenarı */
@@ -99,6 +100,8 @@ export const YapilacakKarti = React.memo<Props>(({ satir: s, yuklenen, kol, onGo
           {s.visual && <span className="yt-etiket">görsel</span>}
         </div>
       </div>
+
+      <SatirCiktilari satir={s} onBuyut={onBuyut} />
 
       <div className="yt-dugmeler" role="group" aria-label={`${s.code} durumu`}>
         {DURUM_DUGMELERI.map(([d, ad]) => (

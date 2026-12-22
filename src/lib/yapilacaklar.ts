@@ -15,6 +15,8 @@
  * `yapilacaklarDurumu.ts`).
  */
 
+import type { SatirCiktisi } from './satirCiktilari';
+
 export type YapilacakDurumu = 'acik' | 'yap' | 'suruyor' | 'kontrol' | 'degis' | 'bitti' | 'sil';
 
 /** Satırın altındaki konuşma; `at` ISO, `when` okunacak yazı */
@@ -25,6 +27,8 @@ export interface YapilacakSatiri {
   status?: YapilacakDurumu; phase?: string; comment?: string; order?: number;
   /** `gorseller/` altındaki dosya adları */
   images?: string[]; visual?: boolean; from?: string;
+  /** Ajansın çıktıları (`medya/` altında); yalnız ajans yazar, KKM okur (`satirCiktilari.ts`) */
+  medya?: SatirCiktisi[];
   sent?: boolean; sentAt?: string; handled?: boolean; handledAt?: string; handledBy?: string;
   takenBy?: string; bucket?: string; changedAt?: string; log?: KonusmaSatiri[];
 }

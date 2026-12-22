@@ -813,6 +813,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Yapılacaklar: üstteki sayaçta gönderdiklerinin durumu (Gönderdim, Sırada, Üstlenildi, Senden bekliyor, Kapandı); okunan genel notlar Son hareketler kutusunda "Okunan notların" başlığında', not: 'Yalnız görünüm; kayda yazan kod yok, tek seferlik düğme yok.' },
   { id: 'yapilacaklar-duzen', paket: 'K', kimde: 'claude', nereden: '22 Aralık · Kemal ("yukarıdaki tablo aynı değil, sağdakiler de farklı görünüyor; ayarlat")', bitti: true,
     ad: 'Yapılacaklar: eski tablonun düzeni. Üstte kömür sayaç şeridi, sağda Kol\'a genel not, saat simgeli kapalı kutu ve Bölümler; satırlar ve düğmeler eski tablodaki gibi', not: 'Yalnız görünüm; kayda yazan kod yok, tek seferlik düğme yok.' },
+  { id: 'satirda-cikti', paket: 'K', kimde: 'claude', nereden: '22 Aralık · Kemal ("Çıktıların kontrolünü de KKM tablosundan yapayım; videoları oradan izler, sesleri dinlerim.")', bitti: true,
+    ad: 'Yapılacaklar: ajansın çıktıları satırın içinde. "Çıktılar" şeridinden video ve ses oynar, görsel büyür, belge okunur', not: 'Dosya yalnız dokununca iner, yalnız bellekte durur. KKM yalnız okur; kayda yazan kod yok, tek seferlik düğme yok.' },
   { id: 'kunye-yollar-yolcu-motoru', paket: 'W', kimde: 'claude', nereden: '16 Aralık · Kemal (yedi yol adı kanon; yolcu motoru 15 Aralık kararı)', bitti: true,
     ad: 'Künye: tek haritadaki yedi yol adı kanon; adaya ulaşım satırı düzeldi (yolcu motoru 1950\'lerden, feribot 1985, ikisi birlikte)', not: 'Yalnız belge; kayda ve vikiye bir şey yazılmaz.' },
   { id: 'viki-cizim-liman-kafe', paket: 'W', kimde: 'claude', nereden: '17 Aralık · Kemal (Onay: "Liman\'daki Kafe çizimi Liman Mahallesi maddesine görsel olarak eklensin")', bitti: true,
