@@ -2,7 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { SayfaBasi } from '../kabuk/SayfaBasi';
 import { BolumBasligi, BosSatir, IlerlemeHalkasi, Rozet } from '../kabuk/Parcalar';
 import {
-  Plus, ChevronLeft, ChevronRight, ChevronDown, UserPlus, Trash2, X, Check, Download, Lightbulb, Target, ArrowLeft, ArrowRight, Send, Layers, ArrowDown, Play, MoreHorizontal
+  Plus, ChevronLeft, ChevronRight, ChevronDown, UserPlus, Trash2, X, Check, Download, Lightbulb, Target, ArrowLeft, ArrowRight, Send, Layers, ArrowDown, Play, MoreHorizontal,
+  Archive, FileText, IdCard, Link2, Map as HaritaSimgesi, SlidersHorizontal, Sparkles
 } from 'lucide-react';
 import type { Item, AreaType } from '../../types';
 import {
@@ -13,13 +14,14 @@ import {
 } from './OyunSureci';
 import NpcSihirbazi from './NpcSihirbazi';
 import { OyunVitrini, OyunGorselVitrini } from './OyunVitrini';
-import { OyunBelgeleri } from './OyunBelgeleri';
+import { OyunBelgeleri, useOyunBelgeleri } from './OyunBelgeleri';
+import { AltSayfa, KIREMIT, SatirListesi, type SayfaSatiri } from './OyunParcalari';
 import { OyunIkonlari, oyunIkonuBul, KLASOR as IKON_KLASORU } from './OyunIkonlari';
 import { GddBolumu } from './GddBolumu';
 import { DepoBelgesi } from './DepoBelgesi';
 import { OyunAyarlari } from './OyunAyarlari';
 import { YayinHazirligiSekmesi, YayinIlerlemesi } from './YayinHazirligi';
-import { OyunBaglantilari } from './OyunBaglantilari';
+import { OyunBaglantilari, useBaglantilar } from './OyunBaglantilari';
 import { KartKozmetikleri } from './KartKozmetikleri';
 import { kartDeposuBul } from '../../lib/kartKozmetikleri';
 import { ayarDosyasiVarMi } from '../../lib/oyunAyarlari';
@@ -31,7 +33,7 @@ import { BinaGalerisi } from './BinaGalerisi';
 import { yasayanGorseller } from '../../lib/silinenGorseller';
 import { EkranGoruntuleri } from './EkranGoruntuleri';
 import { OyunKapagi } from './OyunKapagi';
-import { KIREMIT, OyunBugun, useYapilacakSatirlari } from './OyunBugun';
+import { OyunBugun, useYapilacakSatirlari } from './OyunBugun';
 import { oyunBolumu, oyundaBekleyenler } from '../../lib/oyundaBekleyenler';
 import { yayiniOkuOnbellekli } from '../../lib/yayinHazirligi';
 import { BinaPlanlari } from './BinaPlanlari';
@@ -52,45 +54,29 @@ import { durumOzetiniOkuOnbellekli, kisaDurum, oyunKimliginiOku, type DurumOzeti
  * (Minigolf'te 11) beşe indi, aynı bilginin kopyaları tek yerde toplandı:
  *
  *   Bugün     — 22 Aralık (Kemal; eski Özet'in yerine, `OyunBugun`): neredeyiz, senden
- *               beklenen, dene; son değişenler, sırada, pullar, künye ve tanıtım,
- *               Bağlantılar (`OyunBaglantilari`) ve yol haritası altta kapalı
- *   Tasarım   — deposu olan oyunda depodaki tasarım belgesi ve fikir notları; KKM'deki
- *               eski adımlar ve "Yapım aşaması ve işler" kapalı Arşiv'de (silinmez).
- *               Deposu olmayan oyunda adımlar ve işler eskisi gibi açık
- *   Görseller — ekran görüntüleri, assetler, logo ve ilham; oyuna özel olanlar
- *               (Minigolf: Bölümler, Planlar ve çizimler · Imperial: Bina ve kat
- *               planları · Cards Club: Kozmetik ve ödüller) alt bölüm
- *   Yayın     — ortak 25 madde (`YayinHazirligi`), altında depodaki mağaza rehberi ve
- *               ajansın oyun belgeleri (`OyunBelgeleri`; 15 Aralık'a kadar Oyunlar ana sayfasındaydı)
- *   Ayarlar   — oyunun ayar dosyası; değişiklik Kemal'in düğmesiyle oyunun deposunda PR olur
+ *               beklenen, dene; son değişenler, sırada, pullar altta kapalı
+ *   Yayın     — Kemal'in bitmemiş payı üstte; ortak 25 madde (`YayinHazirligi`), mağaza rehberi ve
+ *               ajansın oyun belgeleri (`OyunBelgeleri`) kapalı
+ *   Görseller — ekran görüntüleri, assetler, logo ve ilham; oyuna özel olanlar (Minigolf: Bölümler,
+ *               Planlar ve çizimler · Imperial: Bina ve kat planları)
+ *   Dosyalar  — 22 Aralık (eski Tasarım ve Ayarlar'ın yerine): oyunun ayarları, Cards Club'ın kozmetikleri,
+ *               tasarım belgesi ve yol haritası (bölüm bölüm açılır), fikir notları, bağlantılar, künye ve
+ *               tanıtım, eski süreç (KKM'deki adımlar ve işler; silinmez). Deposu olmayan oyunda süreç açık
  *
  * "Oyna" Bugün'de; PDF, NPC yarat, Ajansa gönder "…" menüsünde.
  * Her şey Kemal'in kayıtlarına yalnız düğmeyle yazılır (gdd_bolum, oyun_fikir,
- * oyun_is, oyun_tanitim). Oyunun kendisi ayrı depoda; oraya yalnız Ayarlar
- * sekmesinin "Oyuna gönder" düğmesi PR açar.
+ * oyun_is, oyun_tanitim). Oyunun kendisi ayrı depoda; oraya yalnız Oyunun ayarları'nın
+ * ve kozmetiklerin "Oyuna gönder" düğmesi PR açar.
  */
 
-type Sekme = 'bugun' | 'tasarim' | 'gorsel' | 'yayin' | 'ayar';
+type Sekme = 'bugun' | 'yayin' | 'gorsel' | 'dosya';
+/** Dosyalar'da kendi sayfasında açılanlar */
+type Dosya = 'ayar' | 'kozmetik' | 'belge' | 'yol' | 'fikir' | 'baglanti' | 'kunye' | 'surec';
 /** Görseller sekmesinin alt bölümleri */
-type GorselAlt = 'ekran' | 'bolumler' | 'plan' | 'bina' | 'kozmetik' | 'asset' | 'logo';
+type GorselAlt = 'ekran' | 'bolumler' | 'plan' | 'bina' | 'asset' | 'logo';
 /** Mağaza rehberi oyunun deposunda (DK Lite: BENIOKU.md, Cards Club: README.md) */
 const MAGAZA_REHBERI_YOLLARI = ['docs/magaza/BENIOKU.md', 'docs/magaza/README.md'];
 
-/** Açılır kapanır kutu (yol haritası, mağaza rehberi, arşiv); dışarıdan da açılabilir */
-const Acilir: React.FC<{ baslik: string; sayi?: React.ReactNode; acik?: boolean; onDegis?: (a: boolean) => void; children: React.ReactNode }> = ({ baslik, sayi, acik, onDegis, children }) => {
-  const [icAcik, setIcAcik] = useState(false);
-  const gorunur = acik ?? icAcik;
-  const degis = () => (onDegis ? onDegis(!gorunur) : setIcAcik(!gorunur));
-  return (
-    <section className={`${KART} px-4 py-2`}>
-      <button type="button" onClick={degis} aria-expanded={gorunur} className="w-full min-h-11 flex items-center gap-1.5 text-left cursor-pointer">
-        {gorunur ? <ChevronDown className={`w-4 h-4 shrink-0 ${IKINCIL}`} /> : <ChevronRight className={`w-4 h-4 shrink-0 ${IKINCIL}`} />}
-        <BolumBasligi baslik={baslik} sayi={sayi} renk="lacivert" className="flex-1 min-w-0" />
-      </button>
-      {gorunur && <div className="pt-2 pb-2">{children}</div>}
-    </section>
-  );
-};
 type YeniKayit = Omit<Item, 'id' | 'createdAt' | 'updatedAt' | 'userId'> & { id?: string };
 
 export interface OyunStudyoProps {
@@ -404,12 +390,14 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
 
   const [sekme, setSekme] = useState<Sekme>(ilkGorsel ? 'gorsel' : 'bugun');
   const [gorselAlt, setGorselAlt] = useState<GorselAlt>(ilkGorsel ?? 'ekran');
-  /** Deposu olan oyunda eski süreç arşivi (kapalı başlar) */
-  const [arsivAcik, setArsivAcik] = useState(false);
+  /** Dosyalar'da açık olan; null: liste */
+  const [dosya, setDosya] = useState<Dosya | null>(null);
+  const oyunBelgeleri = useOyunBelgeleri();
+  const baglantilar = useBaglantilar(depo, oyunKaydi);
   const [dahaAcik, setDahaAcik] = useState(false);
 
   useEffect(() => {
-    if (!depo && (sekme === 'yayin' || sekme === 'ayar')) setSekme('bugun');
+    if (!depo && sekme === 'yayin') setSekme('bugun');
   }, [depo, sekme]);
   const [pdfDurumu, setPdfDurumu] = useState<'' | 'hazirlaniyor' | 'hata'>('');
   const [yeniIs, setYeniIs] = useState<string | null>(null);
@@ -495,11 +483,11 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
 
   // ------------------------------------------------------------ sekmeler
 
-  /** Künyenin boş satırı: Tasarım'da o adıma gider (deposu olan oyunda arşiv açılır) */
+  /** Künyenin boş satırı: Dosyalar'da o adıma gider (deposu olan oyunda Eski süreç açılır) */
   const adimaGit = (bolumId: string) => {
     setSeciliAdim(bolumId);
-    if (depo) setArsivAcik(true);
-    setSekme('tasarim');
+    setDosya(depo ? 'surec' : null);
+    setSekme('dosya');
     window.scrollTo({ top: 0 });
   };
 
@@ -549,23 +537,10 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
     </section>
   );
 
-  /** Bugün: üç kart; künye, tanıtım, bağlantılar ve yol haritası altta kapalı (3. adımda Dosyalar'a taşınır) */
+  const dosyaAc = (id: Dosya | null) => { if (!ayrilmayaIzinVar()) return; setDosya(id); window.scrollTo({ top: 0 }); };
   const Bugun = (
     <OyunBugun depo={depo} ad={oyunAdi(oyunKaydi) || ''} oynaAdresi={oynaAdresi} asama={suAn ? `${suAn.ad} (${suAn.terim})` : undefined}
-      onGorseller={() => { setGorselAlt('ekran'); sekmeSec('gorsel'); }} onGit={(h, a) => onGit?.(h, a)}
-      ekler={[
-        { id: 'kunye', ad: 'Künye ve tanıtım', icerik: (
-          <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px] items-start">
-            <div className="min-w-0 order-2 lg:order-1"><OyunVitrini key={oyunId} items={items} oyunId={oyunId} onAddItem={onAddItem} onUpdateItem={onUpdateItem} /></div>
-            <div className="min-w-0 order-1 lg:order-2">{KunyeKarti}</div>
-          </div>
-        ) },
-        { id: 'baglanti', ad: 'Bağlantılar', icerik: <OyunBaglantilari depo={depo} oyunKaydi={oyunKaydi} onUpdateItem={onUpdateItem} /> },
-        ...(depo ? [{ id: 'yol', ad: 'Yol haritası', icerik: (
-          <DepoBelgesi key="yol" depo={depo} yollar={YOL_HARITASI_YOLLARI}
-            bulunamazsa="Bu oyunun deposunda henüz yol haritası yok (docs/yol-haritasi.md). Oyun ajanı yazınca burada görünür." />
-        ) }] : [])
-      ]} />
+      onGorseller={() => { setGorselAlt('ekran'); sekmeSec('gorsel'); }} onKunye={() => { sekmeSec('dosya'); setDosya('kunye'); }} onGit={(h, a) => onGit?.(h, a)} />
   );
 
   const odakBolum = odak ? GDD_BOLUMLERI.find(x => x.id === odak)! : null;
@@ -726,35 +701,58 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
   );
 
   /**
-   * Tasarım (15 Aralık, Kemal): deposu olan oyunda asıl belge depoda; KKM'deki eski
-   * tasarım adımları ve "Yapım aşaması ve işler" kapalı Arşiv'e katlanır (silinmez,
-   * açılınca eskisi gibi çalışır). Deposu olmayan oyunda adımlar ve işler eskisi gibi açık.
+   * Dosyalar (22 Aralık, Kemal: Oyunlar planı 3. adım): ayarlar, belgeler, notlar, künye; her biri kendi sayfasında açılır.
+   * Deposu olan oyunda KKM'deki eski tasarım adımları "Eski süreç"te (silinmez, çalışır); deposu olmayanda listenin altında açık.
    */
-  const Tasarim = depo ? (
-    <div className="space-y-4">
-      {FikirNotlari}
-      <section className="space-y-2">
-        <BolumBasligi baslik="Tasarım belgesi · depodan" renk="lacivert" />
-        <DepoBelgesi key="depo" depo={depo} />
-      </section>
-      <Acilir baslik="Arşiv · KKM'deki eski tasarım süreci ve işler" sayi={`${yapilan}/${ADIM_SIRASI.length} adım · ${isler.length} iş`} acik={arsivAcik} onDegis={setArsivAcik}>
-        <p className={`mb-3 text-[13px] leading-relaxed ${IKINCIL}`}>Oyunun deposu açılmadan önce KKM'de tutulan adımlar ve işler. Hiçbiri silinmedi, buradan düzenlenebilir; oyunun asıl belgesi ve yol haritası depoda.</p>
-        {Surec}
-      </Acilir>
-    </div>
-  ) : (
-    <div className="space-y-5">
+  const bosKunye = KUNYE_SATIRLARI.filter(k => !kunyeDegeri(belgeler, k)).length;
+  const dosyalar: SayfaSatiri<Dosya>[] = [
+    ...(depo && ayarVar ? [{ id: 'ayar' as const, ad: 'Oyunun ayarları', alt: dkLiteMi(depo) ? 'Hediyeler, lokasyonlar, mağaza, bölümler' : 'Fiyat, süre ve oranlar', simge: SlidersHorizontal }] : []),
+    ...(kartDeposu ? [{ id: 'kozmetik' as const, ad: 'Kozmetik ve ödüller', alt: 'Oyuna koy, çıkar; nasıl açılacağını seç', simge: Sparkles }] : []),
+    ...(depo ? [
+      { id: 'belge' as const, ad: 'Tasarım belgesi', alt: 'Bölüm bölüm açılır', simge: FileText },
+      { id: 'yol' as const, ad: 'Yol haritası', alt: 'Bütün iş geçmişi', simge: HaritaSimgesi }
+    ] : []),
+    { id: 'fikir', ad: 'Fikir notları', sag: fikirler.length, simge: Lightbulb },
+    { id: 'baglanti', ad: 'Bağlantılar', sag: `${baglantilar.dolu}/${baglantilar.satirlar.length}`, simge: Link2 },
+    { id: 'kunye', ad: 'Künye ve tanıtım', alt: 'Ad, özet, açıklama, depo', sag: bosKunye ? `${bosKunye} boş` : undefined, simge: IdCard },
+    ...(depo ? [{ id: 'surec' as const, ad: 'Eski süreç', alt: "KKM'deki adımlar ve işler", sag: `${yapilan}/${ADIM_SIRASI.length}`, simge: Archive }] : [])
+  ];
+  const acikDosya = dosyalar.find(d => d.id === dosya);
+  const dosyaIcerigi: Record<Dosya, () => React.ReactNode> = {
+    // DK Lite'ın ayarları kendi panelinde (9 Kasım, Kemal: hediyeler, lokasyonlar, mağaza, bölümler)
+    ayar: () => (dkLiteMi(depo) ? <DkLitePaneli depo={depo} /> : <OyunAyarlari depo={depo} />),
+    kozmetik: () => <KartKozmetikleri depo={kartDeposu!} />,
+    belge: () => <DepoBelgesi key="depo" depo={depo} bolumBolum />,
+    yol: () => <DepoBelgesi key="yol" depo={depo} yollar={YOL_HARITASI_YOLLARI} bolumBolum
+      bulunamazsa="Bu oyunun deposunda henüz yol haritası yok (docs/yol-haritasi.md). Oyun ajanı yazınca burada görünür." />,
+    fikir: () => FikirNotlari,
+    baglanti: () => <OyunBaglantilari depo={depo} oyunKaydi={oyunKaydi} onUpdateItem={onUpdateItem} />,
+    // Masaüstünde künye sağda dar sütun, tanıtım solda; telefonda künye üstte
+    kunye: () => (
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px] items-start">
+        <div className="min-w-0 order-2 lg:order-1"><OyunVitrini key={oyunId} items={items} oyunId={oyunId} onAddItem={onAddItem} onUpdateItem={onUpdateItem} /></div>
+        <div className="min-w-0 order-1 lg:order-2">{KunyeKarti}</div>
+      </div>
+    ),
+    surec: () => <>
+      <p className={`text-[13px] leading-relaxed ${IKINCIL}`}>Oyunun deposu açılmadan önce KKM'de tutulan adımlar ve işler. Hiçbiri silinmedi, buradan düzenlenebilir; oyunun asıl belgesi ve yol haritası depoda.</p>
       {Surec}
-      {FikirNotlari}
-    </div>
-  );
+    </>
+  };
+  const Dosyalar = acikDosya
+    ? <AltSayfa baslik={acikDosya.ad} geri="Dosyalar" onGeri={() => dosyaAc(null)}>{dosyaIcerigi[acikDosya.id]()}</AltSayfa>
+    : (
+      <div className="space-y-5">
+        <SatirListesi satirlar={dosyalar} onSec={dosyaAc} />
+        {!depo && Surec}
+      </div>
+    );
 
   /** Görseller: alt bölümler çip olarak; oyuna özel olanlar (Bölümler, Planlar, Bina, Kozmetik) burada */
   const gorselBolumleri: Array<{ id: GorselAlt; ad: string }> = [
     ...(depo ? [{ id: 'ekran' as const, ad: 'Ekran görüntüleri' }] : []),
     ...(minigolfDeposu ? [{ id: 'bolumler' as const, ad: 'Bölümler' }, { id: 'plan' as const, ad: 'Planlar ve çizimler' }] : []),
     ...(imperial ? [{ id: 'bina' as const, ad: 'Bina ve kat planları' }] : []),
-    ...(kartDeposu ? [{ id: 'kozmetik' as const, ad: 'Kozmetik ve ödüller' }] : []),
     ...(depo ? [{ id: 'asset' as const, ad: 'Assetler' }] : []),
     { id: 'logo', ad: depo ? 'Logo ve ilham' : 'İlham ve taslak' }
   ];
@@ -767,34 +765,31 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
       {gorselAktif === 'bolumler' && minigolfDeposu && <MinigolfBolumleri depo={minigolfDeposu} />}
       {gorselAktif === 'plan' && minigolfDeposu && <PlanGalerisi depo={minigolfDeposu} />}
       {gorselAktif === 'bina' && imperial && <BinaPlanlari />}
-      {gorselAktif === 'kozmetik' && kartDeposu && <KartKozmetikleri depo={kartDeposu} />}
       {gorselAktif === 'asset' && depo && <OyunAssetleri depo={depo} kaynak={oyunAdi(oyunKaydi) || 'Oyun'} ajan="oyun-gelistiricisi"
         bosYazi="Bu oyunun deposunda görsel ya da 3B model dosyası yok; çizimleri kodla yapılıyor olabilir." />}
       {gorselAktif === 'logo' && <OyunGorselVitrini key={oyunId} items={items} oyunId={oyunId} onAddItem={onAddItem} onUpdateItem={onUpdateItem} />}
     </div>
   );
 
-  /** Yayın: ortak 25 madde; altında oyunun mağaza rehberi (depoda varsa) */
+  /** Yayın: Kemal'in payı üstte; 25 madde, mağaza rehberi (depoda varsa) ve ajansın oyun belgeleri kapalı */
   const Yayin = depo ? (
-    <div className="space-y-3">
-      <YayinHazirligiSekmesi depo={depo} oyun={oyunAdi(oyunKaydi) || ''} />
-      <Acilir baslik="Mağaza rehberi · depodan">
-        <DepoBelgesi key="magaza" depo={depo} yollar={MAGAZA_REHBERI_YOLLARI}
+    <YayinHazirligiSekmesi depo={depo} oyun={oyunAdi(oyunKaydi) || ''} ekler={[
+      { id: 'magaza', ad: 'Mağaza rehberi', icerik: (
+        <DepoBelgesi key="magaza" depo={depo} yollar={MAGAZA_REHBERI_YOLLARI} bolumBolum
           bulunamazsa="Bu oyunun deposunda mağaza rehberi yok (docs/magaza/BENIOKU.md ya da README.md). Oyun ajanı yazınca burada görünür." />
-      </Acilir>
-      <OyunBelgeleri />
-    </div>
+      ) },
+      ...(oyunBelgeleri.length ? [{ id: 'belgeler', ad: 'Oyun belgeleri', sag: oyunBelgeleri.length, icerik: <OyunBelgeleri belgeler={oyunBelgeleri} /> }] : [])
+    ]} />
   ) : null;
 
   const sekmeler: Array<{ id: Sekme; label: string }> = [
     { id: 'bugun', label: 'Bugün' },
     ...(depo ? [{ id: 'yayin' as const, label: 'Yayın' }] : []),
     { id: 'gorsel', label: 'Görseller' },
-    { id: 'tasarim', label: 'Tasarım' },
-    ...(ayarVar ? [{ id: 'ayar' as const, label: 'Ayarlar' }] : [])
+    { id: 'dosya', label: 'Dosyalar' }
   ];
   const ikon = oyunIkonuBul(depo || undefined, oyunAdi(oyunKaydi) || '');
-  const sekmeSec = (id: Sekme) => { if (!ayrilmayaIzinVar()) return; setSekme(id); window.scrollTo({ top: 0 }); };
+  const sekmeSec = (id: Sekme) => { if (!ayrilmayaIzinVar()) return; setSekme(id); setDosya(null); window.scrollTo({ top: 0 }); };
 
   return (
     <div className="space-y-4 animate-in fade-in duration-300">
@@ -846,11 +841,9 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
       </div>
 
       {sekme === 'bugun' && Bugun}
-      {sekme === 'tasarim' && Tasarim}
-      {sekme === 'gorsel' && Gorseller}
       {sekme === 'yayin' && Yayin}
-      {/* DK Lite'ın ayarları kendi panelinde (9 Kasım, Kemal: hediyeler, lokasyonlar, mağaza, bölümler) */}
-      {sekme === 'ayar' && depo && (dkLiteMi(depo) ? <DkLitePaneli depo={depo} /> : <OyunAyarlari depo={depo} />)}
+      {sekme === 'gorsel' && Gorseller}
+      {sekme === 'dosya' && Dosyalar}
 
       {fikirPenceresi && (
         <FikirNotu

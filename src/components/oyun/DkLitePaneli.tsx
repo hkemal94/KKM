@@ -10,6 +10,7 @@ import { useKaydedilmemis } from '../../lib/kaydedilmemis';
 import { SekmeCipleri } from '../urunler/SekmeCipleri';
 import { AnahtarKarti } from './OyunAyarlari';
 import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/stil';
+import { Katla } from './OyunParcalari';
 
 /**
  * Oyunlar → DK Lite → Ayarlar: DK Lite paneli (`lib/dkLiteAyarlari.ts`). Dört sekme: Hediyeler
@@ -54,13 +55,7 @@ const Satir: React.FC<{ ad: string; not?: string; children: React.ReactNode }> =
 );
 
 const Bolum: React.FC<{ baslik: string; aciklama?: string; children: React.ReactNode }> = ({ baslik, aciklama, children }) => (
-  <section className={`${KART} p-4 space-y-2`}>
-    <div>
-      <h3 className={`text-[15px] font-bold ${YAZI}`}>{baslik}</h3>
-      {aciklama && <p className={`text-[12px] ${IKINCIL}`}>{aciklama}</p>}
-    </div>
-    {children}
-  </section>
+  <Katla baslik={baslik} alt={aciklama}>{children}</Katla>
 );
 
 export const DkLitePaneli: React.FC<{ depo: string }> = ({ depo }) => {
