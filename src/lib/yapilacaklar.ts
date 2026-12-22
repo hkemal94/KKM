@@ -356,8 +356,28 @@ export function sayilar(tum: YapilacakSatiri[]) {
   const d = (x: YapilacakDurumu) => tum.filter(s => (s.status || 'acik') === x).length;
   return {
     satir: tum.length, acik: d('acik'), yap: d('yap'), suruyor: d('suruyor'), bitti: d('bitti'), sil: d('sil'),
-    gonderildi: tum.filter(s => s.sent).length, bekleyen: tum.filter(s => s.sent && !s.handled).length, kapandi: tum.filter(s => s.sent && s.handled).length
+    bekleyen: tum.filter(s => s.sent && !s.handled).length, kapandi: tum.filter(s => s.sent && s.handled).length
   };
+}
+
+/** Gönderilenler nerede? Dört durum birbirini dışlar, toplamları `gonderdim`. */
+export function gonderiDurumlari(tum: YapilacakSatiri[]) {
+  const d = { gonderdim: 0, sirada: 0, ustlenildi: 0, sendenBekliyor: 0, kapandi: 0 };
+  for (const s of tum) {
+    if (!s.sent) continue;
+    d.gonderdim++;
+    if (s.handled) d.kapandi++;
+    else if (s.bucket === 'kemal') d.sendenBekliyor++;
+    else if (s.bucket || s.takenBy) d.ustlenildi++;
+    else d.sirada++;
+  }
+  return d;
+}
+
+/** Genel notlar yeniden eskiye: okunmayanlar not kutusunda, okunanlar Son hareketler'de görünür */
+export function notlariAyir(notlar: GenelNot[]): { okunmayan: GenelNot[]; okunan: GenelNot[] } {
+  const l = [...notlar].sort((a, b) => (b.at || '').localeCompare(a.at || ''));
+  return { okunmayan: l.filter(n => !n.done), okunan: l.filter(n => n.done) };
 }
 
 /** Kol ve Kems'in son yazdıkları, yeniden eskiye (`at`'e göre) */

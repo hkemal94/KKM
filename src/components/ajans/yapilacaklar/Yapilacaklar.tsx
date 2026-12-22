@@ -3,7 +3,7 @@ import { ExternalLink, Plus, RefreshCw, Undo2, X } from 'lucide-react';
 import type { Item } from '../../../types';
 import { anahtariOku } from '../../../lib/oyunAyarlari';
 import {
-  BOLUM_ADLARI, DURUM_ADLARI, eskiIslerdenSatirlar, FAZLAR, geriAlDegisikligi, kumeler, satirKimligi, sayilar, type Gorunum, type YapilacakSatiri
+  BOLUM_ADLARI, DURUM_ADLARI, eskiIslerdenSatirlar, FAZLAR, geriAlDegisikligi, gonderiDurumlari, kumeler, notlariAyir, satirKimligi, sayilar, type Gorunum, type YapilacakSatiri
 } from '../../../lib/yapilacaklar';
 import { OKUMA_ARALIGI_MS } from '../../../lib/yapilacaklarDurumu';
 import { butunIsler, kkmAyari } from '../../../lib/yolHaritasi';
@@ -111,6 +111,8 @@ export const Yapilacaklar: React.FC<{ items: Item[]; onAjans: () => void }> = ({
 
   const satirlar = useMemo(() => (d.tablo?.satirlar || []).filter(s => s && typeof s.code === 'string' && typeof s.title === 'string'), [d.tablo]);
   const sayi = useMemo(() => sayilar(satirlar), [satirlar]);
+  const gonderi = useMemo(() => gonderiDurumlari(satirlar), [satirlar]);
+  const notlar = useMemo(() => notlariAyir(d.tablo?.notlar || []), [d.tablo]);
   const gruplar = useMemo(() => kumeler(satirlar, gorunum, { ara: gecAra, durum, faz, bolum }), [satirlar, gorunum, gecAra, durum, faz, bolum]);
   const bolumler = useMemo(() => [...new Set(satirlar.map(s => s.cat))].sort().map(k => [k, satirlar.filter(s => s.cat === k).length] as const), [satirlar]);
   const eskiler = useMemo(() => (d.tablo ? eskiIslerdenSatirlar(butunIsler(kkmAyari(items)).filter(i => i.kendi && !i.bitti), satirlar) : []), [items, satirlar, d.tablo]);
@@ -159,9 +161,14 @@ export const Yapilacaklar: React.FC<{ items: Item[]; onAjans: () => void }> = ({
     <div className="space-y-3">
       {kol && <KolSeridi uyari={d.uyari} onKapat={() => setKol(false)} />}
       <section className={`${KART} px-4 py-3 space-y-2.5`}>
-        <dl className="grid grid-cols-4 sm:grid-cols-7 gap-x-3 gap-y-2">
-          {([['Satır', sayi.satir], ['Açık', sayi.acik], ['Yapılacak', sayi.yap], ['Sürüyor', sayi.suruyor], ['Bitti', sayi.bitti], ['Silinsin', sayi.sil], ['Gönderildi', sayi.gonderildi]] as Array<[string, number]>).map(([ad, n]) => (
+        <dl className="grid grid-cols-3 sm:grid-cols-6 gap-x-3 gap-y-2">
+          {([['Satır', sayi.satir], ['Açık', sayi.acik], ['Yapılacak', sayi.yap], ['Sürüyor', sayi.suruyor], ['Bitti', sayi.bitti], ['Silinsin', sayi.sil]] as Array<[string, number]>).map(([ad, n]) => (
             <div key={ad} className="flex flex-col-reverse min-w-0"><dt className={`text-[12px] ${IKINCIL}`}>{ad}</dt><dd className={`text-[19px] leading-tight font-bold tabular-nums ${YAZI}`}>{n}</dd></div>
+          ))}
+        </dl>
+        <dl aria-label="Gönderdiklerinin durumu" className="grid grid-cols-4 sm:grid-cols-6 gap-x-3 gap-y-1.5 pt-2.5 border-t border-[#CFC5B4]/70 dark:border-[#3A3A3A]">
+          {([['Gönderdim', gonderi.gonderdim], ['Sırada', gonderi.sirada], ['Üstlenildi', gonderi.ustlenildi], ['Senden bekliyor', gonderi.sendenBekliyor], ['Kapandı', gonderi.kapandi]] as Array<[string, number]>).map(([ad, n], i) => (
+            <div key={ad} className={`flex min-w-0 ${i ? 'flex-col-reverse justify-end' : 'col-span-4 sm:col-span-1 items-baseline gap-1.5 sm:flex-col-reverse sm:justify-end sm:items-stretch sm:gap-0'}`}><dt className={`text-[12px] leading-tight sm:leading-normal ${IKINCIL}`}>{ad}</dt><dd className={`text-[19px] leading-tight font-bold tabular-nums ${YAZI}`}>{n}</dd></div>
           ))}
         </dl>
         <div className="flex flex-wrap items-center gap-1.5">
@@ -183,8 +190,8 @@ export const Yapilacaklar: React.FC<{ items: Item[]; onAjans: () => void }> = ({
 
       <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_270px] items-start">
         <aside className="grid gap-3 grid-cols-2 xl:grid-cols-1 items-start xl:order-2 min-w-0">
-          <SonHareketler satirlar={satirlar} acik={genis} />
-          <GenelNotlar notlar={d.tablo.notlar} acik={genis} kol={kol} />
+          <SonHareketler satirlar={satirlar} okunan={notlar.okunan} acik={genis} />
+          <GenelNotlar notlar={notlar.okunmayan} acik={genis} kol={kol} />
         </aside>
 
         <section className={`${KART} px-4 pt-1 pb-2 min-w-0`}>

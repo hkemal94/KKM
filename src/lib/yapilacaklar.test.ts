@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  birlestir, bosBekleyen, durumDegisikligi, ESKI_ONEK, eskiIslerdenSatirlar, geriAlDegisikligi, gonderDegisikligi, kumeler, resimEkle,
+  birlestir, bosBekleyen, durumDegisikligi, ESKI_ONEK, eskiIslerdenSatirlar, geriAlDegisikligi, gonderDegisikligi, gonderiDurumlari, kumeler, notlariAyir, resimEkle,
   satirDegistir, satirKimligi, sayilar, siradakiKod, sonHareketler, tabloMetni, tabloyuCoz, yazilaniCikar, yeniSatir,
   type Bekleyen, type YapilacakSatiri, type YapilacaklarDosyasi
 } from './yapilacaklar';
@@ -135,13 +135,36 @@ test('sekmeler, gruplar, süzgeçler ve sayılar', () => {
   assert.deepEqual(kumeler(l, 'liste', { ...SUZGEC, ara: 'iskele' }).map(k => k.anahtar), ['A']);
   assert.deepEqual(kumeler(l, 'gonder', SUZGEC).map(k => [k.anahtar, k.satirlar.length]), [['kol', 1], ['sirasiz', 2]]);
   assert.deepEqual(kumeler(l, 'kapandi', SUZGEC)[0].satirlar.map(s => s.code), ['C04', 'C03']);
-  assert.deepEqual([sayilar(l).satir, sayilar(l).gonderildi, sayilar(l).bekleyen, sayilar(l).kapandi], [7, 5, 3, 2]);
+  assert.deepEqual([sayilar(l).satir, sayilar(l).bekleyen, sayilar(l).kapandi], [7, 3, 2]);
 });
 
 test('son hareketler `at`\'e göre, Kemal\'in satırları olmadan', () => {
   const l = [satir('A01', { log: [{ who: 'Kol', text: '1', at: '2026-12-21' }, { who: 'Kemal', text: 'k', at: '2026-12-25' }] }), satir('A02', { log: [{ who: 'Kems', text: '2', at: '2026-12-22' }, { who: 'Kol', text: '0' }] })];
   assert.deepEqual(sonHareketler(l).map(h => h.text), ['2', '1', '0']);
   assert.equal(sonHareketler(l, 1).length, 1);
+});
+
+test('gönderilenlerin durumu: her satır tek durumda, toplam tutar', () => {
+  const g = (code: string, d: Partial<YapilacakSatiri> = {}) => satir(code, { sent: true, ...d });
+  const l = [
+    satir('A01'), satir('A02', { sent: false, bucket: 'kemal' }), satir('A03', { handled: true }),
+    g('B01'), g('B02', { bucket: '', takenBy: '' }),
+    g('C01', { bucket: 'kol', takenBy: 'Kol' }), g('C02', { takenBy: 'Kems' }), g('C03', { bucket: 'park' }),
+    g('D01', { bucket: 'kemal' }), g('D02', { bucket: 'kemal', takenBy: 'Kol' }),
+    g('E01', { handled: true }), g('E02', { handled: true, bucket: 'kemal' }), g('E03', { handled: true, takenBy: 'Kems' }), g('E04', { handled: true })
+  ];
+  const d = gonderiDurumlari(l);
+  assert.deepEqual(d, { gonderdim: 11, sirada: 2, ustlenildi: 3, sendenBekliyor: 2, kapandi: 4 });
+  assert.equal(d.sirada + d.ustlenildi + d.sendenBekliyor + d.kapandi, d.gonderdim);
+  assert.equal(d.kapandi, sayilar(l).kapandi);
+  assert.deepEqual(gonderiDurumlari([]), { gonderdim: 0, sirada: 0, ustlenildi: 0, sendenBekliyor: 0, kapandi: 0 });
+});
+
+test('genel notlar: okunan ayrılır, ikisi de yeniden eskiye, verilen liste değişmez', () => {
+  const l = [{ id: 'a', text: 'örnek', at: '2026-12-20' }, { id: 'b', text: 'örnek', at: '2026-12-21', done: true }, { id: 'c', text: 'örnek', at: '2026-12-22', done: false }, { id: 'd', text: 'örnek', at: '2026-12-22', done: true }];
+  const { okunmayan, okunan } = notlariAyir(l);
+  assert.deepEqual([okunmayan.map(n => n.id), okunan.map(n => n.id)], [['c', 'a'], ['d', 'b']]);
+  assert.deepEqual(l.map(n => n.id), ['a', 'b', 'c', 'd']);
 });
 
 test('tanınmayan dosya hata verir, okunup yazılan dosya aynı kalır', () => {
