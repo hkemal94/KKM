@@ -82,7 +82,7 @@ export const AjansSayfasi: React.FC<{
   const DosyaDugmesi: React.FC<{ yol: string; ad: string; tarih?: Date | null }> = ({ yol, ad, tarih }) => (
     <li>
       <button type="button" onClick={() => setAcik({ yol, ad })}
-        className={`w-full text-left flex items-start gap-2 px-3 py-2 rounded-lg hover:bg-[#F3EFE8] dark:hover:bg-[#0B132B] ${YAZI}`}>
+        className={`w-full text-left flex items-start gap-2 px-3 py-2 rounded-lg hover:bg-[#F3EFE8] dark:hover:bg-[#1C1C1C] ${YAZI}`}>
         <FileText className="w-4 h-4 mt-0.5 shrink-0 text-[#F26B6F]" />
         <span className="min-w-0">
           <span className="block text-[14px] font-semibold break-words">{ad}</span>

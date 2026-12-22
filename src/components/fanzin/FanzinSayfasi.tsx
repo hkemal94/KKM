@@ -46,9 +46,9 @@ export const FanzinSayfasi: React.FC<{
     f.images?.[0]
       ? <img src={f.images[0]} alt="" className={`${buyuk ? 'w-28 h-36 lg:w-36 lg:h-48' : 'w-12 h-16'} rounded-lg object-cover shrink-0`} />
       : (
-        <div className={`${buyuk ? 'w-28 h-36 lg:w-36 lg:h-48 p-3' : 'w-12 h-16 p-1.5'} rounded-lg bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8] flex flex-col justify-between shrink-0`}>
+        <div className={`${buyuk ? 'w-28 h-36 lg:w-36 lg:h-48 p-3' : 'w-12 h-16 p-1.5'} rounded-lg bg-[#0E1C4F] dark:bg-[#525252] text-[#F3EFE8] flex flex-col justify-between shrink-0`}>
           <span className={`${buyuk ? 'text-[12px]' : 'text-[7px]'} font-bold uppercase tracking-[0.14em] text-[#F26B6F]`}>Fanzin</span>
-          <span className={`${buyuk ? 'text-[12px]' : 'hidden'} leading-tight text-[#C9D0E3]`}>kapak görseli yok</span>
+          <span className={`${buyuk ? 'text-[12px]' : 'hidden'} leading-tight text-[#C9D0E3] dark:text-[#D0CEC9]`}>kapak görseli yok</span>
         </div>
       )
   );
@@ -102,7 +102,7 @@ export const FanzinSayfasi: React.FC<{
                   const yazili = !!b.metin.trim();
                   return (
                     <li key={b.id}>
-                      <button type="button" onClick={() => setAcik(sonSayi.id)} className="w-full min-h-11 flex items-center gap-3 px-3 py-2 rounded-xl text-left hover:bg-[#F3EFE8] dark:hover:bg-[#0B132B] cursor-pointer">
+                      <button type="button" onClick={() => setAcik(sonSayi.id)} className="w-full min-h-11 flex items-center gap-3 px-3 py-2 rounded-xl text-left hover:bg-[#F3EFE8] dark:hover:bg-[#1C1C1C] cursor-pointer">
                         {yazili ? <CircleCheck className="w-5 h-5 shrink-0 text-[#336659]" /> : <CircleDashed className="w-5 h-5 shrink-0 text-[#BBA591]" />}
                         <span className={`flex-1 min-w-0 truncate text-[14px] font-semibold ${YAZI}`}>{b.baslik.trim() || `Bölüm ${n + 1} · başlıksız`}</span>
                         <span className={`text-[12px] ${IKINCIL}`}>{yazili ? b.ton : 'boş'}</span>

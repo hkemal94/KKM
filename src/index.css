@@ -39,6 +39,11 @@
   --color-lacivert-600: #24397a;
 }
 
+/* Küçük işaretlerdeki lacivert (takvimde Ajans, merch'te Satışta): kömür zeminde
+   lacivert görünmediği için koyu temada açık gri. */
+:root { --isaret-lacivert: #0E1C4F; --isaret-lacivert-soluk: #0E1C4F22; --yazi-bitti: #336659; --yazi-bekliyor: #6A5E4C; }
+.dark { --isaret-lacivert: #B8B6B2; --isaret-lacivert-soluk: #B8B6B222; --yazi-bitti: #8FC4A8; --yazi-bekliyor: #B8B6B2; }
+
 /* --- Tek aileye geçişin telafisi --------------------------------------
  *
  * JetBrains Mono sayıları eşit genişlikte diziyordu; tablo ve sayaçlar
@@ -72,7 +77,7 @@
   border-radius: 3px;
 }
 .dark ::-webkit-scrollbar-thumb {
-  background: #2C3C72;
+  background: #525252;
 }
 
 /* Custom textures and animations */
@@ -171,4 +176,4 @@ html:not(.dark) :is(div, section, article, aside, details, li, form)[class~="bor
   outline: 1px solid var(--color-lacivert);
   outline-offset: -6px;
 }
-.dark .giris-cerceve { border-color: #3B4C86; outline-color: #3B4C86; }
+.dark .giris-cerceve { border-color: #525252; outline-color: #525252; }

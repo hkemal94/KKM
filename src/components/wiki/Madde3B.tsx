@@ -39,11 +39,11 @@ export const Madde3B: React.FC<{
 
   const sekme = (aktif: boolean) =>
     `inline-flex items-center gap-1 px-2.5 min-h-8 rounded-full text-[11px] font-mono cursor-pointer transition-colors ${aktif
-      ? 'bg-[#0E1C4F] text-[#F3EFE8] dark:bg-[#2C3C72]'
+      ? 'bg-[#0E1C4F] text-[#F3EFE8] dark:bg-[#525252]'
       : 'border border-bej/70 text-gri hover:text-lacivert'}`;
 
   return (
-    <div className="border-b border-bej/40 dark:border-lacivert-600/40 bg-[#F3EFE8] p-3 space-y-2">
+    <div className="border-b border-bej/40 dark:border-[#3A3A3A] bg-[#F3EFE8] p-3 space-y-2">
       <div className="flex items-center gap-1.5">
         {gorselAlani && (
           <button type="button" onClick={() => setUcB(false)} className={sekme(!ucB)} aria-pressed={!ucB}>
@@ -76,10 +76,10 @@ export const Madde3B: React.FC<{
       {buyuk && (
         <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-2 sm:p-4" onClick={() => setBuyuk(false)}
           role="dialog" aria-modal="true" aria-label={`${baslik} · 3B`}>
-          <div className="w-full max-w-5xl rounded-lg bg-krem-acik dark:bg-lacivert-800 p-2 sm:p-3 space-y-2" onClick={e => e.stopPropagation()}>
+          <div className="w-full max-w-5xl rounded-lg bg-krem-acik dark:bg-[#262626] p-2 sm:p-3 space-y-2" onClick={e => e.stopPropagation()}>
             <div className="flex items-center gap-2">
-              <p className="flex-1 min-w-0 truncate text-[14px] font-semibold text-lacivert dark:text-krem">{baslik} <span className="font-normal text-gri">· 3B taslak</span></p>
-              <button type="button" onClick={() => setBuyuk(false)} aria-label="Kapat" className="w-11 h-11 flex items-center justify-center text-gri cursor-pointer"><X size={18} /></button>
+              <p className="flex-1 min-w-0 truncate text-[14px] font-semibold text-lacivert dark:text-[#ECECEA]">{baslik} <span className="font-normal text-gri dark:text-bej/85">· 3B taslak</span></p>
+              <button type="button" onClick={() => setBuyuk(false)} aria-label="Kapat" className="w-11 h-11 flex items-center justify-center text-gri dark:text-bej/85 cursor-pointer"><X size={18} /></button>
             </div>
             <Onizleme dosya={dosya} baslik={baslik} buyuk className="w-full h-[78vh] rounded-md bg-[#F3EFE8] overflow-hidden" />
           </div>

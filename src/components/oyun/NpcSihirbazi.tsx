@@ -165,7 +165,7 @@ export const NpcSihirbazi: React.FC<NpcSihirbaziProps> = ({ items, onAddItem, on
     liste: string[]; secili: string; sec: (s: string) => void; bosMesaj: string;
   }> = ({ liste, secili, sec, bosMesaj }) => (
     liste.length === 0 ? (
-      <p className="text-[12px] text-[#6A5E4C] dark:text-[#A6B0C9] italic">{bosMesaj}</p>
+      <p className="text-[12px] text-[#6A5E4C] dark:text-[#B8B6B2] italic">{bosMesaj}</p>
     ) : (
       <div className="flex flex-wrap gap-2 max-h-[260px] overflow-y-auto">
         {liste.map(x => (
@@ -175,7 +175,7 @@ export const NpcSihirbazi: React.FC<NpcSihirbaziProps> = ({ items, onAddItem, on
             className={`px-3 py-1.5 text-[12px] rounded-lg border cursor-pointer transition-colors
               ${secili === x
                 ? 'border-[#F26B6F] text-[#F26B6F] bg-[#FAF8F5]'
-                : 'border-[#CFC5B4] dark:border-[#2C3C72] text-[#6A5E4C] dark:text-[#A6B0C9] hover:border-[#F26B6F]'}`}
+                : 'border-[#CFC5B4] dark:border-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2] hover:border-[#F26B6F]'}`}
           >
             {x}
           </button>
@@ -201,19 +201,19 @@ export const NpcSihirbazi: React.FC<NpcSihirbaziProps> = ({ items, onAddItem, on
       onClick={onKapat}
     >
       <div
-        className="w-full max-w-lg my-auto rounded-xl bg-[#FAF8F5] dark:bg-[#13204A]
-                   border border-[#CFC5B4] dark:border-[#2C3C72] p-5 max-h-[90vh] overflow-y-auto"
+        className="w-full max-w-lg my-auto rounded-xl bg-[#FAF8F5] dark:bg-[#262626]
+                   border border-[#CFC5B4] dark:border-[#3A3A3A] p-5 max-h-[90vh] overflow-y-auto"
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3 mb-1">
-          <h2 className="font-mono text-sm font-bold text-[#0E1C4F] dark:text-[#F3EFE8]">
+          <h2 className="font-mono text-sm font-bold text-[#0E1C4F] dark:text-[#ECECEA]">
             NPC yarat · {basliklar[adim]}
           </h2>
-          <span className="font-mono text-[10px] text-[#6A5E4C] dark:text-[#A6B0C9]">
+          <span className="font-mono text-[10px] text-[#6A5E4C] dark:text-[#B8B6B2]">
             {sira + 1}/{adimlar.length}
           </span>
         </div>
-        <p className="text-[11px] text-[#6A5E4C] dark:text-[#95A1C2] mb-4">
+        <p className="text-[11px] text-[#6A5E4C] dark:text-[#9E9C98] mb-4">
           Hepsi tıklama. Adlar evrendeki kişilerden derleniyor, uydurulmuyor.
         </p>
 
@@ -237,7 +237,7 @@ export const NpcSihirbazi: React.FC<NpcSihirbaziProps> = ({ items, onAddItem, on
                 className={`px-3 py-2 text-[12px] text-left rounded-lg border cursor-pointer
                   ${durum.id === d.id
                     ? 'border-[#F26B6F] text-[#F26B6F]'
-                    : 'border-[#CFC5B4] dark:border-[#2C3C72] text-[#6A5E4C] dark:text-[#A6B0C9]'}`}
+                    : 'border-[#CFC5B4] dark:border-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2]'}`}
               >
                 {d.ad}
               </button>
@@ -253,17 +253,17 @@ export const NpcSihirbazi: React.FC<NpcSihirbaziProps> = ({ items, onAddItem, on
             bosMesaj="Havuz boş." />
         )}
         {adim === 'ozet' && (
-          <div className="rounded-lg border border-[#CFC5B4] dark:border-[#2C3C72] p-4 space-y-1.5">
-            <p className="font-serif font-bold text-lg text-[#0E1C4F] dark:text-[#F3EFE8]">
+          <div className="rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] p-4 space-y-1.5">
+            <p className="font-serif font-bold text-lg text-[#0E1C4F] dark:text-[#ECECEA]">
               {ad || '—'}
             </p>
             {[['Rol', rol], ['Mahalle', mahalle], ['Mizaç', mizac], ['Oteldeki yeri', durum.ad]]
               .map(([k, v]) => (
-                <p key={k} className="text-[12px] text-[#6A5E4C] dark:text-[#A6B0C9]">
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-[#6A5E4C] dark:text-[#A6B0C9]">
+                <p key={k} className="text-[12px] text-[#6A5E4C] dark:text-[#B8B6B2]">
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-[#6A5E4C] dark:text-[#B8B6B2]">
                     {k}:
                   </span>{' '}
-                  {v || <span className="italic text-[#6A5E4C] dark:text-[#A6B0C9]">boş</span>}
+                  {v || <span className="italic text-[#6A5E4C] dark:text-[#B8B6B2]">boş</span>}
                 </p>
               ))}
             {cakisma && (
@@ -271,7 +271,7 @@ export const NpcSihirbazi: React.FC<NpcSihirbaziProps> = ({ items, onAddItem, on
                 Bu adda bir kayıt zaten var — yine de eklersen iki kişi aynı adı taşır.
               </p>
             )}
-            <p className="text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9] pt-1.5">
+            <p className="text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2] pt-1.5">
               Künye metni boş kalıyor; Boşluklar sayfasından doldurabilirsin.
             </p>
           </div>
@@ -282,8 +282,8 @@ export const NpcSihirbazi: React.FC<NpcSihirbaziProps> = ({ items, onAddItem, on
             onClick={geri}
             disabled={sira === 0}
             className="flex items-center gap-1 px-3 py-2 text-[11px] font-mono rounded-lg
-                       border border-[#CFC5B4] dark:border-[#2C3C72] text-[#6A5E4C]
-                       dark:text-[#A6B0C9] disabled:opacity-30 cursor-pointer"
+                       border border-[#CFC5B4] dark:border-[#3A3A3A] text-[#6A5E4C]
+                       dark:text-[#B8B6B2] disabled:opacity-30 cursor-pointer"
           >
             <ChevronLeft className="w-3 h-3" /> Geri
           </button>
@@ -291,8 +291,8 @@ export const NpcSihirbazi: React.FC<NpcSihirbaziProps> = ({ items, onAddItem, on
             onClick={zar}
             title="Havuzdan rastgele seç"
             className="flex items-center gap-1 px-3 py-2 text-[11px] font-mono rounded-lg
-                       border border-[#CFC5B4] dark:border-[#2C3C72] text-[#6A5E4C]
-                       dark:text-[#A6B0C9] hover:border-[#F26B6F] cursor-pointer"
+                       border border-[#CFC5B4] dark:border-[#3A3A3A] text-[#6A5E4C]
+                       dark:text-[#B8B6B2] hover:border-[#F26B6F] cursor-pointer"
           >
             <Dices className="w-3 h-3" /> Zar at
           </button>
@@ -302,14 +302,14 @@ export const NpcSihirbazi: React.FC<NpcSihirbaziProps> = ({ items, onAddItem, on
               onClick={kaydet}
               disabled={!ad || yaziliyor}
               className="flex items-center gap-1.5 px-4 py-2 text-[11px] font-mono rounded-lg
-                         bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8] hover:opacity-90 disabled:opacity-30 cursor-pointer"
+                         bg-[#0E1C4F] dark:bg-[#525252] text-[#F3EFE8] hover:opacity-90 disabled:opacity-30 cursor-pointer"
             >
               <Check className="w-3 h-3" /> {yaziliyor ? 'Ekleniyor…' : 'Kişiyi ekle'}
             </button>
           ) : (
             <button
               onClick={ileri}
-              className="px-4 py-2 text-[11px] font-mono rounded-lg bg-[#0E1C4F] dark:bg-[#2C3C72]
+              className="px-4 py-2 text-[11px] font-mono rounded-lg bg-[#0E1C4F] dark:bg-[#525252]
                          text-[#F3EFE8] hover:opacity-90 cursor-pointer"
             >
               İleri

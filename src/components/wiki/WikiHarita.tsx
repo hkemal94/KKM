@@ -90,19 +90,19 @@ export const WikiHarita: React.FC<WikiHaritaProps> = ({
   }
 
   return (
-    <div className="mt-4 border border-bej/50 dark:border-lacivert-600/50 rounded-lg overflow-hidden bg-krem-acik/70 dark:bg-lacivert-800/40 archive-shadow">
-      <h2 className="px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-gri dark:text-bej/85 border-b border-bej/40 dark:border-lacivert-600/40 bg-bej/12 dark:bg-lacivert-600/25 flex items-center gap-1.5">
+    <div className="mt-4 border border-bej/50 dark:border-[#3A3A3A] rounded-lg overflow-hidden bg-krem-acik/70 dark:bg-[#262626] archive-shadow">
+      <h2 className="px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-gri dark:text-bej/85 border-b border-bej/40 dark:border-[#3A3A3A] bg-bej/12 dark:bg-[#2E2E2E] flex items-center gap-1.5">
         <Compass size={12} /> Haritada
       </h2>
 
       {satirlar.length > 0 && (
-        <dl className="divide-y divide-bej/30 dark:divide-lacivert-600/30">
+        <dl className="divide-y divide-bej/30 dark:divide-[#3A3A3A]">
           {satirlar.map(([etiket, deger]) => (
             <div key={etiket} className="px-4 py-2.5">
               <dt className="text-[10px] font-mono uppercase tracking-wide text-gri dark:text-bej/85 mb-0.5">
                 {etiket}
               </dt>
-              <dd className="text-[13px] text-lacivert dark:text-krem/90 leading-snug">
+              <dd className="text-[13px] text-lacivert dark:text-[#ECECEA]/90 leading-snug">
                 {deger}
               </dd>
             </div>
@@ -111,7 +111,7 @@ export const WikiHarita: React.FC<WikiHaritaProps> = ({
       )}
 
       {bilgi.komsular.length > 0 && (
-        <div className="px-4 py-3 border-t border-bej/40 dark:border-lacivert-600/40">
+        <div className="px-4 py-3 border-t border-bej/40 dark:border-[#3A3A3A]">
           <p className="text-[10px] font-mono uppercase tracking-wide text-gri dark:text-bej/85 mb-1.5">
             Aynı mahallede
           </p>
@@ -121,7 +121,7 @@ export const WikiHarita: React.FC<WikiHaritaProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate(k.wikiId)}
-                  className="text-[12px] px-2 py-0.5 rounded border border-bej/50 dark:border-lacivert-600/50 text-lacivert dark:text-krem hover:border-lacivert/50 dark:hover:border-bej/50 hover:bg-lacivert/5 dark:hover:bg-bej/10 transition-colors"
+                  className="text-[12px] px-2 py-0.5 rounded border border-bej/50 dark:border-[#3A3A3A] text-lacivert dark:text-[#ECECEA] hover:border-lacivert/50 dark:hover:border-bej/50 hover:bg-lacivert/5 dark:hover:bg-bej/10 transition-colors"
                 >
                   {k.ad}
                 </button>
@@ -135,7 +135,7 @@ export const WikiHarita: React.FC<WikiHaritaProps> = ({
         <button
           type="button"
           onClick={() => onHaritayaGit(bilgi.binaId)}
-          className="w-full px-4 py-2.5 border-t border-bej/40 dark:border-lacivert-600/40 text-[11px] font-mono text-gri dark:text-bej/85 hover:text-lacivert dark:hover:text-krem hover:bg-bej/12 dark:hover:bg-lacivert-600/25 transition-colors cursor-pointer text-left"
+          className="w-full px-4 py-2.5 border-t border-bej/40 dark:border-[#3A3A3A] text-[11px] font-mono text-gri dark:text-bej/85 hover:text-lacivert dark:hover:text-[#ECECEA] hover:bg-bej/12 dark:hover:bg-[#2F2F2F] transition-colors cursor-pointer text-left"
         >
           Haritada göster →
         </button>

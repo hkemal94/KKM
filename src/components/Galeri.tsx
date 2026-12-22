@@ -285,11 +285,11 @@ export const Galeri: React.FC<GaleriProps> = ({
             e.preventDefault();
             if (e.dataTransfer.files?.length) void yukle(e.dataTransfer.files);
           }}
-          className="rounded-xl border-2 border-dashed border-[#CFC5B4] dark:border-[#2C3C72]
-                     bg-[#FAF8F5] dark:bg-[#13204A] p-5"
+          className="rounded-xl border-2 border-dashed border-[#CFC5B4] dark:border-[#3A3A3A]
+                     bg-[#FAF8F5] dark:bg-[#262626] p-5"
         >
           <div className="flex flex-wrap items-center gap-3">
-            <span className="text-[11px] font-mono uppercase tracking-widest text-[#6A5E4C] dark:text-[#A6B0C9]">
+            <span className="text-[11px] font-mono uppercase tracking-widest text-[#6A5E4C] dark:text-[#B8B6B2]">
               Tür
             </span>
             {(Object.keys(TUR_ADI) as GorselTuru[]).map(t => (
@@ -299,7 +299,7 @@ export const Galeri: React.FC<GaleriProps> = ({
                 className={`px-2.5 py-1 text-[11px] font-mono rounded-lg border cursor-pointer transition-colors
                   ${yeniTur === t
                     ? 'border-[#F26B6F] text-[#F26B6F]'
-                    : 'border-[#CFC5B4] dark:border-[#2C3C72] text-[#6A5E4C] dark:text-[#A6B0C9] hover:border-[#F26B6F]'}`}
+                    : 'border-[#CFC5B4] dark:border-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2] hover:border-[#F26B6F]'}`}
               >
                 {TUR_ADI[t]}
               </button>
@@ -311,12 +311,12 @@ export const Galeri: React.FC<GaleriProps> = ({
               onClick={() => girdi.current?.click()}
               disabled={yukleniyor}
               className="flex items-center gap-2 px-4 py-2 text-[12px] font-mono rounded-lg
-                         bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8] hover:opacity-90 disabled:opacity-40 cursor-pointer"
+                         bg-[#0E1C4F] dark:bg-[#525252] text-[#F3EFE8] hover:opacity-90 disabled:opacity-40 cursor-pointer"
             >
               <Upload className="w-3.5 h-3.5" />
               {yukleniyor ? 'Yükleniyor…' : 'Görsel seç'}
             </button>
-            <span className="text-[11px] text-[#6A5E4C] dark:text-[#95A1C2]">
+            <span className="text-[11px] text-[#6A5E4C] dark:text-[#9E9C98]">
               ya da dosyaları buraya sürükle · birden çok seçebilirsin
             </span>
             <input
@@ -330,8 +330,8 @@ export const Galeri: React.FC<GaleriProps> = ({
           </div>
 
           {rapor && (
-            <p className="mt-3 px-3 py-2 rounded-lg bg-[#F3EFE8] dark:bg-[#17345A]
-                          text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9]">
+            <p className="mt-3 px-3 py-2 rounded-lg bg-[#F3EFE8] dark:bg-[#2F2F2F]
+                          text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">
               {rapor}
             </p>
           )}
@@ -345,7 +345,7 @@ export const Galeri: React.FC<GaleriProps> = ({
             onClick={() => setSuzgec('hepsi')}
             className={`px-2.5 py-1 text-[11px] font-mono rounded-lg border cursor-pointer
               ${suzgec === 'hepsi' ? 'border-[#F26B6F] text-[#F26B6F]'
-                : 'border-[#CFC5B4] dark:border-[#2C3C72] text-[#6A5E4C] dark:text-[#A6B0C9]'}`}
+                : 'border-[#CFC5B4] dark:border-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2]'}`}
           >
             Hepsi ({gorseller.length})
           </button>
@@ -354,7 +354,7 @@ export const Galeri: React.FC<GaleriProps> = ({
             title="Hiçbir markaya, kuruma, drop'a ya da kayda bağlı olmayan görseller"
             className={`px-2.5 py-1 text-[11px] font-mono rounded-lg border cursor-pointer
               ${suzgec === 'bagsiz' ? 'border-[#F26B6F] text-[#F26B6F]'
-                : 'border-[#CFC5B4] dark:border-[#2C3C72] text-[#6A5E4C] dark:text-[#A6B0C9]'}`}
+                : 'border-[#CFC5B4] dark:border-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2]'}`}
           >
             Bağsız: {bagsizlar.length}
           </button>
@@ -369,7 +369,7 @@ export const Galeri: React.FC<GaleriProps> = ({
                 onClick={() => setSuzgec(t)}
                 className={`px-2.5 py-1 text-[11px] font-mono rounded-lg border cursor-pointer
                   ${suzgec === t ? 'border-[#F26B6F] text-[#F26B6F]'
-                    : 'border-[#CFC5B4] dark:border-[#2C3C72] text-[#6A5E4C] dark:text-[#A6B0C9]'}`}
+                    : 'border-[#CFC5B4] dark:border-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2]'}`}
               >
                 {TUR_ADI[t]} ({n})
               </button>
@@ -389,9 +389,9 @@ export const Galeri: React.FC<GaleriProps> = ({
 
         {suzulmus.length === 0 ? (
           <div className="flex items-center gap-2.5 px-4 py-6 rounded-xl border
-                          border-[#CFC5B4] dark:border-[#2C3C72] bg-[#FAF8F5] dark:bg-[#13204A]">
+                          border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#FAF8F5] dark:bg-[#262626]">
             <ImageIcon className="w-4 h-4 text-[#CFC5B4] shrink-0" />
-            <p className="text-[13px] text-[#6A5E4C] dark:text-[#A6B0C9]">
+            <p className="text-[13px] text-[#6A5E4C] dark:text-[#B8B6B2]">
               {suzgec === 'bagsiz'
                 ? 'Bağsız görsel yok: galerideki her görsel bir kayda bağlı.'
                 : 'Galeri boş. Canva\'dan indirdiğin logoları buraya yükleyebilirsin.'}
@@ -405,12 +405,12 @@ export const Galeri: React.FC<GaleriProps> = ({
               return (
                 <div
                   key={g.id}
-                  className={`relative rounded-xl border bg-[#FAF8F5] dark:bg-[#13204A] overflow-hidden
-                    ${secili.includes(g.id) ? 'border-[#F26B6F]' : 'border-[#CFC5B4] dark:border-[#2C3C72]'}`}
+                  className={`relative rounded-xl border bg-[#FAF8F5] dark:bg-[#262626] overflow-hidden
+                    ${secili.includes(g.id) ? 'border-[#F26B6F]' : 'border-[#CFC5B4] dark:border-[#3A3A3A]'}`}
                 >
                   {suzgec === 'bagsiz' && (
                     <label className="absolute top-1.5 left-1.5 z-10 flex items-center justify-center w-6 h-6 rounded-md
-                                      bg-white/90 dark:bg-[#13204A]/90 border border-[#CFC5B4] dark:border-[#2C3C72] cursor-pointer"
+                                      bg-white/90 dark:bg-[#262626]/90 border border-[#CFC5B4] dark:border-[#3A3A3A] cursor-pointer"
                            title="Toplu bağlama için seç">
                       <input
                         type="checkbox"
@@ -438,11 +438,11 @@ export const Galeri: React.FC<GaleriProps> = ({
                       style={{ height: 170, padding: 8 }}
                     />
                   </button>
-                  <div className="px-3 py-2 border-t border-[#CFC5B4]/60 dark:border-[#2C3C72]">
-                    <p className="text-[11px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8] truncate">
+                  <div className="px-3 py-2 border-t border-[#CFC5B4]/60 dark:border-[#3A3A3A]">
+                    <p className="text-[11px] font-semibold text-[#0E1C4F] dark:text-[#ECECEA] truncate">
                       {g.title}
                     </p>
-                    <p className="text-[9px] font-mono uppercase tracking-wider text-[#6A5E4C] dark:text-[#A6B0C9] mt-0.5 truncate">
+                    <p className="text-[9px] font-mono uppercase tracking-wider text-[#6A5E4C] dark:text-[#B8B6B2] mt-0.5 truncate">
                       {TUR_ADI[(m.gorselTuru as GorselTuru) || 'diger']}
                       {bagli ? ` · ${bagli.title}` : ''}
                     </p>
@@ -460,9 +460,9 @@ export const Galeri: React.FC<GaleriProps> = ({
                         autoFocus
                         defaultValue=""
                         onChange={e => { if (e.target.value) void bagla(g, e.target.value); }}
-                        className="mt-1.5 w-full text-[10px] font-mono bg-white dark:bg-[#17345A]
-                                   text-[#0E1C4F] dark:text-[#F3EFE8] border border-[#CFC5B4]
-                                   dark:border-[#2C3C72] rounded p-1"
+                        className="mt-1.5 w-full text-[10px] font-mono bg-white dark:bg-[#2F2F2F]
+                                   text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4]
+                                   dark:border-[#3A3A3A] rounded p-1"
                       >
                         <option value="">Kayıt seç…</option>
                         {hedefler.map(h => (
@@ -489,13 +489,13 @@ export const Galeri: React.FC<GaleriProps> = ({
 
       {/* Pinterest panoları (sosyal medya, 29 Eylül gece) */}
       <section id="gal-pinterest" className="scroll-mt-24">
-        <h2 className="mb-2 text-[11px] font-mono font-bold uppercase tracking-[0.18em] text-[#6A5E4C] dark:text-[#A6B0C9]">Pinterest panoları · ilham</h2>
+        <h2 className="mb-2 text-[11px] font-mono font-bold uppercase tracking-[0.18em] text-[#6A5E4C] dark:text-[#B8B6B2]">Pinterest panoları · ilham</h2>
         <PinterestPanolari items={items} onAddItem={onAddItem} onDeleteItem={onDeleteItem} />
       </section>
 
       {/* Canva aynası (Paket 5): Canva'daki Kems / Düzada tasarımları */}
       <section id="gal-canva" className="scroll-mt-24">
-        <h2 className="mb-2 text-[11px] font-mono font-bold uppercase tracking-[0.18em] text-[#6A5E4C] dark:text-[#A6B0C9]">Canva aynası</h2>
+        <h2 className="mb-2 text-[11px] font-mono font-bold uppercase tracking-[0.18em] text-[#6A5E4C] dark:text-[#B8B6B2]">Canva aynası</h2>
         <CanvaAynasi />
       </section>
 
@@ -506,16 +506,16 @@ export const Galeri: React.FC<GaleriProps> = ({
           onClick={() => setBuyuk(null)}
         >
           <div
-            className="max-w-6xl w-full rounded-xl bg-[#FAF8F5] dark:bg-[#13204A]
-                       border border-[#CFC5B4] dark:border-[#2C3C72] p-4 max-h-[96vh] overflow-y-auto"
+            className="max-w-6xl w-full rounded-xl bg-[#FAF8F5] dark:bg-[#262626]
+                       border border-[#CFC5B4] dark:border-[#3A3A3A] p-4 max-h-[96vh] overflow-y-auto"
             onClick={e => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3 mb-3">
               <div className="min-w-0">
-                <h2 className="font-mono text-sm font-bold text-[#0E1C4F] dark:text-[#F3EFE8] truncate">
+                <h2 className="font-mono text-sm font-bold text-[#0E1C4F] dark:text-[#ECECEA] truncate">
                   {buyuk.title}
                 </h2>
-                <p className="text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9]">
+                <p className="text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">
                   {TUR_ADI[((buyuk.metadata as any)?.gorselTuru as GorselTuru) || 'diger']}
                   {' · '}
                   {buyukAdres ? `${Math.round(kabaBoyut(buyukAdres) / 1024)} KB` : '…'}
@@ -551,8 +551,8 @@ export const Galeri: React.FC<GaleriProps> = ({
               <button
                 onClick={() => void arsivle(buyuk)}
                 className="ml-auto flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-mono
-                           rounded-lg border border-[#CFC5B4] dark:border-[#2C3C72]
-                           text-[#6A5E4C] dark:text-[#A6B0C9] hover:text-[#F26B6F] cursor-pointer"
+                           rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A]
+                           text-[#6A5E4C] dark:text-[#B8B6B2] hover:text-[#F26B6F] cursor-pointer"
                 title="Galeriden kaldır"
               >
                 <Trash2 className="w-3 h-3" />

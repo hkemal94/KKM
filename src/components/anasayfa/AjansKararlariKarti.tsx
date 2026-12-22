@@ -174,7 +174,7 @@ export const AjansKararlariKarti: React.FC<Props> = (props) => {
             {acik && islemler.length > 0 && (
               <ul className={`text-[13px] ${YAZI} space-y-1.5 max-h-80 overflow-y-auto`}>
                 {islemler.map(i => (
-                  <li key={i.kimlik} className="border-t border-[#CFC5B4]/70 dark:border-[#2C3C72] pt-1.5">
+                  <li key={i.kimlik} className="border-t border-[#CFC5B4]/70 dark:border-[#3A3A3A] pt-1.5">
                     <span className="font-semibold">{ISLEM_ADI[i.tur]}:</span> {i.baslik}
                     {(i.tur === 'alanaYaz' || i.tur === 'takmaAdEkle' || i.tur === 'metneEkle' || i.tur === 'metniDegistir') && <> → <span className="font-semibold">{i.deger}</span></>}
                     {i.tur === 'gorselEkle' && <> → <img src={i.deger} alt="" loading="lazy" className="inline-block h-10 max-w-20 object-cover rounded align-middle" /> <span className="font-semibold">{i.deger}</span></>}

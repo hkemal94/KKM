@@ -49,12 +49,12 @@ const AILE_RENK = ['#0E1C4F', '#B4474B', '#9A7424', '#2F7D6D', '#7A4E8E', '#3E6F
 /** Doğduğu aile bilinmeyen kişinin şeridi */
 const BOS_RENK = '#CFC5B4';
 
-const IKINCIL = 'text-[#6A5E4C] dark:text-[#A6B0C9]';
-const KART = 'rounded-2xl border border-[#CFC5B4] dark:border-[#2C3C72] bg-[#FAF8F5] dark:bg-[#0E1733]';
-const GIRDI = 'text-[13px] text-[#0E1C4F] dark:text-[#F3EFE8] bg-white dark:bg-[#13204A] border border-[#CFC5B4] dark:border-[#2C3C72] rounded-lg px-2.5 py-1.5 focus:outline-hidden focus:border-[#F26B6F]';
+const IKINCIL = 'text-[#6A5E4C] dark:text-[#B8B6B2]';
+const KART = 'rounded-2xl border border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#FAF8F5] dark:bg-[#161616]';
+const GIRDI = 'text-[13px] text-[#0E1C4F] dark:text-[#ECECEA] bg-white dark:bg-[#262626] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-lg px-2.5 py-1.5 focus:outline-hidden focus:border-[#F26B6F]';
 const CIP = (secili: boolean) => `inline-flex items-center gap-1.5 min-h-8 px-3 py-0.5 rounded-full text-[12px] border cursor-pointer ${secili
-  ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] text-white border-transparent'
-  : 'border-[#CFC5B4] dark:border-[#2C3C72] text-[#6A5E4C] dark:text-[#A6B0C9] hover:border-[#F26B6F]'}`;
+  ? 'bg-[#0E1C4F] dark:bg-[#525252] text-white border-transparent'
+  : 'border-[#CFC5B4] dark:border-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2] hover:border-[#F26B6F]'}`;
 const yilMetni = (b: { bas?: number; bit?: number }) => (b.bas === undefined ? '' : `${b.bas}–${b.bit ?? ''}`);
 const kisalt = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
 
@@ -78,7 +78,7 @@ const SILUET = '/viki/siluet-kisi.png';
 /** Öneri bağının küçük etiketi (15 Aralık): çizginin üstünde "öneri"; üzerine gelince nedeni */
 const OneriEtiketi: React.FC<{ x: number; y: number; neden?: string; silik?: boolean }> = ({ x, y, neden, silik }) => (
   <g transform={`translate(${x} ${y})`} opacity={silik ? 0.3 : 1}>
-    <rect x={-21} y={-9} width={42} height={18} rx={9} className="fill-[#FAF8F5] dark:fill-[#0E1733] stroke-[#F26B6F]" strokeWidth={1} strokeDasharray="3 2" />
+    <rect x={-21} y={-9} width={42} height={18} rx={9} className="fill-[#FAF8F5] dark:fill-[#161616] stroke-[#F26B6F]" strokeWidth={1} strokeDasharray="3 2" />
     <text textAnchor="middle" dy={4} fontSize={11} fontWeight={600} className="fill-[#F26B6F]">öneri</text>
     <title>{neden ? `Öneri: ${neden}` : 'Ajansın önerisi; henüz onaylanmadı'}</title>
   </g>
@@ -279,14 +279,14 @@ export const SoyAgaci: React.FC<Props> = ({ items, onMaddeAc, ilkAile = null }) 
     const silik = !!secili && !yakinlar.has(k.id);
     return (
       <g key={k.id} transform={`translate(${d.x} ${d.y})`} opacity={silik ? 0.28 : 1}>
-        <rect width={O.en} height={O.boy} rx={16} className="fill-[#FAF8F5] dark:fill-[#0E1733] stroke-[#B9AC97] dark:stroke-[#3A4A7E]" strokeWidth={1.3} strokeDasharray="6 5" />
+        <rect width={O.en} height={O.boy} rx={16} className="fill-[#FAF8F5] dark:fill-[#161616] stroke-[#B9AC97] dark:stroke-[#525252]" strokeWidth={1.3} strokeDasharray="6 5" />
         <g transform={`translate(${18 + PORTRE_R} ${O.boy / 2})`}>
-          <circle r={PORTRE_R} className="fill-[#F3EFE8] dark:fill-[#2C3C72]" />
+          <circle r={PORTRE_R} className="fill-[#F3EFE8] dark:fill-[#3A3A3A]" />
           <image href={SILUET} x={-PORTRE_R} y={-PORTRE_R} width={PORTRE_R * 2} height={PORTRE_R * 2} preserveAspectRatio="xMidYMin slice" clipPath="url(#soy-portre)" opacity={0.55} />
         </g>
-        <text x={metinX} y={32} fontSize={16} fontWeight={600} className="fill-[#9A9080] dark:fill-[#6F7BA0]">Adsız</text>
+        <text x={metinX} y={32} fontSize={16} fontWeight={600} className="fill-[#9A9080] dark:fill-[#908E8A]">Adsız</text>
         {tarif.map((t, n) => (
-          <text key={n} x={metinX} y={52 + n * 15} fontSize={11.5} className="fill-[#6A5E4C] dark:fill-[#A6B0C9]">{t}</text>
+          <text key={n} x={metinX} y={52 + n * 15} fontSize={11.5} className="fill-[#6A5E4C] dark:fill-[#B8B6B2]">{t}</text>
         ))}
         <title>{`Adsız · ${k.tarif || ''} (vikide maddesi yok)`}</title>
       </g>
@@ -316,31 +316,31 @@ export const SoyAgaci: React.FC<Props> = ({ items, onMaddeAc, ilkAile = null }) 
         onClick={e => { e.stopPropagation(); if (!surukledi.current) setSecili(sec ? null : id); }}
         onDoubleClick={e => { e.stopPropagation(); onMaddeAc(id); }}>
         <rect width={O.en} height={O.boy} rx={16}
-          className={`${oldu ? 'fill-[#FBF8F1] dark:fill-[#1A2550]' : 'fill-white dark:fill-[#13204A]'} ${sec ? 'stroke-[#F26B6F]' : 'stroke-[#B9AC97] dark:stroke-[#3A4A7E]'}`}
+          className={`${oldu ? 'fill-[#FBF8F1] dark:fill-[#2E2E2E]' : 'fill-white dark:fill-[#262626]'} ${sec ? 'stroke-[#F26B6F]' : 'stroke-[#B9AC97] dark:stroke-[#525252]'}`}
           strokeWidth={sec ? 3 : 1.3} />
         <rect x={0} y={16} width={5} height={O.boy - 32} rx={2.5} fill={renk} className={renk === '#0E1C4F' ? 'dark:fill-[#6F80B8]' : undefined} />
         <g transform={`translate(${18 + PORTRE_R} ${O.boy / 2})`}>
-          <circle r={PORTRE_R + 2} className={oldu ? 'fill-[#B9A27E]' : 'fill-[#CFC5B4] dark:fill-[#3A4A7E]'} />
-          <circle r={PORTRE_R} className={oldu ? 'fill-[#EFE6D4]' : 'fill-[#F3EFE8] dark:fill-[#2C3C72]'} />
+          <circle r={PORTRE_R + 2} className={oldu ? 'fill-[#B9A27E]' : 'fill-[#CFC5B4] dark:fill-[#525252]'} />
+          <circle r={PORTRE_R} className={oldu ? 'fill-[#EFE6D4]' : 'fill-[#F3EFE8] dark:fill-[#3A3A3A]'} />
           {g ? (
             <image href={g} x={-PORTRE_R} y={-PORTRE_R} width={PORTRE_R * 2} height={PORTRE_R * 2} preserveAspectRatio="xMidYMin slice"
               clipPath="url(#soy-portre)" style={oldu ? { filter: SEPYA_FILTRE, opacity: 0.9 } : undefined} />
           ) : (
-            <text textAnchor="middle" dy={8} fontSize={23} fontWeight={600} className={oldu ? 'fill-[#8C7350]' : 'fill-[#0E1C4F] dark:fill-[#F3EFE8]'}>{kisiHarfi(k.ad)}</text>
+            <text textAnchor="middle" dy={8} fontSize={23} fontWeight={600} className={oldu ? 'fill-[#8C7350]' : 'fill-[#0E1C4F] dark:fill-[#ECECEA]'}>{kisiHarfi(k.ad)}</text>
           )}
         </g>
         {adSatir.map((s, n) => (
-          <text key={n} x={metinX} y={ust + n * 20} fontSize={16.5} fontWeight={700} className="fill-[#0E1C4F] dark:fill-[#F3EFE8]">
+          <text key={n} x={metinX} y={ust + n * 20} fontSize={16.5} fontWeight={700} className="fill-[#0E1C4F] dark:fill-[#ECECEA]">
             {n === 0 && p.adsiz && <tspan fillOpacity={0.35} fontWeight={400}>— </tspan>}{s}
           </text>
         ))}
         {yil && (
           // Uzun yıl aralığı ("1890'lar – 1950'ler/1960'lar") kartın içine sıkıştırılır
-          <text x={metinX} y={yilY} fontSize={14} className="fill-[#4F4636] dark:fill-[#C9D0E0]"
+          <text x={metinX} y={yilY} fontSize={14} className="fill-[#4F4636] dark:fill-[#D0CEC9]"
             {...(yil.length * 7.4 > sigan ? { textLength: sigan, lengthAdjust: 'spacingAndGlyphs' as const } : {})}>{yil}</text>
         )}
         {k.rol && yilY + 18 < O.boy - 8 && (
-          <text x={metinX} y={yilY + 18} fontSize={12.5} className="fill-[#6A5E4C] dark:fill-[#A6B0C9]">{kisalt(k.rol.split(/[;(]/)[0].trim(), Math.floor(sigan / 6.9))}</text>
+          <text x={metinX} y={yilY + 18} fontSize={12.5} className="fill-[#6A5E4C] dark:fill-[#B8B6B2]">{kisalt(k.rol.split(/[;(]/)[0].trim(), Math.floor(sigan / 6.9))}</text>
         )}
         <title>{[p.adsiz ? `— ${p.ad}` : p.ad, yil, k.rol, dogduguAd ? `Doğduğu aile: ${dogduguAd}` : ''].filter(Boolean).join(' · ')}</title>
       </g>
@@ -376,7 +376,7 @@ export const SoyAgaci: React.FC<Props> = ({ items, onMaddeAc, ilkAile = null }) 
             Yıl
             <input type="range" min={sinir[0]} max={sinir[1]} value={aralik ? aralik[0] : sinir[0]}
               onChange={e => { const y = Number(e.target.value); setAralik([y, y]); }} className="w-40 accent-[#F26B6F]" aria-label="Yıl" />
-            <span className="font-mono tabular-nums text-[#0E1C4F] dark:text-[#F3EFE8] w-20">
+            <span className="font-mono tabular-nums text-[#0E1C4F] dark:text-[#ECECEA] w-20">
               {aralik ? (aralik[0] === aralik[1] ? aralik[0] : `${aralik[0]}–${aralik[1]}`) : '—'}
             </span>
           </label>
@@ -404,11 +404,11 @@ export const SoyAgaci: React.FC<Props> = ({ items, onMaddeAc, ilkAile = null }) 
                   const kesik = z.oneri ? '9 7' : undefined;
                   return z.tur === 'eşi' ? (
                     <g key={z.id} opacity={ilgili ? 1 : 0.25}>
-                      <path d={z.d} fill="none" className="stroke-[#0E1C4F] dark:stroke-[#A6B0C9]" strokeWidth={7} strokeDasharray={kesik} />
-                      <path d={z.d} fill="none" className="stroke-[#FAF8F5] dark:stroke-[#0E1733]" strokeWidth={2.6} strokeDasharray={kesik} />
+                      <path d={z.d} fill="none" className="stroke-[#0E1C4F] dark:stroke-[#B8B6B2]" strokeWidth={7} strokeDasharray={kesik} />
+                      <path d={z.d} fill="none" className="stroke-[#FAF8F5] dark:stroke-[#161616]" strokeWidth={2.6} strokeDasharray={kesik} />
                     </g>
                   ) : (
-                    <path key={z.id} d={z.d} fill="none" className="stroke-[#0E1C4F] dark:stroke-[#A6B0C9]" strokeWidth={z.tur === 'kardeşi' ? 1.6 : 2.2}
+                    <path key={z.id} d={z.d} fill="none" className="stroke-[#0E1C4F] dark:stroke-[#B8B6B2]" strokeWidth={z.tur === 'kardeşi' ? 1.6 : 2.2}
                       strokeLinejoin="round" strokeDasharray={kesik} opacity={ilgili ? (z.tur === 'kardeşi' ? 0.7 : 0.95) : 0.25} />
                   );
                 })}
@@ -441,15 +441,15 @@ export const SoyAgaci: React.FC<Props> = ({ items, onMaddeAc, ilkAile = null }) 
               <div className="flex items-start gap-3">
                 <KisiPortresi gorsel={portreler.get(k.id)} ad={k.ad} olmus={olmus.has(k.id)} boyut={64} harf />
                 <div className="flex-1 min-w-0">
-                  <div className="text-[17px] font-semibold leading-snug text-[#0E1C4F] dark:text-[#F3EFE8]"><KisiAdi ad={k.ad} /></div>
-                  {yilYazisi(k) && <div className="text-[13px] text-[#4F4636] dark:text-[#C9D0E0]">{yilYazisi(k)}</div>}
-                  {k.rol && <div className="text-[12.5px] mt-0.5 text-[#0E1C4F] dark:text-[#F3EFE8]">{k.rol}</div>}
+                  <div className="text-[17px] font-semibold leading-snug text-[#0E1C4F] dark:text-[#ECECEA]"><KisiAdi ad={k.ad} /></div>
+                  {yilYazisi(k) && <div className="text-[13px] text-[#4F4636] dark:text-[#D0CEC9]">{yilYazisi(k)}</div>}
+                  {k.rol && <div className="text-[12.5px] mt-0.5 text-[#0E1C4F] dark:text-[#ECECEA]">{k.rol}</div>}
                 </div>
                 <button type="button" onClick={() => setSecili(null)} aria-label="Kapat" className={`p-1 ${IKINCIL}`}><X className="w-4 h-4" /></button>
               </div>
               <div className={`flex items-center gap-2 text-[12.5px] ${IKINCIL}`}>
                 <span className="inline-block w-1.5 h-4 rounded-full" style={{ background: seritRengi(k.id) }} />
-                {dogdugu ? <>Doğduğu aile: <span className="text-[#0E1C4F] dark:text-[#F3EFE8]">{dogdugu}</span></> : 'Doğduğu aile vikide yok'}
+                {dogdugu ? <>Doğduğu aile: <span className="text-[#0E1C4F] dark:text-[#ECECEA]">{dogdugu}</span></> : 'Doğduğu aile vikide yok'}
               </div>
               {seciliBaglar.length ? (
                 <ul className="space-y-1 text-[13px]">
@@ -473,7 +473,7 @@ export const SoyAgaci: React.FC<Props> = ({ items, onMaddeAc, ilkAile = null }) 
                 </ul>
               ) : <p className={`text-[12px] ${IKINCIL}`}>Kişi bağı yok; ailesiyle ağaçta.</p>}
               <button type="button" onClick={() => onMaddeAc(k.id)}
-                className="px-3 py-1.5 rounded-lg text-[13px] font-semibold bg-[#0E1C4F] dark:bg-[#2C3C72] text-white cursor-pointer">Maddeyi aç</button>
+                className="px-3 py-1.5 rounded-lg text-[13px] font-semibold bg-[#0E1C4F] dark:bg-[#525252] text-white cursor-pointer">Maddeyi aç</button>
             </div>
           );
         })()}
@@ -485,7 +485,7 @@ export const SoyAgaci: React.FC<Props> = ({ items, onMaddeAc, ilkAile = null }) 
           <span>Kartın solundaki şerit doğduğu aile:</span>
           {[...aileRengi].map(([id, renk]) => (
             <button key={id} type="button" onClick={() => { setAileId(aileId === id ? null : id); setSecili(null); }}
-              className={`inline-flex items-center gap-1.5 cursor-pointer hover:text-[#F26B6F] ${aileId === id ? 'text-[#0E1C4F] dark:text-[#F3EFE8] font-semibold' : ''}`}>
+              className={`inline-flex items-center gap-1.5 cursor-pointer hover:text-[#F26B6F] ${aileId === id ? 'text-[#0E1C4F] dark:text-[#ECECEA] font-semibold' : ''}`}>
               <span className="inline-block w-1.5 h-3.5 rounded-full" style={{ background: renk }} />{aileAdi.get(id)}
             </button>
           ))}

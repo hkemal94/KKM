@@ -59,7 +59,7 @@ function useFigurSiniri(src: string | undefined): FigurSiniri {
 /** Sade, kurgusuz insan silüeti (60×150; baş üstü ve ayak tabanı çerçevenin kenarında) */
 const Siluet: React.FC<{ olmus?: boolean; boy: number }> = ({ olmus, boy }) => (
   <svg viewBox="0 0 60 150" style={{ height: boy, width: boy * SILUET_ORANI }} className="block" aria-hidden>
-    <g className={olmus ? 'fill-[#9C8160]' : 'fill-[#0E1C4F]'} fillOpacity={olmus ? 0.45 : 0.2}>
+    <g className={olmus ? 'fill-[#9C8160]' : 'fill-[#0E1C4F] dark:fill-[#B8B6B2]'} fillOpacity={olmus ? 0.45 : 0.2}>
       <circle cx={30} cy={13} r={12} />
       <path d="M14 33 Q30 27 46 33 L50 86 L43 87 L41 150 L32 150 L30 96 L28 150 L19 150 L17 87 L10 86 Z" />
     </g>
@@ -136,7 +136,7 @@ export const AileBandi: React.FC<{ agac: AileAgaciVerisi; allItems: Item[]; onNa
     : seritOlcegi(figurler.map(f => f.boy.cm), figurler.map(f => oran(f.gorsel)), genislik - 40 - ARALIK * figurler.length, 0, SUTUN_EN_AZ - ARALIK, OLCEK_EN_COK);
   const enUzun = Math.max(...figurler.map(f => Math.round(f.boy.cm * olcek)));
   return (
-    <figure className="mb-6 rounded-3xl border border-[#E2D9CA] dark:border-[#2C3C72] overflow-hidden m-0" style={{ background: KAGIT }}>
+    <figure className="mb-6 rounded-3xl border border-[#E2D9CA] dark:border-[#3A3A3A] overflow-hidden m-0" style={{ background: KAGIT }}>
       <div ref={kutu} className="overflow-x-auto">
         {/* Sığarsa ortada, sığmazsa baştan başlayıp yatay kayar */}
         <div className="flex w-max mx-auto px-5 pt-5 pb-3">
@@ -163,8 +163,8 @@ export const AileBandi: React.FC<{ agac: AileAgaciVerisi; allItems: Item[]; onNa
   );
 };
 
-const KART = 'rounded-2xl border border-[#E2D9CA] dark:border-[#2C3C72] bg-white dark:bg-[#13204A] overflow-hidden';
-const BASLIK = 'text-[10.5px] font-semibold tracking-[0.16em] uppercase text-[#6A5E4C] dark:text-[#A6B0C9]';
+const KART = 'rounded-2xl border border-[#E2D9CA] dark:border-[#3A3A3A] bg-white dark:bg-[#262626] overflow-hidden';
+const BASLIK = 'text-[10.5px] font-semibold tracking-[0.16em] uppercase text-[#6A5E4C] dark:text-[#B8B6B2]';
 const YER_TURLERI = new Set(['yer', 'cadde', 'meydan', 'yer_adi', 'ada']);
 const KISI = new Set(['kisi', 'karakter']);
 
@@ -235,10 +235,10 @@ export const AileYanKartlari: React.FC<{ aile: Item; agac: AileAgaciVerisi; allI
         <KisiPortresi gorsel={portreBul(madde.get(k.id), allItems)} ad={k.ad} olmus={k.olmus} boyut={38} />
       </button>
       <div className="min-w-0 flex-1">
-        <button type="button" onClick={() => onNavigate(k.id)} className="block text-left text-[14px] font-medium leading-snug text-[#0E1C4F] dark:text-[#F3EFE8] hover:text-[#B4474B] cursor-pointer">
+        <button type="button" onClick={() => onNavigate(k.id)} className="block text-left text-[14px] font-medium leading-snug text-[#0E1C4F] dark:text-[#ECECEA] hover:text-[#B4474B] cursor-pointer">
           <KisiAdi ad={k.ad} />
         </button>
-        <div className="flex items-center gap-1.5 text-[12px] text-[#6A5E4C] dark:text-[#A6B0C9] leading-snug">
+        <div className="flex items-center gap-1.5 text-[12px] text-[#6A5E4C] dark:text-[#B8B6B2] leading-snug">
           {k.yer === 'gelen' && <EvlilikYuzugu aile={k.geldigiAile} />}
           {alt && <span>{alt}</span>}
         </div>
@@ -259,9 +259,9 @@ export const AileYanKartlari: React.FC<{ aile: Item; agac: AileAgaciVerisi; allI
           <div className="px-4 py-3">
             <div className={BASLIK}>Yaşadığı yer</div>
             {yer.madde ? (
-              <button type="button" onClick={() => onNavigate(yer.madde!.id)} className="text-left text-[16px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8] hover:text-[#B4474B] cursor-pointer">{yer.ad}</button>
-            ) : <div className="text-[16px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8]">{yer.ad}</div>}
-            <div className="text-[12px] text-[#6A5E4C] dark:text-[#A6B0C9]">{yer.kaynak === 'aile' ? 'Ailenin künyesinden' : 'Üyelerin künyesinden'}</div>
+              <button type="button" onClick={() => onNavigate(yer.madde!.id)} className="text-left text-[16px] font-semibold text-[#0E1C4F] dark:text-[#ECECEA] hover:text-[#B4474B] cursor-pointer">{yer.ad}</button>
+            ) : <div className="text-[16px] font-semibold text-[#0E1C4F] dark:text-[#ECECEA]">{yer.ad}</div>}
+            <div className="text-[12px] text-[#6A5E4C] dark:text-[#B8B6B2]">{yer.kaynak === 'aile' ? 'Ailenin künyesinden' : 'Üyelerin künyesinden'}</div>
           </div>
         </div>
       )}
@@ -270,9 +270,9 @@ export const AileYanKartlari: React.FC<{ aile: Item; agac: AileAgaciVerisi; allI
           <div className={BASLIK}>Aile evi</div>
           <ul className="mt-1.5 space-y-1.5">
             {evler.map(({ k, ev }) => (
-              <li key={k.id} className="text-[13px] leading-snug text-[#0E1C4F] dark:text-[#F3EFE8]">
+              <li key={k.id} className="text-[13px] leading-snug text-[#0E1C4F] dark:text-[#ECECEA]">
                 {ev}
-                <span className="block text-[11.5px] text-[#6A5E4C] dark:text-[#A6B0C9]">künyeden: <KisiAdi ad={k.ad} /></span>
+                <span className="block text-[11.5px] text-[#6A5E4C] dark:text-[#B8B6B2]">künyeden: <KisiAdi ad={k.ad} /></span>
               </li>
             ))}
           </ul>
@@ -281,7 +281,7 @@ export const AileYanKartlari: React.FC<{ aile: Item; agac: AileAgaciVerisi; allI
       {gelenler.length > 0 && (
         <div className={`${KART} px-4 py-3`}>
           <div className={`${BASLIK} mb-2`}>Evlilikle gelenler</div>
-          <ul className="divide-y divide-[#EFE8DC] dark:divide-[#2C3C72]">
+          <ul className="divide-y divide-[#EFE8DC] dark:divide-[#3A3A3A]">
             {gelenler.map(k => kisiSatiri(k, yilYazisi(k)))}
           </ul>
         </div>
@@ -289,7 +289,7 @@ export const AileYanKartlari: React.FC<{ aile: Item; agac: AileAgaciVerisi; allI
       {doganlar.length > 0 && (
         <div className={`${KART} px-4 py-3`}>
           <div className={`${BASLIK} mb-2`}>Bu aileden doğanlar · başka soyadıyla</div>
-          <ul className="divide-y divide-[#EFE8DC] dark:divide-[#2C3C72]">
+          <ul className="divide-y divide-[#EFE8DC] dark:divide-[#3A3A3A]">
             {doganlar.map(k => kisiSatiri(k, [k.yer === 'soy' ? 'torunu' : k.dogumSoyadi ? `doğumda ${k.dogumSoyadi}` : '', yilYazisi(k)].filter(Boolean).join(' · ')))}
           </ul>
         </div>
@@ -297,15 +297,15 @@ export const AileYanKartlari: React.FC<{ aile: Item; agac: AileAgaciVerisi; allI
       {bagli.length > 0 && (
         <div className={`${KART} px-4 py-3`}>
           <div className={`${BASLIK} mb-2`}>Bağlı aileler</div>
-          <ul className="divide-y divide-[#EFE8DC] dark:divide-[#2C3C72]">
+          <ul className="divide-y divide-[#EFE8DC] dark:divide-[#3A3A3A]">
             {bagli.map(b => (
               <li key={b.aileId || b.ad} className="py-2 first:pt-0 last:pb-0">
                 {b.aileId ? (
-                  <button type="button" onClick={() => onNavigate(b.aileId!)} className="text-left text-[14px] font-medium leading-snug text-[#0E1C4F] dark:text-[#F3EFE8] hover:text-[#B4474B] cursor-pointer">{b.ad}</button>
+                  <button type="button" onClick={() => onNavigate(b.aileId!)} className="text-left text-[14px] font-medium leading-snug text-[#0E1C4F] dark:text-[#ECECEA] hover:text-[#B4474B] cursor-pointer">{b.ad}</button>
                 ) : (
-                  <div className="text-[14px] font-medium leading-snug text-[#4F4636] dark:text-[#C9D0E0]" title="Vikide bu ailenin maddesi yok">{b.ad}</div>
+                  <div className="text-[14px] font-medium leading-snug text-[#4F4636] dark:text-[#D0CEC9]" title="Vikide bu ailenin maddesi yok">{b.ad}</div>
                 )}
-                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[12px] text-[#6A5E4C] dark:text-[#A6B0C9] leading-snug">
+                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[12px] text-[#6A5E4C] dark:text-[#B8B6B2] leading-snug">
                   {b.kisiler.map((k, n) => (
                     <React.Fragment key={k.id}>
                       {n > 0 && <span aria-hidden>·</span>}
@@ -329,11 +329,11 @@ export const AileYanKartlari: React.FC<{ aile: Item; agac: AileAgaciVerisi; allI
                 <li key={i.id}>
                   <button type="button" onClick={() => onNavigate(i.id)} className="w-full flex items-center gap-2.5 text-left cursor-pointer group">
                     {g && !siluetMi(g)
-                      ? <img src={g} alt="" className="w-11 h-11 rounded-lg object-cover shrink-0 border border-[#E2D9CA] dark:border-[#2C3C72]" />
-                      : <span className="w-11 h-11 rounded-lg shrink-0 bg-[#F3EFE8] dark:bg-[#2C3C72]" />}
+                      ? <img src={g} alt="" className="w-11 h-11 rounded-lg object-cover shrink-0 border border-[#E2D9CA] dark:border-[#3A3A3A]" />
+                      : <span className="w-11 h-11 rounded-lg shrink-0 bg-[#F3EFE8] dark:bg-[#3A3A3A]" />}
                     <span className="min-w-0">
-                      <span className="block text-[14px] font-medium leading-snug text-[#0E1C4F] dark:text-[#F3EFE8] group-hover:text-[#B4474B]">{i.title}</span>
-                      <span className="block text-[11.5px] text-[#6A5E4C] dark:text-[#A6B0C9] leading-snug">
+                      <span className="block text-[14px] font-medium leading-snug text-[#0E1C4F] dark:text-[#ECECEA] group-hover:text-[#B4474B]">{i.title}</span>
+                      <span className="block text-[11.5px] text-[#6A5E4C] dark:text-[#B8B6B2] leading-snug">
                         {[...kim].map((id, n) => <React.Fragment key={id}>{n ? ', ' : ''}<KisiAdi ad={kisiAdi(id)} /></React.Fragment>)}
                       </span>
                     </span>

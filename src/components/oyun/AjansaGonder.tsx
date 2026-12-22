@@ -11,7 +11,7 @@ import { DUGME_BOS, DUGME_LAC, IKINCIL, KART, YAZI } from '../anasayfa/stil';
  * Kemal'in notu Kems Ajans'ın deposuna gider; KKM kayıtlarına bir şey yazılmaz.
  */
 
-const kutu = 'w-full text-[14px] bg-[#F3EFE8] dark:bg-[#0B132B] text-[#0E1C4F] dark:text-[#F3EFE8] rounded-xl px-3 py-2 focus:outline-hidden focus:ring-2 focus:ring-[#F26B6F]/50';
+const kutu = 'w-full text-[14px] bg-[#F3EFE8] dark:bg-[#1C1C1C] text-[#0E1C4F] dark:text-[#ECECEA] rounded-xl px-3 py-2 focus:outline-hidden focus:ring-2 focus:ring-[#F26B6F]/50';
 
 export const AjansaGonder: React.FC<{ items: Item[]; oyunId: string; oyunAdi: string; onKapat: () => void }> = ({ items, oyunId, oyunAdi, onKapat }) => {
   const [anahtar, setAnahtar] = useState(anahtariOku);

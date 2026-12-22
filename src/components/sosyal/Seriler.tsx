@@ -78,7 +78,7 @@ export const SeriListesi: React.FC<Props> = ({ items, bugun, onAddItem, onUpdate
             </div>
           );
         })}
-        <button type="button" onClick={() => setForm('yeni')} className={`rounded-2xl border-[1.5px] border-dashed border-[#CFC5B4] dark:border-[#2C3C72] p-4 text-[13px] ${IKINCIL} hover:border-[#F26B6F] cursor-pointer min-h-[120px]`}>
+        <button type="button" onClick={() => setForm('yeni')} className={`rounded-2xl border-[1.5px] border-dashed border-[#CFC5B4] dark:border-[#3A3A3A] p-4 text-[13px] ${IKINCIL} hover:border-[#F26B6F] cursor-pointer min-h-[120px]`}>
           + Yeni seri — adını sen koyarsın
         </button>
       </div>
@@ -108,8 +108,8 @@ export const SeriListesi: React.FC<Props> = ({ items, bugun, onAddItem, onUpdate
   );
 };
 
-const KUTU = `w-full text-[13px] bg-white dark:bg-[#17345A] ${YAZI} border border-[#CFC5B4] dark:border-[#2C3C72] rounded-lg px-2.5 py-2 focus:outline-hidden focus:border-[#F26B6F]`;
-const cip = (on: boolean) => `px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer ${on ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] text-white border-transparent' : `border-[#CFC5B4] dark:border-[#2C3C72] ${YAZI}`}`;
+const KUTU = `w-full text-[13px] bg-white dark:bg-[#2F2F2F] ${YAZI} border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-lg px-2.5 py-2 focus:outline-hidden focus:border-[#F26B6F]`;
+const cip = (on: boolean) => `px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer ${on ? 'bg-[#0E1C4F] dark:bg-[#525252] text-white border-transparent' : `border-[#CFC5B4] dark:border-[#3A3A3A] ${YAZI}`}`;
 
 const SeriFormu: React.FC<{
   seri: Item | null;
@@ -133,10 +133,10 @@ const SeriFormu: React.FC<{
 
   return (
     <div className="fixed inset-0 z-[55] flex items-end sm:items-center justify-center bg-black/30 p-0 sm:p-4" onClick={onKapat}>
-      <div onClick={e => e.stopPropagation()} className="w-full sm:max-w-[440px] max-h-[92dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-[#FAF8F5] dark:bg-[#13204A] border border-[#CFC5B4] dark:border-[#2C3C72] shadow-2xl p-4 space-y-4">
+      <div onClick={e => e.stopPropagation()} className="w-full sm:max-w-[440px] max-h-[92dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-[#FAF8F5] dark:bg-[#262626] border border-[#CFC5B4] dark:border-[#3A3A3A] shadow-2xl p-4 space-y-4">
         <div className="flex items-center gap-2">
           <h2 className={`flex-1 text-[17px] font-bold ${YAZI}`}>{seri ? 'Seriyi düzenle' : 'Yeni seri'}</h2>
-          <button type="button" onClick={onKapat} title="Kapat" className={`w-9 h-9 rounded-full flex items-center justify-center ${IKINCIL} hover:bg-[#F3EFE8] dark:hover:bg-[#17345A] cursor-pointer`}><X className="w-5 h-5" /></button>
+          <button type="button" onClick={onKapat} title="Kapat" className={`w-9 h-9 rounded-full flex items-center justify-center ${IKINCIL} hover:bg-[#F3EFE8] dark:hover:bg-[#2F2F2F] cursor-pointer`}><X className="w-5 h-5" /></button>
         </div>
 
         <label className="block"><span className={`block mb-1 ${ETIKET}`}>Adı · sen koyarsın</span>
@@ -147,7 +147,7 @@ const SeriFormu: React.FC<{
           <div className="flex gap-2">
             {SERI_RENKLERI.map(r => (
               <button key={r} type="button" onClick={() => setS(x => ({ ...x, renk: r }))} title={r}
-                className={`w-8 h-8 rounded-full cursor-pointer ${s.renk === r ? 'ring-2 ring-offset-2 ring-[#0E1C4F] dark:ring-[#F3EFE8] ring-offset-[#FAF8F5] dark:ring-offset-[#13204A]' : ''}`} style={{ background: r }} />
+                className={`w-8 h-8 rounded-full cursor-pointer ${s.renk === r ? 'ring-2 ring-offset-2 ring-[#0E1C4F] dark:ring-[#ECECEA] ring-offset-[#FAF8F5] dark:ring-offset-[#262626]' : ''}`} style={{ background: r }} />
             ))}
           </div>
         </div>
@@ -187,7 +187,7 @@ const SeriFormu: React.FC<{
         </div>
 
         {onSil && (
-          <div className="pt-3 border-t border-[#CFC5B4] dark:border-[#2C3C72]">
+          <div className="pt-3 border-t border-[#CFC5B4] dark:border-[#3A3A3A]">
             {silOnay ? (
               <div className="space-y-2">
                 <p className="text-[12px] text-[#B23A40] dark:text-[#F26B6F]">Seri silinsin mi? {gonderiSayisi ? `${gonderiSayisi} gönderisi kalır, yalnız seriden çıkar.` : 'İçinde gönderi yok.'}</p>

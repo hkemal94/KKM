@@ -55,22 +55,22 @@ export const GddBolumu: React.FC<Props> = ({ bolum, kayit, onAc, onYaz }) => {
   };
 
   return (
-    <div className="rounded-2xl border border-[#CFC5B4] dark:border-[#2C3C72] bg-[#FAF8F5] dark:bg-[#13204A] px-4 py-4 sm:px-5">
+    <div className="rounded-2xl border border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#FAF8F5] dark:bg-[#262626] px-4 py-4 sm:px-5">
       <div className="flex items-baseline justify-between gap-3">
-        <p className="text-[16px] font-bold text-[#0E1C4F] dark:text-[#F3EFE8]">{bolum.ad}</p>
+        <p className="text-[16px] font-bold text-[#0E1C4F] dark:text-[#ECECEA]">{bolum.ad}</p>
         {secimler.length > 0 && (
-          <span className={`font-mono text-[12px] ${dolu === secimler.length ? 'text-[#4A7A62] dark:text-[#8FC4A8]' : 'text-[#6A5E4C] dark:text-[#A6B0C9]'}`}>
+          <span className={`font-mono text-[12px] ${dolu === secimler.length ? 'text-[#4A7A62] dark:text-[#8FC4A8]' : 'text-[#6A5E4C] dark:text-[#B8B6B2]'}`}>
             {dolu}/{secimler.length}
           </span>
         )}
       </div>
-      <p className="text-[13px] text-[#6A5E4C] dark:text-[#A6B0C9]">{bolum.soru}</p>
+      <p className="text-[13px] text-[#6A5E4C] dark:text-[#B8B6B2]">{bolum.soru}</p>
 
       {secimler.map((s, i) => {
         const secili = secilenler(notlar, s);
         return (
           <div key={s.id} className="mt-3.5">
-            <div className="text-[11px] font-mono uppercase tracking-wider text-[#6A5E4C] dark:text-[#A6B0C9]">
+            <div className="text-[11px] font-mono uppercase tracking-wider text-[#6A5E4C] dark:text-[#B8B6B2]">
               {s.etiket}{s.coklu ? ' · birden çok seçilebilir' : ''}
             </div>
             <div className="mt-1 flex flex-wrap gap-1.5">
@@ -82,8 +82,8 @@ export const GddBolumu: React.FC<Props> = ({ bolum, kayit, onAc, onYaz }) => {
                     type="button"
                     onClick={() => tikla(i, o)}
                     className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-[13px] border cursor-pointer transition-colors ${bu
-                      ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8] border-transparent'
-                      : 'border-[#CFC5B4] dark:border-[#2C3C72] text-[#0E1C4F] dark:text-[#F3EFE8] hover:border-[#F26B6F]'}`}
+                      ? 'bg-[#0E1C4F] dark:bg-[#525252] text-[#F3EFE8] border-transparent'
+                      : 'border-[#CFC5B4] dark:border-[#3A3A3A] text-[#0E1C4F] dark:text-[#ECECEA] hover:border-[#F26B6F]'}`}
                   >
                     {bu && <Check className="w-3 h-3" />}{o}
                   </button>
@@ -94,7 +94,7 @@ export const GddBolumu: React.FC<Props> = ({ bolum, kayit, onAc, onYaz }) => {
         );
       })}
 
-      <div className="mt-4 text-[11px] font-mono uppercase tracking-wider text-[#6A5E4C] dark:text-[#A6B0C9]">{secimler.length ? 'Notlar' : 'Metin'}</div>
+      <div className="mt-4 text-[11px] font-mono uppercase tracking-wider text-[#6A5E4C] dark:text-[#B8B6B2]">{secimler.length ? 'Notlar' : 'Metin'}</div>
       <textarea
         ref={kutu}
         value={yazi}
@@ -102,7 +102,7 @@ export const GddBolumu: React.FC<Props> = ({ bolum, kayit, onAc, onYaz }) => {
         onChange={e => setYazi(e.target.value)}
         onBlur={yaziyiKaydet}
         placeholder={secimler.length ? 'Eklemek istediğin not (isteğe bağlı)…' : 'Bu bölümü sen yazıyorsun…'}
-        className="mt-1 w-full min-h-[5.5rem] resize-none overflow-hidden text-[14px] leading-relaxed bg-white dark:bg-[#17345A] text-[#0E1C4F] dark:text-[#F3EFE8] border border-[#CFC5B4] dark:border-[#2C3C72] rounded-lg px-3 py-2.5 focus:outline-hidden focus:border-[#F26B6F]"
+        className="mt-1 w-full min-h-[5.5rem] resize-none overflow-hidden text-[14px] leading-relaxed bg-white dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-lg px-3 py-2.5 focus:outline-hidden focus:border-[#F26B6F]"
       />
     </div>
   );

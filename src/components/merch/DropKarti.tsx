@@ -31,13 +31,13 @@ export const DropKarti: React.FC<Props> = ({ drop, kurumAdi, urunler, onAc, onUr
   const canva = o.canva || ayna?.adres || '';
 
   return (
-    <div className="bg-[#FAF8F5] dark:bg-[#13204A] border border-[#CFC5B4] dark:border-[#2C3C72] rounded-xl p-4 space-y-3 flex flex-col">
+    <div className="bg-[#FAF8F5] dark:bg-[#262626] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-xl p-4 space-y-3 flex flex-col">
       {/* Ad ve kurum */}
       <div className="flex items-start justify-between gap-2">
         <button
           type="button"
           onClick={() => onAc(drop.id)}
-          className="text-left font-sans font-bold text-base leading-snug text-[#0E1C4F] dark:text-[#F3EFE8] hover:text-[#F26B6F] cursor-pointer tracking-tight"
+          className="text-left font-sans font-bold text-base leading-snug text-[#0E1C4F] dark:text-[#ECECEA] hover:text-[#F26B6F] cursor-pointer tracking-tight"
         >
           {drop.title}
         </button>
@@ -45,8 +45,8 @@ export const DropKarti: React.FC<Props> = ({ drop, kurumAdi, urunler, onAc, onUr
           <span className="shrink-0 text-[10px] font-mono bg-[#F26B6F]/15 text-[#F26B6F] px-1.5 py-0.5 rounded">öneri</span>
         )}
       </div>
-      <div className="text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9] -mt-2">
-        {kurumAdi ? <>Kurum: <span className="font-semibold text-[#0E1C4F] dark:text-[#F3EFE8]">{kurumAdi}</span></> : 'Kurumsuz · doğrudan Kems Company'}
+      <div className="text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2] -mt-2">
+        {kurumAdi ? <>Kurum: <span className="font-semibold text-[#0E1C4F] dark:text-[#ECECEA]">{kurumAdi}</span></> : 'Kurumsuz · doğrudan Kems Company'}
       </div>
 
       {/* Aşama çubuğu */}
@@ -54,11 +54,11 @@ export const DropKarti: React.FC<Props> = ({ drop, kurumAdi, urunler, onAc, onUr
         <div className="grid grid-cols-4 gap-1">
           {DROP_ADIMLARI.map((ad, i) => (
             <div key={ad} className="space-y-1" title={o.urunSayisi ? `${o.adimdakiUrun[i]} ürün bu adımda` : undefined}>
-              <div className={`h-1.5 rounded-full ${i < o.adim ? 'bg-[#0E1C4F] dark:bg-[#A6B0C9]' : i === o.adim ? 'bg-[#F26B6F]' : 'bg-[#CFC5B4]/50 dark:bg-[#2C3C72]'}`} />
-              <div className={`text-[10px] leading-tight ${i === o.adim ? 'font-bold text-[#F26B6F]' : 'text-[#6A5E4C] dark:text-[#A6B0C9]'}`}>
+              <div className={`h-1.5 rounded-full ${i < o.adim ? 'bg-[#0E1C4F] dark:bg-[#B8B6B2]' : i === o.adim ? 'bg-[#F26B6F]' : 'bg-[#CFC5B4]/50 dark:bg-[#3A3A3A]'}`} />
+              <div className={`text-[10px] leading-tight ${i === o.adim ? 'font-bold text-[#F26B6F]' : 'text-[#6A5E4C] dark:text-[#B8B6B2]'}`}>
                 {ad}
                 {o.urunSayisi > 0 && o.adimdakiUrun[i] > 0 && (
-                  <span className="block font-normal text-[#6A5E4C] dark:text-[#A6B0C9]">{o.adimdakiUrun[i]} ürün</span>
+                  <span className="block font-normal text-[#6A5E4C] dark:text-[#B8B6B2]">{o.adimdakiUrun[i]} ürün</span>
                 )}
               </div>
             </div>
@@ -73,7 +73,7 @@ export const DropKarti: React.FC<Props> = ({ drop, kurumAdi, urunler, onAc, onUr
             href={canva}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-[#0E1C4F] dark:text-[#F3EFE8] underline decoration-[#F26B6F] underline-offset-2 hover:text-[#F26B6F]"
+            className="inline-flex items-center gap-1 text-[#0E1C4F] dark:text-[#ECECEA] underline decoration-[#F26B6F] underline-offset-2 hover:text-[#F26B6F]"
           >
             <ExternalLink className="w-3 h-3" /> {ayna ? 'Canva tasarımı (galeri aynasından)' : 'Canva tahtası / dosya'}
           </a>
@@ -88,7 +88,7 @@ export const DropKarti: React.FC<Props> = ({ drop, kurumAdi, urunler, onAc, onUr
           type="button"
           onClick={() => setAcik(a => !a)}
           disabled={o.urunSayisi === 0}
-          className="inline-flex items-center gap-1 font-semibold text-[#0E1C4F] dark:text-[#F3EFE8] disabled:text-[#A99C87] disabled:cursor-default cursor-pointer"
+          className="inline-flex items-center gap-1 font-semibold text-[#0E1C4F] dark:text-[#ECECEA] disabled:text-[#A99C87] disabled:cursor-default cursor-pointer"
         >
           {o.urunSayisi > 0 && (acik ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />)}
           {o.urunSayisi === 0 ? 'Ürün yok' : `${o.urunSayisi} ürün`}
@@ -104,23 +104,23 @@ export const DropKarti: React.FC<Props> = ({ drop, kurumAdi, urunler, onAc, onUr
               Arşivden çıkar
             </button>
           )}
-          <button type="button" onClick={() => onAc(drop.id)} className="text-[#0E1C4F] dark:text-[#F3EFE8] hover:text-[#F26B6F] cursor-pointer">
+          <button type="button" onClick={() => onAc(drop.id)} className="text-[#0E1C4F] dark:text-[#ECECEA] hover:text-[#F26B6F] cursor-pointer">
             Aç →
           </button>
         </div>
       </div>
 
       {acik && o.urunSayisi > 0 && (
-        <ul className="divide-y divide-[#CFC5B4]/40 border border-[#CFC5B4]/60 rounded-lg bg-white/60 dark:bg-[#0E1C4F]/40">
+        <ul className="divide-y divide-[#CFC5B4]/40 border border-[#CFC5B4]/60 rounded-lg bg-white/60 dark:bg-[#1C1C1C]/40">
           {urunler.map(u => (
             <li key={u.id}>
               <button
                 type="button"
                 onClick={() => onAc(u.id)}
-                className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 text-left text-xs hover:bg-[#F3EFE8] dark:hover:bg-[#2C3C72] cursor-pointer"
+                className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 text-left text-xs hover:bg-[#F3EFE8] dark:hover:bg-[#3A3A3A] cursor-pointer"
               >
-                <span className="truncate text-[#0E1C4F] dark:text-[#F3EFE8]">{u.title}</span>
-                <span className="shrink-0 text-[10px] text-[#6A5E4C] dark:text-[#A6B0C9]">{adimAdi(u.status)}</span>
+                <span className="truncate text-[#0E1C4F] dark:text-[#ECECEA]">{u.title}</span>
+                <span className="shrink-0 text-[10px] text-[#6A5E4C] dark:text-[#B8B6B2]">{adimAdi(u.status)}</span>
               </button>
             </li>
           ))}

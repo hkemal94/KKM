@@ -64,17 +64,17 @@ export default function Atolye({ items, onAddItem, onUpdateItem, istek = null, o
 
 
       {sekme === 'ag' && (
-        <Suspense fallback={<div className="h-48 flex items-center justify-center font-mono text-xs text-[#6A5E4C] dark:text-[#A6B0C9] animate-pulse">Ağ kuruluyor…</div>}>
+        <Suspense fallback={<div className="h-48 flex items-center justify-center font-mono text-xs text-[#6A5E4C] dark:text-[#B8B6B2] animate-pulse">Ağ kuruluyor…</div>}>
           <BagAgi items={items} onUpdateItem={onUpdateItem} onMaddeAc={onMaddeAc} />
         </Suspense>
       )}
       {sekme === 'soy' && (
-        <Suspense fallback={<div className="h-48 flex items-center justify-center font-mono text-xs text-[#6A5E4C] dark:text-[#A6B0C9] animate-pulse">Soy ağacı hazırlanıyor…</div>}>
+        <Suspense fallback={<div className="h-48 flex items-center justify-center font-mono text-xs text-[#6A5E4C] dark:text-[#B8B6B2] animate-pulse">Soy ağacı hazırlanıyor…</div>}>
           <SoyAgaci items={items} onMaddeAc={onMaddeAc} ilkAile={istek?.sekme === 'soy' ? istek.aile ?? null : null} />
         </Suspense>
       )}
       {sekme === 'zaman' && (
-        <Suspense fallback={<div className="h-48 flex items-center justify-center font-mono text-xs text-[#6A5E4C] dark:text-[#A6B0C9] animate-pulse">Zaman çizgisi hazırlanıyor…</div>}>
+        <Suspense fallback={<div className="h-48 flex items-center justify-center font-mono text-xs text-[#6A5E4C] dark:text-[#B8B6B2] animate-pulse">Zaman çizgisi hazırlanıyor…</div>}>
           <ZamanCizgisi items={items} onUpdateItem={onUpdateItem} onAddItem={onAddItem} onMaddeAc={onMaddeAc} />
         </Suspense>
       )}
@@ -83,7 +83,7 @@ export default function Atolye({ items, onAddItem, onUpdateItem, istek = null, o
         <Suspense fallback={<div className="h-[calc(100dvh-14.5rem)] sm:h-[calc(100vh-11rem)] min-h-[460px] flex items-center justify-center rounded-2xl bg-[#D8E6EC] font-mono text-xs text-[#0E1C4F]">Harita yükleniyor…</div>}>
           <TekHarita items={items} onMaddeAc={onMaddeAc}
             seciliIlk={istek?.sekme === 'harita' ? istek.yapi : undefined}
-            className="h-[calc(100dvh-14.5rem)] sm:h-[calc(100vh-11rem)] min-h-[460px] sm:min-h-[520px] rounded-2xl overflow-hidden border border-[#CFC5B4] dark:border-[#2C3C72]" />
+            className="h-[calc(100dvh-14.5rem)] sm:h-[calc(100vh-11rem)] min-h-[460px] sm:min-h-[520px] rounded-2xl overflow-hidden border border-[#CFC5B4] dark:border-[#3A3A3A]" />
         </Suspense>
       )}
     </div>

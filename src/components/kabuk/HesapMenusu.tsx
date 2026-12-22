@@ -27,7 +27,7 @@ export const HesapMenusu: React.FC<{
     return () => { document.removeEventListener('mousedown', disari); window.removeEventListener('keydown', tus); };
   }, [acik]);
 
-  const SATIR = 'w-full min-h-11 flex items-center gap-3 px-3 rounded-lg text-left text-[13px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8] hover:bg-[#F3EFE8] dark:hover:bg-[#2C3C72] cursor-pointer';
+  const SATIR = 'w-full min-h-11 flex items-center gap-3 px-3 rounded-lg text-left text-[13px] font-semibold text-[#0E1C4F] dark:text-[#ECECEA] hover:bg-[#F3EFE8] dark:hover:bg-[#3A3A3A] cursor-pointer';
 
   return (
     <div ref={kutu} className="relative">
@@ -36,7 +36,7 @@ export const HesapMenusu: React.FC<{
         onClick={() => (girisli ? setAcik(a => !a) : onBaglan())}
         aria-expanded={girisli ? acik : undefined}
         title={girisli ? `Google hesabı: ${eposta || ''}` : 'Açık Erişim'}
-        className={`relative w-full h-11 rounded-xl flex items-center gap-3 px-3 cursor-pointer hover:bg-white/10 ${girisli ? 'text-[#A6B0C9] hover:text-white' : 'text-[#A6B0C9]'}`}
+        className={`relative w-full h-11 rounded-xl flex items-center gap-3 px-3 cursor-pointer hover:bg-white/10 ${girisli ? 'text-[#A6B0C9] dark:text-[#B8B6B2] hover:text-white' : 'text-[#A6B0C9] dark:text-[#B8B6B2]'}`}
       >
         {girisli && foto
           ? <img src={foto} alt="" referrerPolicy="no-referrer" className="w-7 h-7 -ml-[5px] rounded-full shrink-0" />
@@ -44,10 +44,10 @@ export const HesapMenusu: React.FC<{
         <span className={`${yaziSinifi} text-[13px] font-semibold`}>{girisli ? 'Google hesabı' : 'Açık Erişim'}</span>
       </button>
       {acik && (
-        <div className="fixed left-60 bottom-4 z-50 w-64 p-1.5 rounded-xl bg-[#FAF8F5] dark:bg-[#13204A] border border-[#CFC5B4] dark:border-[#2C3C72] shadow-xl">
-          {eposta && <div className="px-3 py-2 text-[12px] text-[#6A5E4C] dark:text-[#A6B0C9] truncate">{eposta}</div>}
+        <div className="fixed left-60 bottom-4 z-50 w-64 p-1.5 rounded-xl bg-[#FAF8F5] dark:bg-[#262626] border border-[#CFC5B4] dark:border-[#3A3A3A] shadow-xl">
+          {eposta && <div className="px-3 py-2 text-[12px] text-[#6A5E4C] dark:text-[#B8B6B2] truncate">{eposta}</div>}
           <button type="button" onClick={() => { setAcik(false); onDriveIzni(); }} className={SATIR}>
-            <KeyRound className="w-4 h-4 text-[#6A5E4C] dark:text-[#A6B0C9]" /> Drive iznini yenile
+            <KeyRound className="w-4 h-4 text-[#6A5E4C] dark:text-[#B8B6B2]" /> Drive iznini yenile
           </button>
           <button type="button" onClick={() => { setAcik(false); onCikis(); }} className={SATIR}>
             <LogOut className="w-4 h-4 text-[#D6484C] dark:text-[#F26B6F]" /> Çıkış yap

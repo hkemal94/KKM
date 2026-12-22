@@ -40,21 +40,21 @@ export const Kanallar: React.FC<Props> = ({ items, onAddItem, onUpdateItem, onDe
   return (
     <>
       
-      <div className="border-2 border-dashed border-[#CFC5B4] dark:border-[#2C3C72] bg-[#FAF8F5]/80 dark:bg-[#13204A]/30 rounded-xl p-6 space-y-4 paper-grain archive-shadow scroll-mt-24">
+      <div className="border-2 border-dashed border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#FAF8F5]/80 dark:bg-[#262626]/30 rounded-xl p-6 space-y-4 paper-grain archive-shadow scroll-mt-24">
         <div className="flex justify-between items-start">
           <div className="space-y-1">
-            <h4 className="text-xs font-mono uppercase tracking-widest text-[#0E1C4F] dark:text-[#F3EFE8] font-bold flex items-center gap-1.5">
+            <h4 className="text-xs font-mono uppercase tracking-widest text-[#0E1C4F] dark:text-[#ECECEA] font-bold flex items-center gap-1.5">
               <Youtube className="w-4 h-4 text-[#F26B6F]" />
               Kanallar
             </h4>
-            <p className="text-xs text-[#6A5E4C] dark:text-[#A6B0C9]">
+            <p className="text-xs text-[#6A5E4C] dark:text-[#B8B6B2]">
               Kems Company kurgu evreninin sosyal medya yayın ağları ve dijital kanalları.
             </p>
           </div>
           
           <button
             onClick={() => setIsEditingChannels(!isEditingChannels)}
-            className="text-xs font-mono bg-white dark:bg-[#17345A] hover:bg-stone-50 border border-[#CFC5B4] dark:border-[#2C3C72] text-[#6A5E4C] dark:text-[#A6B0C9] px-3 py-1 rounded-md transition-colors flex items-center gap-1.5 cursor-pointer shadow-3xs font-bold"
+            className="text-xs font-mono bg-white dark:bg-[#2F2F2F] hover:bg-stone-50 border border-[#CFC5B4] dark:border-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2] px-3 py-1 rounded-md transition-colors flex items-center gap-1.5 cursor-pointer shadow-3xs font-bold"
           >
             <Edit3 className="w-3.5 h-3.5 text-[#F26B6F]" />
             <span>{isEditingChannels ? 'Kanalları Kilitle' : 'Düzenle'}</span>
@@ -62,16 +62,16 @@ export const Kanallar: React.FC<Props> = ({ items, onAddItem, onUpdateItem, onDe
         </div>
 
         <AjansKanalListesi markaId={markaId} markaAdi={markaAdi} />
-        <div className="text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-[#6A5E4C] dark:text-[#A6B0C9]">Kendi kanal kayıtların</div>
+        <div className="text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-[#6A5E4C] dark:text-[#B8B6B2]">Kendi kanal kayıtların</div>
 
         {/* Channels display / editing container */}
         {isEditingChannels ? (
           <div className="space-y-4 animate-in fade-in duration-200">
             <div className="space-y-2 max-h-60 overflow-y-auto bg-white/40 dark:bg-black/15 p-3 rounded-lg border border-[#CFC5B4]/50">
-              <span className="text-[10px] font-mono uppercase text-[#6A5E4C] dark:text-[#A6B0C9] font-bold">Aktif Yayınlar:</span>
+              <span className="text-[10px] font-mono uppercase text-[#6A5E4C] dark:text-[#B8B6B2] font-bold">Aktif Yayınlar:</span>
               
               {items.filter(i => i.type === 'channel' && !i.archived).map(ch => (
-                <div key={ch.id} className="p-2.5 bg-white dark:bg-[#17345A] border border-[#CFC5B4]/50 rounded-lg text-xs font-mono">
+                <div key={ch.id} className="p-2.5 bg-white dark:bg-[#2F2F2F] border border-[#CFC5B4]/50 rounded-lg text-xs font-mono">
                   {editingChannelId === ch.id ? (
                     <div className="space-y-2">
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -81,7 +81,7 @@ export const Kanallar: React.FC<Props> = ({ items, onAddItem, onUpdateItem, onDe
                             type="text"
                             value={editChannelTitle}
                             onChange={(e) => setEditChannelTitle(e.target.value)}
-                            className="w-full text-xs bg-stone-50 dark:bg-[#112440] text-[#0E1C4F] dark:text-[#F3EFE8] border border-[#CFC5B4] rounded p-1 focus:outline-hidden"
+                            className="w-full text-xs bg-stone-50 dark:bg-[#2E2E2E] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] rounded p-1 focus:outline-hidden"
                           />
                         </div>
                         <div>
@@ -90,7 +90,7 @@ export const Kanallar: React.FC<Props> = ({ items, onAddItem, onUpdateItem, onDe
                             type="url"
                             value={editChannelUrl}
                             onChange={(e) => setEditChannelUrl(e.target.value)}
-                            className="w-full text-xs bg-stone-50 dark:bg-[#112440] text-[#0E1C4F] dark:text-[#F3EFE8] border border-[#CFC5B4] rounded p-1 focus:outline-hidden"
+                            className="w-full text-xs bg-stone-50 dark:bg-[#2E2E2E] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] rounded p-1 focus:outline-hidden"
                           />
                         </div>
                         <div>
@@ -98,7 +98,7 @@ export const Kanallar: React.FC<Props> = ({ items, onAddItem, onUpdateItem, onDe
                           <select
                             value={editChannelPlatform}
                             onChange={(e) => setEditChannelPlatform(e.target.value as any)}
-                            className="w-full text-xs bg-stone-50 dark:bg-[#112440] text-[#0E1C4F] dark:text-[#F3EFE8] border border-[#CFC5B4] rounded p-1 focus:outline-hidden"
+                            className="w-full text-xs bg-stone-50 dark:bg-[#2E2E2E] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] rounded p-1 focus:outline-hidden"
                           >
                             <option value="youtube">YouTube</option>
                             <option value="tiktok">TikTok</option>
@@ -141,7 +141,7 @@ export const Kanallar: React.FC<Props> = ({ items, onAddItem, onUpdateItem, onDe
                     <div className="flex items-center justify-between gap-4">
                       <div className="flex items-center gap-2 overflow-hidden">
                         <span className="capitalize font-bold text-[#F26B6F] shrink-0">[{ch.metadata?.platform || 'custom'}]</span>
-                        <span className="font-semibold text-[#0E1C4F] dark:text-[#F3EFE8] shrink-0">{ch.title}</span>
+                        <span className="font-semibold text-[#0E1C4F] dark:text-[#ECECEA] shrink-0">{ch.title}</span>
                         <span className="text-[10px] text-stone-500 dark:text-stone-400 truncate max-w-[150px] sm:max-w-xs">{ch.notes}</span>
                       </div>
                       
@@ -250,43 +250,43 @@ export const Kanallar: React.FC<Props> = ({ items, onAddItem, onUpdateItem, onDe
                 setNewChannelPlatform('custom');
                 alert("Yeni kanal başarıyla eklendi!");
               }}
-              className="bg-white/45 dark:bg-[#17345A]/15 border border-[#CFC5B4] p-4 rounded-lg space-y-3"
+              className="bg-white/45 dark:bg-[#2F2F2F]/15 border border-[#CFC5B4] p-4 rounded-lg space-y-3"
             >
-              <span className="text-[10px] font-mono font-bold text-[#0E1C4F] dark:text-[#F3EFE8] block uppercase">
+              <span className="text-[10px] font-mono font-bold text-[#0E1C4F] dark:text-[#ECECEA] block uppercase">
                 Yeni Kanal / Bağlantı Ekle
               </span>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[10px] font-mono text-[#6A5E4C] dark:text-[#A6B0C9] mb-1 font-bold">Kanal Başlığı *</label>
+                  <label className="block text-[10px] font-mono text-[#6A5E4C] dark:text-[#B8B6B2] mb-1 font-bold">Kanal Başlığı *</label>
                   <input
                     type="text"
                     required
                     placeholder="Örn: Spotify Çalma Listesi"
                     value={newChannelTitle}
                     onChange={(e) => setNewChannelTitle(e.target.value)}
-                    className="w-full text-xs bg-white dark:bg-[#17345A] text-[#0E1C4F] dark:text-[#F3EFE8] border border-[#CFC5B4] rounded p-2 focus:outline-hidden"
+                    className="w-full text-xs bg-white dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] rounded p-2 focus:outline-hidden"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-mono text-[#6A5E4C] dark:text-[#A6B0C9] mb-1 font-bold">Bağlantı Adresi (URL) *</label>
+                  <label className="block text-[10px] font-mono text-[#6A5E4C] dark:text-[#B8B6B2] mb-1 font-bold">Bağlantı Adresi (URL) *</label>
                   <input
                     type="url"
                     required
                     placeholder="https://..."
                     value={newChannelUrl}
                     onChange={(e) => setNewChannelUrl(e.target.value)}
-                    className="w-full text-xs bg-white dark:bg-[#17345A] text-[#0E1C4F] dark:text-[#F3EFE8] border border-[#CFC5B4] rounded p-2 focus:outline-hidden"
+                    className="w-full text-xs bg-white dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] rounded p-2 focus:outline-hidden"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-mono text-[#6A5E4C] dark:text-[#A6B0C9] mb-1 font-bold">Platform İkonu</label>
+                  <label className="block text-[10px] font-mono text-[#6A5E4C] dark:text-[#B8B6B2] mb-1 font-bold">Platform İkonu</label>
                   <select
                     value={newChannelPlatform}
                     onChange={(e) => setNewChannelPlatform(e.target.value as any)}
-                    className="w-full text-xs bg-white dark:bg-[#17345A] text-[#0E1C4F] dark:text-[#F3EFE8] border border-[#CFC5B4] rounded p-2 text-[#0E1C4F]"
+                    className="w-full text-xs bg-white dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] rounded p-2 text-[#0E1C4F]"
                   >
                     <option value="youtube">YouTube</option>
                     <option value="instagram">Instagram</option>
@@ -346,7 +346,7 @@ export const Kanallar: React.FC<Props> = ({ items, onAddItem, onUpdateItem, onDe
               })
             ) : (
               // Kanal yoksa uydurma örnek bağlantı gösterilmez (29 Eylül)
-              <p className="text-xs text-[#6A5E4C] dark:text-[#A6B0C9]">Henüz kanal eklenmedi. "Düzenle" ile ekleyebilirsin.</p>
+              <p className="text-xs text-[#6A5E4C] dark:text-[#B8B6B2]">Henüz kanal eklenmedi. "Düzenle" ile ekleyebilirsin.</p>
             )}
           </div>
         )}

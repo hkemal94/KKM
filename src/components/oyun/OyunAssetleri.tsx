@@ -63,7 +63,7 @@ const IstekKutusu: React.FC<{ baslik: string; aciklama: string; ornek: string; o
       <p className={`text-[13px] font-semibold ${YAZI}`}>{baslik}</p>
       <p className={`text-[12px] ${IKINCIL}`}>{aciklama}</p>
       <textarea value={not} onChange={e => setNot(e.target.value)} placeholder={ornek} rows={3}
-        className={`w-full p-2.5 rounded-lg text-[13px] bg-[#F3EFE8] dark:bg-[#0B132B] ${YAZI} border border-[#CFC5B4] dark:border-[#2C3C72] focus:outline-hidden focus:border-[#F26B6F]`} />
+        className={`w-full p-2.5 rounded-lg text-[13px] bg-[#F3EFE8] dark:bg-[#1C1C1C] ${YAZI} border border-[#CFC5B4] dark:border-[#3A3A3A] focus:outline-hidden focus:border-[#F26B6F]`} />
       <div className="flex flex-wrap gap-2 items-center">
         <button type="button" disabled={!not.trim() || durum === 'gidiyor'} onClick={() => void gonder()} className={DUGME_LAC}>
           <Send className="w-3.5 h-3.5" /> {durum === 'gidiyor' ? 'Gönderiliyor…' : 'Ajansa gönder'}
@@ -166,7 +166,7 @@ export const OyunAssetleri: React.FC<Props> = ({ depo, kaynak, kok = 'public/', 
                     setSecim(s => { const y = new Set(s); if (y.has(a.yol)) y.delete(a.yol); else y.add(a.yol); return y; });
                   }}
                   className={`${KART} relative p-2 flex flex-col gap-1 cursor-pointer text-left ${secili ? 'ring-2 ring-[#F26B6F]' : 'hover:ring-2 hover:ring-[#F26B6F]/40'}`}>
-                  <span className="aspect-square w-full flex items-center justify-center overflow-hidden rounded-lg bg-[#F3EFE8] dark:bg-[#0B132B]"><Kucuk a={a} depo={depo} /></span>
+                  <span className="aspect-square w-full flex items-center justify-center overflow-hidden rounded-lg bg-[#F3EFE8] dark:bg-[#1C1C1C]"><Kucuk a={a} depo={depo} /></span>
                   <span className={`text-[11px] truncate ${IKINCIL}`}>{a.ad}</span>
                   {secili && <span className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-[#F26B6F] flex items-center justify-center"><Check className="w-3 h-3 text-white" /></span>}
                 </button>
@@ -183,7 +183,7 @@ export const OyunAssetleri: React.FC<Props> = ({ depo, kaynak, kok = 'public/', 
               <p className={`flex-1 min-w-0 text-[14px] font-semibold break-all ${YAZI}`}>{acik.ad}<span className={`block text-[12px] font-normal ${IKINCIL}`}>{kaynak} · {acik.yol}</span></p>
               <button type="button" onClick={() => setAcik(null)} aria-label="Kapat" className={`w-11 h-11 flex items-center justify-center ${IKINCIL} cursor-pointer`}><X className="w-4 h-4" /></button>
             </div>
-            <div className="rounded-xl bg-[#F3EFE8] dark:bg-[#0B132B] flex items-center justify-center min-h-48">
+            <div className="rounded-xl bg-[#F3EFE8] dark:bg-[#1C1C1C] flex items-center justify-center min-h-48">
               {!acikAdres ? <p className={`text-[13px] ${IKINCIL}`}>Açılıyor…</p>
                 : acik.tur === 'model' ? <ModelGoster adres={acikAdres} ad={acik.ad} />
                   : <img src={acikAdres} alt={acik.ad} className="max-h-[60vh] object-contain" />}

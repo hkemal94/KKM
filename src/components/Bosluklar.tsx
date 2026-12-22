@@ -201,20 +201,20 @@ const BoslukSatiri: React.FC<BoslukSatiriProps> = ({ bosluk, onKaydet }) => {
 
   if (bitti) {
     return (
-      <li className="flex items-center gap-2 px-4 py-2 text-[12px] text-[#6A5E4C] dark:text-[#A6B0C9]">
-        <Check className="w-3.5 h-3.5 text-[#4A5E68] dark:text-[#A6B0C9] shrink-0" />
+      <li className="flex items-center gap-2 px-4 py-2 text-[12px] text-[#6A5E4C] dark:text-[#B8B6B2]">
+        <Check className="w-3.5 h-3.5 text-[#4A5E68] dark:text-[#B8B6B2] shrink-0" />
         <span className="truncate">{bosluk.etiket} yazıldı.</span>
       </li>
     );
   }
 
   return (
-    <li className="px-4 py-3 border-t border-[#CFC5B4]/50 dark:border-[#2C3C72]/60">
+    <li className="px-4 py-3 border-t border-[#CFC5B4]/50 dark:border-[#3A3A3A]">
       <div className="flex items-baseline gap-2 flex-wrap">
-        <span className="text-[12px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8]">
+        <span className="text-[12px] font-semibold text-[#0E1C4F] dark:text-[#ECECEA]">
           {bosluk.etiket}
         </span>
-        <span className="text-[11px] text-[#6A5E4C] dark:text-[#95A1C2]">
+        <span className="text-[11px] text-[#6A5E4C] dark:text-[#9E9C98]">
           {bosluk.soru}
         </span>
       </div>
@@ -228,15 +228,15 @@ const BoslukSatiri: React.FC<BoslukSatiriProps> = ({ bosluk, onKaydet }) => {
             if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') void kaydet();
           }}
           placeholder="…"
-          className="flex-1 text-[12px] bg-white dark:bg-[#17345A] text-[#0E1C4F]
-                     dark:text-[#F3EFE8] border border-[#CFC5B4] dark:border-[#2C3C72]
+          className="flex-1 text-[12px] bg-white dark:bg-[#2F2F2F] text-[#0E1C4F]
+                     dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A]
                      rounded-lg p-2 focus:outline-hidden focus:border-[#F26B6F]"
         />
         <button
           type="button"
           onClick={kaydet}
           disabled={!metin.trim() || yaziliyor}
-          className="shrink-0 px-3 py-2 text-[11px] font-mono rounded-lg bg-[#0E1C4F] dark:bg-[#2C3C72]
+          className="shrink-0 px-3 py-2 text-[11px] font-mono rounded-lg bg-[#0E1C4F] dark:bg-[#525252]
                      text-[#F3EFE8] hover:opacity-90 disabled:opacity-30 cursor-pointer"
         >
           {yaziliyor ? '…' : 'Yaz'}
@@ -284,17 +284,17 @@ export const Bosluklar: React.FC<{
     <div className="space-y-6 animate-in fade-in duration-300">
       {gomulu ? (
         <div className="pt-2">
-          <h2 className="text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-[#6A5E4C] dark:text-[#A6B0C9]">Boşluklar</h2>
-          <p className="mt-1 text-[12px] text-[#6A5E4C] dark:text-[#A6B0C9] max-w-2xl leading-relaxed">
+          <h2 className="text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-[#6A5E4C] dark:text-[#B8B6B2]">Boşluklar</h2>
+          <p className="mt-1 text-[12px] text-[#6A5E4C] dark:text-[#B8B6B2] max-w-2xl leading-relaxed">
             Evrende doldurulmamış her alan. Kutulara ben bir şey yazmıyorum; yazdığın anda kaydın kendisine geçiyor. Ctrl/⌘ + Enter da kaydeder.
           </p>
         </div>
       ) : (
-      <div className="pb-4 border-b border-[#CFC5B4] dark:border-[#2C3C72]">
-        <h1 className="font-sans font-bold text-xl text-[#0E1C4F] dark:text-[#F3EFE8] tracking-tight">
+      <div className="pb-4 border-b border-[#CFC5B4] dark:border-[#3A3A3A]">
+        <h1 className="font-sans font-bold text-xl text-[#0E1C4F] dark:text-[#ECECEA] tracking-tight">
           Boşluklar
         </h1>
-        <p className="mt-1 text-[12px] text-[#6A5E4C] dark:text-[#A6B0C9] max-w-2xl leading-relaxed">
+        <p className="mt-1 text-[12px] text-[#6A5E4C] dark:text-[#B8B6B2] max-w-2xl leading-relaxed">
           Evrende doldurulmamış her alan burada tek tek duruyor. Kutulara ben
           bir şey yazmıyorum — ne öneri ne taslak. Yazdığın anda kaydın kendisine
           geçiyor. Ctrl/⌘ + Enter da kaydeder.
@@ -311,12 +311,12 @@ export const Bosluklar: React.FC<{
             type="button"
             onClick={() => setAcikTur(null)}
             title="Bütün boşlukları göster"
-            className={`px-4 py-3 rounded-xl border text-left cursor-pointer transition-colors bg-[#FAF8F5] dark:bg-[#13204A] ${acikTur === null ? 'border-[#F26B6F]' : 'border-[#F26B6F]/40 hover:border-[#F26B6F]'}`}
+            className={`px-4 py-3 rounded-xl border text-left cursor-pointer transition-colors bg-[#FAF8F5] dark:bg-[#262626] ${acikTur === null ? 'border-[#F26B6F]' : 'border-[#F26B6F]/40 hover:border-[#F26B6F]'}`}
           >
             <span className="block font-mono text-2xl font-bold text-[#F26B6F] tabular-nums leading-none">
               {bosluklar.length}
             </span>
-            <span className="block mt-1 text-[10px] font-mono uppercase tracking-widest text-[#6A5E4C] dark:text-[#A6B0C9]">
+            <span className="block mt-1 text-[10px] font-mono uppercase tracking-widest text-[#6A5E4C] dark:text-[#B8B6B2]">
               boş alan · hepsi
             </span>
           </button>
@@ -326,13 +326,13 @@ export const Bosluklar: React.FC<{
               onClick={() => setAcikTur(acikTur === t.tur ? null : t.tur)}
               className={`px-4 py-3 rounded-xl border text-left cursor-pointer transition-colors
                 ${acikTur === t.tur
-                  ? 'border-[#F26B6F] bg-[#FAF8F5] dark:bg-[#13204A]'
-                  : 'border-[#CFC5B4] dark:border-[#2C3C72] bg-[#FAF8F5] dark:bg-[#13204A] hover:border-[#F26B6F]'}`}
+                  ? 'border-[#F26B6F] bg-[#FAF8F5] dark:bg-[#262626]'
+                  : 'border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#FAF8F5] dark:bg-[#262626] hover:border-[#F26B6F]'}`}
             >
-              <span className="block font-mono text-lg font-bold text-[#0E1C4F] dark:text-[#F3EFE8] tabular-nums leading-none">
+              <span className="block font-mono text-lg font-bold text-[#0E1C4F] dark:text-[#ECECEA] tabular-nums leading-none">
                 {t.bosluk}
               </span>
-              <span className="block mt-1 text-[10px] font-mono uppercase tracking-widest text-[#6A5E4C] dark:text-[#A6B0C9]">
+              <span className="block mt-1 text-[10px] font-mono uppercase tracking-widest text-[#6A5E4C] dark:text-[#B8B6B2]">
                 {TYPE_LABELS[t.tur as ItemType] || t.tur} · {t.madde} madde
               </span>
             </button>
@@ -342,8 +342,8 @@ export const Bosluklar: React.FC<{
 
       <section id="bos-liste" className="scroll-mt-24">
         {bosluklar.length === 0 ? (
-          <p className="px-4 py-3 rounded-xl border border-[#CFC5B4] dark:border-[#2C3C72]
-                        bg-[#FAF8F5] dark:bg-[#13204A] text-[13px] text-[#6A5E4C] dark:text-[#A6B0C9]">
+          <p className="px-4 py-3 rounded-xl border border-[#CFC5B4] dark:border-[#3A3A3A]
+                        bg-[#FAF8F5] dark:bg-[#262626] text-[13px] text-[#6A5E4C] dark:text-[#B8B6B2]">
             Takip ettiğim boş alan kalmadı.
           </p>
         ) : (
@@ -353,7 +353,7 @@ export const Bosluklar: React.FC<{
               .map(([t, maddeler]) => (
                 <div key={t}>
                   <h2 className="mb-2 text-[11px] font-mono font-bold uppercase tracking-[0.18em]
-                                 text-[#6A5E4C] dark:text-[#A6B0C9]">
+                                 text-[#6A5E4C] dark:text-[#B8B6B2]">
                     {TYPE_LABELS[t as ItemType] || t}
                   </h2>
                   <ul className="space-y-2">
@@ -362,8 +362,8 @@ export const Bosluklar: React.FC<{
                       return (
                         <li
                           key={id}
-                          className="rounded-xl border border-[#CFC5B4] dark:border-[#2C3C72]
-                                     bg-[#FAF8F5] dark:bg-[#13204A] overflow-hidden"
+                          className="rounded-xl border border-[#CFC5B4] dark:border-[#3A3A3A]
+                                     bg-[#FAF8F5] dark:bg-[#262626] overflow-hidden"
                         >
                           <button
                             type="button"
@@ -374,7 +374,7 @@ export const Bosluklar: React.FC<{
                               ? <ChevronDown className="w-3.5 h-3.5 shrink-0 text-[#F26B6F]" />
                               : <ChevronRight className="w-3.5 h-3.5 shrink-0 text-[#CFC5B4]" />}
                             <span className="flex-1 min-w-0 text-[13px] font-semibold
-                                             text-[#0E1C4F] dark:text-[#F3EFE8] truncate">
+                                             text-[#0E1C4F] dark:text-[#ECECEA] truncate">
                               {liste[0].item.title}
                             </span>
                             <span className="shrink-0 flex items-center gap-1 font-mono text-[11px] text-[#F26B6F]">

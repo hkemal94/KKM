@@ -35,7 +35,7 @@ const Satir: React.FC<{ metin: string }> = ({ metin }) => (
       ? <span key={i} className="inline-block px-1.5 rounded border border-[#F26B6F] text-[#F26B6F] text-[11px] font-semibold leading-[1.4] align-[1px]">DENEME</span>
       : satirIci(parca).map((p, n) => {
         if (p.tur === 'kalin') return <strong key={`${i}-${n}`} className="font-semibold">{p.metin}</strong>;
-        if (p.tur === 'kod') return <code key={`${i}-${n}`} className="px-1 rounded bg-[#E4DCCD] dark:bg-[#0B132B] text-[0.92em]">{p.metin}</code>;
+        if (p.tur === 'kod') return <code key={`${i}-${n}`} className="px-1 rounded bg-[#E4DCCD] dark:bg-[#1C1C1C] text-[0.92em]">{p.metin}</code>;
         return <React.Fragment key={`${i}-${n}`}>{p.metin}</React.Fragment>;
       }))}
   </>
@@ -115,7 +115,7 @@ export const DirlikStadiBolumu: React.FC<{
           </button>
           <button type="button" onClick={() => setModelBuyuk(true)} className={DUGME_BOS}><Maximize2 className="w-3.5 h-3.5" /> Büyüt</button>
         </div>
-        {onizleme('w-full aspect-[16/9] lg:aspect-[21/9] rounded-xl bg-[#F3EFE8] dark:bg-[#0B132B] overflow-hidden')}
+        {onizleme('w-full aspect-[16/9] lg:aspect-[21/9] rounded-xl bg-[#F3EFE8] dark:bg-[#1C1C1C] overflow-hidden')}
         <p className={`text-[12px] ${IKINCIL}`}>
           Saha, iki tribün, taş duvar, ışık direkleri ve köşedeki kulüp binası tek modelde. Parmakla çevir, iki parmakla yaklaş.
         </p>
@@ -156,8 +156,8 @@ export const DirlikStadiBolumu: React.FC<{
                   ? <button type="button" onClick={() => setAcik({ adres: a.adres!, baslik: ad })} className="block w-full bg-white cursor-zoom-in" aria-label={`${ad} çizimini büyüt`}>
                     <img src={a.adres} alt={ad} className="w-full h-auto aspect-[4/3] object-contain" />
                   </button>
-                  : <div className={`aspect-[4/3] flex items-center justify-center text-[12px] ${IKINCIL} bg-[#F3EFE8] dark:bg-[#0B132B]`}>Çizim okunamadı</div>}
-                <div className="p-3 space-y-2 border-t border-[#E4DCCD] dark:border-[#2C3C72]">
+                  : <div className={`aspect-[4/3] flex items-center justify-center text-[12px] ${IKINCIL} bg-[#F3EFE8] dark:bg-[#1C1C1C]`}>Çizim okunamadı</div>}
+                <div className="p-3 space-y-2 border-t border-[#E4DCCD] dark:border-[#3A3A3A]">
                   <p className={`flex items-center gap-1.5 text-[14px] font-semibold ${YAZI}`}><span className="flex-1 min-w-0 first-letter:uppercase">{ad}</span><Rozet renk="dikkat">taslak</Rozet></p>
                   <Kararlar a={a} />
                 </div>
@@ -209,7 +209,7 @@ export const DirlikStadiBolumu: React.FC<{
               <p className={`flex-1 min-w-0 text-[14px] font-semibold ${YAZI}`}>{baslik} <span className={`font-normal ${IKINCIL}`}>· taslak</span></p>
               <button type="button" onClick={() => setModelBuyuk(false)} aria-label="Kapat" className={`w-11 h-11 flex items-center justify-center ${IKINCIL} cursor-pointer`}><X className="w-4 h-4" /></button>
             </div>
-            {onizleme('w-full h-[70vh] rounded-xl bg-[#F3EFE8] dark:bg-[#0B132B] overflow-hidden', true)}
+            {onizleme('w-full h-[70vh] rounded-xl bg-[#F3EFE8] dark:bg-[#1C1C1C] overflow-hidden', true)}
           </div>
         </div>
       )}

@@ -119,7 +119,7 @@ const Markalar = lazyYukle(() => import('./components/Markalar'));
 /** Sayfa ilk kez yüklenirken */
 const SayfaYukleniyor = () => (
   <div className="py-24 flex justify-center">
-    <span className="text-[12px] font-mono text-[#6A5E4C] dark:text-[#A6B0C9] animate-pulse">Yükleniyor…</span>
+    <span className="text-[12px] font-mono text-[#6A5E4C] dark:text-[#B8B6B2] animate-pulse">Yükleniyor…</span>
   </div>
 );
 import { Yedekleme } from './components/Yedekleme';
@@ -402,6 +402,8 @@ export default function App() {
     } else {
       root.classList.remove('dark');
     }
+    // Telefonda tarayıcının üst şeridi de temaya uysun (22 Aralık: koyu temada kömür)
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', settings.theme === 'dark' ? '#1C1C1C' : '#0E1C4F');
   }, [settings.theme]);
 
   // Global Keyboard Shortcuts
@@ -1012,7 +1014,7 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen bg-[#F3EFE8] dark:bg-[#0B132B] text-[#0E1C4F] dark:text-[#F3EFE8] font-sans transition-colors duration-200 paper-grain selection:bg-[#F26B6F] selection:text-white">
+    <div className="min-h-screen bg-[#F3EFE8] dark:bg-[#1C1C1C] text-[#0E1C4F] dark:text-[#ECECEA] font-sans transition-colors duration-200 paper-grain selection:bg-[#F26B6F] selection:text-white">
 
       {kayitHatasi && (
         <div role="alert" className="fixed z-[60] top-3 left-3 right-3 lg:left-1/2 lg:right-auto lg:-translate-x-1/2 lg:max-w-xl flex items-start gap-2 rounded-xl bg-[#F26B6F] text-white px-4 py-3 text-[13px] font-medium shadow-[0_10px_26px_-10px_rgba(0,0,0,0.5)]">
@@ -1022,15 +1024,15 @@ export default function App() {
       )}
 
       {/* MASAÜSTÜ: ince simge çubuğu; üstüne gelince açılır, adlar görünür */}
-      <nav className="group/ray hidden lg:flex fixed inset-y-0 left-0 z-40 w-16 hover:w-60 has-[:focus-visible]:w-60 hover:delay-150 transition-[width,box-shadow] duration-200 hover:shadow-2xl flex-col py-3 overflow-x-hidden overflow-y-auto [scrollbar-width:none] bg-[#0E1C4F] dark:bg-[#081029]">
+      <nav className="group/ray hidden lg:flex fixed inset-y-0 left-0 z-40 w-16 hover:w-60 has-[:focus-visible]:w-60 hover:delay-150 transition-[width,box-shadow] duration-200 hover:shadow-2xl flex-col py-3 overflow-x-hidden overflow-y-auto [scrollbar-width:none] bg-[#0E1C4F] dark:bg-[#161616]">
         <button type="button" onClick={() => git('ana')} aria-label="Ana sayfa" className="mx-3 mb-2 flex items-center gap-3 cursor-pointer">
           {logo}
-          <span className={RAY_ADI}><b className="block text-[13px] text-white">Kems Komuta</b><span className="block text-[10px] text-[#A6B0C9]">Merkezi</span></span>
+          <span className={RAY_ADI}><b className="block text-[13px] text-white">Kems Komuta</b><span className="block text-[10px] text-[#A6B0C9] dark:text-[#B8B6B2]">Merkezi</span></span>
         </button>
         {RAY.map(g => (
           <div key={g.grup} className="relative mt-3 pt-2 border-t border-white/10 mx-2.5">
             {/* Grup adı çizginin üstünde; kapalıyken yer kaplamaz */}
-            {g.grup && <div className={`${RAY_ADI} absolute -top-[7px] left-2 px-1.5 bg-[#0E1C4F] dark:bg-[#081029] text-[9px] leading-[14px] font-bold uppercase tracking-[0.18em] text-[#6F7BA0]`}>{g.grup}</div>}
+            {g.grup && <div className={`${RAY_ADI} absolute -top-[7px] left-2 px-1.5 bg-[#0E1C4F] dark:bg-[#161616] text-[9px] leading-[14px] font-bold uppercase tracking-[0.18em] text-[#6F7BA0] dark:text-[#9E9C98]`}>{g.grup}</div>}
             {g.satirlar.map(r => {
               const Simge = r.simge;
               const aktif = activeTab === r.id;
@@ -1040,16 +1042,16 @@ export default function App() {
                   type="button"
                   onClick={() => git(r.id)}
                   aria-label={r.ad}
-                  className={`relative w-full min-h-11 py-1.5 rounded-xl flex items-center gap-3 px-3 cursor-pointer transition-colors ${aktif ? 'bg-[#F26B6F] text-white' : 'text-[#A6B0C9] hover:text-white hover:bg-white/10'}`}
+                  className={`relative w-full min-h-11 py-1.5 rounded-xl flex items-center gap-3 px-3 cursor-pointer transition-colors ${aktif ? 'bg-[#F26B6F] text-white' : 'text-[#A6B0C9] dark:text-[#B8B6B2] hover:text-white hover:bg-white/10'}`}
                 >
                   <Simge className="w-[18px] h-[18px] shrink-0" />
                   <span className={`${RAY_ADI} text-left leading-tight`}>
                     <span className="block text-[13px] font-semibold">{r.ad}</span>
                     {/* Açıklama açık menünün genişliğinde alt satıra sarar (3 Aralık, Kemal: taşıyordu); genişlik
                         sabit, böylece menü kapalıyken de satır yüksekliği aynı kalır */}
-                    {r.alt && <span className={`block w-[10.25rem] whitespace-normal text-[10px] leading-snug ${aktif ? 'text-white/80' : 'text-[#6F7BA0]'}`}>{r.alt}</span>}
+                    {r.alt && <span className={`block w-[10.25rem] whitespace-normal text-[10px] leading-snug ${aktif ? 'text-white/80' : 'text-[#6F7BA0] dark:text-[#9E9C98]'}`}>{r.alt}</span>}
                   </span>
-                  {r.nokta && <span className="absolute top-2 left-7 w-2 h-2 rounded-full bg-[#F26B6F] ring-2 ring-[#0E1C4F] dark:ring-[#081029]" />}
+                  {r.nokta && <span className="absolute top-2 left-7 w-2 h-2 rounded-full bg-[#F26B6F] ring-2 ring-[#0E1C4F] dark:ring-[#161616]" />}
                 </button>
               );
             })}
@@ -1067,7 +1069,7 @@ export default function App() {
               settings={settings}
               onKayit={async kayit => { await saveItem(user.uid, kayit); }}
               etiket={<span className={`${RAY_ADI} text-[13px] font-semibold`}>Yedek</span>}
-              tetikSinifi="relative w-full h-11 rounded-xl flex items-center gap-3 px-3 text-[#A6B0C9] hover:text-white hover:bg-white/10 cursor-pointer"
+              tetikSinifi="relative w-full h-11 rounded-xl flex items-center gap-3 px-3 text-[#A6B0C9] dark:text-[#B8B6B2] hover:text-white hover:bg-white/10 cursor-pointer"
             />
           )}
           <HesapMenusu
@@ -1394,20 +1396,20 @@ export default function App() {
                 settings={settings}
                 onKayit={async kayit => { await saveItem(user.uid, kayit); }}
                 etiket="Yedek"
-                tetikSinifi="relative flex-1 min-h-11 flex items-center justify-center gap-2 py-3 rounded-xl border border-[#CFC5B4] dark:border-[#2C3C72] text-[12px] text-[#0E1C4F] dark:text-[#F3EFE8] cursor-pointer"
+                tetikSinifi="relative flex-1 min-h-11 flex items-center justify-center gap-2 py-3 rounded-xl border border-[#CFC5B4] dark:border-[#3A3A3A] text-[12px] text-[#0E1C4F] dark:text-[#ECECEA] cursor-pointer"
               />
             )}
-            <button type="button" onClick={() => void driveIzni()} className="flex-1 min-h-11 flex items-center justify-center gap-2 py-3 rounded-xl border border-[#CFC5B4] dark:border-[#2C3C72] text-[12px] text-[#0E1C4F] dark:text-[#F3EFE8] cursor-pointer">
+            <button type="button" onClick={() => void driveIzni()} className="flex-1 min-h-11 flex items-center justify-center gap-2 py-3 rounded-xl border border-[#CFC5B4] dark:border-[#3A3A3A] text-[12px] text-[#0E1C4F] dark:text-[#ECECEA] cursor-pointer">
               <KeyRound className="w-4 h-4" /> Drive izni
             </button>
-            <button type="button" onClick={() => void cikisYap()} className="flex-1 min-h-11 flex items-center justify-center gap-2 py-3 rounded-xl border border-[#CFC5B4] dark:border-[#2C3C72] text-[12px] text-[#B23A40] dark:text-[#F26B6F] cursor-pointer">
+            <button type="button" onClick={() => void cikisYap()} className="flex-1 min-h-11 flex items-center justify-center gap-2 py-3 rounded-xl border border-[#CFC5B4] dark:border-[#3A3A3A] text-[12px] text-[#B23A40] dark:text-[#F26B6F] cursor-pointer">
               <LogOut className="w-4 h-4" /> Çıkış
             </button>
           </div>
-          <p className="text-center text-[10px] font-mono text-[#6A5E4C] dark:text-[#A6B0C9]">
+          <p className="text-center text-[10px] font-mono text-[#6A5E4C] dark:text-[#B8B6B2]">
             {varlikSayisi} kayıtlı varlık · Google: {user?.email || ''}
           </p>
-          <p className="text-center text-[10px] font-mono text-[#6A5E4C] dark:text-[#A6B0C9]">
+          <p className="text-center text-[10px] font-mono text-[#6A5E4C] dark:text-[#B8B6B2]">
             Sürüm: {import.meta.env.VITE_SURUM || 'bilinmiyor'}
           </p>
         </>}

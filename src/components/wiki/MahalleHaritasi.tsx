@@ -23,11 +23,11 @@ export const MahalleHaritasi: React.FC<{ item: Item }> = ({ item }) => {
 
   return (
     <section className="mb-7">
-      <h2 className="font-sans text-xl text-lacivert dark:text-krem mb-3 tracking-tight flex items-center gap-2">
+      <h2 className="font-sans text-xl text-lacivert dark:text-[#ECECEA] mb-3 tracking-tight flex items-center gap-2">
         <HaritaSimgesi size={18} className="shrink-0" /> Harita
       </h2>
       <a href={adres} target="_blank" rel="noreferrer" title="Resmi tam boyutta aç"
-        className="block rounded-lg overflow-hidden border border-bej/50 dark:border-lacivert-600/50 bg-[#F3EFE8]">
+        className="block rounded-lg overflow-hidden border border-bej/50 dark:border-[#3A3A3A] bg-[#F3EFE8]">
         <img
           key={adres}
           src={adres}
@@ -39,11 +39,11 @@ export const MahalleHaritasi: React.FC<{ item: Item }> = ({ item }) => {
       </a>
       <div className="mt-2.5 flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => setGorunus(gorunus === 'A' ? 'B' : 'A')}
-          className={`${dugme} bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8] hover:opacity-90`}>
+          className={`${dugme} bg-[#0E1C4F] dark:bg-[#525252] text-[#F3EFE8] hover:opacity-90`}>
           {gorunus === 'A' ? 'Poster görünüşü' : 'Şehir planı'}
         </button>
         <a href={adres} download={mahalleHaritaDosyaAdi(kimlik, gorunus)}
-          className={`${dugme} border border-bej dark:border-lacivert-600 text-lacivert dark:text-krem hover:bg-bej/15 dark:hover:bg-lacivert-600/25`}>
+          className={`${dugme} border border-bej dark:border-[#525252] text-lacivert dark:text-[#ECECEA] hover:bg-bej/15 dark:hover:bg-[#2F2F2F]`}>
           <Download size={14} /> Resmi indir
         </a>
       </div>

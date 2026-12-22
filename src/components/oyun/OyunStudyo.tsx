@@ -115,10 +115,10 @@ const FikirNotu: React.FC<{
     setYaziliyor(true);
     try { await onKaydet({ baslik: baslik.trim(), kategori, not: not.trim() }); onKapat(); } finally { setYaziliyor(false); }
   };
-  const kutu = 'w-full text-[14px] bg-[#F3EFE8] dark:bg-[#0B132B] text-[#0E1C4F] dark:text-[#F3EFE8] rounded-xl p-3 focus:outline-hidden focus:ring-2 focus:ring-[#F26B6F]/50';
+  const kutu = 'w-full text-[14px] bg-[#F3EFE8] dark:bg-[#1C1C1C] text-[#0E1C4F] dark:text-[#ECECEA] rounded-xl p-3 focus:outline-hidden focus:ring-2 focus:ring-[#F26B6F]/50';
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex items-end lg:items-center justify-center" onClick={onKapat}>
-      <form onSubmit={kaydet} onClick={e => e.stopPropagation()} className="w-full lg:max-w-lg rounded-t-2xl lg:rounded-2xl bg-[#FAF8F5] dark:bg-[#13204A] p-5 space-y-4 max-h-[88vh] overflow-y-auto">
+      <form onSubmit={kaydet} onClick={e => e.stopPropagation()} className="w-full lg:max-w-lg rounded-t-2xl lg:rounded-2xl bg-[#FAF8F5] dark:bg-[#262626] p-5 space-y-4 max-h-[88vh] overflow-y-auto">
         <div className="flex items-center gap-2">
           <Lightbulb className="w-5 h-5 text-[#D6484C] dark:text-[#F26B6F]" />
           <h3 className={`flex-1 text-[16px] font-bold ${YAZI}`}>{kayit ? 'Fikir notu' : 'Yeni fikir notu'}</h3>
@@ -130,7 +130,7 @@ const FikirNotu: React.FC<{
           <div className="flex flex-wrap gap-1.5">
             {FIKIR_KATEGORILERI.map(k => (
               <button key={k} type="button" onClick={() => setKategori(k)} aria-pressed={kategori === k}
-                className={`min-h-11 lg:min-h-0 px-3.5 py-1.5 rounded-full text-[13px] font-semibold border cursor-pointer ${kategori === k ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8] border-transparent' : `border-[#CFC5B4] dark:border-[#2C3C72] ${YAZI}`}`}>
+                className={`min-h-11 lg:min-h-0 px-3.5 py-1.5 rounded-full text-[13px] font-semibold border cursor-pointer ${kategori === k ? 'bg-[#0E1C4F] dark:bg-[#525252] text-[#F3EFE8] border-transparent' : `border-[#CFC5B4] dark:border-[#3A3A3A] ${YAZI}`}`}>
                 {k}
               </button>
             ))}
@@ -190,7 +190,7 @@ const OyunKarti: React.FC<{ items: Item[]; oyunId: string; kayit?: Item; onAc: (
           {depo
             ? <YayinIlerlemesi depo={depo} />
             : <span className="flex items-center gap-2 min-w-0">
-                <span className="flex-1 min-w-0 h-2 rounded-full bg-[#E4DCCD] dark:bg-[#2C3C72] overflow-hidden"><span className="block h-full bg-[#336659]" style={{ width: `${(dolu / ADIM_SIRASI.length) * 100}%` }} /></span>
+                <span className="flex-1 min-w-0 h-2 rounded-full bg-[#E4DCCD] dark:bg-[#3A3A3A] overflow-hidden"><span className="block h-full bg-[#336659]" style={{ width: `${(dolu / ADIM_SIRASI.length) * 100}%` }} /></span>
                 <span className={`text-[12px] tabular-nums shrink-0 whitespace-nowrap ${IKINCIL}`}>{dolu}/{ADIM_SIRASI.length} adım</span>
               </span>}
         </span>
@@ -271,7 +271,7 @@ export const OyunStudyo: React.FC<OyunStudyoProps> = (p) => {
       {yeniAd !== null && (
         <form onSubmit={yeniOyun} className={`${KART} p-3 flex items-center gap-2`}>
           <input autoFocus value={yeniAd} onChange={e => setYeniAd(e.target.value)} placeholder="Oyunun adı…"
-            className="flex-1 min-w-0 text-[14px] bg-[#F3EFE8] dark:bg-[#0B132B] text-[#0E1C4F] dark:text-[#F3EFE8] rounded-lg p-2.5 focus:outline-hidden" />
+            className="flex-1 min-w-0 text-[14px] bg-[#F3EFE8] dark:bg-[#1C1C1C] text-[#0E1C4F] dark:text-[#ECECEA] rounded-lg p-2.5 focus:outline-hidden" />
           <button type="submit" disabled={!yeniAd.trim()} className={DUGME_LAC}>Ekle</button>
           <button type="button" onClick={() => setYeniAd(null)} aria-label="Vazgeç" className={`w-11 h-11 flex items-center justify-center ${IKINCIL} cursor-pointer`}><X className="w-4 h-4" /></button>
         </form>
@@ -430,11 +430,11 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
   /** Künye: viki künyesi gibi; değerler yalnız Kemal'in seçimlerinden */
   const KunyeKarti = (
     <section className={`${KART} overflow-hidden`}>
-      <div className="px-4 py-3 bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8]">
-        <div className="text-[12px] font-bold uppercase tracking-[0.16em] text-[#A6B0C9]">Oyun künyesi</div>
+      <div className="px-4 py-3 bg-[#0E1C4F] dark:bg-[#525252] text-[#F3EFE8]">
+        <div className="text-[12px] font-bold uppercase tracking-[0.16em] text-[#A6B0C9] dark:text-[#ECECEA]">Oyun künyesi</div>
         <div className="text-[18px] font-bold leading-tight">{oyunAdi(oyunKaydi) || 'Adsız oyun'}</div>
       </div>
-      <dl className="divide-y divide-[#E4DCCD] dark:divide-[#2C3C72]">
+      <dl className="divide-y divide-[#E4DCCD] dark:divide-[#3A3A3A]">
         {/* Deposu olan oyunda durum depodan (yukarıdaki özet); KKM'deki aşama arşivde */}
         {!depo && (
           <div className="flex gap-3 px-4 py-2">
@@ -518,11 +518,11 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
             renk="dikkat"
             ek={seciliAdim && seciliAdim !== siradaki && siradaki ? <button type="button" onClick={() => setSeciliAdim(null)} className={DUGME_BOS}>Sıradakine dön</button> : undefined}
           />
-          <div className="rounded-2xl bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8] p-4 flex gap-3">
+          <div className="rounded-2xl bg-[#0E1C4F] dark:bg-[#525252] text-[#F3EFE8] p-4 flex gap-3">
             <Target className="w-5 h-5 shrink-0 mt-0.5 text-[#F26B6F]" />
             <div className="min-w-0">
               <div className="text-[15px] font-semibold">{odakBolum.soru}</div>
-              <p className="mt-1 text-[13px] leading-relaxed text-[#C9D0E3]">{BOLUM_ACIKLAMASI[odakBolum.id]}</p>
+              <p className="mt-1 text-[13px] leading-relaxed text-[#C9D0E3] dark:text-[#D0CEC9]">{BOLUM_ACIKLAMASI[odakBolum.id]}</p>
             </div>
           </div>
           {bolum(odakBolum.id)}
@@ -544,8 +544,8 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
             return (
               <li key={id}>
                 <button type="button" onClick={() => setSeciliAdim(id)}
-                  className={`w-full min-h-11 flex items-center gap-3 px-3 py-1.5 rounded-xl text-left cursor-pointer ${bu ? 'bg-[#F3EFE8] dark:bg-[#0B132B]' : 'hover:bg-[#F3EFE8]/60 dark:hover:bg-[#0B132B]/60'}`}>
-                  <span className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-[12px] font-bold ${tamam ? 'bg-[#336659] text-white' : bu ? 'bg-[#F26B6F] text-white' : 'border border-[#BBA591] text-[#6A5E4C] dark:text-[#A6B0C9]'}`}>
+                  className={`w-full min-h-11 flex items-center gap-3 px-3 py-1.5 rounded-xl text-left cursor-pointer ${bu ? 'bg-[#F3EFE8] dark:bg-[#1C1C1C]' : 'hover:bg-[#F3EFE8]/60 dark:hover:bg-[#1C1C1C]/60'}`}>
+                  <span className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-[12px] font-bold ${tamam ? 'bg-[#336659] text-white' : bu ? 'bg-[#F26B6F] text-white' : 'border border-[#BBA591] text-[#6A5E4C] dark:text-[#B8B6B2]'}`}>
                     {tamam ? <Check className="w-4 h-4" /> : n + 1}
                   </span>
                   <span className={`flex-1 min-w-0 text-[14px] font-semibold ${YAZI}`}>{b.ad}</span>
@@ -587,15 +587,15 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
                 {yeniIs === a.id && (
                   <form onSubmit={e => { e.preventDefault(); void isEkle(a.id); }} className="px-4 pb-3 flex items-center gap-2">
                     <input autoFocus value={yeniBaslik} onChange={e => setYeniBaslik(e.target.value)} placeholder="İşin adı"
-                      className="flex-1 min-w-0 text-[14px] bg-[#F3EFE8] dark:bg-[#0B132B] text-[#0E1C4F] dark:text-[#F3EFE8] rounded-lg p-2.5 focus:outline-hidden" />
+                      className="flex-1 min-w-0 text-[14px] bg-[#F3EFE8] dark:bg-[#1C1C1C] text-[#0E1C4F] dark:text-[#ECECEA] rounded-lg p-2.5 focus:outline-hidden" />
                     <button type="submit" disabled={!yeniBaslik.trim()} className={DUGME_LAC}>Ekle</button>
                     <button type="button" onClick={() => setYeniIs(null)} aria-label="Vazgeç" className={`w-11 h-11 flex items-center justify-center ${IKINCIL} cursor-pointer`}><X className="w-4 h-4" /></button>
                   </form>
                 )}
                 {bunlar.length > 0 && (
-                  <ul className="border-t border-[#E4DCCD] dark:border-[#2C3C72]">
+                  <ul className="border-t border-[#E4DCCD] dark:border-[#3A3A3A]">
                     {bunlar.map(is => (
-                      <li key={is.id} className="flex items-center gap-1 pl-4 pr-1 border-b last:border-b-0 border-[#E4DCCD]/70 dark:border-[#2C3C72]/50">
+                      <li key={is.id} className="flex items-center gap-1 pl-4 pr-1 border-b last:border-b-0 border-[#E4DCCD]/70 dark:border-[#3A3A3A]">
                         <span className={`flex-1 min-w-0 text-[13px] truncate ${YAZI}`}>{is.title}</span>
                         <button type="button" onClick={() => void tasi(is, -1)} aria-label="Bir aşama geri" className={`w-11 h-11 flex items-center justify-center ${IKINCIL} hover:text-[#F26B6F] cursor-pointer`}><ChevronLeft className="w-4 h-4" /></button>
                         <button type="button" onClick={() => void tasi(is, 1)} aria-label="Bir aşama ileri" className={`w-11 h-11 flex items-center justify-center ${IKINCIL} hover:text-[#F26B6F] cursor-pointer`}><ChevronRight className="w-4 h-4" /></button>
@@ -627,7 +627,7 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
             if (k && !n) return null;
             return (
               <button key={k || 'hepsi'} type="button" onClick={() => setKatSuz(k)}
-                className={`shrink-0 min-h-11 lg:min-h-0 px-3.5 py-1.5 rounded-full text-[13px] font-semibold border cursor-pointer whitespace-nowrap ${katSuz === k ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8] border-transparent' : `bg-[#FAF8F5] dark:bg-[#13204A] border-[#CFC5B4] dark:border-[#2C3C72] ${IKINCIL}`}`}>
+                className={`shrink-0 min-h-11 lg:min-h-0 px-3.5 py-1.5 rounded-full text-[13px] font-semibold border cursor-pointer whitespace-nowrap ${katSuz === k ? 'bg-[#0E1C4F] dark:bg-[#525252] text-[#F3EFE8] border-transparent' : `bg-[#FAF8F5] dark:bg-[#262626] border-[#CFC5B4] dark:border-[#3A3A3A] ${IKINCIL}`}`}>
                 {k || 'Hepsi'} · {n}
               </button>
             );
@@ -737,15 +737,15 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
               <button type="button" aria-label="Menüyü kapat" onClick={() => setDahaAcik(false)} className="fixed inset-0 z-30 cursor-default" />
               <div role="menu" className={`${KART} absolute right-0 top-full mt-1 z-40 w-60 p-1.5 shadow-lg`}>
                 <button type="button" role="menuitem" onClick={() => { setDahaAcik(false); void belgeIndir(); }} disabled={pdfDurumu === 'hazirlaniyor'} title="Künye, tasarım adımları, fikir notları ve Düzada özeti tek PDF'te"
-                  className={`w-full min-h-11 flex items-center gap-2 px-3 rounded-lg text-left text-[14px] ${YAZI} hover:bg-[#F3EFE8] dark:hover:bg-[#0B132B] cursor-pointer disabled:opacity-40`}>
+                  className={`w-full min-h-11 flex items-center gap-2 px-3 rounded-lg text-left text-[14px] ${YAZI} hover:bg-[#F3EFE8] dark:hover:bg-[#1C1C1C] cursor-pointer disabled:opacity-40`}>
                   <Download className="w-4 h-4" /> {pdfDurumu === 'hazirlaniyor' ? 'Hazırlanıyor…' : 'Oyun PDF\'i'}
                 </button>
                 <button type="button" role="menuitem" onClick={() => { setDahaAcik(false); setNpcAcik(true); }}
-                  className={`w-full min-h-11 flex items-center gap-2 px-3 rounded-lg text-left text-[14px] ${YAZI} hover:bg-[#F3EFE8] dark:hover:bg-[#0B132B] cursor-pointer`}>
+                  className={`w-full min-h-11 flex items-center gap-2 px-3 rounded-lg text-left text-[14px] ${YAZI} hover:bg-[#F3EFE8] dark:hover:bg-[#1C1C1C] cursor-pointer`}>
                   <UserPlus className="w-4 h-4" /> NPC yarat
                 </button>
                 <button type="button" role="menuitem" onClick={() => { setDahaAcik(false); setAjansAcik(true); }} title="Oyunun dosyası ve notun Kems Ajans'a gider"
-                  className={`w-full min-h-11 flex items-center gap-2 px-3 rounded-lg text-left text-[14px] ${YAZI} hover:bg-[#F3EFE8] dark:hover:bg-[#0B132B] cursor-pointer`}>
+                  className={`w-full min-h-11 flex items-center gap-2 px-3 rounded-lg text-left text-[14px] ${YAZI} hover:bg-[#F3EFE8] dark:hover:bg-[#1C1C1C] cursor-pointer`}>
                   <Send className="w-4 h-4" /> Ajansa gönder
                 </button>
               </div>

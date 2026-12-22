@@ -33,11 +33,11 @@ const BANT = [
   { zemin: 'bg-[#2F7D6D]/10', yazi: 'text-[#2F7D6D] dark:text-[#7FCBB8]', cizgi: 'border-[#2F7D6D]/40' },
   { zemin: 'bg-[#8A5A9E]/10', yazi: 'text-[#6E4581] dark:text-[#C9A6D8]', cizgi: 'border-[#8A5A9E]/40' }
 ];
-const GIRDI = 'text-[12px] bg-white dark:bg-[#0E1733] border border-[#CFC5B4] dark:border-[#2C3C72] rounded-lg px-2.5 py-1.5 focus:outline-hidden focus:border-[#F26B6F]';
-const DUGME = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-semibold cursor-pointer border border-[#CFC5B4] dark:border-[#2C3C72] bg-[#FAF8F5] dark:bg-[#13204A] text-[#0E1C4F] dark:text-[#F3EFE8] hover:border-[#F26B6F] disabled:opacity-40';
-const DOLU = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-semibold cursor-pointer bg-[#0E1C4F] dark:bg-[#2C3C72] text-white disabled:opacity-40';
-const IKINCIL = 'text-[#6A5E4C] dark:text-[#A6B0C9]';
-const KART = 'rounded-2xl border border-[#CFC5B4] dark:border-[#2C3C72] bg-[#FAF8F5] dark:bg-[#0E1733]';
+const GIRDI = 'text-[12px] bg-white dark:bg-[#161616] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-lg px-2.5 py-1.5 focus:outline-hidden focus:border-[#F26B6F]';
+const DUGME = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-semibold cursor-pointer border border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#FAF8F5] dark:bg-[#262626] text-[#0E1C4F] dark:text-[#ECECEA] hover:border-[#F26B6F] disabled:opacity-40';
+const DOLU = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-semibold cursor-pointer bg-[#0E1C4F] dark:bg-[#525252] text-white disabled:opacity-40';
+const IKINCIL = 'text-[#6A5E4C] dark:text-[#B8B6B2]';
+const KART = 'rounded-2xl border border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#FAF8F5] dark:bg-[#161616]';
 /** Ad sütunu ve çizgi: telefonda alt alta, geniş ekranda yan yana */
 const IZGARA = 'grid grid-cols-1 sm:grid-cols-[13rem_1fr] gap-x-3';
 const BASLIK = `text-[10px] font-mono font-bold uppercase tracking-[0.14em] ${IKINCIL}`;
@@ -127,7 +127,7 @@ const ACIK_UC: React.CSSProperties = {
 
 const Cubuk: React.FC<{ a: TarihAraligi; x: (y: number) => number; renk: string }> = ({ a, x, renk }) => {
   if (a.bit === undefined) {
-    return <span className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full ring-2 ring-[#FAF8F5] dark:ring-[#0E1733] ${renk}`} style={{ left: `${x(a.bas)}%` }} />;
+    return <span className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full ring-2 ring-[#FAF8F5] dark:ring-[#161616] ${renk}`} style={{ left: `${x(a.bas)}%` }} />;
   }
   const sol = x(a.bas);
   const sag = a.bit === null ? 100 : x(a.bit);
@@ -213,9 +213,9 @@ export const ZamanCizgisi: React.FC<Props> = ({ items, onUpdateItem, onAddItem, 
         )}
 
         {/* Eksen: kesikte "≈" */}
-        <div className={`${IZGARA} sticky top-0 z-20 bg-[#FAF8F5] dark:bg-[#0E1733]`}>
+        <div className={`${IZGARA} sticky top-0 z-20 bg-[#FAF8F5] dark:bg-[#161616]`}>
           <div className="hidden sm:block" />
-          <div className="relative h-5 border-b border-[#CFC5B4] dark:border-[#2C3C72]">
+          <div className="relative h-5 border-b border-[#CFC5B4] dark:border-[#3A3A3A]">
             {isaret.map(({ yil, dar }) => (
               <span key={yil} className={`absolute bottom-1 -translate-x-1/2 text-[10px] font-mono tabular-nums ${IKINCIL} ${dar ? 'hidden sm:inline' : ''}`} style={{ left: yuzde(yil) }}>{yil}</span>
             ))}
@@ -231,7 +231,7 @@ export const ZamanCizgisi: React.FC<Props> = ({ items, onUpdateItem, onAddItem, 
           <div className={`absolute inset-0 ${IZGARA} pointer-events-none`} aria-hidden="true">
             <div className="hidden sm:block" />
             <div className="relative">
-              {isaret.map(({ yil }) => <span key={yil} className={`absolute inset-y-0 border-l border-[#E4DCCD] dark:border-[#1C2A55] hidden sm:block`} style={{ left: yuzde(yil) }} />)}
+              {isaret.map(({ yil }) => <span key={yil} className={`absolute inset-y-0 border-l border-[#E4DCCD] dark:border-[#2F2F2F] hidden sm:block`} style={{ left: yuzde(yil) }} />)}
               {donemler.map((d, n) => (
                 <span key={d.id} className={`absolute inset-y-0 border-x ${BANT[n % BANT.length].zemin} ${BANT[n % BANT.length].cizgi}`}
                   style={{ left: yuzde(d.bas), width: `calc(${d.bit === undefined ? '100%' : yuzde(d.bit)} - ${yuzde(d.bas)})` }} />
@@ -245,7 +245,7 @@ export const ZamanCizgisi: React.FC<Props> = ({ items, onUpdateItem, onAddItem, 
             const acik = g.id !== 'kisi' || kisilerAcik;
             return (
               <section key={g.id} className="relative">
-                <div className={`relative z-20 flex flex-wrap items-baseline gap-x-2 pt-3 pb-1 ${g.id === 'mekan' ? 'pt-2' : 'border-t border-[#E4DCCD] dark:border-[#2C3C72] mt-1'}`}>
+                <div className={`relative z-20 flex flex-wrap items-baseline gap-x-2 pt-3 pb-1 ${g.id === 'mekan' ? 'pt-2' : 'border-t border-[#E4DCCD] dark:border-[#3A3A3A] mt-1'}`}>
                   {g.id === 'kisi' ? (
                     <button type="button" onClick={() => setKisilerAcik(a => !a)} aria-expanded={kisilerAcik}
                       className={`inline-flex items-center gap-1 ${BASLIK} hover:text-[#F26B6F] cursor-pointer`}>
@@ -302,9 +302,9 @@ export const ZamanCizgisi: React.FC<Props> = ({ items, onUpdateItem, onAddItem, 
         {mesaj && <p role="status" className="text-[12px] text-[#F26B6F]">{mesaj}</p>}
 
         {adaylar.length > 0 && (
-          <div className="pt-2 border-t border-[#E4DCCD] dark:border-[#2C3C72] space-y-2">
+          <div className="pt-2 border-t border-[#E4DCCD] dark:border-[#3A3A3A] space-y-2">
             <div className={`text-[10px] font-mono font-bold uppercase tracking-[0.14em] ${IKINCIL}`}>Yazılarında geçen dönemler · aday</div>
-            <ul className="divide-y divide-[#E4DCCD] dark:divide-[#2C3C72]">
+            <ul className="divide-y divide-[#E4DCCD] dark:divide-[#3A3A3A]">
               {adaylar.map(a => (
                 <li key={a.ad} className="py-2 flex flex-wrap items-start gap-2">
                   <div className="flex-1 min-w-[14rem]">
@@ -339,7 +339,7 @@ const Satir: React.FC<{ s: ZamanSatiri; x: (y: number) => number; kesikler: Olce
   return (
     <button type="button" onClick={() => onMaddeAc(s.maddeId)}
       title={s.degerler.map(([a, v]) => `${a}: ${v}`).join('\n')}
-      className={`relative w-full ${IZGARA} items-center py-0.5 sm:py-1 text-left rounded-md hover:bg-[#F3EFE8]/80 dark:hover:bg-[#13204A]/80 cursor-pointer group`}>
+      className={`relative w-full ${IZGARA} items-center py-0.5 sm:py-1 text-left rounded-md hover:bg-[#F3EFE8]/80 dark:hover:bg-[#262626]/80 cursor-pointer group`}>
       <span className="min-w-0 overflow-hidden flex items-baseline gap-2 sm:flex-col sm:gap-0">
         <span className="flex items-center gap-1.5 min-w-0 shrink-0 max-w-[60%] sm:max-w-full">
           <span className={`w-2 h-2 rounded-full shrink-0 ${renk}`} />
@@ -350,10 +350,10 @@ const Satir: React.FC<{ s: ZamanSatiri; x: (y: number) => number; kesikler: Olce
       <span className="relative h-4">
         {s.aralik
           ? <Cubuk a={s.aralik} x={x} renk={renk} />
-          : <span className={`absolute inset-y-0 left-0 z-20 flex items-center pr-1 text-[11px] italic bg-[#FAF8F5] dark:bg-[#0E1733] ${IKINCIL}`}>tarih belirsiz</span>}
+          : <span className={`absolute inset-y-0 left-0 z-20 flex items-center pr-1 text-[11px] italic bg-[#FAF8F5] dark:bg-[#161616] ${IKINCIL}`}>tarih belirsiz</span>}
         {/* Kesik: boş yıllar sıkıştı, çubuk burada kesilir */}
         {s.aralik && kesikler.map((k, n) => (
-          <span key={n} aria-hidden="true" className="absolute -inset-y-1 border-x border-dashed border-[#CFC5B4] dark:border-[#2C3C72] bg-[#FAF8F5] dark:bg-[#0E1733]"
+          <span key={n} aria-hidden="true" className="absolute -inset-y-1 border-x border-dashed border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#FAF8F5] dark:bg-[#161616]"
             style={{ left: `${k.sol}%`, width: `${k.en}%` }} />
         ))}
       </span>

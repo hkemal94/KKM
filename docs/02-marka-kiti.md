@@ -58,6 +58,21 @@ kanıtı olsun diye her yerde tek tip yazılır.
 | Şehir Grisi | `#525252` | Nötr dengeleyici. Sweatshirt, rahat parçalar. |
 | Sessiz Bej | `#BBA591` | Kasket, loafer, zamansız parçalar. Kems Company, Dirlik SK ve Küçükçetmi Sürek Kulübü'nün üçünde kullanılır (Kemal, 10 Aralık 2026). |
 
+**Koyu ton** (Kemal, 22 Aralık 2026): kömür ve Kems grisi. Koyu tema, koyu
+zemin ya da koyu kart gereken yerde bunlar kullanılır:
+
+| Ad | Kod | Nerede |
+|---|---|---|
+| Kömür | `#1C1C1C` | Koyu zemin |
+| Koyu kart | `#262626` | Kart, kutu |
+| Koyu kenar | `#3A3A3A` | Kart kenarı, ayraç |
+| Şehir Grisi (Kems grisi) | `#525252` | Düğme, belirgin kenar |
+| Açık metin | `#ECECEA` | Koyu zeminde yazı |
+| Dinamik Kiremit | `#F26B6F` | Vurgu; aynı kalır |
+
+Kolej Laciverti `#0E1C4F` koyu ton olarak kullanılmaz; ayrı bir **gece
+tonudur**. Logoda, armada, başlıkta ve açık zemindeki yeri değişmedi.
+
 > **Dikkat:** Eski belgelerde kiremit `#D35057` olarak geçiyor. Yanlış.
 > Doğru ton `#F26B6F` — Canva marka kitindeki gerçek değer.
 

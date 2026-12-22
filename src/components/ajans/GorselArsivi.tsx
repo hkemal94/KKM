@@ -41,9 +41,9 @@ const ArsivResmi: React.FC<{ anahtar: string; g: ArsivGorseli; boy: 'kucuk' | 'b
     gorselAdresi(anahtar, g.dal, yol).then(s => { if (!iptal) setSrc(s); }).catch(() => { if (!iptal) setHata(true); });
     return () => { iptal = true; };
   }, [anahtar, g.dal, yol, gorundu]);
-  if (src) return <img src={src} alt={g.not || 'Görsel'} className={`${className} object-contain bg-[#F3EFE8] dark:bg-[#0B132B]`} />;
+  if (src) return <img src={src} alt={g.not || 'Görsel'} className={`${className} object-contain bg-[#F3EFE8] dark:bg-[#1C1C1C]`} />;
   return (
-    <span ref={kutu} className={`${className} flex items-center justify-center gap-1 bg-[#F3EFE8] dark:bg-[#0B132B] text-[11px] ${IKINCIL} ${hata ? '' : 'animate-pulse'}`}>
+    <span ref={kutu} className={`${className} flex items-center justify-center gap-1 bg-[#F3EFE8] dark:bg-[#1C1C1C] text-[11px] ${IKINCIL} ${hata ? '' : 'animate-pulse'}`}>
       {hata && <><ImageOff className="w-3.5 h-3.5" /> Açılamadı</>}
     </span>
   );
@@ -102,7 +102,7 @@ export const GorselArsivi: React.FC = () => {
     return () => window.removeEventListener('keydown', tus);
   }, [buyuk, kaydir]);
 
-  const cip = (secili: boolean) => `min-h-9 lg:min-h-0 inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-semibold border cursor-pointer ${secili ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] border-[#0E1C4F] dark:border-[#2C3C72] text-[#F3EFE8]' : 'border-[#CFC5B4] dark:border-[#2C3C72] text-[#0E1C4F] dark:text-[#F3EFE8] hover:border-[#F26B6F]'}`;
+  const cip = (secili: boolean) => `min-h-9 lg:min-h-0 inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-semibold border cursor-pointer ${secili ? 'bg-[#0E1C4F] dark:bg-[#525252] border-[#0E1C4F] dark:border-[#3A3A3A] text-[#F3EFE8]' : 'border-[#CFC5B4] dark:border-[#3A3A3A] text-[#0E1C4F] dark:text-[#ECECEA] hover:border-[#F26B6F]'}`;
 
   return (
     <div className="space-y-3">
@@ -127,7 +127,7 @@ export const GorselArsivi: React.FC = () => {
               </button>
             ))}
             <select value={ajan} onChange={e => setAjan(e.target.value)} aria-label="Ajan"
-              className="min-h-9 lg:min-h-0 px-2 py-1 rounded-lg border border-[#CFC5B4] dark:border-[#2C3C72] bg-[#FAF8F5] dark:bg-[#13204A] text-[11px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8] cursor-pointer">
+              className="min-h-9 lg:min-h-0 px-2 py-1 rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#FAF8F5] dark:bg-[#262626] text-[11px] font-semibold text-[#0E1C4F] dark:text-[#ECECEA] cursor-pointer">
               <option value="">Bütün ajanlar</option>
               {ajanlar.map(a => <option key={a} value={a}>{ajanAdi(a)}</option>)}
             </select>
@@ -145,7 +145,7 @@ export const GorselArsivi: React.FC = () => {
                 {gun.gorseller.map(g => (
                   <figure key={g.id} className="min-w-0">
                     <button type="button" onClick={() => setBuyuk(g.id)} title="Büyüt" className="block w-full cursor-zoom-in">
-                      <ArsivResmi anahtar={anahtar} g={g} boy="kucuk" className="w-full h-36 lg:h-40 rounded-lg border border-[#CFC5B4]/70 dark:border-[#2C3C72]" />
+                      <ArsivResmi anahtar={anahtar} g={g} boy="kucuk" className="w-full h-36 lg:h-40 rounded-lg border border-[#CFC5B4]/70 dark:border-[#3A3A3A]" />
                     </button>
                     <figcaption className="mt-1 space-y-0.5">
                       <div className={`text-[11px] font-semibold truncate ${YAZI}`}>{g.ajan ? ajanAdi(g.ajan) : 'Ajan yazılmamış'} <span className={`font-normal ${IKINCIL}`}>· {KAYNAK_ADI[g.kaynak]}</span></div>
@@ -161,25 +161,25 @@ export const GorselArsivi: React.FC = () => {
       )}
 
       {buyukGorsel && anahtar && (
-        <div className="fixed inset-0 z-[95] flex flex-col bg-[#F3EFE8] dark:bg-[#0B132B]" role="dialog" aria-label={buyukGorsel.not || 'Görsel'}>
-          <div className="flex items-start gap-2 px-4 py-3 border-b border-[#CFC5B4] dark:border-[#2C3C72]">
+        <div className="fixed inset-0 z-[95] flex flex-col bg-[#F3EFE8] dark:bg-[#1C1C1C]" role="dialog" aria-label={buyukGorsel.not || 'Görsel'}>
+          <div className="flex items-start gap-2 px-4 py-3 border-b border-[#CFC5B4] dark:border-[#3A3A3A]">
             <div className="flex-1 min-w-0">
               <div className={`text-[13px] font-semibold truncate ${YAZI}`}>{buyukGorsel.not || 'Görsel'}</div>
               <div className={`text-[11px] ${IKINCIL}`}>{turGunuYazi(buyukGorsel.tarih)} · {buyukGorsel.ajan ? ajanAdi(buyukGorsel.ajan) : 'Ajan yazılmamış'} · {KAYNAK_ADI[buyukGorsel.kaynak]}</div>
               <Etiket className="mt-1" />
             </div>
-            <button type="button" onClick={() => setBuyuk(null)} className={`inline-flex items-center gap-1 min-h-11 px-3 rounded-lg border border-[#CFC5B4] dark:border-[#2C3C72] text-[12px] font-semibold ${YAZI} cursor-pointer`}>
+            <button type="button" onClick={() => setBuyuk(null)} className={`inline-flex items-center gap-1 min-h-11 px-3 rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] text-[12px] font-semibold ${YAZI} cursor-pointer`}>
               <X className="w-3.5 h-3.5" /> Kapat
             </button>
           </div>
           <div className="relative flex-1 min-h-0 p-3 flex items-center justify-center">
             <ArsivResmi key={buyukGorsel.id} anahtar={anahtar} g={buyukGorsel} boy="buyuk" className="max-w-full max-h-full h-full w-full rounded-xl" />
             <button type="button" onClick={() => kaydir(-1)} disabled={buyukSira <= 0} aria-label="Önceki görsel"
-              className="absolute left-2 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-full bg-[#FAF8F5]/90 dark:bg-[#13204A]/90 border border-[#CFC5B4] dark:border-[#2C3C72] text-[#0E1C4F] dark:text-[#F3EFE8] disabled:opacity-30 cursor-pointer">
+              className="absolute left-2 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-full bg-[#FAF8F5]/90 dark:bg-[#262626]/90 border border-[#CFC5B4] dark:border-[#3A3A3A] text-[#0E1C4F] dark:text-[#ECECEA] disabled:opacity-30 cursor-pointer">
               <ChevronLeft className="w-5 h-5" />
             </button>
             <button type="button" onClick={() => kaydir(1)} disabled={buyukSira >= sirali.length - 1} aria-label="Sonraki görsel"
-              className="absolute right-2 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-full bg-[#FAF8F5]/90 dark:bg-[#13204A]/90 border border-[#CFC5B4] dark:border-[#2C3C72] text-[#0E1C4F] dark:text-[#F3EFE8] disabled:opacity-30 cursor-pointer">
+              className="absolute right-2 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-full bg-[#FAF8F5]/90 dark:bg-[#262626]/90 border border-[#CFC5B4] dark:border-[#3A3A3A] text-[#0E1C4F] dark:text-[#ECECEA] disabled:opacity-30 cursor-pointer">
               <ChevronRight className="w-5 h-5" />
             </button>
           </div>

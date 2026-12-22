@@ -38,7 +38,7 @@ const Resim: React.FC<{ anahtar: string; yol: string; alt: string; className?: s
   const { adres, hata } = useAjansResmi(anahtar, yol);
   if (adres) return <img src={adres} alt={alt} loading="lazy" className={`w-full h-full object-cover ${className}`} />;
   return (
-    <span className={`w-full h-full flex items-center justify-center bg-[#F3EFE8] dark:bg-[#0B132B] text-[#6A5E4C] dark:text-[#A6B0C9] ${className}`}>
+    <span className={`w-full h-full flex items-center justify-center bg-[#F3EFE8] dark:bg-[#1C1C1C] text-[#6A5E4C] dark:text-[#B8B6B2] ${className}`}>
       {hata ? <ImageOff className="w-4 h-4" aria-label="Resim okunamadı" /> : <span className="w-4 h-4 rounded-full border-2 border-current border-t-transparent animate-spin" aria-label="Resim yükleniyor" />}
     </span>
   );
@@ -62,7 +62,7 @@ export const OnizlemeSeridi: React.FC<{ anahtar: string; yollar: string[]; basli
       </div>
       {yollar.length > 1 && (
         <>
-          <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full bg-[#0E1C4F]/80 text-[#F3EFE8] text-[10.5px] font-semibold tabular-nums">{Math.min(sira, yollar.length - 1) + 1}/{yollar.length}</span>
+          <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full bg-[#0E1C4F]/80 dark:bg-[#1C1C1C]/80 text-[#F3EFE8] text-[10.5px] font-semibold tabular-nums">{Math.min(sira, yollar.length - 1) + 1}/{yollar.length}</span>
           <span className="absolute bottom-1.5 inset-x-0 flex justify-center gap-1 pointer-events-none">
             {yollar.map((y, i) => <span key={y} className={`w-1.5 h-1.5 rounded-full ${i === sira ? 'bg-[#F3EFE8]' : 'bg-[#F3EFE8]/45'}`} />)}
           </span>
@@ -75,9 +75,9 @@ export const OnizlemeSeridi: React.FC<{ anahtar: string; yollar: string[]; basli
 /** Takvim satırında küçük kare; çok sayfalıda "+n" */
 export const KucukOnizleme: React.FC<{ anahtar: string; yollar: string[]; baslik: string; onAc: () => void }> = ({ anahtar, yollar, baslik, onAc }) => (
   <button type="button" onClick={onAc} aria-label={`${baslik}: resmi büyüt`}
-    className="relative shrink-0 w-16 h-16 rounded-lg overflow-hidden border border-[#CFC5B4]/80 dark:border-[#2C3C72] cursor-zoom-in">
+    className="relative shrink-0 w-16 h-16 rounded-lg overflow-hidden border border-[#CFC5B4]/80 dark:border-[#3A3A3A] cursor-zoom-in">
     <Resim anahtar={anahtar} yol={yollar[0]} alt={baslik} />
-    {yollar.length > 1 && <span className="absolute bottom-0.5 right-0.5 px-1 rounded bg-[#0E1C4F]/80 text-[#F3EFE8] text-[10px] font-semibold tabular-nums">+{yollar.length - 1}</span>}
+    {yollar.length > 1 && <span className="absolute bottom-0.5 right-0.5 px-1 rounded bg-[#0E1C4F]/80 dark:bg-[#1C1C1C]/80 text-[#F3EFE8] text-[10px] font-semibold tabular-nums">+{yollar.length - 1}</span>}
   </button>
 );
 
@@ -129,13 +129,13 @@ export const OnizlemeBuyuk: React.FC<{ anahtar: string; yollar: string[]; baslik
   );
   const taslakDugmesi = baglanti && (
     <a href={baglanti} target="_blank" rel="noreferrer" title="Taslağı Canva'da düzenlemek için aç"
-      className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-full bg-[#F3EFE8] text-[#0E1C4F] text-[12.5px] font-semibold hover:bg-[#F26B6F] shrink-0">
+      className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-full bg-[#F3EFE8] text-[#0E1C4F] dark:text-[#1C1C1C] text-[12.5px] font-semibold hover:bg-[#F26B6F] shrink-0">
       Taslağı aç <ExternalLink className="w-3.5 h-3.5" />
     </a>
   );
 
   return (
-    <div className="fixed inset-0 z-[60] flex flex-col bg-[#0E1C4F]/95 dark:bg-[#0B132B]/95 backdrop-blur-md text-[#F3EFE8]"
+    <div className="fixed inset-0 z-[60] flex flex-col bg-[#0E1C4F]/95 dark:bg-[#1C1C1C]/95 backdrop-blur-md text-[#F3EFE8]"
       role="dialog" aria-modal="true" aria-label={`${baslik} büyük görünüm`}>
       <div className="flex items-center gap-2 px-3 sm:px-5 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2">
         <div className="min-w-0 flex-1">
@@ -173,7 +173,7 @@ export const OnizlemeBuyuk: React.FC<{ anahtar: string; yollar: string[]; baslik
               <div className="flex flex-wrap items-center gap-1.5 text-[11.5px]">
                 <span className="px-2 py-0.5 rounded-full bg-[#F3EFE8]/10">{TUR_ADI[icerik.tur] ?? icerik.tur}</span>
                 {icerik.kanallar.map(k => <span key={k} className="px-2 py-0.5 rounded-full border border-[#F3EFE8]/25">{PLATFORM_ADI[k] ?? k}</span>)}
-                <span className="px-2 py-0.5 rounded-full bg-[#F26B6F] text-[#0E1C4F] font-semibold">{asamaAdi(icerik.asama)}</span>
+                <span className="px-2 py-0.5 rounded-full bg-[#F26B6F] text-[#0E1C4F] dark:text-[#1C1C1C] font-semibold">{asamaAdi(icerik.asama)}</span>
               </div>
             </div>
             {taslakDugmesi}

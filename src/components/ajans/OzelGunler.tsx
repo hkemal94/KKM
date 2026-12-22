@@ -12,7 +12,7 @@ import { DUGME_BOS, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/stil';
 const ROZET: Record<OzelGunTuru, string> = {
   resmi: 'bg-[#F26B6F]/15 text-[#B5363A] dark:text-[#F7A3A5]',
   dini: 'bg-[#2F7D6B]/15 text-[#22604F] dark:text-[#8FD3C2]',
-  ozel: 'bg-[#0E1C4F]/10 text-[#0E1C4F] dark:bg-[#2C3C72] dark:text-[#F3EFE8]',
+  ozel: 'bg-[#0E1C4F]/10 text-[#0E1C4F] dark:bg-[#525252] dark:text-[#ECECEA]',
   ada: 'bg-[#C8A165]/25 text-[#6A4E1F] dark:text-[#E6C98F]',
 };
 
@@ -62,7 +62,7 @@ export const OzelGunler: React.FC = () => {
       {gruplar.map(grup => (
         <div key={grup.anahtar} className="space-y-1.5">
           <div className={`${ETIKET} px-1`}>{grup.baslik}</div>
-          <ul className={`${KART} divide-y divide-[#CFC5B4]/60 dark:divide-[#2C3C72]`}>
+          <ul className={`${KART} divide-y divide-[#CFC5B4]/60 dark:divide-[#3A3A3A]`}>
             {grup.gunler.map(g => (
               <li key={g.id} className={`px-4 py-2.5 flex gap-3 ${g.gecmis ? 'opacity-45' : ''}`}>
                 <div className={`w-24 shrink-0 text-[12px] font-semibold leading-snug ${YAZI}`}>{tarihAraligi(g.baslangic, g.bitis)}</div>
@@ -70,7 +70,7 @@ export const OzelGunler: React.FC = () => {
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className={`text-[13px] font-semibold ${YAZI}`}>{g.ad}</span>
                     <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${ROZET[g.tur]}`}>{TUR_ADLARI[g.tur]}</span>
-                    {g.suruyor && <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#F26B6F] text-[#0E1C4F]">Bugün</span>}
+                    {g.suruyor && <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#F26B6F] text-[#0E1C4F] dark:text-[#1C1C1C]">Bugün</span>}
                   </div>
                   {g.arife && <div className={`text-[11px] ${IKINCIL}`}>Arife: {kisaTarih(g.arife)}</div>}
                   {g.not && <div className={`text-[11px] leading-snug ${IKINCIL}`}>{g.not}</div>}

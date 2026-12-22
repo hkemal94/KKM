@@ -65,7 +65,7 @@ export const EvlilikYuzugu: React.FC<{ aile?: string; className?: string }> = ({
   const yazi = aile ? `${dan(aile)} evlilikle` : 'Evlilikle';
   return (
     <span title={yazi} aria-label={yazi} role="img"
-      className={`inline-flex items-center justify-center shrink-0 w-5 h-5 rounded-full bg-[#0E1C4F]/8 text-[#0E1C4F] dark:bg-[#F3EFE8]/10 dark:text-[#F3EFE8] ${className}`}>
+      className={`inline-flex items-center justify-center shrink-0 w-5 h-5 rounded-full bg-[#0E1C4F]/8 text-[#0E1C4F] dark:bg-[#ECECEA]/10 dark:text-[#ECECEA] ${className}`}>
       <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
         <circle cx={9} cy={13} r={5.5} />
         <circle cx={15} cy={13} r={5.5} />
@@ -77,15 +77,15 @@ export const EvlilikYuzugu: React.FC<{ aile?: string; className?: string }> = ({
 
 /** Portre dairesi: görsel, yoksa yüzsüz silüet; hayatta olmayanda yalnız sepya */
 export const KisiPortresi: React.FC<{ gorsel?: string; ad: string; olmus?: boolean; boyut?: number; harf?: boolean }> = ({ gorsel, ad, olmus, boyut = 52, harf }) => (
-  <span className={`relative shrink-0 rounded-full overflow-hidden grid place-items-center border-2 ${olmus ? 'border-[#B9A27E] bg-[#EFE6D4]' : 'border-[#0E1C4F]/85 dark:border-[#A6B0C9] bg-[#F3EFE8] dark:bg-[#2C3C72]'}`}
+  <span className={`relative shrink-0 rounded-full overflow-hidden grid place-items-center border-2 ${olmus ? 'border-[#B9A27E] bg-[#EFE6D4]' : 'border-[#0E1C4F]/85 dark:border-[#B8B6B2] bg-[#F3EFE8] dark:bg-[#3A3A3A]'}`}
     style={{ width: boyut, height: boyut }}>
     {gorsel ? (
       <img src={gorsel} alt="" className={`w-full h-full object-cover object-top ${olmus ? SEPYA : ''}`} />
     ) : harf ? (
-      <span className="font-semibold text-[#0E1C4F] dark:text-[#F3EFE8]" style={{ fontSize: boyut * 0.38 }}>{kisiHarfi(ad)}</span>
+      <span className="font-semibold text-[#0E1C4F] dark:text-[#ECECEA]" style={{ fontSize: boyut * 0.38 }}>{kisiHarfi(ad)}</span>
     ) : (
       <svg viewBox="0 0 40 40" className="w-full h-full" aria-hidden>
-        <g className={olmus ? 'fill-[#8C7350]' : 'fill-[#0E1C4F] dark:fill-[#F3EFE8]'} fillOpacity={0.28}>
+        <g className={olmus ? 'fill-[#8C7350]' : 'fill-[#0E1C4F] dark:fill-[#ECECEA]'} fillOpacity={0.28}>
           <circle cx={20} cy={16} r={7.2} />
           <ellipse cx={20} cy={37} rx={14} ry={11} />
         </g>
@@ -126,13 +126,13 @@ const Kart: React.FC<{ k: AileAgaciKisisi; portre?: string; onNavigate: (id: str
       onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onNavigate(k.id); } }}
       style={style}
       className={`flex items-start gap-3 p-3 rounded-2xl border cursor-pointer outline-none text-left transition-colors
-        ${k.olmus ? 'bg-[#FBF8F1] dark:bg-[#1A2550] border-[#D9CCB3] dark:border-[#3A4A7E]' : 'bg-white dark:bg-[#13204A] border-[#E2D9CA] dark:border-[#2C3C72]'}
+        ${k.olmus ? 'bg-[#FBF8F1] dark:bg-[#2E2E2E] border-[#D9CCB3] dark:border-[#525252]' : 'bg-white dark:bg-[#262626] border-[#E2D9CA] dark:border-[#3A3A3A]'}
         hover:border-[#F26B6F] focus-visible:border-[#F26B6F] ${className}`}>
       <KisiPortresi gorsel={portre} ad={k.ad} olmus={k.olmus} />
       <div className="min-w-0 flex-1">
-        <div className="text-[15px] font-semibold leading-snug text-[#0E1C4F] dark:text-[#F3EFE8] line-clamp-2"><KisiAdi ad={k.ad} /></div>
-        {yil && <div className="text-[13px] text-[#4F4636] dark:text-[#C9D0E0] leading-snug">{yil}</div>}
-        {k.rol && <div className="text-[12px] text-[#6A5E4C] dark:text-[#A6B0C9] leading-snug truncate">{k.rol.split(/[;(]/)[0].trim()}</div>}
+        <div className="text-[15px] font-semibold leading-snug text-[#0E1C4F] dark:text-[#ECECEA] line-clamp-2"><KisiAdi ad={k.ad} /></div>
+        {yil && <div className="text-[13px] text-[#4F4636] dark:text-[#D0CEC9] leading-snug">{yil}</div>}
+        {k.rol && <div className="text-[12px] text-[#6A5E4C] dark:text-[#B8B6B2] leading-snug truncate">{k.rol.split(/[;(]/)[0].trim()}</div>}
         {(etiket || k.yer === 'gelen' || k.baglar.length > 0) && (
           <div className="mt-1 flex flex-wrap items-center gap-1">
             {k.yer === 'gelen' && <EvlilikYuzugu aile={k.geldigiAile} />}
@@ -151,13 +151,13 @@ const Kart: React.FC<{ k: AileAgaciKisisi; portre?: string; onNavigate: (id: str
  */
 export const BosKart: React.FC<{ tarif: string; style?: React.CSSProperties; className?: string }> = ({ tarif, style, className = '' }) => (
   <div style={style} title={`Adsız · ${tarif} (vikide maddesi yok)`}
-    className={`flex items-start gap-3 p-3 rounded-2xl border border-dashed border-[#CFC5B4] dark:border-[#3A4A7E] bg-[#FAF8F5] dark:bg-[#0E1733] ${className}`}>
-    <span className="shrink-0 rounded-full overflow-hidden border-2 border-[#CFC5B4] dark:border-[#3A4A7E] bg-[#F3EFE8] dark:bg-[#2C3C72]" style={{ width: 52, height: 52 }}>
+    className={`flex items-start gap-3 p-3 rounded-2xl border border-dashed border-[#CFC5B4] dark:border-[#525252] bg-[#FAF8F5] dark:bg-[#161616] ${className}`}>
+    <span className="shrink-0 rounded-full overflow-hidden border-2 border-[#CFC5B4] dark:border-[#525252] bg-[#F3EFE8] dark:bg-[#3A3A3A]" style={{ width: 52, height: 52 }}>
       <img src="/viki/siluet-kisi.png" alt="" className="w-full h-full object-cover object-top opacity-60" />
     </span>
     <div className="min-w-0 flex-1">
-      <div className="text-[15px] font-semibold leading-snug text-[#9A9080] dark:text-[#6F7BA0]">Adsız</div>
-      <div className="text-[11.5px] leading-snug text-[#6A5E4C] dark:text-[#A6B0C9] line-clamp-3">{tarif}</div>
+      <div className="text-[15px] font-semibold leading-snug text-[#9A9080] dark:text-[#908E8A]">Adsız</div>
+      <div className="text-[11.5px] leading-snug text-[#6A5E4C] dark:text-[#B8B6B2] line-clamp-3">{tarif}</div>
     </div>
   </div>
 );
@@ -204,23 +204,23 @@ export const AileAgaci: React.FC<{ aile: Item; allItems: Item[]; onNavigate: (id
   if (!agac.kisiler.length) {
     return (
       <section className="mb-8" ref={kap}>
-        <h2 className="font-sans text-xl text-lacivert dark:text-krem mb-3 tracking-tight">Kuşaklar</h2>
-        <p className="text-[13px] text-gri dark:text-bej/80">Henüz üye yok. Bir kişinin künyesinde "Aile" ya da "Soyadı" alanına bu ailenin adı yazılınca burada görünür.</p>
+        <h2 className="font-sans text-xl text-lacivert dark:text-[#ECECEA] mb-3 tracking-tight">Kuşaklar</h2>
+        <p className="text-[13px] text-gri dark:text-bej/85">Henüz üye yok. Bir kişinin künyesinde "Aile" ya da "Soyadı" alanına bu ailenin adı yazılınca burada görünür.</p>
       </section>
     );
   }
 
   return (
     <section className="mb-8" ref={kap}>
-      <h2 className="font-sans text-xl text-lacivert dark:text-krem mb-3 tracking-tight">Kuşaklar</h2>
+      <h2 className="font-sans text-xl text-lacivert dark:text-[#ECECEA] mb-3 tracking-tight">Kuşaklar</h2>
       {dar ? (
         // Telefon: kuşak kuşak girintili liste; eşler tek kutuda "evli" ayracıyla
         <ol className="space-y-3">
           {kusaklar.map(g => {
             const gorulen = new Set<string>();
             return (
-              <li key={g.n} style={{ marginLeft: Math.min(g.sira, 4) * 12 }} className={g.sira ? 'pl-3 border-l-2 border-[#0E1C4F]/70 dark:border-[#A6B0C9]/70' : ''}>
-                <div className="mb-1.5 text-[11px] font-semibold tracking-[0.12em] uppercase text-[#6A5E4C] dark:text-[#A6B0C9]">
+              <li key={g.n} style={{ marginLeft: Math.min(g.sira, 4) * 12 }} className={g.sira ? 'pl-3 border-l-2 border-[#0E1C4F]/70 dark:border-[#B8B6B2]/70' : ''}>
+                <div className="mb-1.5 text-[11px] font-semibold tracking-[0.12em] uppercase text-[#6A5E4C] dark:text-[#B8B6B2]">
                   {g.sira + 1}. kuşak{g.onyil ? ` · ${g.onyil}` : ''}
                 </div>
                 <div className="space-y-2">
@@ -231,12 +231,12 @@ export const AileAgaci: React.FC<{ aile: Item; allItems: Item[]; onNavigate: (id
                     eslar.forEach(e => gorulen.add(e.id));
                     if (!eslar.length) return <Kart key={k.id} k={k} portre={portreler.get(k.id)} onNavigate={onNavigate} />;
                     return (
-                      <div key={k.id} className="rounded-2xl border border-[#E2D9CA] dark:border-[#2C3C72] bg-[#FAF8F5] dark:bg-[#0E1733] p-1.5 space-y-1">
+                      <div key={k.id} className="rounded-2xl border border-[#E2D9CA] dark:border-[#3A3A3A] bg-[#FAF8F5] dark:bg-[#161616] p-1.5 space-y-1">
                         <Kart k={k} portre={portreler.get(k.id)} onNavigate={onNavigate} className="!border-transparent" />
                         {eslar.map(e => (
                           <React.Fragment key={e.id}>
-                            <div className="flex items-center gap-2 px-3 text-[10px] tracking-[0.14em] uppercase text-[#6A5E4C] dark:text-[#A6B0C9]">
-                              <span className="h-px flex-1 bg-[#CFC5B4] dark:bg-[#2C3C72]" />evli<span className="h-px flex-1 bg-[#CFC5B4] dark:bg-[#2C3C72]" />
+                            <div className="flex items-center gap-2 px-3 text-[10px] tracking-[0.14em] uppercase text-[#6A5E4C] dark:text-[#B8B6B2]">
+                              <span className="h-px flex-1 bg-[#CFC5B4] dark:bg-[#3A3A3A]" />evli<span className="h-px flex-1 bg-[#CFC5B4] dark:bg-[#3A3A3A]" />
                             </div>
                             <Kart k={e} portre={portreler.get(e.id)} onNavigate={onNavigate} className="!border-transparent" />
                           </React.Fragment>
@@ -254,9 +254,9 @@ export const AileAgaci: React.FC<{ aile: Item; allItems: Item[]; onNavigate: (id
           {/* Kuşak başlıkları: her kuşak satırının hizasında "1. kuşak · 1890'lar" (hesaplanır) */}
           <div className="relative shrink-0" style={{ width: KUSAK_SUTUNU }}>
             {kusaklar.map(g => (
-              <div key={g.n} className="absolute left-0 right-2 pt-2 border-t-2 border-[#0E1C4F]/70 dark:border-[#A6B0C9]/70" style={{ top: g.y * olcek }}>
-                <div className="text-[11px] font-semibold tracking-[0.12em] uppercase leading-tight text-[#6A5E4C] dark:text-[#A6B0C9]">{g.sira + 1}. kuşak</div>
-                {g.onyil && <div className="text-[11px] leading-tight text-[#6A5E4C]/80 dark:text-[#A6B0C9]/80">{g.onyil}</div>}
+              <div key={g.n} className="absolute left-0 right-2 pt-2 border-t-2 border-[#0E1C4F]/70 dark:border-[#B8B6B2]/70" style={{ top: g.y * olcek }}>
+                <div className="text-[11px] font-semibold tracking-[0.12em] uppercase leading-tight text-[#6A5E4C] dark:text-[#B8B6B2]">{g.sira + 1}. kuşak</div>
+                {g.onyil && <div className="text-[11px] leading-tight text-[#6A5E4C]/80 dark:text-[#B8B6B2]">{g.onyil}</div>}
               </div>
             ))}
           </div>
@@ -266,16 +266,16 @@ export const AileAgaci: React.FC<{ aile: Item; allItems: Item[]; onNavigate: (id
               {/* Öneri bağı (15 Aralık): kesik çizgi, üstünde küçük "öneri" */}
               {cizgiler.map(c => c.tur === 'eşi' ? (
                 <g key={c.id}>
-                  <path d={c.d} fill="none" className="stroke-[#0E1C4F] dark:stroke-[#A6B0C9]" strokeWidth={6} strokeDasharray={c.oneri ? '8 6' : undefined} />
-                  <path d={c.d} fill="none" className="stroke-[#F3EFE8] dark:stroke-[#0E1733]" strokeWidth={2.2} strokeDasharray={c.oneri ? '8 6' : undefined} />
+                  <path d={c.d} fill="none" className="stroke-[#0E1C4F] dark:stroke-[#B8B6B2]" strokeWidth={6} strokeDasharray={c.oneri ? '8 6' : undefined} />
+                  <path d={c.d} fill="none" className="stroke-[#F3EFE8] dark:stroke-[#161616]" strokeWidth={2.2} strokeDasharray={c.oneri ? '8 6' : undefined} />
                 </g>
               ) : (
-                <path key={c.id} d={c.d} fill="none" className="stroke-[#0E1C4F] dark:stroke-[#A6B0C9]" strokeWidth={1.8}
+                <path key={c.id} d={c.d} fill="none" className="stroke-[#0E1C4F] dark:stroke-[#B8B6B2]" strokeWidth={1.8}
                   strokeDasharray={c.oneri ? '8 6' : c.tur === 'kardeşi' ? '3 4' : undefined} />
               ))}
               {cizgiler.filter(c => c.oneri && c.etiket).map(c => (
                 <g key={`o-${c.id}`} transform={`translate(${c.etiket!.x} ${c.etiket!.y})`}>
-                  <rect x={-19} y={-8} width={38} height={16} rx={8} className="fill-[#F3EFE8] dark:fill-[#0E1733] stroke-[#F26B6F]" strokeWidth={1} strokeDasharray="3 2" />
+                  <rect x={-19} y={-8} width={38} height={16} rx={8} className="fill-[#F3EFE8] dark:fill-[#161616] stroke-[#F26B6F]" strokeWidth={1} strokeDasharray="3 2" />
                   <text textAnchor="middle" dy={3.5} fontSize={10} fontWeight={600} className="fill-[#F26B6F]">öneri</text>
                 </g>
               ))}
@@ -294,7 +294,7 @@ export const AileAgaci: React.FC<{ aile: Item; allItems: Item[]; onNavigate: (id
           </div>
         </div>
       )}
-      <p className="mt-2 text-[11px] text-gri dark:text-bej/80 leading-relaxed">
+      <p className="mt-2 text-[11px] text-gri dark:text-bej/85 leading-relaxed">
         En eski kuşak üstte; kuşak başlığı kuşağın sırasını ve en eski doğum yılının onyılını gösterir. Çift çizgi evli, dik çizgi çocuğu; yüzük evlilikle geleni gösterir (üzerine gelince doğduğu aile); sepya portreli soluk kart hayatta olmayan.
         ↗ başka bir aileye geçişi gösterir, basınca o aile açılır. Adı henüz konmamış kişi "— Soyadı" diye yazılır.
         Kesik çizgi ve "öneri" ajansın önerdiği bağ; kesik kenarlı "Adsız" kart vikide maddesi olmayan aradaki kişi.

@@ -29,7 +29,7 @@ export const VideoSirasiGorunum: React.FC<VideoSirasiGorunumProps> = ({ veri, me
   const profilAdi = (id: string) => veri.profiller.find(p => p.id === id)?.ad || id;
 
   const satir = (i: Icerik) => (
-    <li key={i.id} className="flex flex-wrap items-center gap-x-2 gap-y-1.5 py-2 border-t first:border-t-0 border-[#CFC5B4]/60 dark:border-[#2C3C72]">
+    <li key={i.id} className="flex flex-wrap items-center gap-x-2 gap-y-1.5 py-2 border-t first:border-t-0 border-[#CFC5B4]/60 dark:border-[#3A3A3A]">
       <div className="flex-1 min-w-[12rem]">
         <div className={`text-[13px] font-semibold leading-snug ${YAZI}`}>{i.baslik}</div>
         <div className={`text-[11px] ${IKINCIL}`}>
@@ -93,7 +93,7 @@ export const VideoSirasi: React.FC<{ anahtar: string }> = ({ anahtar }) => {
   if (!veri) return null;
   return (
     <>
-      {mesaj && <p className={`px-3 py-2 rounded-lg bg-[#F3EFE8] dark:bg-[#17345A] text-[12px] ${YAZI}`}>{mesaj}</p>}
+      {mesaj && <p className={`px-3 py-2 rounded-lg bg-[#F3EFE8] dark:bg-[#2F2F2F] text-[12px] ${YAZI}`}>{mesaj}</p>}
       <VideoSirasiGorunum
         veri={veri}
         mesgul={mesgul}

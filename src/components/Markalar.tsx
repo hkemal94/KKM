@@ -66,7 +66,7 @@ function markaTuru(b: Item, yapi: { anaMarka: Item | null }): string | null {
 
 /** Tek sayfadaki bölüm başlığı (15 Kasım) */
 const BolumBasligi: React.FC<{ ad: string }> = ({ ad }) => (
-  <h3 className="pt-2 -mb-3 text-[11px] font-mono font-bold uppercase tracking-[0.14em] text-[#6A5E4C] dark:text-[#A6B0C9]">
+  <h3 className="pt-2 -mb-3 text-[11px] font-mono font-bold uppercase tracking-[0.14em] text-[#6A5E4C] dark:text-[#B8B6B2]">
     {ad}
   </h3>
 );
@@ -90,8 +90,8 @@ const KahveHatti: React.FC<{ items: Item[]; marka: Item; onAc: (id: string) => v
   ] as string[];
   const bos = !kayitlar.length && !kitSatirlari.length;
   return (
-    <section className="bg-white dark:bg-[#13204A]/60 border border-[#CFC5B4] dark:border-[#2C3C72] p-4 rounded-xl space-y-2">
-      <h4 className="text-[10px] font-mono uppercase text-[#6A5E4C] dark:text-[#A6B0C9] tracking-wider font-bold">
+    <section className="bg-white dark:bg-[#262626]/60 border border-[#CFC5B4] dark:border-[#3A3A3A] p-4 rounded-xl space-y-2">
+      <h4 className="text-[10px] font-mono uppercase text-[#6A5E4C] dark:text-[#B8B6B2] tracking-wider font-bold">
         Kems Coffee Co. · ürün hattı
       </h4>
       {bos ? (
@@ -101,14 +101,14 @@ const KahveHatti: React.FC<{ items: Item[]; marka: Item; onAc: (id: string) => v
           {kayitlar.map(k => (
             <li key={k.id}>
               <button type="button" onClick={() => onAc(k.id)}
-                className="w-full p-2 bg-stone-50 dark:bg-[#112440] border border-stone-200 dark:border-[#2C3C72] rounded-lg text-xs hover:border-[#F26B6F] flex justify-between items-center gap-2 cursor-pointer text-left">
-                <span className="font-semibold text-[#0E1C4F] dark:text-[#F3EFE8] truncate min-w-0">{k.title}</span>
+                className="w-full p-2 bg-stone-50 dark:bg-[#2E2E2E] border border-stone-200 dark:border-[#3A3A3A] rounded-lg text-xs hover:border-[#F26B6F] flex justify-between items-center gap-2 cursor-pointer text-left">
+                <span className="font-semibold text-[#0E1C4F] dark:text-[#ECECEA] truncate min-w-0">{k.title}</span>
                 <span className="text-[9px] font-mono text-stone-500 dark:text-stone-400 shrink-0">{k.type === 'drop' ? 'drop' : 'ürün'} · {k.status}</span>
               </button>
             </li>
           ))}
           {kitSatirlari.map(t => (
-            <li key={t} className="text-[11px] leading-snug text-[#6A5E4C] dark:text-[#A6B0C9] break-words">· {t} <span className="text-stone-400">(marka kiti)</span></li>
+            <li key={t} className="text-[11px] leading-snug text-[#6A5E4C] dark:text-[#B8B6B2] break-words">· {t} <span className="text-stone-400">(marka kiti)</span></li>
           ))}
         </ul>
       )}
@@ -514,17 +514,17 @@ export default function Markalar({
       <div
         key={b.id}
         onClick={() => setSelectedBrandId(b.id)}
-        className={`p-2.5 rounded-lg border cursor-pointer transition-all flex items-center justify-between ${isActive ? 'bg-[#E7EBE6] dark:bg-[#17345A] border-[#9DB0A4] dark:border-[#2C3C72] shadow-xs font-semibold' : 'bg-white dark:bg-[#112440] border-[#E3DCCF] dark:border-[#2C3C72]/30 hover:bg-stone-50'}`}
+        className={`p-2.5 rounded-lg border cursor-pointer transition-all flex items-center justify-between ${isActive ? 'bg-[#E7EBE6] dark:bg-[#2F2F2F] border-[#9DB0A4] dark:border-[#3A3A3A] shadow-xs font-semibold' : 'bg-white dark:bg-[#2E2E2E] border-[#E3DCCF] dark:border-[#3A3A3A] hover:bg-stone-50'}`}
       >
         <div className="flex items-center gap-2 overflow-hidden">
           {hasLogo ? (
             <img src={logo} alt="" className="w-5 h-5 rounded object-cover border border-stone-200 shrink-0" referrerPolicy="no-referrer" />
           ) : kurum ? (
-            <Users className="w-3.5 h-3.5 text-[#6A5E4C] dark:text-[#A6B0C9] shrink-0" />
+            <Users className="w-3.5 h-3.5 text-[#6A5E4C] dark:text-[#B8B6B2] shrink-0" />
           ) : (
             <Shield className="w-3.5 h-3.5 text-[#F26B6F] shrink-0" />
           )}
-          <span className="text-xs text-[#0E1C4F] dark:text-[#F3EFE8] truncate">{b.title}</span>
+          <span className="text-xs text-[#0E1C4F] dark:text-[#ECECEA] truncate">{b.title}</span>
         </div>
         {b.isProposal && (
           <span className="text-[8px] bg-amber-100 text-amber-700 px-1 py-0.5 rounded font-mono shrink-0">Öneri</span>
@@ -544,7 +544,7 @@ export default function Markalar({
             onClick={kunyeleriUygula}
             disabled={kunyeDurumu === 'calisiyor'}
             title="Canva'daki arma, palet ve tipografi bilgilerini markalara işler. Yüklenmiş logolar korunur."
-            className="flex items-center gap-1.5 text-xs font-mono px-3.5 py-2 bg-[#FAF8F5] hover:bg-[#F3EFE8] dark:bg-[#13204A] border border-[#CFC5B4] text-[#6A5E4C] dark:text-[#A6B0C9] rounded-lg cursor-pointer transition-all disabled:opacity-40"
+            className="flex items-center gap-1.5 text-xs font-mono px-3.5 py-2 bg-[#FAF8F5] hover:bg-[#F3EFE8] dark:bg-[#262626] border border-[#CFC5B4] text-[#6A5E4C] dark:text-[#B8B6B2] rounded-lg cursor-pointer transition-all disabled:opacity-40"
           >
             <Palette className="w-4 h-4" />
             <span>
@@ -580,20 +580,20 @@ export default function Markalar({
       {galeriAcik ? <GomuluSayfa.Provider value={true}>{galeri}</GomuluSayfa.Provider> : (<>
 
       {kunyeDurumu === 'bitti' && kunyeRaporu.length > 0 && (
-        <div className="mb-5 flex items-start gap-3 px-4 py-3 rounded-lg border border-[#CFC5B4] dark:border-[#2C3C72] bg-[#FAF8F5] dark:bg-[#13204A]">
-          <Palette className="w-4 h-4 mt-0.5 shrink-0 text-[#6A5E4C] dark:text-[#A6B0C9]" />
+        <div className="mb-5 flex items-start gap-3 px-4 py-3 rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#FAF8F5] dark:bg-[#262626]">
+          <Palette className="w-4 h-4 mt-0.5 shrink-0 text-[#6A5E4C] dark:text-[#B8B6B2]" />
           <div className="min-w-0">
-            <p className="text-[11px] font-mono text-[#6A5E4C] dark:text-[#A6B0C9]">
+            <p className="text-[11px] font-mono text-[#6A5E4C] dark:text-[#B8B6B2]">
               {kunyeRaporu.join(' · ')}
             </p>
-            <p className="mt-1 text-[11px] text-[#6A5E4C] dark:text-[#95A1C2]">
+            <p className="mt-1 text-[11px] text-[#6A5E4C] dark:text-[#9E9C98]">
               Renk paleti Canva'daki marka kitine göre güncellendi. Yüklediğin
               logolar ve moodboard'lar olduğu gibi duruyor.
             </p>
           </div>
           <button
             onClick={() => { setKunyeDurumu('bos'); setKunyeRaporu([]); }}
-            className="ml-auto shrink-0 text-[#6A5E4C] dark:text-[#A6B0C9] hover:text-[#F26B6F] cursor-pointer"
+            className="ml-auto shrink-0 text-[#6A5E4C] dark:text-[#B8B6B2] hover:text-[#F26B6F] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -610,8 +610,8 @@ export default function Markalar({
             Üstte marka (Kems Company), altta kurgu içi kurumlar. Kurum
             drop serisi açabilir; satan yine de her zaman marka.
           */}
-          <div className="hidden lg:block bg-[#FAF8F5] dark:bg-[#13204A] border border-[#CFC5B4] dark:border-[#2C3C72] rounded-xl p-4 archive-shadow paper-grain space-y-3">
-            <h3 className="text-[10px] font-mono uppercase text-[#6A5E4C] dark:text-[#A6B0C9] font-bold">
+          <div className="hidden lg:block bg-[#FAF8F5] dark:bg-[#262626] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-xl p-4 archive-shadow paper-grain space-y-3">
+            <h3 className="text-[10px] font-mono uppercase text-[#6A5E4C] dark:text-[#B8B6B2] font-bold">
               Marka
             </h3>
 
@@ -627,15 +627,15 @@ export default function Markalar({
             </div>
 
             {yapi.digerMarkalar.length > 0 && (
-              <p className="text-[10px] text-[#6A5E4C] dark:text-[#95A1C2] leading-snug">
+              <p className="text-[10px] text-[#6A5E4C] dark:text-[#9E9C98] leading-snug">
                 Karar gereği tek marka var: Kems Company. Buradaki fazladan
                 kayıt ya yeni bir marka ya da kurum olması gereken bir kulüp.
               </p>
             )}
           </div>
 
-          <div className="hidden lg:block bg-[#FAF8F5] dark:bg-[#13204A] border border-[#CFC5B4] dark:border-[#2C3C72] rounded-xl p-4 archive-shadow paper-grain space-y-3">
-            <h3 className="text-[10px] font-mono uppercase text-[#6A5E4C] dark:text-[#A6B0C9] font-bold">
+          <div className="hidden lg:block bg-[#FAF8F5] dark:bg-[#262626] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-xl p-4 archive-shadow paper-grain space-y-3">
+            <h3 className="text-[10px] font-mono uppercase text-[#6A5E4C] dark:text-[#B8B6B2] font-bold">
               Kurumlar · kurgu içi ({yapi.kurumlar.length})
             </h3>
 
@@ -649,7 +649,7 @@ export default function Markalar({
               )}
             </div>
 
-            <p className="text-[10px] text-[#6A5E4C] dark:text-[#95A1C2] leading-snug">
+            <p className="text-[10px] text-[#6A5E4C] dark:text-[#9E9C98] leading-snug">
               Kulüpler adanın kurumları: kendi arması, rengi ve künyesi var,
               altında drop serisi açılabilir. Ama gerçekte satan tek marka
               Kems Company — kurumun serileri onun ürünü olarak kaydedilir.
@@ -657,25 +657,25 @@ export default function Markalar({
           </div>
 
           {/* Bağımsız Varlıklar (Special Section) */}
-          <div className="bg-[#FAF8F5] dark:bg-[#13204A]/60 border border-[#CFC5B4] dark:border-[#2C3C72]/60 rounded-xl p-4 archive-shadow paper-grain">
+          <div className="bg-[#FAF8F5] dark:bg-[#262626]/60 border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-xl p-4 archive-shadow paper-grain">
             <div
               onClick={() => setSelectedBrandId('unassigned')}
-              className={`p-2.5 rounded-lg border cursor-pointer transition-all flex items-center justify-between ${activeBrandId === 'unassigned' ? 'bg-[#E7EBE6] dark:bg-[#17345A] border-[#9DB0A4] dark:border-[#2C3C72] shadow-xs font-semibold' : 'bg-white dark:bg-[#112440] border-transparent hover:bg-stone-50'}`}
+              className={`p-2.5 rounded-lg border cursor-pointer transition-all flex items-center justify-between ${activeBrandId === 'unassigned' ? 'bg-[#E7EBE6] dark:bg-[#2F2F2F] border-[#9DB0A4] dark:border-[#3A3A3A] shadow-xs font-semibold' : 'bg-white dark:bg-[#2E2E2E] border-transparent hover:bg-stone-50'}`}
             >
               <div className="flex items-center gap-2">
                 <Layers className="w-4 h-4 text-stone-500 dark:text-stone-400" />
-                <span className="text-xs text-[#0E1C4F] dark:text-[#F3EFE8]">Bağımsız Varlıklar</span>
+                <span className="text-xs text-[#0E1C4F] dark:text-[#ECECEA]">Bağımsız Varlıklar</span>
               </div>
-              <span className="text-[9px] font-mono text-stone-500 dark:text-stone-400 bg-stone-100 dark:bg-[#13204A] px-1.5 py-0.5 rounded-full">
+              <span className="text-[9px] font-mono text-stone-500 dark:text-stone-400 bg-stone-100 dark:bg-[#262626] px-1.5 py-0.5 rounded-full">
                 {items.filter(i => !i.archived && (i.type === 'kisi' || i.type === 'karakter' || i.type === 'mekân' || i.type === 'dükkân' || i.type === 'olay') && !i.metadata?.brandId).length}
               </span>
             </div>
             {/* 7 Ekim: Galeri Markalar'ın içinde */}
             {galeri && (
               <button type="button" onClick={() => onGaleri?.(true)}
-                className="mt-1.5 w-full p-2.5 rounded-lg border border-transparent bg-white dark:bg-[#112440] hover:bg-stone-50 dark:hover:bg-[#17345A] cursor-pointer flex items-center gap-2 text-left">
+                className="mt-1.5 w-full p-2.5 rounded-lg border border-transparent bg-white dark:bg-[#2E2E2E] hover:bg-stone-50 dark:hover:bg-[#2F2F2F] cursor-pointer flex items-center gap-2 text-left">
                 <Images className="w-4 h-4 text-stone-500 dark:text-stone-400" />
-                <span className="text-xs text-[#0E1C4F] dark:text-[#F3EFE8]">Galeri</span>
+                <span className="text-xs text-[#0E1C4F] dark:text-[#ECECEA]">Galeri</span>
               </button>
             )}
           </div>
@@ -684,19 +684,19 @@ export default function Markalar({
         {/* RIGHT WORKSPACE: DETAILED ACTIVE BRAND CONTAINER */}
         <div className="lg:col-span-3 space-y-6">
           {activeBrand ? (
-            <div className="bg-[#E7EBE6] dark:bg-[#13204A] border-2 border-[#CFC5B4] dark:border-[#2C3C72] rounded-xl p-6 archive-shadow paper-grain space-y-6">
+            <div className="bg-[#E7EBE6] dark:bg-[#262626] border-2 border-[#CFC5B4] dark:border-[#3A3A3A] rounded-xl p-6 archive-shadow paper-grain space-y-6">
               
               {/* Brand Header */}
               <div className="flex flex-col sm:flex-row justify-between items-start gap-4 pb-4 border-b border-[#CFC5B4]">
                 <div className="space-y-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[10px] font-mono bg-[#0E1C4F] dark:bg-[#2C3C72] text-white px-2 py-0.5 rounded">
+                    <span className="text-[10px] font-mono bg-[#0E1C4F] dark:bg-[#525252] text-white px-2 py-0.5 rounded">
                       {activeBrand.id === 'unassigned'
                         ? 'BAĞIMSIZ SÜREÇ'
                         : kurumMu(activeBrand) ? 'KURUM / KİMLİK' : 'MARKA / KİMLİK'}
                     </span>
                     {markaTuru(activeBrand, yapi) && (
-                      <span className="text-[10px] font-mono border border-[#CFC5B4] dark:border-[#2C3C72] text-[#6A5E4C] dark:text-[#A6B0C9] px-2 py-0.5 rounded">
+                      <span className="text-[10px] font-mono border border-[#CFC5B4] dark:border-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2] px-2 py-0.5 rounded">
                         {markaTuru(activeBrand, yapi)}
                       </span>
                     )}
@@ -720,9 +720,9 @@ export default function Markalar({
                     <div className="flex items-center gap-3 min-w-0">
                       {/* Başlıkta birincil logo (15 Kasım); yoksa hiç görünmez */}
                       {maddeGorseli(activeBrand, items) && (
-                        <LogoKutusu src={maddeGorseli(activeBrand, items) || ''} alt="" className="w-12 h-12 shrink-0 rounded-lg border border-[#CFC5B4] dark:border-[#2C3C72] p-1 flex items-center justify-center overflow-hidden" />
+                        <LogoKutusu src={maddeGorseli(activeBrand, items) || ''} alt="" className="w-12 h-12 shrink-0 rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] p-1 flex items-center justify-center overflow-hidden" />
                       )}
-                      <h2 className="font-sans font-bold text-2xl text-[#0E1C4F] dark:text-[#F3EFE8] tracking-tight break-words min-w-0">
+                      <h2 className="font-sans font-bold text-2xl text-[#0E1C4F] dark:text-[#ECECEA] tracking-tight break-words min-w-0">
                         {activeBrand.title}
                       </h2>
                     </div>
@@ -784,7 +784,7 @@ export default function Markalar({
                     ) : (
                       <button
                         onClick={kitiDuzenle}
-                        className="p-2 bg-white dark:bg-[#17345A] border border-[#CFC5B4] rounded-lg hover:text-[#F26B6F] transition-all cursor-pointer"
+                        className="p-2 bg-white dark:bg-[#2F2F2F] border border-[#CFC5B4] rounded-lg hover:text-[#F26B6F] transition-all cursor-pointer"
                         title="Tüm Marka Kılavuzunu Düzenle"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
@@ -895,7 +895,7 @@ export default function Markalar({
                 const activeFont = fontMap[bk.selectedFont || 'Inter'] || '"Inter", sans-serif';
 
                 return (
-                  <div className="bg-white dark:bg-[#13204A]/60 border border-[#CFC5B4] dark:border-[#2C3C72] p-6 rounded-xl space-y-6">
+                  <div className="bg-white dark:bg-[#262626]/60 border border-[#CFC5B4] dark:border-[#3A3A3A] p-6 rounded-xl space-y-6">
                     
                     {/* Slogan Banner */}
                     {!isEditingBrand ? (
@@ -928,7 +928,7 @@ export default function Markalar({
                           value={editSlogan}
                           onChange={(e) => setEditSlogan(e.target.value)}
                           placeholder="Markanın felsefesini özetleyen çarpıcı bir slogan..."
-                          className="w-full text-xs bg-stone-50 dark:bg-[#112440] text-[#0E1C4F] dark:text-[#F3EFE8] border border-stone-300 rounded p-2 focus:outline-hidden focus:border-[#F26B6F]"
+                          className="w-full text-xs bg-stone-50 dark:bg-[#2E2E2E] text-[#0E1C4F] dark:text-[#ECECEA] border border-stone-300 rounded p-2 focus:outline-hidden focus:border-[#F26B6F]"
                         />
                       </div>
                     )}
@@ -973,7 +973,7 @@ export default function Markalar({
                                 const yaz = async (degisen: Record<string, unknown>) => onUpdateItem({ ...activeBrand, metadata: { ...activeBrand.metadata, brandKit: { ...bk, ...degisen } }, updatedAt: Date.now() });
                                 return (
                                   <>
-                                    <div className="p-4 bg-stone-50 dark:bg-[#112440]/30 rounded-xl flex flex-col items-center justify-center min-h-[180px] relative">
+                                    <div className="p-4 bg-stone-50 dark:bg-[#2E2E2E]/30 rounded-xl flex flex-col items-center justify-center min-h-[180px] relative">
                                       {gosterilen ? (
                                         <LogoKutusu src={gosterilen} alt={`${rol} logo`} zemin="" className="p-3 rounded-xl max-w-[184px] max-h-[184px] flex items-center justify-center" imgClassName="max-w-[160px] max-h-[160px] object-contain pointer-events-none select-none" />
                                       ) : (
@@ -985,9 +985,9 @@ export default function Markalar({
                                       <span className="absolute bottom-2 left-2 text-[11px] font-mono text-stone-500 dark:text-stone-400 uppercase tracking-widest bg-white dark:bg-stone-900 px-1.5 py-0.5 rounded">{rol}</span>
                                       {(rol === 'Deneme' || rol === 'Alternatif' || rol === 'İkincil') && (
                                         <span className="absolute bottom-2 right-2 flex gap-1.5">
-                                          <button type="button" onClick={() => { if (window.confirm('Bu logo birincil logo olsun mu?')) void yaz({ logoBase64: gosterilen }); }} className="text-[12px] px-2.5 py-1.5 rounded bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8] cursor-pointer">Birincil yap</button>
-                                          {rol !== 'İkincil' && <button type="button" onClick={() => void yaz({ ikincilLogoSira: fikirler.indexOf(gosterilen) })} className="text-[12px] px-2.5 py-1.5 rounded border border-stone-300 dark:border-[#2C3C72] bg-white dark:bg-stone-900 cursor-pointer">İkincil yap</button>}
-                                          {rol !== 'Alternatif' && <button type="button" onClick={() => void yaz({ alternatifLogoSira: fikirler.indexOf(gosterilen) })} className="text-[12px] px-2.5 py-1.5 rounded border border-stone-300 dark:border-[#2C3C72] bg-white dark:bg-stone-900 cursor-pointer">Alternatif yap</button>}
+                                          <button type="button" onClick={() => { if (window.confirm('Bu logo birincil logo olsun mu?')) void yaz({ logoBase64: gosterilen }); }} className="text-[12px] px-2.5 py-1.5 rounded bg-[#0E1C4F] dark:bg-[#525252] text-[#F3EFE8] cursor-pointer">Birincil yap</button>
+                                          {rol !== 'İkincil' && <button type="button" onClick={() => void yaz({ ikincilLogoSira: fikirler.indexOf(gosterilen) })} className="text-[12px] px-2.5 py-1.5 rounded border border-stone-300 dark:border-[#3A3A3A] bg-white dark:bg-stone-900 cursor-pointer">İkincil yap</button>}
+                                          {rol !== 'Alternatif' && <button type="button" onClick={() => void yaz({ alternatifLogoSira: fikirler.indexOf(gosterilen) })} className="text-[12px] px-2.5 py-1.5 rounded border border-stone-300 dark:border-[#3A3A3A] bg-white dark:bg-stone-900 cursor-pointer">Alternatif yap</button>}
                                         </span>
                                       )}
                                     </div>
@@ -1016,13 +1016,13 @@ export default function Markalar({
                                 */}
                                 {Array.isArray(activeBrand.metadata?.armaTarifi)
                                   && activeBrand.metadata.armaTarifi.length > 0 && (
-                                  <div className="mt-3 pt-3 border-t border-stone-200 dark:border-[#2C3C72]">
+                                  <div className="mt-3 pt-3 border-t border-stone-200 dark:border-[#3A3A3A]">
                                     <span className="block text-[9px] font-mono uppercase tracking-widest text-stone-500 dark:text-stone-400 mb-1.5">
                                       Arma Tarifi
                                     </span>
                                     <ul className="space-y-1">
                                       {activeBrand.metadata.armaTarifi.map((t: string) => (
-                                        <li key={t} className="text-[11px] leading-snug text-[#6A5E4C] dark:text-[#A6B0C9]">
+                                        <li key={t} className="text-[11px] leading-snug text-[#6A5E4C] dark:text-[#B8B6B2]">
                                           · {t}
                                         </li>
                                       ))}
@@ -1032,7 +1032,7 @@ export default function Markalar({
                               </div>
                             </div>
                           ) : (
-                            <div className="space-y-4 bg-stone-50 dark:bg-[#112440]/30 p-4 border border-stone-200 rounded-xl">
+                            <div className="space-y-4 bg-stone-50 dark:bg-[#2E2E2E]/30 p-4 border border-stone-200 rounded-xl">
                               
                               {/* Main logo inputs */}
                               <div className="space-y-1.5">
@@ -1141,7 +1141,7 @@ export default function Markalar({
                                       setCopiedColor(hex);
                                       setTimeout(() => setCopiedColor(null), 1200);
                                     }}
-                                    className="p-2 bg-stone-50 dark:bg-[#112440]/20 border border-stone-200 dark:border-[#2C3C72]/30 rounded-xl flex items-center gap-2 cursor-pointer hover:scale-[1.03] active:scale-[0.98] transition-all relative overflow-hidden group select-none"
+                                    className="p-2 bg-stone-50 dark:bg-[#2E2E2E]/20 border border-stone-200 dark:border-[#3A3A3A] rounded-xl flex items-center gap-2 cursor-pointer hover:scale-[1.03] active:scale-[0.98] transition-all relative overflow-hidden group select-none"
                                     title="Kodu Kopyala"
                                   >
                                     <span 
@@ -1149,7 +1149,7 @@ export default function Markalar({
                                       style={{ backgroundColor: hex }} 
                                     />
                                     <div className="min-w-0 flex-1 leading-tight">
-                                      <span className="block text-[10px] font-mono font-bold text-stone-700 dark:text-[#F3EFE8] uppercase truncate">{hex}</span>
+                                      <span className="block text-[10px] font-mono font-bold text-stone-700 dark:text-[#ECECEA] uppercase truncate">{hex}</span>
                                       <span className="text-[8px] font-mono text-stone-500 dark:text-stone-400 block tracking-widest">KOPYALA</span>
                                     </div>
                                     
@@ -1166,12 +1166,12 @@ export default function Markalar({
                               )}
                             </div>
                           ) : (
-                            <div className="space-y-3 bg-stone-50 dark:bg-[#112440]/30 p-3.5 border border-stone-200 rounded-xl">
+                            <div className="space-y-3 bg-stone-50 dark:bg-[#2E2E2E]/30 p-3.5 border border-stone-200 rounded-xl">
                               <div className="flex gap-2 flex-wrap">
                                 {editColorPalette.map((color, idx) => (
-                                  <div key={idx} className="flex items-center gap-1.5 bg-white dark:bg-[#17345A] border border-stone-200 px-2 py-1 rounded shadow-xs text-[10px] font-mono">
+                                  <div key={idx} className="flex items-center gap-1.5 bg-white dark:bg-[#2F2F2F] border border-stone-200 px-2 py-1 rounded shadow-xs text-[10px] font-mono">
                                     <span className="w-3.5 h-3.5 rounded-full border border-stone-300 inline-block shrink-0" style={{ backgroundColor: color }} />
-                                    <span className="text-[#0E1C4F] dark:text-[#F3EFE8] truncate">{color}</span>
+                                    <span className="text-[#0E1C4F] dark:text-[#ECECEA] truncate">{color}</span>
                                     <button
                                       type="button"
                                       onClick={() => setEditColorPalette(prev => prev.filter((_, i) => i !== idx))}
@@ -1214,7 +1214,7 @@ export default function Markalar({
                         <KatlanirBolum baslik="3. Tipografi ve Karakter Yüzü" bos={!bk.selectedFont} duzenleniyor={isEditingBrand} onEkle={kitiDuzenle}>
                           
                           {!isEditingBrand ? (
-                            <div className="p-4 bg-stone-50 dark:bg-[#112440]/30 border border-stone-200 rounded-xl space-y-3">
+                            <div className="p-4 bg-stone-50 dark:bg-[#2E2E2E]/30 border border-stone-200 rounded-xl space-y-3">
                               <div className="flex items-center justify-between text-xs border-b border-stone-200/50 pb-1.5">
                                 <span className="font-mono text-stone-500 dark:text-stone-400">Tercih Edilen Yazı Tipi:</span>
                                 <span className="font-bold font-serif text-[#F26B6F]">{bk.selectedFont || 'Inter'}</span>
@@ -1242,7 +1242,7 @@ export default function Markalar({
                               <select
                                 value={editSelectedFont}
                                 onChange={(e) => setEditSelectedFont(e.target.value)}
-                                className="w-full text-xs bg-stone-50 dark:bg-[#112440] text-[#0E1C4F] dark:text-[#F3EFE8] border border-stone-300 rounded p-2 focus:outline-hidden"
+                                className="w-full text-xs bg-stone-50 dark:bg-[#2E2E2E] text-[#0E1C4F] dark:text-[#ECECEA] border border-stone-300 rounded p-2 focus:outline-hidden"
                               >
                                 <option value="Inter">Inter (Swiss/Modern Sans-serif)</option>
                                 <option value="Space Grotesk">Space Grotesk (Tech-forward Display)</option>
@@ -1258,7 +1258,7 @@ export default function Markalar({
                         <KatlanirBolum baslik="4. Ton ve Ses Kılavuzu (Voice & Tone)" bos={!bk.voiceTone} duzenleniyor={isEditingBrand} onEkle={kitiDuzenle}>
                           
                           {!isEditingBrand ? (
-                            <div className="p-4 bg-stone-50 dark:bg-[#112440]/30 border border-stone-200 rounded-xl leading-relaxed">
+                            <div className="p-4 bg-stone-50 dark:bg-[#2E2E2E]/30 border border-stone-200 rounded-xl leading-relaxed">
                               {bk.voiceTone ? (
                                 <p className="text-xs text-stone-700 dark:text-stone-300 whitespace-pre-wrap font-sans">
                                   {bk.voiceTone}
@@ -1282,7 +1282,7 @@ export default function Markalar({
                                 value={editVoiceTone}
                                 onChange={(e) => setEditVoiceTone(e.target.value)}
                                 placeholder="Örn: Resmi, soğuk ama entelektüel; gizemli ve kışkırtıcı; her zaman rasyonel..."
-                                className="w-full text-xs bg-stone-50 dark:bg-[#112440] text-[#0E1C4F] dark:text-[#F3EFE8] border border-stone-300 rounded p-2 focus:outline-hidden font-sans"
+                                className="w-full text-xs bg-stone-50 dark:bg-[#2E2E2E] text-[#0E1C4F] dark:text-[#ECECEA] border border-stone-300 rounded p-2 focus:outline-hidden font-sans"
                               />
                             </div>
                           )}
@@ -1428,11 +1428,11 @@ export default function Markalar({
               {/* ÜRÜNLER (15 Kasım) */}
               <BolumBasligi ad="Ürünler" />
               {/* MERCHANDISING SECTION */}
-              <div className="bg-stone-50 dark:bg-[#17345A]/50 border border-[#CFC5B4] dark:border-[#2C3C72]/50 p-5 rounded-xl space-y-4">
+              <div className="bg-stone-50 dark:bg-[#2F2F2F]/50 border border-[#CFC5B4] dark:border-[#3A3A3A] p-5 rounded-xl space-y-4">
                 <div className="flex items-center justify-between pb-1 border-b border-stone-200">
                   <div className="flex items-center gap-2">
                     <ShoppingBag className="w-4.5 h-4.5 text-[#F26B6F]" />
-                    <h3 className="font-sans font-bold text-sm text-[#0E1C4F] dark:text-[#F3EFE8] tracking-tight">
+                    <h3 className="font-sans font-bold text-sm text-[#0E1C4F] dark:text-[#ECECEA] tracking-tight">
                       Marka Merch & Tasarımları
                     </h3>
                   </div>
@@ -1454,9 +1454,9 @@ export default function Markalar({
                         <div 
                           key={d.id} 
                           onClick={() => onSelectArea('merch', d.id)}
-                          className="p-2 bg-white dark:bg-[#112440] border border-stone-200 rounded-lg text-xs hover:border-[#F26B6F] transition-all flex justify-between items-center cursor-pointer"
+                          className="p-2 bg-white dark:bg-[#2E2E2E] border border-stone-200 rounded-lg text-xs hover:border-[#F26B6F] transition-all flex justify-between items-center cursor-pointer"
                         >
-                          <span className="font-bold text-[#0E1C4F] dark:text-[#F3EFE8] truncate max-w-[120px]">{d.title}</span>
+                          <span className="font-bold text-[#0E1C4F] dark:text-[#ECECEA] truncate max-w-[120px]">{d.title}</span>
                           <span className="text-[9px] font-mono text-emerald-700 dark:text-emerald-400 font-bold bg-emerald-50 dark:bg-emerald-950 px-1 py-0.5 rounded">{d.status}</span>
                         </div>
                       ))}
@@ -1478,9 +1478,9 @@ export default function Markalar({
                         <div 
                           key={u.id} 
                           onClick={() => onSelectArea('merch', u.id)}
-                          className="p-2 bg-white dark:bg-[#112440] border border-stone-200 rounded-lg text-xs hover:border-[#F26B6F] transition-all flex justify-between items-center cursor-pointer"
+                          className="p-2 bg-white dark:bg-[#2E2E2E] border border-stone-200 rounded-lg text-xs hover:border-[#F26B6F] transition-all flex justify-between items-center cursor-pointer"
                         >
-                          <span className="font-semibold text-[#0E1C4F] dark:text-[#F3EFE8] truncate max-w-[110px]">{u.title}</span>
+                          <span className="font-semibold text-[#0E1C4F] dark:text-[#ECECEA] truncate max-w-[110px]">{u.title}</span>
                           <span className="text-[9px] font-mono text-[#F26B6F] shrink-0">{u.metadata?.category || 'giyim'}</span>
                         </div>
                       ))}
@@ -1510,7 +1510,7 @@ export default function Markalar({
               {activeBrand.id !== 'unassigned' && (() => {
                 const bk = activeBrand.metadata?.brandKit || { exemplaryWorks: [], atmosphereMoodboard: [] };
                 return (
-                  <div className="bg-white dark:bg-[#13204A]/60 border border-[#CFC5B4] dark:border-[#2C3C72] p-4 sm:p-6 rounded-xl space-y-6">
+                  <div className="bg-white dark:bg-[#262626]/60 border border-[#CFC5B4] dark:border-[#3A3A3A] p-4 sm:p-6 rounded-xl space-y-6">
                     {/* 6. SAMPLE GALLERY & MOODBOARD (IMAGE SECTIONS) */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                       
@@ -1678,7 +1678,7 @@ export default function Markalar({
               })()}
 
               {/* İlhamlar (3 Kasım): İlham ve kaynaklar'da bu markaya bağlananlar */}
-              <BagliIlhamlar items={items} hedefId={activeBrand.id} className="bg-stone-50 dark:bg-[#17345A]/50 border border-[#CFC5B4] dark:border-[#2C3C72]/50 p-5 rounded-xl" />
+              <BagliIlhamlar items={items} hedefId={activeBrand.id} className="bg-stone-50 dark:bg-[#2F2F2F]/50 border border-[#CFC5B4] dark:border-[#3A3A3A] p-5 rounded-xl" />
 
               {/* VİKİ ÖZETİ (15 Kasım) */}
               {!isUnassignedSelected && <BolumBasligi ad="Viki özeti" />}
@@ -1686,8 +1686,8 @@ export default function Markalar({
               {!isEditingBrand && !isUnassignedSelected ? (
                 <KurumOzeti item={activeBrand} items={items} onVikideAc={id => onSelectArea('duzada', id)} />
               ) : (
-              <div className="bg-white/80 dark:bg-[#13204A]/60 border border-[#CFC5B4] dark:border-[#2C3C72] p-5 rounded-xl space-y-2">
-                <h4 className="text-[10px] font-mono uppercase text-[#6A5E4C] dark:text-[#A6B0C9] tracking-wider font-bold">
+              <div className="bg-white/80 dark:bg-[#262626]/60 border border-[#CFC5B4] dark:border-[#3A3A3A] p-5 rounded-xl space-y-2">
+                <h4 className="text-[10px] font-mono uppercase text-[#6A5E4C] dark:text-[#B8B6B2] tracking-wider font-bold">
                   Marka Hikayesi & Kapsamı
                 </h4>
                 {isEditingBrand ? (
@@ -1695,10 +1695,10 @@ export default function Markalar({
                     rows={3}
                     value={editBrandNotes}
                     onChange={(e) => setEditBrandNotes(e.target.value)}
-                    className="w-full text-xs bg-stone-50 dark:bg-[#112440] text-[#0E1C4F] dark:text-[#F3EFE8] border border-stone-300 rounded p-2 focus:outline-hidden focus:border-[#F26B6F]"
+                    className="w-full text-xs bg-stone-50 dark:bg-[#2E2E2E] text-[#0E1C4F] dark:text-[#ECECEA] border border-stone-300 rounded p-2 focus:outline-hidden focus:border-[#F26B6F]"
                   />
                 ) : (
-                  <p className="text-xs text-[#0E1C4F] dark:text-[#F3EFE8] leading-relaxed">
+                  <p className="text-xs text-[#0E1C4F] dark:text-[#ECECEA] leading-relaxed">
                     {activeBrand.notes || 'Bu marka için henüz bir tanıtım yazılmadı.'}
                   </p>
                 )}
@@ -1718,11 +1718,11 @@ export default function Markalar({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
                 
                 {/* 1. KİŞİLER */}
-                <div className="bg-white dark:bg-[#13204A]/60 border border-[#CFC5B4] dark:border-[#2C3C72] p-4 rounded-xl space-y-3">
+                <div className="bg-white dark:bg-[#262626]/60 border border-[#CFC5B4] dark:border-[#3A3A3A] p-4 rounded-xl space-y-3">
                   <div className="flex items-center justify-between pb-1 border-b border-stone-100">
                     <div className="flex items-center gap-1.5">
                       <Users className="w-4 h-4 text-indigo-500" />
-                      <h4 className="font-sans font-bold text-sm text-[#0E1C4F] dark:text-[#F3EFE8] tracking-tight">Kişiler ({brandKisiler.length})</h4>
+                      <h4 className="font-sans font-bold text-sm text-[#0E1C4F] dark:text-[#ECECEA] tracking-tight">Kişiler ({brandKisiler.length})</h4>
                     </div>
                     <button 
                       onClick={() => handleOpenAddEntity('kisi')}
@@ -1738,11 +1738,11 @@ export default function Markalar({
                     {brandKisiler.map(k => (
                       <div 
                         key={k.id} 
-                        className="p-1.5 bg-stone-50 dark:bg-[#112440]/40 rounded hover:bg-[#E7EBE6] dark:hover:bg-[#17345A] border border-transparent hover:border-stone-200 transition-all text-xs flex justify-between items-center gap-1"
+                        className="p-1.5 bg-stone-50 dark:bg-[#2E2E2E]/40 rounded hover:bg-[#E7EBE6] dark:hover:bg-[#2F2F2F] border border-transparent hover:border-stone-200 transition-all text-xs flex justify-between items-center gap-1"
                       >
                         <span 
                           onClick={() => onSelectArea('duzada', k.id)}
-                          className="font-medium text-[#0E1C4F] dark:text-[#F3EFE8] truncate max-w-[120px] hover:underline cursor-pointer flex-1"
+                          className="font-medium text-[#0E1C4F] dark:text-[#ECECEA] truncate max-w-[120px] hover:underline cursor-pointer flex-1"
                         >
                           {k.title}
                         </span>
@@ -1758,7 +1758,7 @@ export default function Markalar({
                               }
                             });
                           }}
-                          className="text-[9px] bg-white dark:bg-[#112440] text-[#0E1C4F] dark:text-[#F3EFE8] border border-stone-200 dark:border-[#2C3C72] rounded px-1 py-0.5 max-w-[90px] focus:outline-hidden shrink-0"
+                          className="text-[9px] bg-white dark:bg-[#2E2E2E] text-[#0E1C4F] dark:text-[#ECECEA] border border-stone-200 dark:border-[#3A3A3A] rounded px-1 py-0.5 max-w-[90px] focus:outline-hidden shrink-0"
                         >
                           <option value="">Bağımsız</option>
                           {brands.map(b => (
@@ -1775,11 +1775,11 @@ export default function Markalar({
                 </div>
 
                 {/* 2. MEKANLAR */}
-                <div className="bg-white dark:bg-[#13204A]/60 border border-[#CFC5B4] dark:border-[#2C3C72] p-4 rounded-xl space-y-3">
+                <div className="bg-white dark:bg-[#262626]/60 border border-[#CFC5B4] dark:border-[#3A3A3A] p-4 rounded-xl space-y-3">
                   <div className="flex items-center justify-between pb-1 border-b border-stone-100">
                     <div className="flex items-center gap-1.5">
                       <MapPin className="w-4 h-4 text-red-500" />
-                      <h4 className="font-sans font-bold text-sm text-[#0E1C4F] dark:text-[#F3EFE8] tracking-tight">Mekanlar ({brandYerler.length})</h4>
+                      <h4 className="font-sans font-bold text-sm text-[#0E1C4F] dark:text-[#ECECEA] tracking-tight">Mekanlar ({brandYerler.length})</h4>
                     </div>
                     <button 
                       onClick={() => handleOpenAddEntity('yer')}
@@ -1795,11 +1795,11 @@ export default function Markalar({
                     {brandYerler.map(y => (
                       <div 
                         key={y.id} 
-                        className="p-1.5 bg-stone-50 dark:bg-[#112440]/40 rounded hover:bg-[#E7EBE6] dark:hover:bg-[#17345A] border border-transparent hover:border-stone-200 transition-all text-xs flex justify-between items-center gap-1"
+                        className="p-1.5 bg-stone-50 dark:bg-[#2E2E2E]/40 rounded hover:bg-[#E7EBE6] dark:hover:bg-[#2F2F2F] border border-transparent hover:border-stone-200 transition-all text-xs flex justify-between items-center gap-1"
                       >
                         <span 
                           onClick={() => onSelectArea('duzada', y.id)}
-                          className="font-medium text-[#0E1C4F] dark:text-[#F3EFE8] truncate max-w-[120px] hover:underline cursor-pointer flex-1"
+                          className="font-medium text-[#0E1C4F] dark:text-[#ECECEA] truncate max-w-[120px] hover:underline cursor-pointer flex-1"
                         >
                           {y.title}
                         </span>
@@ -1815,7 +1815,7 @@ export default function Markalar({
                               }
                             });
                           }}
-                          className="text-[9px] bg-white dark:bg-[#112440] text-[#0E1C4F] dark:text-[#F3EFE8] border border-stone-200 dark:border-[#2C3C72] rounded px-1 py-0.5 max-w-[90px] focus:outline-hidden shrink-0"
+                          className="text-[9px] bg-white dark:bg-[#2E2E2E] text-[#0E1C4F] dark:text-[#ECECEA] border border-stone-200 dark:border-[#3A3A3A] rounded px-1 py-0.5 max-w-[90px] focus:outline-hidden shrink-0"
                         >
                           <option value="">Bağımsız</option>
                           {brands.map(b => (
@@ -1847,7 +1847,7 @@ export default function Markalar({
       
       {/* 1. BRAND CREATION MODAL */}
       {showCreateForm && (
-        <div className="fixed inset-0 bg-[#0E1C4F] dark:bg-[#2C3C72]/60 z-50 flex items-center justify-center p-4 backdrop-blur-xs">
+        <div className="fixed inset-0 bg-[#0E1C4F] dark:bg-[#161616]/75 z-50 flex items-center justify-center p-4 backdrop-blur-xs">
           <div className="max-w-md w-full bg-[#F3EFE8] border-2 border-[#CFC5B4] rounded-2xl shadow-2xl p-6 space-y-4 paper-grain">
             <div className="flex items-center justify-between pb-2 border-b border-[#CFC5B4]">
               <h3 className="font-sans font-bold text-lg text-[#0E1C4F] tracking-tight">Yeni Yaratıcı Marka</h3>
@@ -1902,7 +1902,7 @@ export default function Markalar({
 
       {/* 2. MERCH YAP FORM MODAL */}
       {showMerchForm && activeBrand && (
-        <div className="fixed inset-0 bg-[#0E1C4F] dark:bg-[#2C3C72]/60 z-50 flex items-center justify-center p-4 backdrop-blur-xs">
+        <div className="fixed inset-0 bg-[#0E1C4F] dark:bg-[#161616]/75 z-50 flex items-center justify-center p-4 backdrop-blur-xs">
           <div className="max-w-md w-full bg-[#F3EFE8] border-2 border-[#CFC5B4] rounded-2xl shadow-2xl p-6 space-y-4 paper-grain">
             <div className="flex items-center justify-between pb-2 border-b border-[#CFC5B4]">
               <div className="flex items-center gap-1.5">
@@ -1974,7 +1974,7 @@ export default function Markalar({
 
       {/* 3. CHILD ENTITY ADD MODAL (Search & Link Existing, with Create New option) */}
       {showAddEntityForm && activeBrand && (
-        <div className="fixed inset-0 bg-[#0E1C4F] dark:bg-[#2C3C72]/60 z-50 flex items-center justify-center p-4 backdrop-blur-xs animate-fadeIn">
+        <div className="fixed inset-0 bg-[#0E1C4F] dark:bg-[#161616]/75 z-50 flex items-center justify-center p-4 backdrop-blur-xs animate-fadeIn">
           <div className="max-w-md w-full bg-[#F3EFE8] border-2 border-[#CFC5B4] rounded-2xl shadow-2xl p-6 space-y-4 paper-grain">
             <div className="flex items-center justify-between pb-2 border-b border-[#CFC5B4]">
               <div className="flex items-center gap-1.5">
@@ -2024,7 +2024,7 @@ export default function Markalar({
                     Seçilebilir Varlıklar ({filteredExistingEntities.length})
                   </span>
                   
-                  <div className="border border-[#CFC5B4] rounded-xl bg-white/50 dark:bg-[#13204A]/50 max-h-[220px] overflow-y-auto divide-y divide-stone-200/60 p-1.5">
+                  <div className="border border-[#CFC5B4] rounded-xl bg-white/50 dark:bg-[#262626]/50 max-h-[220px] overflow-y-auto divide-y divide-stone-200/60 p-1.5">
                     {filteredExistingEntities.map(ent => (
                       <div
                         key={ent.id}

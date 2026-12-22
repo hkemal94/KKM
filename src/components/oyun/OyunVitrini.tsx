@@ -61,8 +61,8 @@ interface Props {
   onUpdateItem: (item: Item) => Promise<void>;
 }
 
-const kutu = 'w-full text-[13px] bg-white dark:bg-[#17345A] text-[#0E1C4F] dark:text-[#F3EFE8] border border-[#CFC5B4] dark:border-[#2C3C72] rounded-lg p-2.5 focus:outline-hidden focus:border-[#F26B6F]';
-const etiket = 'text-[10px] font-mono uppercase tracking-wider text-[#A6B0C9] mb-1';
+const kutu = 'w-full text-[13px] bg-white dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-lg p-2.5 focus:outline-hidden focus:border-[#F26B6F]';
+const etiket = 'text-[10px] font-mono uppercase tracking-wider text-[#A6B0C9] dark:text-[#B8B6B2] mb-1';
 
 /** Özet sekmesi: ad, tek cümle özet, açıklama, depo; yalnız "Kaydet" yazar */
 export const OyunVitrini: React.FC<Props> = ({ items, oyunId, onAddItem, onUpdateItem }) => {
@@ -101,8 +101,8 @@ export const OyunVitrini: React.FC<Props> = ({ items, oyunId, onAddItem, onUpdat
   };
 
   return (
-    <section id="oy-vitrin" className="scroll-mt-24 rounded-2xl bg-[#0E1C4F] dark:bg-[#13204A] dark:border dark:border-[#2C3C72] text-[#F3EFE8] p-4 lg:p-5 space-y-3">
-      <div className="text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-[#A6B0C9]">Oyun · tanıtım</div>
+    <section id="oy-vitrin" className="scroll-mt-24 rounded-2xl bg-[#0E1C4F] dark:bg-[#262626] dark:border dark:border-[#3A3A3A] text-[#F3EFE8] p-4 lg:p-5 space-y-3">
+      <div className="text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-[#A6B0C9] dark:text-[#B8B6B2]">Oyun · tanıtım</div>
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
           <div className={etiket}>Oyunun adı</div>
@@ -126,7 +126,7 @@ export const OyunVitrini: React.FC<Props> = ({ items, oyunId, onAddItem, onUpdat
           className="inline-flex items-center gap-1.5 min-h-11 px-4 rounded-lg bg-[#F26B6F] text-white text-[13px] font-semibold disabled:opacity-40 cursor-pointer disabled:cursor-default">
           <Save className="w-4 h-4" /> {yaziliyor ? 'Kaydediliyor…' : 'Kaydet'}
         </button>
-        <span className="text-[13px] text-[#C9D0E3]">{mesaj ?? (degisti ? 'Kaydedilmemiş değişiklik var' : '')}</span>
+        <span className="text-[13px] text-[#C9D0E3] dark:text-[#D0CEC9]">{mesaj ?? (degisti ? 'Kaydedilmemiş değişiklik var' : '')}</span>
       </div>
     </section>
   );
@@ -190,13 +190,13 @@ export const OyunGorselVitrini: React.FC<Props> = ({ items, oyunId, onAddItem, o
         {!logo && <div className={`text-[12px] font-bold uppercase tracking-[0.14em] ${IKINCIL}`}>İlham / taslak · en fazla {EN_FAZLA_GORSEL}</div>}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {gorseller.map((g, idx) => (
-            <div key={`${idx}-${g.slice(-40)}`} className="relative group rounded-lg overflow-hidden bg-[#F3EFE8] dark:bg-[#0B132B] aspect-video">
+            <div key={`${idx}-${g.slice(-40)}`} className="relative group rounded-lg overflow-hidden bg-[#F3EFE8] dark:bg-[#1C1C1C] aspect-video">
               <button type="button" onClick={() => setBuyuk(g)} className="block w-full h-full cursor-zoom-in"><img src={g} alt="" className="w-full h-full object-cover" /></button>
               <button type="button" onClick={() => gorselKaldir(idx)} title="Kaldır" aria-label="Görseli kaldır" className="absolute top-1 right-1 p-1 rounded-full bg-black/50 text-white lg:opacity-0 lg:group-hover:opacity-100 cursor-pointer"><X className="w-3 h-3" /></button>
             </div>
           ))}
           {gorseller.length < EN_FAZLA_GORSEL && (
-            <button type="button" onClick={() => dosya.current?.click()} className={`aspect-video rounded-lg border border-dashed border-[#CFC5B4] dark:border-[#2C3C72] flex flex-col items-center justify-center gap-1 text-[11px] ${YAZI} hover:border-[#F26B6F] cursor-pointer`}>
+            <button type="button" onClick={() => dosya.current?.click()} className={`aspect-video rounded-lg border border-dashed border-[#CFC5B4] dark:border-[#3A3A3A] flex flex-col items-center justify-center gap-1 text-[11px] ${YAZI} hover:border-[#F26B6F] cursor-pointer`}>
               <ImagePlus className="w-5 h-5" /> Görsel ekle
             </button>
           )}

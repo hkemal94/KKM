@@ -89,7 +89,7 @@ export default function Duzada({
 
       {/* EVREN RAPORU — kayıtlardan, yazdırılabilir */}
       {activeTab === 'rapor' && (
-        <Suspense fallback={<div className="h-48 flex items-center justify-center font-mono text-xs text-[#6A5E4C] dark:text-[#A6B0C9] animate-pulse">Rapor hazırlanıyor…</div>}>
+        <Suspense fallback={<div className="h-48 flex items-center justify-center font-mono text-xs text-[#6A5E4C] dark:text-[#B8B6B2] animate-pulse">Rapor hazırlanıyor…</div>}>
           <DuzadaRaporu
             items={items}
             onMaddeSec={haritaMaddesi.ac}

@@ -44,7 +44,7 @@ const TUR: Record<TakvimTuru, { ad: string; renk: string }> = {
 };
 
 /** Ajansın düzenli işleri (yalnız ekranda; kayıt değil) */
-const AJANS_RENGI = '#0E1C4F';
+const AJANS_RENGI = 'var(--isaret-lacivert)';
 
 /** '2026-10-05' ± gün */
 const gunEkle = (t: string, n: number) => {
@@ -208,7 +208,7 @@ export const Takvim: React.FC<Props> = ({ items, onAc, onAddItem, onUpdateItem, 
         onDragEnd={() => { setSurukle(null); setHedef(null); }}
         onClick={() => setAcikId(g.id)}
         title={g.title}
-        className={`rounded-lg border-l-4 bg-[#FAF8F5] dark:bg-[#13204A] cursor-pointer hover:bg-white dark:hover:bg-[#17345A] shadow-[0_1px_2px_rgba(14,28,79,0.06)] ${ince ? 'px-1.5 py-1' : 'px-3 py-2.5'} ${surukle === g.id ? 'opacity-40' : ''}`}
+        className={`rounded-lg border-l-4 bg-[#FAF8F5] dark:bg-[#262626] cursor-pointer hover:bg-white dark:hover:bg-[#2F2F2F] shadow-[0_1px_2px_rgba(14,28,79,0.06)] ${ince ? 'px-1.5 py-1' : 'px-3 py-2.5'} ${surukle === g.id ? 'opacity-40' : ''}`}
         style={{ borderLeftColor: seri ? seriBilgisi(seri).renk : TUR.gonderi.renk }}
       >
         <div className={`flex items-center gap-1.5 min-w-0 font-semibold ${YAZI} ${ince ? 'text-[11px]' : 'text-[14px]'}`}>
@@ -218,7 +218,7 @@ export const Takvim: React.FC<Props> = ({ items, onAc, onAddItem, onUpdateItem, 
         <div className={`flex flex-wrap items-center gap-1 mt-0.5 ${IKINCIL} ${ince ? 'text-[9px]' : 'text-[12px]'}`}>
           {b.kanallar.map(k => {
             const kanal = KANALLAR.find(x => x.id === k);
-            return kanal && <span key={k} className={`font-bold px-1 rounded border border-[#CFC5B4] dark:border-[#2C3C72] ${b.paylasilan.includes(k) ? 'bg-[#0E1C4F] text-white dark:bg-[#2C3C72] border-transparent' : 'bg-white dark:bg-[#17345A]'}`}>{kanal.kisa}</span>;
+            return kanal && <span key={k} className={`font-bold px-1 rounded border border-[#CFC5B4] dark:border-[#3A3A3A] ${b.paylasilan.includes(k) ? 'bg-[#0E1C4F] text-white dark:bg-[#525252] border-transparent' : 'bg-white dark:bg-[#2F2F2F]'}`}>{kanal.kisa}</span>;
           })}
           <span className={`font-bold uppercase tracking-wide px-1 rounded ${ASAMA_RENGI[asama]}`}>{asama}</span>
           {seri && !ince && <span className="truncate">· {seri.title}</span>}
@@ -233,7 +233,7 @@ export const Takvim: React.FC<Props> = ({ items, onAc, onAddItem, onUpdateItem, 
       type="button"
       onClick={() => seriIcin(s, tarih)}
       title={`${s.title} · boş yer — basınca gönderi açılır`}
-      className={`w-full text-left rounded-lg border-[1.5px] border-dashed border-l-4 border-[#CFC5B4] dark:border-[#2C3C72] ${IKINCIL} hover:border-[#F26B6F] cursor-pointer ${ince ? 'px-1.5 py-1 text-[10.5px]' : 'min-h-11 px-3 py-2 text-[13px]'}`}
+      className={`w-full text-left rounded-lg border-[1.5px] border-dashed border-l-4 border-[#CFC5B4] dark:border-[#3A3A3A] ${IKINCIL} hover:border-[#F26B6F] cursor-pointer ${ince ? 'px-1.5 py-1 text-[10.5px]' : 'min-h-11 px-3 py-2 text-[13px]'}`}
       style={{ borderLeftColor: seriBilgisi(s).renk }}
     >
       <span className="font-semibold truncate block">{s.title}</span>
@@ -243,7 +243,7 @@ export const Takvim: React.FC<Props> = ({ items, onAc, onAddItem, onUpdateItem, 
 
   const olayCip = (o: TakvimOlayi, ince = false) => (
     <button key={o.id} type="button" onClick={() => onAc(o)} title={`${TUR[o.tur].ad} · ${o.baslik}`}
-      className={`w-full text-left rounded-lg border-l-4 bg-[#FAF8F5] dark:bg-[#13204A] ${YAZI} hover:bg-white dark:hover:bg-[#17345A] cursor-pointer shadow-[0_1px_2px_rgba(14,28,79,0.06)] ${ince ? 'px-1.5 py-0.5 text-[10.5px]' : 'min-h-11 px-3 py-2 text-[14px]'}`}
+      className={`w-full text-left rounded-lg border-l-4 bg-[#FAF8F5] dark:bg-[#262626] ${YAZI} hover:bg-white dark:hover:bg-[#2F2F2F] cursor-pointer shadow-[0_1px_2px_rgba(14,28,79,0.06)] ${ince ? 'px-1.5 py-0.5 text-[10.5px]' : 'min-h-11 px-3 py-2 text-[14px]'}`}
       style={{ borderLeftColor: TUR[o.tur].renk }}>
       <span className="block truncate font-semibold">{o.tur === 'drop' ? 'Drop çıkışı · ' : ''}{o.baslik}</span>
       {!ince && <span className={`text-[12px] ${IKINCIL}`}>{TUR[o.tur].ad}</span>}
@@ -251,7 +251,7 @@ export const Takvim: React.FC<Props> = ({ items, onAc, onAddItem, onUpdateItem, 
   );
 
   const ajansBlogu = (aj: ReturnType<typeof ajansGunu>) => aj.length > 0 && (
-    <div className="rounded-lg border-l-4 bg-[#FAF8F5] dark:bg-[#13204A] px-3 py-2 shadow-[0_1px_2px_rgba(14,28,79,0.06)]" style={{ borderLeftColor: AJANS_RENGI }}>
+    <div className="rounded-lg border-l-4 bg-[#FAF8F5] dark:bg-[#262626] px-3 py-2 shadow-[0_1px_2px_rgba(14,28,79,0.06)]" style={{ borderLeftColor: AJANS_RENGI }}>
       <div className={`${ETIKET} mb-1`}>Ajans · İstanbul saati</div>
       <ul className={`space-y-0.5 text-[13px] ${YAZI}`}>
         {aj.map(i => <li key={i.id}><span className="font-bold tabular-nums">{i.saat}</span> · {i.ad}</li>)}
@@ -261,7 +261,7 @@ export const Takvim: React.FC<Props> = ({ items, onAc, onAddItem, onUpdateItem, 
 
   /** Ajan işi: başlık ve aşama şeridi (Ajansta'daki parçanın aynısı) */
   const ajanIsiKarti = (a: TakvimAjanIsi) => (
-    <div key={a.anahtar} className="rounded-lg border-l-4 bg-[#FAF8F5] dark:bg-[#13204A] px-3 py-2 space-y-1.5 shadow-[0_1px_2px_rgba(14,28,79,0.06)]" style={{ borderLeftColor: AJANS_RENGI }}>
+    <div key={a.anahtar} className="rounded-lg border-l-4 bg-[#FAF8F5] dark:bg-[#262626] px-3 py-2 space-y-1.5 shadow-[0_1px_2px_rgba(14,28,79,0.06)]" style={{ borderLeftColor: AJANS_RENGI }}>
       <p className={`text-[13px] font-semibold leading-snug line-clamp-2 ${YAZI}`}>{a.baslik}</p>
       <AsamaSeridi durum={a.durum} />
       <p className={`text-[11px] ${IKINCIL}`}>{asamaNotu({ durum: a.durum, gitti: a.satir?.gitti })}</p>
@@ -301,7 +301,7 @@ export const Takvim: React.FC<Props> = ({ items, onAc, onAddItem, onUpdateItem, 
     );
   };
 
-  const cipSinifi = (on: boolean) => `shrink-0 min-h-11 lg:min-h-0 inline-flex items-center gap-1.5 px-3.5 lg:px-3 lg:py-1.5 rounded-full text-[13px] lg:text-[12px] font-semibold border cursor-pointer whitespace-nowrap ${on ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8] border-transparent' : `bg-[#FAF8F5] dark:bg-[#13204A] border-[#CFC5B4] dark:border-[#2C3C72] ${IKINCIL}`}`;
+  const cipSinifi = (on: boolean) => `shrink-0 min-h-11 lg:min-h-0 inline-flex items-center gap-1.5 px-3.5 lg:px-3 lg:py-1.5 rounded-full text-[13px] lg:text-[12px] font-semibold border cursor-pointer whitespace-nowrap ${on ? 'bg-[#0E1C4F] dark:bg-[#525252] text-[#F3EFE8] border-transparent' : `bg-[#FAF8F5] dark:bg-[#262626] border-[#CFC5B4] dark:border-[#3A3A3A] ${IKINCIL}`}`;
 
   const Suzgec = (
     <div className="flex gap-1.5 overflow-x-auto [scrollbar-width:none] pb-1 -mx-4 px-4 lg:mx-0 lg:px-0">
@@ -313,7 +313,7 @@ export const Takvim: React.FC<Props> = ({ items, onAc, onAddItem, onUpdateItem, 
       <button type="button" onClick={() => setAjansAcik(a => !a)} aria-pressed={ajansAcik} className={cipSinifi(ajansAcik)} title="Ajansın zamanlı işleri (şimdilik hepsi kapalı) ve ajanlara verilen işler">
         <i className="w-2.5 h-2.5 rounded-full block" style={{ background: AJANS_RENGI }} /> Ajans
       </button>
-      {acik.gonderi && <span className="shrink-0 w-px my-2 bg-[#CFC5B4] dark:bg-[#2C3C72]" />}
+      {acik.gonderi && <span className="shrink-0 w-px my-2 bg-[#CFC5B4] dark:bg-[#3A3A3A]" />}
       {acik.gonderi && KANALLAR.map(k => <button key={k.id} type="button" onClick={() => setKanalSuz(s => (s === k.id ? '' : k.id))} className={cipSinifi(kanalSuz === k.id)}>{k.ad}</button>)}
       {acik.gonderi && seriListesi.length > 0 && (
         <select value={seriSuz} onChange={e => setSeriSuz(e.target.value)} className={`${cipSinifi(!!seriSuz)} pr-1 focus:outline-hidden`}>
@@ -324,7 +324,7 @@ export const Takvim: React.FC<Props> = ({ items, onAc, onAddItem, onUpdateItem, 
     </div>
   );
 
-  const OK = `w-11 h-11 lg:w-9 lg:h-9 rounded-full bg-[#FAF8F5] dark:bg-[#13204A] flex items-center justify-center ${IKINCIL} cursor-pointer hover:text-[#F26B6F] shadow-[0_1px_2px_rgba(14,28,79,0.06)]`;
+  const OK = `w-11 h-11 lg:w-9 lg:h-9 rounded-full bg-[#FAF8F5] dark:bg-[#262626] flex items-center justify-center ${IKINCIL} cursor-pointer hover:text-[#F26B6F] shadow-[0_1px_2px_rgba(14,28,79,0.06)]`;
 
   // Telefon: hafta şeridi
   const hb = haftaBasi(secili);
@@ -349,8 +349,8 @@ export const Takvim: React.FC<Props> = ({ items, onAc, onAddItem, onUpdateItem, 
           ];
           return (
             <button key={t} type="button" onClick={() => setSecili(t)} aria-pressed={bu}
-              className={`min-h-[64px] rounded-xl flex flex-col items-center justify-center gap-1 cursor-pointer ${bu ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8]' : t === bugun ? 'bg-[#F26B6F]/12 text-[#0E1C4F] dark:text-[#F3EFE8]' : `${YAZI}`}`}>
-              <span className={`text-[12px] font-semibold ${bu ? 'text-[#A6B0C9]' : IKINCIL}`}>{GUN_KISA[n]}</span>
+              className={`min-h-[64px] rounded-xl flex flex-col items-center justify-center gap-1 cursor-pointer ${bu ? 'bg-[#0E1C4F] dark:bg-[#525252] text-[#F3EFE8]' : t === bugun ? 'bg-[#F26B6F]/12 text-[#0E1C4F] dark:text-[#ECECEA]' : `${YAZI}`}`}>
+              <span className={`text-[12px] font-semibold ${bu ? 'text-[#A6B0C9] dark:text-[#ECECEA]' : IKINCIL}`}>{GUN_KISA[n]}</span>
               <span className={`text-[17px] font-bold leading-none ${!bu && t === bugun ? 'text-[#D6484C] dark:text-[#F26B6F]' : ''}`}>{d.getDate()}</span>
               <span className="flex gap-0.5 h-1.5">
                 {[...new Set(turlerBu)].slice(0, 3).map(r => (
@@ -366,27 +366,27 @@ export const Takvim: React.FC<Props> = ({ items, onAc, onAddItem, onUpdateItem, 
 
   // Masaüstü: ay ızgarası
   const AyIzgarasi = (
-    <div className="grid grid-cols-7 gap-px rounded-2xl overflow-hidden bg-[#E4DCCD] dark:bg-[#2C3C72] shadow-[0_1px_2px_rgba(14,28,79,0.05),0_4px_14px_rgba(14,28,79,0.06)]">
-      {GUN_KISA.map(g => <div key={g} className={`bg-[#F3EFE8] dark:bg-[#17345A] px-2 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] ${IKINCIL}`}>{g}</div>)}
+    <div className="grid grid-cols-7 gap-px rounded-2xl overflow-hidden bg-[#E4DCCD] dark:bg-[#3A3A3A] shadow-[0_1px_2px_rgba(14,28,79,0.05),0_4px_14px_rgba(14,28,79,0.06)]">
+      {GUN_KISA.map(g => <div key={g} className={`bg-[#F3EFE8] dark:bg-[#2F2F2F] px-2 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] ${IKINCIL}`}>{g}</div>)}
       {ayIzgarasi(ay.y, ay.a).map((gun, n) => {
-        if (!gun) return <div key={`b${n}`} className="bg-[#EFE9DF] dark:bg-[#0F1A3D] min-h-[112px]" />;
+        if (!gun) return <div key={`b${n}`} className="bg-[#EFE9DF] dark:bg-[#1C1C1C] min-h-[112px]" />;
         const t = tarihYaz(ay.y, ay.a, gun);
         return (
           <div key={t} {...birak(t)} onClick={e => { if (e.target === e.currentTarget) setSecili(t); }}
-            className={`group relative min-h-[112px] p-1.5 space-y-1 cursor-default ${hedef === t ? 'bg-[#FDECEC] dark:bg-[#3A2440]' : t === secili ? 'bg-white dark:bg-[#1B2A5C] ring-2 ring-inset ring-[#0E1C4F]/60 dark:ring-[#A6B0C9]/50' : t < bugun ? 'bg-[#F7F4EF] dark:bg-[#111C42]' : 'bg-[#FAF8F5] dark:bg-[#13204A]'}`}>
+            className={`group relative min-h-[112px] p-1.5 space-y-1 cursor-default ${hedef === t ? 'bg-[#FDECEC] dark:bg-[#3A2626]' : t === secili ? 'bg-white dark:bg-[#2F2F2F] ring-2 ring-inset ring-[#0E1C4F]/60 dark:ring-[#B8B6B2]/50' : t < bugun ? 'bg-[#F7F4EF] dark:bg-[#202020]' : 'bg-[#FAF8F5] dark:bg-[#262626]'}`}>
             <div className="flex items-center justify-between">
-              <button type="button" onClick={() => setSecili(t)} title="Günü seç" className={`text-[12px] font-bold w-6 h-6 flex items-center justify-center rounded-full cursor-pointer ${t === bugun ? 'bg-[#F26B6F] text-white' : t < bugun ? 'text-[#B3A894] dark:text-[#6F7BA0]' : YAZI}`}>{gun}</button>
-              <button type="button" onClick={() => yeni({ tarih: t })} title="Bu güne gönderi" className={`w-6 h-6 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 focus:opacity-100 ${IKINCIL} hover:bg-[#F3EFE8] dark:hover:bg-[#17345A] cursor-pointer`}><Plus className="w-3.5 h-3.5" /></button>
+              <button type="button" onClick={() => setSecili(t)} title="Günü seç" className={`text-[12px] font-bold w-6 h-6 flex items-center justify-center rounded-full cursor-pointer ${t === bugun ? 'bg-[#F26B6F] text-white' : t < bugun ? 'text-[#B3A894] dark:text-[#908E8A]' : YAZI}`}>{gun}</button>
+              <button type="button" onClick={() => yeni({ tarih: t })} title="Bu güne gönderi" className={`w-6 h-6 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 focus:opacity-100 ${IKINCIL} hover:bg-[#F3EFE8] dark:hover:bg-[#2F2F2F] cursor-pointer`}><Plus className="w-3.5 h-3.5" /></button>
             </div>
             {ajansAcik && ajansGunu(t).length > 0 && (
               <button type="button" onClick={() => setSecili(t)} title={ajansGunu(t).map(i => `${i.saat} ${i.ad}`).join('\n')}
-                className={`w-full text-left rounded-lg border-l-4 bg-[#FAF8F5] dark:bg-[#13204A] px-1.5 py-0.5 text-[10.5px] font-semibold cursor-pointer ${YAZI}`} style={{ borderLeftColor: AJANS_RENGI }}>
+                className={`w-full text-left rounded-lg border-l-4 bg-[#FAF8F5] dark:bg-[#262626] px-1.5 py-0.5 text-[10.5px] font-semibold cursor-pointer ${YAZI}`} style={{ borderLeftColor: AJANS_RENGI }}>
                 Ajans · {ajansGunu(t).length} iş
               </button>
             )}
             {ajanGunu(t).length > 0 && (
               <button type="button" onClick={() => setSecili(t)} title={ajanGunu(t).map(a => a.baslik).join('\n')}
-                className={`w-full text-left rounded-lg border-l-4 bg-[#FAF8F5] dark:bg-[#13204A] px-1.5 py-0.5 text-[10.5px] font-semibold cursor-pointer ${YAZI}`} style={{ borderLeftColor: '#F26B6F' }}>
+                className={`w-full text-left rounded-lg border-l-4 bg-[#FAF8F5] dark:bg-[#262626] px-1.5 py-0.5 text-[10.5px] font-semibold cursor-pointer ${YAZI}`} style={{ borderLeftColor: '#F26B6F' }}>
                 Ajan işi · {ajanGunu(t).length}
               </button>
             )}

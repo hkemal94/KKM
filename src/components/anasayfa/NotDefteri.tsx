@@ -130,7 +130,7 @@ export const NotDefteri: React.FC<Props> = ({ items, onAddItem, onUpdateItem, uz
 
   if (sade) {
     return (
-      <div className="[--defter-cizgi:#E4DCCD] dark:[--defter-cizgi:#2C3C72]">
+      <div className="[--defter-cizgi:#E4DCCD] dark:[--defter-cizgi:#3A3A3A]">
         <div className="flex items-center gap-2">
           <select
             value={secili?.id ?? ''}
@@ -152,7 +152,7 @@ export const NotDefteri: React.FC<Props> = ({ items, onAddItem, onUpdateItem, uz
             onChange={e => { setMetin(e.target.value); degisti({ notes: e.target.value }); }}
             placeholder="Yaz; yazdıkça kaydolur."
             style={cizgili}
-            className={`mt-1 w-full resize-y bg-transparent text-[14px] lg:text-[13px] ${YAZI} placeholder:text-[#6A5E4C]/70 dark:placeholder:text-[#A6B0C9]/70 focus:outline-hidden min-h-[156px]`}
+            className={`mt-1 w-full resize-y bg-transparent text-[14px] lg:text-[13px] ${YAZI} placeholder:text-[#6A5E4C]/70 dark:placeholder:text-[#B8B6B2]/70 focus:outline-hidden min-h-[156px]`}
           />
         ) : (
           <button type="button" onClick={yeniSayfa} className={`mt-2 w-full text-left text-[12px] ${IKINCIL} cursor-pointer hover:underline`}>Defter boş. İlk sayfayı aç.</button>
@@ -163,7 +163,7 @@ export const NotDefteri: React.FC<Props> = ({ items, onAddItem, onUpdateItem, uz
   }
 
   return (
-    <section className={`${KART} p-4 [--defter-cizgi:#E4DCCD] dark:[--defter-cizgi:#2C3C72]`}>
+    <section className={`${KART} p-4 [--defter-cizgi:#E4DCCD] dark:[--defter-cizgi:#3A3A3A]`}>
       <div className="flex items-center justify-between gap-2">
         <div className={ETIKET}>Not defteri</div>
         <span className={`text-[10px] font-mono ${IKINCIL}`}>
@@ -181,8 +181,8 @@ export const NotDefteri: React.FC<Props> = ({ items, onAddItem, onUpdateItem, uz
               onClick={() => sec(s.id)}
               className={`shrink-0 text-left px-3 py-1.5 rounded-full lg:rounded-lg text-[12px] cursor-pointer truncate lg:max-w-full max-w-[160px] border lg:border-0 ${
                 secili?.id === s.id
-                  ? `bg-[#F3EFE8] dark:bg-[#17345A] font-semibold ${YAZI} border-[#CFC5B4] dark:border-[#2C3C72]`
-                  : `${IKINCIL} border-[#CFC5B4] dark:border-[#2C3C72] hover:text-[#0E1C4F] dark:hover:text-[#F3EFE8]`
+                  ? `bg-[#F3EFE8] dark:bg-[#2F2F2F] font-semibold ${YAZI} border-[#CFC5B4] dark:border-[#3A3A3A]`
+                  : `${IKINCIL} border-[#CFC5B4] dark:border-[#3A3A3A] hover:text-[#0E1C4F] dark:hover:text-[#ECECEA]`
               }`}
             >
               {s.title || 'Adsız sayfa'}
@@ -194,7 +194,7 @@ export const NotDefteri: React.FC<Props> = ({ items, onAddItem, onUpdateItem, uz
         </div>
 
         {secili ? (
-          <div className="min-w-0 rounded-xl border border-[#CFC5B4] dark:border-[#2C3C72] bg-white/70 dark:bg-[#0F1A40] px-3 pt-1.5 pb-2">
+          <div className="min-w-0 rounded-xl border border-[#CFC5B4] dark:border-[#3A3A3A] bg-white/70 dark:bg-[#202020] px-3 pt-1.5 pb-2">
             <input
               value={baslik}
               onChange={e => { setBaslik(e.target.value); degisti({ title: e.target.value }); }}
@@ -207,7 +207,7 @@ export const NotDefteri: React.FC<Props> = ({ items, onAddItem, onUpdateItem, uz
               onChange={e => { setMetin(e.target.value); degisti({ notes: e.target.value }); }}
               placeholder="Yaz; yazdıkça kaydolur."
               style={cizgili}
-              className={`w-full resize-y bg-transparent text-[14px] lg:text-[13px] ${YAZI} placeholder:text-[#6A5E4C]/70 dark:placeholder:text-[#A6B0C9]/70 focus:outline-hidden ${uzun ? 'min-h-[52vh]' : 'min-h-[182px]'}`}
+              className={`w-full resize-y bg-transparent text-[14px] lg:text-[13px] ${YAZI} placeholder:text-[#6A5E4C]/70 dark:placeholder:text-[#B8B6B2]/70 focus:outline-hidden ${uzun ? 'min-h-[52vh]' : 'min-h-[182px]'}`}
             />
             {/* Not → madde bağı: metinde "#Madde adı" */}
             {(() => {
@@ -241,7 +241,7 @@ export const NotDefteri: React.FC<Props> = ({ items, onAddItem, onUpdateItem, uz
             </div>
           </div>
         ) : (
-          <button type="button" onClick={yeniSayfa} className={`rounded-xl border border-dashed border-[#CFC5B4] dark:border-[#2C3C72] p-6 text-[12px] ${IKINCIL} cursor-pointer hover:border-[#F26B6F]`}>
+          <button type="button" onClick={yeniSayfa} className={`rounded-xl border border-dashed border-[#CFC5B4] dark:border-[#3A3A3A] p-6 text-[12px] ${IKINCIL} cursor-pointer hover:border-[#F26B6F]`}>
             Defter boş. İlk sayfayı aç.
           </button>
         )}

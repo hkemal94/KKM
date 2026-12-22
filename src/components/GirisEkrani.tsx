@@ -39,21 +39,21 @@ export default function GirisEkrani({ onBaglan, yonlendiriliyor, hata, ayrinti, 
   ) : null;
 
   return (
-    <div className="giris-zemin min-h-screen bg-krem dark:bg-[#0B132B] text-lacivert dark:text-krem font-sans flex flex-col items-center justify-center px-5 py-8">
-      <main className="giris-pul relative w-full max-w-[400px] lg:max-w-[460px] p-3.5 bg-krem-acik dark:bg-[#13204A]">
+    <div className="giris-zemin min-h-screen bg-krem dark:bg-[#1C1C1C] text-lacivert dark:text-[#ECECEA] font-sans flex flex-col items-center justify-center px-5 py-8">
+      <main className="giris-pul relative w-full max-w-[400px] lg:max-w-[460px] p-3.5 bg-krem-acik dark:bg-[#262626]">
         <div className="giris-cerceve px-[30px] pt-11 pb-[30px] lg:px-11 lg:pt-14 lg:pb-10 text-center">
           <img src="/galeri/logolar/logo-seffaf.png" alt="Kems Company" className="block mx-auto w-[176px] lg:w-[212px] h-auto" />
           <div className="mt-[30px] text-[11px] font-semibold tracking-[0.32em] uppercase text-kiremit">Kems Company</div>
           <h1 className="mt-2 text-[24px] lg:text-[27px] font-semibold leading-[1.2] tracking-[-0.01em]">Kems Komuta Merkezi</h1>
           <div className="w-9 h-[1.5px] bg-current opacity-35 mx-auto my-[18px]" />
-          <p className="text-[14px] leading-[1.65] text-[#6A5E4C] dark:text-[#A6B0C9] max-w-[290px] mx-auto mb-7">
+          <p className="text-[14px] leading-[1.65] text-[#6A5E4C] dark:text-[#B8B6B2] max-w-[290px] mx-auto mb-7">
             Komuta Merkezi Google hesabınla açılır. Kayıtların o hesabın alanında.
           </p>
           <button
             type="button"
             onClick={onBaglan}
             disabled={yonlendiriliyor}
-            className="w-full h-[52px] rounded-xl flex items-center justify-center gap-3 bg-lacivert dark:bg-[#2C3C72] text-krem text-[15px] font-semibold tracking-[0.01em] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_6px_16px_-8px_rgba(14,28,79,0.55)] hover:opacity-90 cursor-pointer disabled:opacity-60 disabled:cursor-wait"
+            className="w-full h-[52px] rounded-xl flex items-center justify-center gap-3 bg-lacivert dark:bg-[#525252] text-krem text-[15px] font-semibold tracking-[0.01em] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_6px_16px_-8px_rgba(14,28,79,0.55)] hover:opacity-90 cursor-pointer disabled:opacity-60 disabled:cursor-wait"
           >
             <GoogleIsareti />
             {yonlendiriliyor ? 'Google\'a gidiliyor…' : 'Google ile bağlan'}
@@ -64,12 +64,12 @@ export default function GirisEkrani({ onBaglan, yonlendiriliyor, hata, ayrinti, 
               {buSayfada}
             </div>
           ) : buSayfada && (
-            <div className="mt-3.5 text-[12px] text-[#6A5E4C] dark:text-[#A6B0C9]">{buSayfada}</div>
+            <div className="mt-3.5 text-[12px] text-[#6A5E4C] dark:text-[#B8B6B2]">{buSayfada}</div>
           )}
-          {ayrinti && <p className="mt-2 text-[10px] text-[#A39886] dark:text-[#6B7697] break-all">{ayrinti}</p>}
+          {ayrinti && <p className="mt-2 text-[10px] text-[#A39886] dark:text-[#908E8A] break-all">{ayrinti}</p>}
         </div>
       </main>
-      <div className="relative mt-7 text-[11px] tracking-[0.22em] uppercase text-[#6A5E4C] dark:text-[#A6B0C9] opacity-80">
+      <div className="relative mt-7 text-[11px] tracking-[0.22em] uppercase text-[#6A5E4C] dark:text-[#B8B6B2] opacity-80">
         Kems Company<span className="text-kiremit mx-[0.6em]">·</span>Düzada
       </div>
     </div>

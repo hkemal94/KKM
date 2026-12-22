@@ -91,12 +91,12 @@ export const WikiGiris: React.FC<WikiGirisProps> = ({
                 <button
                   type="button"
                   onClick={() => onTipSec(k.tip)}
-                  className="flex items-baseline gap-2 px-3 py-2 rounded-lg border border-bej/50 dark:border-lacivert-600/50 bg-krem-acik/60 dark:bg-lacivert-800/35 hover:border-kiremit dark:hover:border-kiremit transition-colors cursor-pointer archive-shadow"
+                  className="flex items-baseline gap-2 px-3 py-2 rounded-lg border border-bej/50 dark:border-[#3A3A3A] bg-krem-acik/60 dark:bg-[#262626] hover:border-kiremit dark:hover:border-kiremit transition-colors cursor-pointer archive-shadow"
                 >
                   <span className="font-mono text-[15px] font-bold text-kiremit tabular-nums">
                     {k.sayi}
                   </span>
-                  <span className="text-[13px] text-lacivert dark:text-krem">
+                  <span className="text-[13px] text-lacivert dark:text-[#ECECEA]">
                     {TYPE_LABELS[k.tip] || k.tip}
                   </span>
                 </button>
@@ -118,9 +118,9 @@ export const WikiGiris: React.FC<WikiGirisProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate(item.id)}
-                  className="w-full text-left px-3.5 py-2.5 rounded-lg border border-bej/45 dark:border-lacivert-600/45 bg-krem-acik/60 dark:bg-lacivert-800/35 hover:border-kiremit transition-colors cursor-pointer archive-shadow"
+                  className="w-full text-left px-3.5 py-2.5 rounded-lg border border-bej/45 dark:border-[#3A3A3A] bg-krem-acik/60 dark:bg-[#262626] hover:border-kiremit transition-colors cursor-pointer archive-shadow"
                 >
-                  <span className="block font-serif text-[15px] text-lacivert dark:text-krem leading-tight truncate">
+                  <span className="block font-serif text-[15px] text-lacivert dark:text-[#ECECEA] leading-tight truncate">
                     {item.title}
                   </span>
                   <span className="block mt-0.5 font-mono text-[10px] text-gri dark:text-bej/85">
@@ -146,7 +146,7 @@ export const WikiGiris: React.FC<WikiGirisProps> = ({
               <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-kiremit mb-0.5">
                 Bugün buna bakabilirsin
               </span>
-              <span className="block font-serif text-[15px] text-lacivert dark:text-krem leading-tight">
+              <span className="block font-serif text-[15px] text-lacivert dark:text-[#ECECEA] leading-tight">
                 {oneri.item.title}
               </span>
               <span className="block mt-0.5 text-[11px] text-gri dark:text-bej/85 leading-snug">

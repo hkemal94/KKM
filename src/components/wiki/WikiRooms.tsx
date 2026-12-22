@@ -73,15 +73,15 @@ export const WikiRooms: React.FC<WikiRoomsProps> = ({ rooms, onNavigate }) => {
   if (rooms.length === 0) return null;
 
   return (
-    <section className="my-6 border border-bej/45 dark:border-lacivert-600/50 rounded-lg overflow-hidden bg-krem-acik/60 dark:bg-lacivert-800/30">
+    <section className="my-6 border border-bej/45 dark:border-[#3A3A3A] rounded-lg overflow-hidden bg-krem-acik/60 dark:bg-[#262626]">
       <button
         type="button"
         onClick={() => setOpen(o => !o)}
-        className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-bej/12 dark:hover:bg-lacivert-600/25 transition-colors"
+        className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-bej/12 dark:hover:bg-[#2F2F2F] transition-colors"
         aria-expanded={open}
       >
         <DoorClosed size={16} className="text-gri dark:text-bej shrink-0" />
-        <span className="font-serif text-base text-lacivert dark:text-krem">Odalar</span>
+        <span className="font-serif text-base text-lacivert dark:text-[#ECECEA]">Odalar</span>
         <span className="font-mono text-[11px] text-gri dark:text-bej/85">{rooms.length}</span>
 
         {tipler.length > 0 && (
@@ -89,7 +89,7 @@ export const WikiRooms: React.FC<WikiRoomsProps> = ({ rooms, onNavigate }) => {
             {tipler.map(([t, n]) => (
               <span
                 key={t}
-                className="px-1.5 py-0.5 rounded border border-bej/45 dark:border-lacivert-600/45"
+                className="px-1.5 py-0.5 rounded border border-bej/45 dark:border-[#3A3A3A]"
               >
                 {n} {t.toLocaleLowerCase('tr')}
               </span>
@@ -104,15 +104,15 @@ export const WikiRooms: React.FC<WikiRoomsProps> = ({ rooms, onNavigate }) => {
       </button>
 
       {open && (
-        <div className="border-t border-bej/40 dark:border-lacivert-600/40 p-4 space-y-5">
+        <div className="border-t border-bej/40 dark:border-[#3A3A3A] p-4 space-y-5">
           {rooms.length > 8 && (
-            <label className="flex items-center gap-2 px-3 py-2 rounded border border-bej/50 dark:border-lacivert-600/50 bg-white/70 dark:bg-lacivert/40">
+            <label className="flex items-center gap-2 px-3 py-2 rounded border border-bej/50 dark:border-[#3A3A3A] bg-white/70 dark:bg-[#1C1C1C]/40">
               <Search size={13} className="text-gri dark:text-bej/85 shrink-0" />
               <input
                 value={q}
                 onChange={e => setQ(e.target.value)}
                 placeholder="Oda no veya tipi"
-                className="w-full bg-transparent text-sm outline-none text-lacivert dark:text-krem placeholder:text-gri/60 dark:placeholder:text-bej/40"
+                className="w-full bg-transparent text-sm outline-none text-lacivert dark:text-[#ECECEA] placeholder:text-gri/60 dark:placeholder:text-bej/40"
               />
             </label>
           )}
@@ -134,9 +134,9 @@ export const WikiRooms: React.FC<WikiRoomsProps> = ({ rooms, onNavigate }) => {
                       <button
                         type="button"
                         onClick={() => onNavigate(room.id)}
-                        className="w-full flex items-center gap-2 text-left px-3 py-2 rounded border border-bej/40 dark:border-lacivert-600/40 bg-white/60 dark:bg-lacivert/30 hover:border-lacivert/40 dark:hover:border-bej/40 transition-colors group"
+                        className="w-full flex items-center gap-2 text-left px-3 py-2 rounded border border-bej/40 dark:border-[#3A3A3A] bg-white/60 dark:bg-[#1C1C1C]/30 hover:border-lacivert/40 dark:hover:border-bej/40 transition-colors group"
                       >
-                        <span className="font-mono text-xs text-lacivert dark:text-krem group-hover:underline">
+                        <span className="font-mono text-xs text-lacivert dark:text-[#ECECEA] group-hover:underline">
                           {room.title}
                         </span>
                         {tip && (

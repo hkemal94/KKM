@@ -55,9 +55,9 @@ export const YapilacakEkle: React.FC = () => {
       <div className="flex gap-2">
         <input value={metin} onChange={e => setMetin(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && metin.trim() && !calisiyor) void ekle(); }}
           placeholder="Aklına geleni yaz; Kems'in limiti dolu olsa da kaybolmaz"
-          className={`flex-1 min-w-0 min-h-11 lg:min-h-9 px-3 rounded-lg text-[13px] bg-[#FAF8F5] dark:bg-[#13204A] ${YAZI} border border-[#CFC5B4] dark:border-[#2C3C72] focus:outline-hidden focus:border-[#F26B6F]`} />
+          className={`flex-1 min-w-0 min-h-11 lg:min-h-9 px-3 rounded-lg text-[13px] bg-[#FAF8F5] dark:bg-[#262626] ${YAZI} border border-[#CFC5B4] dark:border-[#3A3A3A] focus:outline-hidden focus:border-[#F26B6F]`} />
         <select value={ajan} onChange={e => setAjan(e.target.value)} aria-label="Hangi ajan (isteğe bağlı)" title="İsteğe bağlı; seçmezsen Kems dağıtır"
-          className={`shrink-0 max-w-[40%] min-h-11 lg:min-h-9 px-2 rounded-lg text-[12px] bg-[#FAF8F5] dark:bg-[#13204A] ${YAZI} border border-[#CFC5B4] dark:border-[#2C3C72]`}>
+          className={`shrink-0 max-w-[40%] min-h-11 lg:min-h-9 px-2 rounded-lg text-[12px] bg-[#FAF8F5] dark:bg-[#262626] ${YAZI} border border-[#CFC5B4] dark:border-[#3A3A3A]`}>
           <option value="">Kems dağıtsın</option>
           {AJAN_DOSYALARI.map(a => <option key={a} value={a}>{kimdeAdi(a)}</option>)}
         </select>

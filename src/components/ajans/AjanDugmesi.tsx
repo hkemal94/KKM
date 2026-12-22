@@ -67,17 +67,17 @@ export const AjanDugmesi: React.FC<{ ekran: string }> = ({ ekran }) => {
         <div className="flex flex-wrap gap-1.5">
           {(ORNEKLER[ekran] || []).map(o => (
             <button key={o} type="button" onClick={() => setMetin(o)}
-              className="min-h-9 px-2.5 rounded-full text-[11px] text-left border border-dashed border-[#CFC5B4] dark:border-[#2C3C72] text-[#6A5E4C] dark:text-[#A6B0C9] hover:border-[#F26B6F] cursor-pointer">
+              className="min-h-9 px-2.5 rounded-full text-[11px] text-left border border-dashed border-[#CFC5B4] dark:border-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2] hover:border-[#F26B6F] cursor-pointer">
               {o}
             </button>
           ))}
         </div>
         <textarea rows={3} value={metin} onChange={e => setMetin(e.target.value)} placeholder="Kendi cümlenle yaz; örneğe basınca buraya gelir, düzenleyebilirsin."
-          className={`w-full text-[13px] bg-[#FAF8F5] dark:bg-[#13204A] ${YAZI} border border-[#CFC5B4] dark:border-[#2C3C72] rounded-lg p-2 focus:outline-hidden focus:border-[#F26B6F]`} />
+          className={`w-full text-[13px] bg-[#FAF8F5] dark:bg-[#262626] ${YAZI} border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-lg p-2 focus:outline-hidden focus:border-[#F26B6F]`} />
         <div className="flex flex-wrap items-center gap-2">
           {ajanlar.length > 0 && (
             <select value={ajan} onChange={e => setAjan(e.target.value)} aria-label="Hangi ajan"
-              className={`min-h-9 px-2 rounded-lg text-[12px] bg-[#FAF8F5] dark:bg-[#13204A] ${YAZI} border border-[#CFC5B4] dark:border-[#2C3C72]`}>
+              className={`min-h-9 px-2 rounded-lg text-[12px] bg-[#FAF8F5] dark:bg-[#262626] ${YAZI} border border-[#CFC5B4] dark:border-[#3A3A3A]`}>
               <option value="">Kems seçsin</option>
               {ajanlar.map(a => <option key={a} value={a}>{kimdeAdi(a)}</option>)}
             </select>
@@ -88,7 +88,7 @@ export const AjanDugmesi: React.FC<{ ekran: string }> = ({ ekran }) => {
         </div>
         <p className={`text-[11px] ${IKINCIL}`}>Ajan yalnız taslak hazırlar; ad, kurgu ve yayın kararı senin.</p>
       </>)}
-      {mesaj && <p className={`px-3 py-2 rounded-lg bg-[#F3EFE8] dark:bg-[#17345A] text-[12px] ${YAZI}`}>{mesaj}</p>}
+      {mesaj && <p className={`px-3 py-2 rounded-lg bg-[#F3EFE8] dark:bg-[#2F2F2F] text-[12px] ${YAZI}`}>{mesaj}</p>}
     </section>
   );
 };

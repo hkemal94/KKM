@@ -67,7 +67,7 @@ export function useIslemOncesiYedek(islem: string, yapilmayan: string) {
       {izinNotu && <p className="text-[12px] text-[#336659] dark:text-[#8FC4A8]">{izinNotu}</p>}
       {hata?.izin && (
         <button type="button" onClick={() => void izniYenile()} disabled={yeniliyor}
-          className="mt-1.5 min-h-9 px-3 rounded-lg bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8] text-[12px] font-semibold hover:opacity-90 disabled:opacity-40 cursor-pointer">
+          className="mt-1.5 min-h-9 px-3 rounded-lg bg-[#0E1C4F] dark:bg-[#525252] text-[#F3EFE8] text-[12px] font-semibold hover:opacity-90 disabled:opacity-40 cursor-pointer">
           {yeniliyor ? 'İzin soruluyor…' : 'Drive iznini yenile'}
         </button>
       )}

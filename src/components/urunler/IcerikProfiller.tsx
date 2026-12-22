@@ -39,14 +39,14 @@ import { IcerikTakvimi } from './IcerikTakvimi';
  * taslağı beklenen kartta resim yoksa küçük "Önizleme yok".
  */
 
-const cip = (on: boolean) => `min-h-9 px-2.5 rounded-full text-[11px] font-semibold border cursor-pointer ${on ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] border-transparent text-[#F3EFE8]' : `border-[#CFC5B4] dark:border-[#2C3C72] ${YAZI}`}`;
+const cip = (on: boolean) => `min-h-9 px-2.5 rounded-full text-[11px] font-semibold border cursor-pointer ${on ? 'bg-[#0E1C4F] dark:bg-[#525252] border-transparent text-[#F3EFE8]' : `border-[#CFC5B4] dark:border-[#3A3A3A] ${YAZI}`}`;
 /** Instagram ve Threads istatistiği yalnız bu profilde (6 Aralık) */
 const SOSYAL_PROFIL = 'kems-company';
 const hata = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 const KanalCipi: React.FC<{ k: Profil['kanallar'][number] }> = ({ k }) => {
   const ic = <>{PLATFORM_ADI[k.platform]} {k.acik ? <span className="font-normal opacity-80">{k.hesap}</span> : <span className="font-normal">· açılacak</span>}</>;
-  const sinif = `inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold border ${k.acik ? `border-[#CFC5B4] dark:border-[#2C3C72] ${YAZI}` : `border-dashed border-[#CFC5B4] dark:border-[#2C3C72] ${IKINCIL}`}`;
+  const sinif = `inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold border ${k.acik ? `border-[#CFC5B4] dark:border-[#3A3A3A] ${YAZI}` : `border-dashed border-[#CFC5B4] dark:border-[#3A3A3A] ${IKINCIL}`}`;
   return k.adres && k.acik
     ? <a href={k.adres} target="_blank" rel="noreferrer" className={`${sinif} hover:border-[#F26B6F]`}>{ic}<ExternalLink className="w-3 h-3" /></a>
     : <span className={sinif}>{ic}</span>;
@@ -57,7 +57,7 @@ const SonGonderi: React.FC<{ icerikler: Icerik[]; profilId: string }> = ({ iceri
   const { son, siradaki } = profilSonGonderi<Icerik>(icerikler, profilId);
   const bilgi = (i: Icerik, gun: string) => [TUR_ADI[i.tur], i.kanallar.map(k => PLATFORM_ADI[k]).join(', '), gunYazisi(gun), asamaAdi(i.asama)].filter(Boolean).join(' · ');
   return (
-    <span className="block border-t border-[#CFC5B4]/60 dark:border-[#2C3C72] pt-2 space-y-0.5">
+    <span className="block border-t border-[#CFC5B4]/60 dark:border-[#3A3A3A] pt-2 space-y-0.5">
       <span className={`block ${ETIKET}`}>Son gönderi</span>
       {son ? (
         <>
@@ -79,7 +79,7 @@ const SonGonderi: React.FC<{ icerikler: Icerik[]; profilId: string }> = ({ iceri
 const HaftalikTaslak: React.FC<{ icerikler: Icerik[]; onZamanlayici?: () => void; onTakvim?: () => void }> = ({ icerikler, onZamanlayici, onTakvim }) => {
   const n = haftaTaslakSayisi(icerikler, HAFTALIK_PROFIL);
   return (
-    <div className="flex items-center gap-2 rounded-lg bg-[#F3EFE8] dark:bg-[#0B132B] px-2.5 py-1.5"
+    <div className="flex items-center gap-2 rounded-lg bg-[#F3EFE8] dark:bg-[#1C1C1C] px-2.5 py-1.5"
       title="Bu hafta (Pazartesi–Pazar) ajansın açtığı taslak gönderiler; hedef haftada 3">
       <span className={`flex-1 min-w-0 text-[12px] ${YAZI}`}>Bu hafta: <b className="tabular-nums">{Math.min(n, 99)}/{HAFTALIK_HEDEF}</b> taslak</span>
       {onTakvim && (
@@ -118,7 +118,7 @@ export const ProfilKartlari: React.FC<{
           <span className="flex flex-wrap gap-1.5">{p.kanallar.map(k => <KanalCipi key={k.platform} k={k} />)}</span>
           <span className="grid grid-cols-5 gap-1">
             {ASAMALAR.map(a => (
-              <span key={a.id} className="rounded-lg bg-[#F3EFE8] dark:bg-[#0B132B] px-1 py-1.5 text-center min-w-0">
+              <span key={a.id} className="rounded-lg bg-[#F3EFE8] dark:bg-[#1C1C1C] px-1 py-1.5 text-center min-w-0">
                 <b className={`block text-[15px] tabular-nums ${YAZI}`}>{ic.filter(i => i.asama === a.id).length}</b>
                 <span className={`block text-[10.5px] truncate ${IKINCIL}`}>{a.ad}</span>
               </span>
@@ -219,7 +219,7 @@ export const IcerikProfiller: React.FC<{ onAjans: () => void; onZamanlayici?: ()
     const { onceki, sonraki } = akisKomsulari(i.asama);
     const yollar = onizlemeYollari(i);
     return (
-      <li key={i.id} className="rounded-xl border border-[#CFC5B4]/80 dark:border-[#2C3C72] bg-[#FAF8F5] dark:bg-[#13204A] p-2.5 space-y-1.5">
+      <li key={i.id} className="rounded-xl border border-[#CFC5B4]/80 dark:border-[#3A3A3A] bg-[#FAF8F5] dark:bg-[#262626] p-2.5 space-y-1.5">
         <div className={`text-[13px] font-semibold leading-snug ${YAZI}`}>{i.baslik}</div>
         <OnizlemeSeridi anahtar={anahtar} yollar={yollar} baslik={i.baslik} onAc={sira => setBuyuk({ icerik: i, sira })} />
         {onizlemeYokGoster(i.asama, yollar.length) && <div className={`text-[10.5px] ${IKINCIL}`}>Önizleme yok</div>}
@@ -284,7 +284,7 @@ export const IcerikProfiller: React.FC<{ onAjans: () => void; onZamanlayici?: ()
         }}>
           <div className="flex items-center gap-2">
             <input autoFocus value={yeni.baslik} onChange={e => setYeni({ ...yeni, baslik: e.target.value })} placeholder="Fikrin kısaca…"
-              className={`flex-1 min-w-0 min-h-11 px-3 rounded-lg text-[13px] bg-[#F3EFE8] dark:bg-[#0B132B] ${YAZI} focus:outline-hidden`} />
+              className={`flex-1 min-w-0 min-h-11 px-3 rounded-lg text-[13px] bg-[#F3EFE8] dark:bg-[#1C1C1C] ${YAZI} focus:outline-hidden`} />
             <button type="button" onClick={() => setYeni(null)} aria-label="Vazgeç" className={`w-11 h-11 flex items-center justify-center ${IKINCIL} cursor-pointer`}><X className="w-4 h-4" /></button>
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -300,7 +300,7 @@ export const IcerikProfiller: React.FC<{ onAjans: () => void; onZamanlayici?: ()
         </form>
       )}
 
-      {mesaj && <p className={`px-3 py-2 rounded-lg bg-[#F3EFE8] dark:bg-[#17345A] text-[12px] ${YAZI}`}>{mesaj} <button type="button" onClick={() => setMesaj(null)} className="underline cursor-pointer">tamam</button></p>}
+      {mesaj && <p className={`px-3 py-2 rounded-lg bg-[#F3EFE8] dark:bg-[#2F2F2F] text-[12px] ${YAZI}`}>{mesaj} <button type="button" onClick={() => setMesaj(null)} className="underline cursor-pointer">tamam</button></p>}
 
       {buyuk && <OnizlemeBuyuk anahtar={anahtar} yollar={onizlemeYollari(buyuk.icerik)} baslik={buyuk.icerik.baslik} icerik={buyuk.icerik} ilk={buyuk.sira} onKapat={() => setBuyuk(null)} />}
 

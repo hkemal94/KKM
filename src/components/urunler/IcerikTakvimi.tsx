@@ -59,7 +59,7 @@ export const IcerikTakvimi: React.FC<{
               <div className={`text-[12px] ${YAZI}`}>Taslak gönderi: <b className="tabular-nums">{Math.min(n, 99)}/{HAFTALIK_HEDEF}</b></div>
             )}
             {h.satirlar.length
-              ? <ul className="divide-y divide-[#CFC5B4]/60 dark:divide-[#2C3C72]">{h.satirlar.map(i => <Satir key={i.id} anahtar={anahtar} i={i} onAc={onAc} />)}</ul>
+              ? <ul className="divide-y divide-[#CFC5B4]/60 dark:divide-[#3A3A3A]">{h.satirlar.map(i => <Satir key={i.id} anahtar={anahtar} i={i} onAc={onAc} />)}</ul>
               : <p className={`text-[12px] ${IKINCIL}`}>Bu haftaya içerik yok.</p>}
           </section>
         );
@@ -70,7 +70,7 @@ export const IcerikTakvimi: React.FC<{
             <span className={`text-[14px] font-bold ${YAZI}`}>Haftası yok</span>
             <span className={`text-[12px] ${IKINCIL}`}>{takvim.haftasiz.length} içerik</span>
           </div>
-          <ul className="divide-y divide-[#CFC5B4]/60 dark:divide-[#2C3C72]">{takvim.haftasiz.map(i => <Satir key={i.id} anahtar={anahtar} i={i} onAc={onAc} />)}</ul>
+          <ul className="divide-y divide-[#CFC5B4]/60 dark:divide-[#3A3A3A]">{takvim.haftasiz.map(i => <Satir key={i.id} anahtar={anahtar} i={i} onAc={onAc} />)}</ul>
         </section>
       )}
     </div>

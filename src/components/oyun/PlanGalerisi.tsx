@@ -17,7 +17,7 @@ const KART_DUGME = `${KART} p-2 flex flex-col gap-1 text-left cursor-zoom-in hov
 
 const Kart: React.FC<{ g: GaleriGorseli; onAc: (g: GaleriGorseli) => void }> = ({ g, onAc }) => (
   <button type="button" title={g.yol} onClick={() => onAc(g)} className={KART_DUGME}>
-    <span className={`aspect-[4/3] w-full flex items-center justify-center overflow-hidden rounded-lg ${g.yol.endsWith('.svg') ? 'bg-white' : 'bg-[#F3EFE8] dark:bg-[#0B132B]'}`}>
+    <span className={`aspect-[4/3] w-full flex items-center justify-center overflow-hidden rounded-lg ${g.yol.endsWith('.svg') ? 'bg-white' : 'bg-[#F3EFE8] dark:bg-[#1C1C1C]'}`}>
       <img src={g.adres} alt={g.baslik} loading="lazy" className="w-full h-full object-contain" />
     </span>
     <span className={`text-[12px] font-semibold leading-snug ${YAZI}`}>{g.baslik}</span>
@@ -66,7 +66,7 @@ export const BuyukGorsel: React.FC<{ adres: string; baslik: string; beyazZemin?:
       <img src={adres} alt={baslik} className={`max-w-full max-h-[80vh] rounded-xl object-contain ${beyazZemin ? 'bg-white' : ''}`} />
       <div className="text-center text-[#F3EFE8]">
         <div className="text-[14px] font-semibold">{baslik}</div>
-        {satirlar.filter(Boolean).map((s, i) => <div key={i} className="text-[12px] text-[#C9D0E3]">{s}</div>)}
+        {satirlar.filter(Boolean).map((s, i) => <div key={i} className="text-[12px] text-[#C9D0E3] dark:text-[#D0CEC9]">{s}</div>)}
       </div>
     </div>
   );

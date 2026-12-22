@@ -43,7 +43,7 @@ const Onizleme: React.FC<{ m: BinaModeli; ekDosya?: string; buyuk?: boolean; cla
   </Suspense>
 );
 
-const SECIM = `min-h-11 lg:min-h-9 px-2 rounded-lg text-[13px] bg-[#F3EFE8] dark:bg-[#0B132B] ${YAZI} border border-[#CFC5B4] dark:border-[#2C3C72]`;
+const SECIM = `min-h-11 lg:min-h-9 px-2 rounded-lg text-[13px] bg-[#F3EFE8] dark:bg-[#1C1C1C] ${YAZI} border border-[#CFC5B4] dark:border-[#3A3A3A]`;
 
 /**
  * Bahçe arsası + ev (Kemal, 4 Kasım): arsalar binasız, bina yeri bütün evlerde aynı
@@ -72,7 +72,7 @@ const BahceBirlestir: React.FC<{ onBuyut: (m: BinaModeli, ek: string) => void }>
         </label>
         <button type="button" onClick={() => onBuyut(am, ev)} className={DUGME_BOS}><Maximize2 className="w-3.5 h-3.5" /> Büyüt</button>
       </div>
-      <Onizleme key={`${arsa}|${ev}`} m={am} ekDosya={ev} className="w-full lg:max-w-4xl aspect-[16/9] rounded-xl bg-[#F3EFE8] dark:bg-[#0B132B] overflow-hidden" />
+      <Onizleme key={`${arsa}|${ev}`} m={am} ekDosya={ev} className="w-full lg:max-w-4xl aspect-[16/9] rounded-xl bg-[#F3EFE8] dark:bg-[#1C1C1C] overflow-hidden" />
       <p className={`text-[12px] ${IKINCIL}`}>Haritada büyük arsalı evler bu arsalardan birini alır; küçük arsalarda kenara duvar ya da çit dizilir, yola bakan kenara kapı konur.</p>
     </div>
   );
@@ -122,7 +122,7 @@ const KararSatiri: React.FC<{
       {notAcik && (
         <div className="space-y-1.5">
           <textarea value={not} onChange={e => setNot(e.target.value)} rows={2} placeholder="Ne düzelsin? Örneğin: çatı daha koyu olsun"
-            className={`w-full p-2 rounded-lg text-[13px] bg-[#F3EFE8] dark:bg-[#0B132B] ${YAZI} border border-[#CFC5B4] dark:border-[#2C3C72] focus:outline-hidden focus:border-[#F26B6F]`} />
+            className={`w-full p-2 rounded-lg text-[13px] bg-[#F3EFE8] dark:bg-[#1C1C1C] ${YAZI} border border-[#CFC5B4] dark:border-[#3A3A3A] focus:outline-hidden focus:border-[#F26B6F]`} />
           <button type="button" disabled={!not.trim() || !!yaziliyor} onClick={() => void yaz('duzelt', not)} className={DUGME_LAC}>
             {yaziliyor === 'duzelt' ? 'Yazılıyor…' : 'Notu gönder'}
           </button>
@@ -162,9 +162,9 @@ export const BinaGalerisi: React.FC<{ onVikideAc?: () => void; onMinigolfPlanlar
     return (
       <div key={takim.dosya} className={`${KART} p-3 space-y-2.5`}>
         <div className="relative">
-          <Onizleme key={m.dosya} m={m} className="w-full aspect-[4/3] rounded-xl bg-[#F3EFE8] dark:bg-[#0B132B] overflow-hidden" />
+          <Onizleme key={m.dosya} m={m} className="w-full aspect-[4/3] rounded-xl bg-[#F3EFE8] dark:bg-[#1C1C1C] overflow-hidden" />
           <button type="button" onClick={() => setBuyuk({ m })} aria-label="Büyüt"
-            className={`absolute top-1.5 right-1.5 w-9 h-9 rounded-lg bg-[#FAF8F5]/90 dark:bg-[#13204A]/90 flex items-center justify-center ${YAZI} cursor-pointer`}>
+            className={`absolute top-1.5 right-1.5 w-9 h-9 rounded-lg bg-[#FAF8F5]/90 dark:bg-[#262626]/90 flex items-center justify-center ${YAZI} cursor-pointer`}>
             <Maximize2 className="w-4 h-4" />
           </button>
         </div>
@@ -246,7 +246,7 @@ export const BinaGalerisi: React.FC<{ onVikideAc?: () => void; onMinigolfPlanlar
               <p className={`flex-1 min-w-0 text-[14px] font-semibold ${YAZI}`}>{buyuk.m.baslik} <span className={`font-normal ${IKINCIL}`}>· taslak</span></p>
               <button type="button" onClick={() => setBuyuk(null)} aria-label="Kapat" className={`w-11 h-11 flex items-center justify-center ${IKINCIL} cursor-pointer`}><X className="w-4 h-4" /></button>
             </div>
-            <Onizleme key={`${buyuk.m.dosya}|${buyuk.ek ?? ''}`} m={buyuk.m} ekDosya={buyuk.ek} buyuk className="w-full h-[70vh] rounded-xl bg-[#F3EFE8] dark:bg-[#0B132B] overflow-hidden" />
+            <Onizleme key={`${buyuk.m.dosya}|${buyuk.ek ?? ''}`} m={buyuk.m} ekDosya={buyuk.ek} buyuk className="w-full h-[70vh] rounded-xl bg-[#F3EFE8] dark:bg-[#1C1C1C] overflow-hidden" />
           </div>
         </div>
       )}

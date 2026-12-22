@@ -230,14 +230,14 @@ export default function Blog({
         <div className="flex items-center gap-2">
           <button
             onClick={() => { setActiveTab('home'); onSelectItem(null); }}
-            className={`px-4 py-2 rounded-lg cursor-pointer transition-all ${activeTab === 'home' ? 'bg-[#0E1C4F] dark:bg-[#F26B6F] text-[#F3EFE8]' : 'bg-[#F3EFE8] dark:bg-[#13204A] border border-[#CFC5B4] text-[#6A5E4C] dark:text-[#A6B0C9]'}`}
+            className={`px-4 py-2 rounded-lg cursor-pointer transition-all ${activeTab === 'home' ? 'bg-[#0E1C4F] dark:bg-[#F26B6F] text-[#F3EFE8]' : 'bg-[#F3EFE8] dark:bg-[#262626] border border-[#CFC5B4] text-[#6A5E4C] dark:text-[#B8B6B2]'}`}
           >
             Yazı Havuzu
           </button>
           {activePost && (
             <button
               onClick={() => setActiveTab('editor')}
-              className={`px-4 py-2 rounded-lg cursor-pointer transition-all ${activeTab === 'editor' ? 'bg-[#0E1C4F] dark:bg-[#F26B6F] text-[#F3EFE8]' : 'bg-[#F3EFE8] dark:bg-[#13204A] border border-[#CFC5B4] text-[#6A5E4C] dark:text-[#A6B0C9]'}`}
+              className={`px-4 py-2 rounded-lg cursor-pointer transition-all ${activeTab === 'editor' ? 'bg-[#0E1C4F] dark:bg-[#F26B6F] text-[#F3EFE8]' : 'bg-[#F3EFE8] dark:bg-[#262626] border border-[#CFC5B4] text-[#6A5E4C] dark:text-[#B8B6B2]'}`}
             >
               Masaüstü Editör
             </button>
@@ -250,7 +250,7 @@ export default function Blog({
         <div className="space-y-8 animate-in fade-in duration-200">
           
           <div className="flex justify-between items-center pb-2 border-b border-[#CFC5B4]/40">
-            <h3 className="font-sans font-bold text-lg text-[#0E1C4F] dark:text-[#F3EFE8] tracking-tight">
+            <h3 className="font-sans font-bold text-lg text-[#0E1C4F] dark:text-[#ECECEA] tracking-tight">
               Yazı Masası ve Taslaklar ({posts.length})
             </h3>
             <button
@@ -263,12 +263,12 @@ export default function Blog({
 
           {/* Create Post overlay/form */}
           {showCreateForm && (
-            <form onSubmit={handleCreatePost} className="bg-[#F3EFE8] dark:bg-[#13204A] border border-[#CFC5B4] dark:border-[#2C3C72] p-5 rounded-xl max-w-md space-y-4 shadow-md paper-grain">
-              <h4 className="font-sans font-bold text-[#0E1C4F] dark:text-[#F3EFE8] border-b border-[#CFC5B4]/50 pb-2 tracking-tight">
+            <form onSubmit={handleCreatePost} className="bg-[#F3EFE8] dark:bg-[#262626] border border-[#CFC5B4] dark:border-[#3A3A3A] p-5 rounded-xl max-w-md space-y-4 shadow-md paper-grain">
+              <h4 className="font-sans font-bold text-[#0E1C4F] dark:text-[#ECECEA] border-b border-[#CFC5B4]/50 pb-2 tracking-tight">
                 Yeni Yazı Başlat
               </h4>
               <div>
-                <label className="block text-xs font-mono text-[#6A5E4C] dark:text-[#A6B0C9] mb-1">
+                <label className="block text-xs font-mono text-[#6A5E4C] dark:text-[#B8B6B2] mb-1">
                   Yazı Başlığı *
                 </label>
                 <input
@@ -277,18 +277,18 @@ export default function Blog({
                   placeholder="Başlığı giriniz..."
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
-                  className="w-full text-xs bg-white dark:bg-[#17345A] text-[#0E1C4F] dark:text-[#F3EFE8] border border-[#CFC5B4] rounded p-2 focus:outline-hidden"
+                  className="w-full text-xs bg-white dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] rounded p-2 focus:outline-hidden"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-mono text-[#6A5E4C] dark:text-[#A6B0C9] mb-1">
+                <label className="block text-xs font-mono text-[#6A5E4C] dark:text-[#B8B6B2] mb-1">
                   Yazı Türü / Kategorisi
                 </label>
                 <select
                   value={newCategory}
                   onChange={(e) => setNewCategory(e.target.value as any)}
-                  className="w-full text-xs bg-white dark:bg-[#17345A] text-[#0E1C4F] dark:text-[#F3EFE8] border border-[#CFC5B4] rounded p-2 focus:outline-hidden"
+                  className="w-full text-xs bg-white dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] rounded p-2 focus:outline-hidden"
                 >
                   <option value="lore yazısı">Lore Yazısı</option>
                   <option value="duyuru">Duyuru / Haber</option>
@@ -319,7 +319,7 @@ export default function Blog({
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             
             {/* Taslaklar */}
-            <div className="bg-[#F3EFE8] dark:bg-[#13204A] border border-[#CFC5B4] rounded-xl p-5 paper-grain space-y-3 archive-shadow">
+            <div className="bg-[#F3EFE8] dark:bg-[#262626] border border-[#CFC5B4] rounded-xl p-5 paper-grain space-y-3 archive-shadow">
               <span className="text-[10px] font-mono text-[#F26B6F] font-bold block uppercase">
                 Devam Eden Taslaklar ({drafts.length})
               </span>
@@ -328,11 +328,11 @@ export default function Blog({
                   <div 
                     key={p.id}
                     onClick={() => { onSelectItem(p.id); setActiveTab('editor'); }}
-                    className="p-2 bg-white/60 dark:bg-[#17345A]/40 border border-[#E3DCCF] dark:border-[#2C3C72] rounded hover:border-[#F26B6F] cursor-pointer transition-all flex items-center justify-between gap-2 group/item"
+                    className="p-2 bg-white/60 dark:bg-[#2F2F2F]/40 border border-[#E3DCCF] dark:border-[#3A3A3A] rounded hover:border-[#F26B6F] cursor-pointer transition-all flex items-center justify-between gap-2 group/item"
                   >
                     <div className="flex-1 min-w-0">
-                      <h5 className="font-serif font-bold text-xs text-[#0E1C4F] dark:text-[#F3EFE8] line-clamp-1">{p.title}</h5>
-                      <span className="text-[9px] font-mono text-[#6A5E4C] dark:text-[#A6B0C9] capitalize block mt-0.5">{p.metadata?.categoryType}</span>
+                      <h5 className="font-serif font-bold text-xs text-[#0E1C4F] dark:text-[#ECECEA] line-clamp-1">{p.title}</h5>
+                      <span className="text-[9px] font-mono text-[#6A5E4C] dark:text-[#B8B6B2] capitalize block mt-0.5">{p.metadata?.categoryType}</span>
                     </div>
                     <button
                       onClick={(e) => {
@@ -346,12 +346,12 @@ export default function Blog({
                     </button>
                   </div>
                 ))}
-                {drafts.length === 0 && <p className="text-xs text-[#6A5E4C] dark:text-[#A6B0C9] italic">Taslak bulunmuyor.</p>}
+                {drafts.length === 0 && <p className="text-xs text-[#6A5E4C] dark:text-[#B8B6B2] italic">Taslak bulunmuyor.</p>}
               </div>
             </div>
 
             {/* Yayına Hazır */}
-            <div className="bg-[#F3EFE8] dark:bg-[#13204A] border border-[#CFC5B4] rounded-xl p-5 paper-grain space-y-3 archive-shadow">
+            <div className="bg-[#F3EFE8] dark:bg-[#262626] border border-[#CFC5B4] rounded-xl p-5 paper-grain space-y-3 archive-shadow">
               <span className="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 font-bold block uppercase">
                 Yayına Hazır / Yayında ({readyToPublish.length})
               </span>
@@ -360,10 +360,10 @@ export default function Blog({
                   <div 
                     key={p.id}
                     onClick={() => { onSelectItem(p.id); setActiveTab('editor'); }}
-                    className="p-2 bg-white/60 dark:bg-[#17345A]/40 border border-[#E3DCCF] dark:border-[#2C3C72] rounded hover:border-emerald-600 cursor-pointer transition-all flex items-center justify-between gap-2 group/item"
+                    className="p-2 bg-white/60 dark:bg-[#2F2F2F]/40 border border-[#E3DCCF] dark:border-[#3A3A3A] rounded hover:border-emerald-600 cursor-pointer transition-all flex items-center justify-between gap-2 group/item"
                   >
                     <div className="flex-1 min-w-0">
-                      <h5 className="font-serif font-bold text-xs text-[#0E1C4F] dark:text-[#F3EFE8] line-clamp-1">{p.title}</h5>
+                      <h5 className="font-serif font-bold text-xs text-[#0E1C4F] dark:text-[#ECECEA] line-clamp-1">{p.title}</h5>
                       <span className="text-[9px] font-mono text-emerald-700 dark:text-emerald-400 block mt-0.5">Yayınlandı</span>
                     </div>
                     <button
@@ -378,13 +378,13 @@ export default function Blog({
                     </button>
                   </div>
                 ))}
-                {readyToPublish.length === 0 && <p className="text-xs text-[#6A5E4C] dark:text-[#A6B0C9] italic">Yayınlanan yazı yok.</p>}
+                {readyToPublish.length === 0 && <p className="text-xs text-[#6A5E4C] dark:text-[#B8B6B2] italic">Yayınlanan yazı yok.</p>}
               </div>
             </div>
 
             {/* Varlığa Bağlı Yazılar */}
-            <div className="bg-[#E7EBE6] dark:bg-[#13204A] border border-[#CFC5B4] dark:border-[#2C3C72] rounded-xl p-5 paper-grain space-y-3 archive-shadow">
-              <span className="text-[10px] font-mono text-[#4A5E68] dark:text-[#A6B0C9] font-bold block uppercase">
+            <div className="bg-[#E7EBE6] dark:bg-[#262626] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-xl p-5 paper-grain space-y-3 archive-shadow">
+              <span className="text-[10px] font-mono text-[#4A5E68] dark:text-[#B8B6B2] font-bold block uppercase">
                 Varlığa Bağlı Yazılar ({linkedToEntities.length})
               </span>
               <div className="space-y-2.5 max-h-[220px] overflow-y-auto pr-1">
@@ -394,10 +394,10 @@ export default function Blog({
                     <div 
                       key={p.id}
                       onClick={() => { onSelectItem(p.id); setActiveTab('editor'); }}
-                      className="p-2 bg-white/60 dark:bg-[#17345A]/40 border border-[#CFC5B4] rounded hover:border-[#4A5E68] cursor-pointer transition-all flex items-center justify-between gap-2 group/item"
+                      className="p-2 bg-white/60 dark:bg-[#2F2F2F]/40 border border-[#CFC5B4] rounded hover:border-[#4A5E68] cursor-pointer transition-all flex items-center justify-between gap-2 group/item"
                     >
                       <div className="flex-1 min-w-0">
-                        <h5 className="font-serif font-bold text-xs text-[#0E1C4F] dark:text-[#F3EFE8] line-clamp-1">{p.title}</h5>
+                        <h5 className="font-serif font-bold text-xs text-[#0E1C4F] dark:text-[#ECECEA] line-clamp-1">{p.title}</h5>
                         <div className="flex gap-1 flex-wrap mt-1">
                           {connected.map(c => (
                             <span key={c.id} className="text-[8px] bg-stone-200 px-1 py-0.2 rounded text-stone-700 font-mono">
@@ -419,20 +419,20 @@ export default function Blog({
                     </div>
                   );
                 })}
-                {linkedToEntities.length === 0 && <p className="text-xs text-[#6A5E4C] dark:text-[#A6B0C9] italic">Lore bağlı yazı yok.</p>}
+                {linkedToEntities.length === 0 && <p className="text-xs text-[#6A5E4C] dark:text-[#B8B6B2] italic">Lore bağlı yazı yok.</p>}
               </div>
             </div>
 
             {/* Tüm Listesi Grid */}
-            <div className="bg-[#F6F1E7] dark:bg-[#13204A] border border-[#CFC5B4] rounded-xl p-5 paper-grain space-y-3 archive-shadow">
-              <span className="text-[10px] font-mono text-[#4A5E68] dark:text-[#A6B0C9] font-bold block uppercase">
+            <div className="bg-[#F6F1E7] dark:bg-[#262626] border border-[#CFC5B4] rounded-xl p-5 paper-grain space-y-3 archive-shadow">
+              <span className="text-[10px] font-mono text-[#4A5E68] dark:text-[#B8B6B2] font-bold block uppercase">
                 Kemsinblogu Son Aktivite
               </span>
               <div className="space-y-1.5 text-xs">
-                <p className="text-[#6A5E4C] dark:text-[#A6B0C9]">Kems Company kişisel blog istatistiğidir. Tüm yazılar wiki kancalıdır.</p>
-                <div className="p-3 bg-white/40 dark:bg-[#13204A]/50 border border-[#CFC5B4] rounded-lg">
-                  <span className="font-mono text-[10px] block text-[#6A5E4C] dark:text-[#A6B0C9]">TOPLAM KELİME:</span>
-                  <span className="text-base font-serif font-bold text-[#0E1C4F] dark:text-[#F3EFE8]">
+                <p className="text-[#6A5E4C] dark:text-[#B8B6B2]">Kems Company kişisel blog istatistiğidir. Tüm yazılar wiki kancalıdır.</p>
+                <div className="p-3 bg-white/40 dark:bg-[#262626]/50 border border-[#CFC5B4] rounded-lg">
+                  <span className="font-mono text-[10px] block text-[#6A5E4C] dark:text-[#B8B6B2]">TOPLAM KELİME:</span>
+                  <span className="text-base font-serif font-bold text-[#0E1C4F] dark:text-[#ECECEA]">
                     {posts.reduce((sum, p) => sum + (p.notes?.split(/\s+/).length || 0), 0)} Kelime
                   </span>
                 </div>
@@ -454,13 +454,13 @@ export default function Blog({
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-in zoom-in-95 duration-200">
           
           {/* LEFT: Massive editorial letter on paper #F6F1E7 */}
-          <div className="lg:col-span-2 bg-[#F6F1E7] dark:bg-[#13204A]/90 border-2 border-[#CFC5B4] dark:border-[#2C3C72] rounded-xl p-6 md:p-10 paper-grain archive-shadow space-y-6 flex flex-col min-h-[600px]">
+          <div className="lg:col-span-2 bg-[#F6F1E7] dark:bg-[#262626]/90 border-2 border-[#CFC5B4] dark:border-[#3A3A3A] rounded-xl p-6 md:p-10 paper-grain archive-shadow space-y-6 flex flex-col min-h-[600px]">
             
             {/* Editor Header */}
             <div className="flex justify-between items-start pb-4 border-b border-[#CFC5B4]/50">
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-mono bg-[#0E1C4F] dark:bg-[#2C3C72]/10 text-[#0E1C4F] dark:text-[#F3EFE8] px-2 py-0.5 rounded capitalize">
+                  <span className="text-xs font-mono bg-[#0E1C4F] dark:bg-[#3A3A3A]/10 text-[#0E1C4F] dark:text-[#ECECEA] px-2 py-0.5 rounded capitalize">
                     {activePost.status}
                   </span>
                   <span className="text-xs font-mono uppercase bg-[#F26B6F]/15 text-[#F26B6F] px-2.5 py-0.5 rounded">
@@ -472,7 +472,7 @@ export default function Blog({
                 <BeklemeliMetin
                   deger={activePost.title}
                   onKaydet={t => onUpdateItem({ ...activePost, title: t })}
-                  className="font-serif font-bold text-2xl md:text-3xl text-[#0E1C4F] dark:text-[#F3EFE8] italic bg-transparent focus:outline-hidden border-b border-transparent focus:border-[#CFC5B4]"
+                  className="font-serif font-bold text-2xl md:text-3xl text-[#0E1C4F] dark:text-[#ECECEA] italic bg-transparent focus:outline-hidden border-b border-transparent focus:border-[#CFC5B4]"
                 />
               </div>
 
@@ -495,7 +495,7 @@ export default function Blog({
                     }
                     setShowSendToBookModal(true);
                   }}
-                  className="px-3 py-1.5 bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8] hover:bg-slate-800 text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
+                  className="px-3 py-1.5 bg-[#0E1C4F] dark:bg-[#525252] text-[#F3EFE8] hover:bg-slate-800 text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
                   title="Yazıyı Kitap veya Kityap Bölümüne Gönder"
                 >
                   <BookOpen className="w-3.5 h-3.5" />
@@ -526,7 +526,7 @@ export default function Blog({
 
                 <button
                   onClick={handleCopyToBlog}
-                  className="px-3.5 py-2 bg-white dark:bg-[#0E1C4F] border border-[#CFC5B4] text-[#0E1C4F] dark:text-[#F3EFE8] hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
+                  className="px-3.5 py-2 bg-white dark:bg-[#262626] border border-[#CFC5B4] text-[#0E1C4F] dark:text-[#ECECEA] hover:bg-gray-50 dark:hover:bg-[#2F2F2F] rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
                 >
                   Bloguna Kopyala
                 </button>
@@ -535,7 +535,7 @@ export default function Blog({
 
             {/* Editorial Line-based body editor */}
             <div className="flex-1 flex flex-col">
-              <label className="text-xs font-mono text-[#6A5E4C] dark:text-[#A6B0C9] uppercase tracking-wider block mb-2">
+              <label className="text-xs font-mono text-[#6A5E4C] dark:text-[#B8B6B2] uppercase tracking-wider block mb-2">
                 Yazı Gövdesi (Edebi Paragraf satırları)
               </label>
               <SharedEditor
@@ -618,14 +618,14 @@ export default function Blog({
 
             {/* Linked Entity chips */}
             <div className="pt-4 border-t border-[#CFC5B4]/50 space-y-2">
-              <span className="block text-xs font-mono uppercase text-[#6A5E4C] dark:text-[#A6B0C9] tracking-wider">
+              <span className="block text-xs font-mono uppercase text-[#6A5E4C] dark:text-[#B8B6B2] tracking-wider">
                 Yazıda Geçen Bağlı Varlıklar (Kancalar)
               </span>
               <div className="flex flex-wrap gap-2">
                 {entities.filter(e => (activePost.links || []).includes(e.id)).map(e => (
                   <span 
                     key={e.id}
-                    className="flex items-center gap-1.5 text-xs bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8] px-2.5 py-1 rounded-full font-mono"
+                    className="flex items-center gap-1.5 text-xs bg-[#0E1C4F] dark:bg-[#525252] text-[#F3EFE8] px-2.5 py-1 rounded-full font-mono"
                   >
                     <Compass className="w-3 h-3" />
                     <span>{e.title}</span>
@@ -638,7 +638,7 @@ export default function Blog({
                   </span>
                 ))}
                 {(activePost.links || []).length === 0 && (
-                  <span className="text-xs text-[#6A5E4C] dark:text-[#A6B0C9] italic">Herhangi bir varlık kancalanmadı.</span>
+                  <span className="text-xs text-[#6A5E4C] dark:text-[#B8B6B2] italic">Herhangi bir varlık kancalanmadı.</span>
                 )}
               </div>
             </div>
@@ -652,11 +652,11 @@ export default function Blog({
             <YazimPaneli metin={activePost.notes || ''} items={items} onMaddeAc={onMaddeAc} onAddItem={onAddItem} kaynakId={activePost.id} className="lg:sticky lg:top-4" />
             
             {/* Hook an entity to this post manual selector */}
-            <div className="bg-[#F3EFE8] dark:bg-[#13204A] border border-[#CFC5B4] dark:border-[#2C3C72] p-5 rounded-xl space-y-3">
-              <h4 className="font-sans font-bold text-sm text-[#0E1C4F] dark:text-[#F3EFE8] tracking-tight">
+            <div className="bg-[#F3EFE8] dark:bg-[#262626] border border-[#CFC5B4] dark:border-[#3A3A3A] p-5 rounded-xl space-y-3">
+              <h4 className="font-sans font-bold text-sm text-[#0E1C4F] dark:text-[#ECECEA] tracking-tight">
                 Varlık Kancası Ekle
               </h4>
-              <p className="text-xs text-[#6A5E4C] dark:text-[#A6B0C9]">
+              <p className="text-xs text-[#6A5E4C] dark:text-[#B8B6B2]">
                 Yazıyı Düzada'daki bir karakter, mekan veya olayla bağlayarak wikiye kancalayın.
               </p>
               
@@ -664,7 +664,7 @@ export default function Blog({
                 <select
                   value={selectedEntityId}
                   onChange={(e) => setSelectedEntityId(e.target.value)}
-                  className="flex-1 text-xs bg-white dark:bg-[#17345A] text-[#0E1C4F] dark:text-[#F3EFE8] border border-[#CFC5B4] dark:border-[#2C3C72] rounded p-2"
+                  className="flex-1 text-xs bg-white dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded p-2"
                 >
                   <option value="">Varlık Seçin...</option>
                   {entities.filter(e => !(activePost.links || []).includes(e.id)).map(e => (
@@ -690,7 +690,7 @@ export default function Blog({
                     {activePost.metadata.dismissedSuggestions.map((name: string) => (
                       <span 
                         key={name}
-                        className="inline-flex items-center gap-1.5 text-[10px] bg-white dark:bg-stone-900 text-[#0E1C4F] dark:text-[#A6B0C9] border border-[#CFC5B4]/50 dark:border-stone-800 px-2 py-0.5 rounded-md shadow-3xs"
+                        className="inline-flex items-center gap-1.5 text-[10px] bg-white dark:bg-stone-900 text-[#0E1C4F] dark:text-[#B8B6B2] border border-[#CFC5B4]/50 dark:border-stone-800 px-2 py-0.5 rounded-md shadow-3xs"
                       >
                         <span>{name}</span>
                         <button
@@ -740,7 +740,7 @@ export default function Blog({
       {/* SEND TO BOOK OVERLAY MODAL */}
       {showSendToBookModal && activePost && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="bg-[#F6F1E7] dark:bg-[#13204A] border border-[#CFC5B4] dark:border-[#2C3C72] p-6 rounded-2xl w-full max-w-md archive-shadow space-y-4 text-[#0E1C4F] dark:text-[#F3EFE8] relative mx-4 paper-grain">
+          <div className="bg-[#F6F1E7] dark:bg-[#262626] border border-[#CFC5B4] dark:border-[#3A3A3A] p-6 rounded-2xl w-full max-w-md archive-shadow space-y-4 text-[#0E1C4F] dark:text-[#ECECEA] relative mx-4 paper-grain">
             <h3 className="font-sans font-bold text-lg text-[#F26B6F] flex items-center gap-1.5 border-b border-[#CFC5B4]/50 pb-2.5 tracking-tight">
               <BookOpen className="w-5 h-5 text-[#F26B6F]" />
               <span>Yazıyı Kitaba Gönder</span>
@@ -748,7 +748,7 @@ export default function Blog({
 
             <div className="space-y-3.5">
               <div>
-                <label className="block text-xs font-mono text-[#6A5E4C] dark:text-[#A6B0C9] mb-1">
+                <label className="block text-xs font-mono text-[#6A5E4C] dark:text-[#B8B6B2] mb-1">
                   Hedef Kitap / Proje Seçin
                 </label>
                 <select
@@ -763,7 +763,7 @@ export default function Blog({
                       setSendToBookSelectedChapterId('new');
                     }
                   }}
-                  className="w-full text-xs bg-white dark:bg-[#17345A] border border-[#CFC5B4] rounded p-2 focus:outline-hidden"
+                  className="w-full text-xs bg-white dark:bg-[#2F2F2F] border border-[#CFC5B4] rounded p-2 focus:outline-hidden"
                 >
                   {items.filter(i => i.area === 'kitap' && i.type === 'kitap_proje' && !i.archived).map(b => (
                     <option key={b.id} value={b.id}>{b.title}</option>
@@ -772,13 +772,13 @@ export default function Blog({
               </div>
 
               <div>
-                <label className="block text-xs font-mono text-[#6A5E4C] dark:text-[#A6B0C9] mb-1">
+                <label className="block text-xs font-mono text-[#6A5E4C] dark:text-[#B8B6B2] mb-1">
                   Bölüm / Kısım Seçimi
                 </label>
                 <select
                   value={sendToBookSelectedChapterId}
                   onChange={(e) => setSendToBookSelectedChapterId(e.target.value)}
-                  className="w-full text-xs bg-white dark:bg-[#17345A] border border-[#CFC5B4] rounded p-2 focus:outline-hidden"
+                  className="w-full text-xs bg-white dark:bg-[#2F2F2F] border border-[#CFC5B4] rounded p-2 focus:outline-hidden"
                 >
                   <option value="new">+ Yeni Bölüm Olarak Ekle</option>
                   {items.filter(i => i.area === 'kitap' && i.type === 'kitap_bolum' && !i.archived && (i.links || []).includes(sendToBookSelectedBookId)).map(ch => (
@@ -789,7 +789,7 @@ export default function Blog({
 
               {sendToBookSelectedChapterId === 'new' && (
                 <div className="animate-in slide-in-from-top-1 duration-150">
-                  <label className="block text-xs font-mono text-[#6A5E4C] dark:text-[#A6B0C9] mb-1">
+                  <label className="block text-xs font-mono text-[#6A5E4C] dark:text-[#B8B6B2] mb-1">
                     Yeni Bölüm Başlığı
                   </label>
                   <input
@@ -797,7 +797,7 @@ export default function Blog({
                     value={sendToBookNewChapterTitle}
                     onChange={(e) => setSendToBookNewChapterTitle(e.target.value)}
                     placeholder={activePost.title}
-                    className="w-full text-xs bg-white dark:bg-[#17345A] border border-[#CFC5B4] rounded p-2 focus:outline-hidden"
+                    className="w-full text-xs bg-white dark:bg-[#2F2F2F] border border-[#CFC5B4] rounded p-2 focus:outline-hidden"
                   />
                 </div>
               )}

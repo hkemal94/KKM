@@ -55,7 +55,7 @@ export const Fanzin: React.FC<Props> = ({ yazi, onUpdateItem, items, onMaddeAc, 
     setMesaj('Kaydedildi.');
   };
 
-  const girdi = `w-full bg-white dark:bg-[#17345A] ${YAZI} border border-[#CFC5B4] dark:border-[#2C3C72] rounded-lg px-3 py-2 focus:outline-hidden focus:border-[#F26B6F]`;
+  const girdi = `w-full bg-white dark:bg-[#2F2F2F] ${YAZI} border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-lg px-3 py-2 focus:outline-hidden focus:border-[#F26B6F]`;
 
   return (
     <div className="space-y-4">
@@ -70,7 +70,7 @@ export const Fanzin: React.FC<Props> = ({ yazi, onUpdateItem, items, onMaddeAc, 
           </button>
           <button type="button" disabled={!degisti} onClick={() => void kaydet()} className={`${DUGME_LAC} inline-flex items-center gap-1`}><Save className="w-3.5 h-3.5" /> Kaydet</button>
         </div>
-        <div className="w-full flex flex-wrap gap-1.5 pt-2 border-t border-[#E4DCCD] dark:border-[#2C3C72]">
+        <div className="w-full flex flex-wrap gap-1.5 pt-2 border-t border-[#E4DCCD] dark:border-[#3A3A3A]">
           <span className={`self-center mr-1 ${ETIKET}`}>Çıktı</span>
           <button type="button" onClick={() => pdfYazdir(baslik, f)} className={`${DUGME_BOS} inline-flex items-center gap-1`}>
             <Printer className="w-3.5 h-3.5" /> PDF
@@ -98,7 +98,7 @@ export const Fanzin: React.FC<Props> = ({ yazi, onUpdateItem, items, onMaddeAc, 
               <textarea value={b.metin} onChange={e => bolumYaz(b.id, { metin: e.target.value })} rows={5} className={`text-[14px] leading-relaxed ${girdi}`} />
               <div className="flex flex-wrap items-center gap-2">
                 <span className={`text-[11px] ${IKINCIL}`}>Ton</span>
-                <select value={b.ton} onChange={e => bolumYaz(b.id, { ton: e.target.value })} className={`text-[12px] bg-white dark:bg-[#17345A] ${YAZI} border border-[#CFC5B4] dark:border-[#2C3C72] rounded-lg px-2 py-1 focus:outline-hidden focus:border-[#F26B6F]`}>
+                <select value={b.ton} onChange={e => bolumYaz(b.id, { ton: e.target.value })} className={`text-[12px] bg-white dark:bg-[#2F2F2F] ${YAZI} border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-lg px-2 py-1 focus:outline-hidden focus:border-[#F26B6F]`}>
                   {FANZIN_TONLARI.map(t => <option key={t} value={t}>{t}</option>)}
                 </select>
               </div>

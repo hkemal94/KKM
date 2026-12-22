@@ -200,7 +200,7 @@ export default function PulOnayPanosu({ anahtar, veri, setVeri, onBuyut }: {
           <p className={`text-[12px] ${IKINCIL}`}>Onay anı kayıtlı pul yok. Buradan ya da pul panelinden onaylanan pullar en yeni üstte burada görünür.</p>
         ) : (
           <>
-            <ul className="max-h-64 overflow-y-auto divide-y divide-[#CFC5B4]/60 dark:divide-[#2C3C72] text-[12px]">
+            <ul className="max-h-64 overflow-y-auto divide-y divide-[#CFC5B4]/60 dark:divide-[#3A3A3A] text-[12px]">
               {onaylilar.map(p => (
                 <li key={kimlik({ oyunId: p.oyun.id, anahtar: p.anahtar })} className="py-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                   <span className={`font-semibold ${YAZI}`}>{p.oyun.ad}</span>
@@ -217,7 +217,7 @@ export default function PulOnayPanosu({ anahtar, veri, setVeri, onBuyut }: {
             <label className={`${ETIKET} block`} htmlFor="pul-onaylananlar-metin">Düz metin</label>
             <textarea id="pul-onaylananlar-metin" readOnly value={duzMetin} rows={Math.min(8, onaylilar.length + 1)}
               onFocus={e => e.currentTarget.select()}
-              className={`w-full rounded-lg border border-[#CFC5B4] dark:border-[#2C3C72] bg-white dark:bg-[#0B132B] px-2.5 py-2 font-mono text-[11px] leading-relaxed ${YAZI} focus:outline-none focus:border-[#F26B6F]`} />
+              className={`w-full rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] bg-white dark:bg-[#1C1C1C] px-2.5 py-2 font-mono text-[11px] leading-relaxed ${YAZI} focus:outline-none focus:border-[#F26B6F]`} />
           </>
         )}
       </section>
@@ -233,11 +233,11 @@ const PanoKarti: React.FC<{ anahtar: string; p: PanoPulu; onOnayla: () => void; 
     <article className={`${KART} p-2 flex flex-col gap-2`} aria-label={`${p.oyun.ad}, ${pulAdi(p.anahtar, p.oyun)}`}>
       {p.kayit.gorsel ? (
         <button type="button" onClick={onBuyut} title="Büyüt" aria-label="Pulu büyüt"
-          className="rounded-xl bg-[#0E1C4F] dark:bg-[#0B132B] p-3 cursor-zoom-in hover:outline hover:outline-1 hover:outline-[#F26B6F]">
+          className="rounded-xl bg-[#0E1C4F] dark:bg-[#1C1C1C] p-3 cursor-zoom-in hover:outline hover:outline-1 hover:outline-[#F26B6F]">
           {cizim}
         </button>
       ) : (
-        <div className="rounded-xl bg-[#0E1C4F] dark:bg-[#0B132B] p-3">{cizim}</div>
+        <div className="rounded-xl bg-[#0E1C4F] dark:bg-[#1C1C1C] p-3">{cizim}</div>
       )}
       <div className="min-w-0 px-0.5 space-y-0.5">
         <div className={`${ETIKET} truncate`}>{p.oyun.ad}</div>

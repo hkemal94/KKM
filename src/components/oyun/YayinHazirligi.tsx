@@ -23,7 +23,7 @@ const DURUM: Record<YayinDurumu, { yazi: string; renk: string; zemin: string }> 
   yapildi: { yazi: 'yapıldı', renk: '#336659', zemin: 'bg-[#336659]/15 text-[#336659] dark:text-[#7FBFAE]' },
   taslak: { yazi: 'taslak', renk: '#C98A1B', zemin: 'bg-[#E0A63A]/20 text-[#8F6210] dark:text-[#E8BE6A]' },
   yapilmadi: { yazi: 'yapılmadı', renk: '#A39C92', zemin: 'bg-[#A39C92]/20 text-[#6B655C] dark:text-[#C9C2B8]' },
-  bilinmiyor: { yazi: 'bilinmiyor', renk: '#CFC5B4', zemin: 'border border-dashed border-[#CFC5B4] dark:border-[#2C3C72] text-[#6A5E4C] dark:text-[#A6B0C9]' }
+  bilinmiyor: { yazi: 'bilinmiyor', renk: '#CFC5B4', zemin: 'border border-dashed border-[#CFC5B4] dark:border-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2]' }
 };
 const ESKI_DURUM: Record<CikisDurumu, YayinDurumu> = { var: 'yapildi', yarim: 'taslak', yok: 'yapilmadi' };
 
@@ -33,7 +33,7 @@ const DurumRozeti: React.FC<{ durum: YayinDurumu; yazi?: string }> = ({ durum, y
 
 /** Yapıldı ve taslak dolu, gerisi boş çubuk */
 const YayinCubugu: React.FC<{ yapildi: number; taslak: number; toplam: number }> = ({ yapildi, taslak, toplam }) => (
-  <span className="flex h-2 rounded-full overflow-hidden bg-[#E4DCCD] dark:bg-[#2C3C72]" role="img" aria-label={`${yapildi} yapıldı, ${taslak} taslak, toplam ${toplam}`}>
+  <span className="flex h-2 rounded-full overflow-hidden bg-[#E4DCCD] dark:bg-[#3A3A3A]" role="img" aria-label={`${yapildi} yapıldı, ${taslak} taslak, toplam ${toplam}`}>
     <span className="block h-full" style={{ width: `${(yapildi / Math.max(1, toplam)) * 100}%`, background: DURUM.yapildi.renk }} />
     <span className="block h-full" style={{ width: `${(taslak / Math.max(1, toplam)) * 100}%`, background: DURUM.taslak.renk }} />
   </span>
@@ -69,7 +69,7 @@ const MaddeSatiri: React.FC<{ m: YayinMaddesi; depo: string; oyun: string }> = (
   };
 
   return (
-    <li className="py-2 border-t first:border-t-0 border-[#E4DCCD] dark:border-[#2C3C72]">
+    <li className="py-2 border-t first:border-t-0 border-[#E4DCCD] dark:border-[#3A3A3A]">
       <div className="flex items-start gap-2">
         <span className={`w-5 shrink-0 pt-0.5 text-right text-[12px] tabular-nums ${IKINCIL}`}>{m.no}</span>
         <div className="flex-1 min-w-0">
@@ -77,7 +77,7 @@ const MaddeSatiri: React.FC<{ m: YayinMaddesi; depo: string; oyun: string }> = (
           <div className={`mt-0.5 text-[12px] leading-snug flex flex-wrap gap-x-2 ${IKINCIL}`}>
             <span>{m.kim}</span>
             {baglanti
-              ? <a href={baglanti} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 font-semibold text-[#0E1C4F] dark:text-[#F3EFE8] underline decoration-dotted hover:text-[#F26B6F] break-all">kanıt <ExternalLink className="w-3 h-3" /></a>
+              ? <a href={baglanti} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 font-semibold text-[#0E1C4F] dark:text-[#ECECEA] underline decoration-dotted hover:text-[#F26B6F] break-all">kanıt <ExternalLink className="w-3 h-3" /></a>
               : m.kanit ? <span className="break-all">kanıt: {m.kanit}</span>
               : m.kanitIpucu ? <span className="opacity-80">kanıt: {m.kanitIpucu}</span> : null}
             {m.tarih && <span className="tabular-nums">{m.tarih}</span>}
@@ -97,7 +97,7 @@ const MaddeSatiri: React.FC<{ m: YayinMaddesi; depo: string; oyun: string }> = (
             ? <span className={`inline-flex items-center gap-1 text-[11px] font-semibold ${IKINCIL}`} title="Ajansa not düştü; madde ajans dosyayı güncelleyince değişir"><Check className="w-3 h-3" /> not düştü</span>
             : <button type="button" onClick={() => void yaptim()} disabled={!ghAnahtari || gidiyor}
                 title={ghAnahtari ? 'Ajansa "bunu yaptım" notu düşer; kayda bir şey yazılmaz' : 'Bu tarayıcıda GitHub anahtarı yok (Ajanlar ve otomasyonlar → Ajans bağlantısı)'}
-                className="min-h-8 lg:min-h-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold border border-[#CFC5B4] dark:border-[#2C3C72] text-[#0E1C4F] dark:text-[#F3EFE8] hover:border-[#F26B6F] disabled:opacity-40 cursor-pointer">
+                className="min-h-8 lg:min-h-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold border border-[#CFC5B4] dark:border-[#3A3A3A] text-[#0E1C4F] dark:text-[#ECECEA] hover:border-[#F26B6F] disabled:opacity-40 cursor-pointer">
                 <Hand className="w-3 h-3" /> {gidiyor ? '…' : 'Yaptım'}
               </button>)}
         </div>
@@ -226,7 +226,7 @@ export const YayinIlerlemesi: React.FC<{ depo: string }> = ({ depo }) => {
     void yayiniOkuOnbellekli(depo).then(d => { if (!iptal) setVeri(d); });
     return () => { iptal = true; };
   }, [depo]);
-  if (veri === undefined) return <span className="block h-2 rounded-full bg-[#E4DCCD] dark:bg-[#2C3C72] animate-pulse" />;
+  if (veri === undefined) return <span className="block h-2 rounded-full bg-[#E4DCCD] dark:bg-[#3A3A3A] animate-pulse" />;
   if (veri === null) return <span className={`block text-[12px] ${IKINCIL}`}>Yayın listesi yok</span>;
   const s = yayinSayimi(veri.maddeler);
   return (

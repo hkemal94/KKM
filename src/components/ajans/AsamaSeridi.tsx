@@ -14,8 +14,8 @@ export const AsamaSeridi: React.FC<{ durum: AsamaBilgisi }> = ({ durum }) => {
       {ASAMALAR.map((a, n) => {
         const ad = a.id === 'ajanda' && durum.asama === 'ajanda' && durum.kimde ? kimdeAdi(durum.kimde) : a.ad;
         const renk = n === sira ? 'bg-[#F26B6F] text-white border-transparent'
-          : n < sira ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8] border-transparent'
-          : 'border-[#CFC5B4] dark:border-[#2C3C72] text-[#6A5E4C] dark:text-[#A6B0C9]';
+          : n < sira ? 'bg-[#0E1C4F] dark:bg-[#525252] text-[#F3EFE8] border-transparent'
+          : 'border-[#CFC5B4] dark:border-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2]';
         return (
           <li key={a.id} className="flex items-center gap-1" aria-current={n === sira ? 'step' : undefined}>
             {n > 0 && <span className={`text-[10px] ${IKINCIL}`} aria-hidden>→</span>}

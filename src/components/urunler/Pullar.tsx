@@ -35,14 +35,14 @@ import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/s
  */
 
 const hata = (e: unknown) => (e instanceof Error ? e.message : String(e));
-const cip = (on: boolean) => `min-h-9 px-3 rounded-full text-[12px] font-semibold border cursor-pointer inline-flex items-center gap-1.5 ${on ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] border-transparent text-[#F3EFE8]' : `border-[#CFC5B4] dark:border-[#2C3C72] ${YAZI} hover:border-[#F26B6F]`}`;
+const cip = (on: boolean) => `min-h-9 px-3 rounded-full text-[12px] font-semibold border cursor-pointer inline-flex items-center gap-1.5 ${on ? 'bg-[#0E1C4F] dark:bg-[#525252] border-transparent text-[#F3EFE8]' : `border-[#CFC5B4] dark:border-[#3A3A3A] ${YAZI} hover:border-[#F26B6F]`}`;
 
 /** Durumun rengi: tasarlanmadı soluk, taslak kiremit, onaylı krem */
 const DURUM_RENGI: Record<PulTasarimDurumu, string> = { tasarlanmadi: '#6B7699', taslak: '#F26B6F', onayli: '#F3EFE8' };
 const DURUM_ETIKETI: Record<PulTasarimDurumu, string> = {
-  tasarlanmadi: 'border border-[#CFC5B4] dark:border-[#2C3C72] text-[#6A5E4C] dark:text-[#A6B0C9]',
+  tasarlanmadi: 'border border-[#CFC5B4] dark:border-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2]',
   taslak: 'bg-[#F26B6F]/15 text-[#B8474B] dark:text-[#F7A3A6]',
-  onayli: 'bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8]',
+  onayli: 'bg-[#0E1C4F] dark:bg-[#525252] text-[#F3EFE8]',
 };
 const durumAdi = (d: PulTasarimDurumu) => PUL_DURUMLARI.find(x => x.id === d)?.ad || d;
 /** Taslak ya da onaylı pul gelecek bir ayda da soluk çizilmez (19 Kasım: onaylı 2027 pulları silik görünmesin) */
@@ -61,7 +61,7 @@ const PulDugmesi: React.FC<{
       <PulCizimi durum={durum} buyuk={buyuk} resim={resim} soluk={soluk}
         className={buyuk ? 'block w-[64px] h-[78px] sm:w-[76px] sm:h-[92px]' : 'block w-[46px] h-[55px] sm:w-[56px] sm:h-[67px]'} />
       {durum !== 'tasarlanmadi' && (
-        <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full ring-2 ring-[#0E1C4F]" style={{ background: DURUM_RENGI[durum] }} />
+        <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full ring-2 ring-[#0E1C4F] dark:ring-[#1C1C1C]" style={{ background: DURUM_RENGI[durum] }} />
       )}
     </button>
   );
@@ -216,7 +216,7 @@ const OyunBolumu: React.FC<{
   );
   return (
     <section id={bolumKimligi(oyun.id)} aria-label={`${oyun.ad} pulları`}
-      className="scroll-mt-16 rounded-2xl bg-[#0E1C4F] dark:bg-[#0B132B] dark:border dark:border-[#2C3C72] px-3 py-3 sm:px-5 sm:py-4 space-y-2.5">
+      className="scroll-mt-16 rounded-2xl bg-[#0E1C4F] dark:bg-[#1C1C1C] dark:border dark:border-[#3A3A3A] px-3 py-3 sm:px-5 sm:py-4 space-y-2.5">
       <header className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h2 className="text-[15px] font-bold text-[#F3EFE8]">{oyun.ad}</h2>
         <span className="text-[11.5px] text-[#F3EFE8]/60">{oyun.duzen === 'tur' ? 'Turun pulu' : 'Ayın pulu'}: {oyun.kosul || '[Kemal]'}</span>
@@ -349,17 +349,17 @@ const PulPaneli: React.FC<{
 
   return (
     <>
-      <div className="fixed inset-0 z-40 bg-[#0E1C4F]/30 lg:bg-transparent" onClick={onKapat} />
+      <div className="fixed inset-0 z-40 bg-[#0E1C4F]/30 dark:bg-black/50 lg:bg-transparent lg:dark:bg-transparent" onClick={onKapat} />
       <section role="dialog" aria-label={ad}
         className={`${KART} fixed z-50 inset-x-2 bottom-2 lg:inset-x-auto lg:right-6 lg:bottom-6 lg:w-[380px] p-3.5 space-y-3 shadow-xl max-h-[85vh] overflow-y-auto`}>
         <div className="flex items-start gap-3">
           {kayit?.gorsel ? (
             <button type="button" onClick={onBuyut} aria-label="Pulu büyüt" title="Büyüt"
-              className="rounded-lg bg-[#0E1C4F] dark:bg-[#0B132B] p-2 shrink-0 cursor-zoom-in hover:outline hover:outline-1 hover:outline-[#F26B6F]">
+              className="rounded-lg bg-[#0E1C4F] dark:bg-[#1C1C1C] p-2 shrink-0 cursor-zoom-in hover:outline hover:outline-1 hover:outline-[#F26B6F]">
               <PulCizimi durum={durum} buyuk={buyuk} resim={resim} className={buyuk ? 'block w-[66px] h-[80px]' : 'block w-[56px] h-[67px]'} />
             </button>
           ) : (
-            <div className="rounded-lg bg-[#0E1C4F] dark:bg-[#0B132B] p-2 shrink-0">
+            <div className="rounded-lg bg-[#0E1C4F] dark:bg-[#1C1C1C] p-2 shrink-0">
               <PulCizimi durum={durum} buyuk={buyuk} resim={resim} className={buyuk ? 'block w-[66px] h-[80px]' : 'block w-[56px] h-[67px]'} />
             </div>
           )}
@@ -390,7 +390,7 @@ const PulPaneli: React.FC<{
           <div className="grid grid-cols-3 gap-1.5">
             {PUL_DURUMLARI.map(d => (
               <button key={d.id} type="button" onClick={() => setDurum(d.id)} aria-pressed={durum === d.id}
-                className={`min-h-10 lg:min-h-8 rounded-lg text-[12px] font-semibold border cursor-pointer inline-flex items-center justify-center gap-1.5 ${durum === d.id ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] border-transparent text-[#F3EFE8]' : `border-[#CFC5B4] dark:border-[#2C3C72] ${YAZI} hover:border-[#F26B6F]`}`}>
+                className={`min-h-10 lg:min-h-8 rounded-lg text-[12px] font-semibold border cursor-pointer inline-flex items-center justify-center gap-1.5 ${durum === d.id ? 'bg-[#0E1C4F] dark:bg-[#525252] border-transparent text-[#F3EFE8]' : `border-[#CFC5B4] dark:border-[#3A3A3A] ${YAZI} hover:border-[#F26B6F]`}`}>
                 <span className="w-2 h-2 rounded-full ring-1 ring-[#CFC5B4]" style={{ background: DURUM_RENGI[d.id] }} />{d.ad}
               </button>
             ))}
@@ -401,7 +401,7 @@ const PulPaneli: React.FC<{
           <label className={`${ETIKET} mb-1 block`} htmlFor="pul-canva">Canva bağlantısı</label>
           <div className="flex gap-1.5">
             <input id="pul-canva" type="url" value={canva} onChange={e => setCanva(e.target.value)} placeholder="https://www.canva.com/…"
-              className={`flex-1 min-w-0 min-h-10 lg:min-h-8 rounded-lg border border-[#CFC5B4] dark:border-[#2C3C72] bg-white dark:bg-[#0B132B] px-2.5 text-[12px] ${YAZI} focus:outline-none focus:border-[#F26B6F]`} />
+              className={`flex-1 min-w-0 min-h-10 lg:min-h-8 rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] bg-white dark:bg-[#1C1C1C] px-2.5 text-[12px] ${YAZI} focus:outline-none focus:border-[#F26B6F]`} />
             {canvaTemiz && !canvaGecersiz && (
               <a href={canvaTemiz} target="_blank" rel="noreferrer" className={DUGME_BOS} aria-label="Canva'da aç"><ExternalLink className="w-3.5 h-3.5" /></a>
             )}
@@ -487,14 +487,14 @@ const PulBuyukGorunum: React.FC<{
   );
 
   return (
-    <div className="fixed inset-0 z-[60] flex flex-col bg-[#0E1C4F]/95 dark:bg-[#0B132B]/95 backdrop-blur-md text-[#F3EFE8]"
+    <div className="fixed inset-0 z-[60] flex flex-col bg-[#0E1C4F]/95 dark:bg-[#1C1C1C]/95 backdrop-blur-md text-[#F3EFE8]"
       role="dialog" aria-modal="true" aria-label={`${adlandir(pul)} büyük görünüm`}>
       {/* Üst satır: oyun, pul, durum, sıra; yakınlaştırma ve kapat */}
       <div className="flex items-center gap-2 px-3 sm:px-5 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2">
         <div className="min-w-0 flex-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
           <span className="text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-[#F3EFE8]/60">{oyun.ad}</span>
           <span className="text-[14px] font-semibold truncate">{adlandir(pul)}</span>
-          <span className={`inline-block px-2 py-0.5 rounded-full text-[10.5px] font-semibold ${durum === 'onayli' ? 'bg-[#F3EFE8] text-[#0E1C4F]' : durum === 'taslak' ? 'bg-[#F26B6F] text-[#0E1C4F]' : 'border border-[#F3EFE8]/40 text-[#F3EFE8]/80'}`}>{durumAdi(durum)}</span>
+          <span className={`inline-block px-2 py-0.5 rounded-full text-[10.5px] font-semibold ${durum === 'onayli' ? 'bg-[#F3EFE8] text-[#0E1C4F] dark:text-[#1C1C1C]' : durum === 'taslak' ? 'bg-[#F26B6F] text-[#0E1C4F] dark:text-[#1C1C1C]' : 'border border-[#F3EFE8]/40 text-[#F3EFE8]/80'}`}>{durumAdi(durum)}</span>
           {coklu && <span className="text-[11px] tabular-nums text-[#F3EFE8]/60">{sira + 1} / {liste.length}</span>}
         </div>
         <button type="button" onClick={() => gorsel.current?.yakinlastir(1 / 1.4)} disabled={olcek <= 1} aria-label="Uzaklaştır" className={yuvarlak}><ZoomOut className="w-5 h-5" /></button>

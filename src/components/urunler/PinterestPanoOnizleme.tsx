@@ -42,7 +42,7 @@ export const PinterestPanoOnizleme: React.FC<{ adres: string }> = ({ adres }) =>
         <span className={ETIKET}>Panodaki pinler · yükleniyor</span>
         <div className="grid grid-cols-4 sm:grid-cols-6 gap-1.5">
           {Array.from({ length: 6 }, (_, i) => (
-            <div key={i} className="aspect-square rounded-lg bg-[#F3EFE8] dark:bg-[#17345A] animate-pulse" />
+            <div key={i} className="aspect-square rounded-lg bg-[#F3EFE8] dark:bg-[#2F2F2F] animate-pulse" />
           ))}
         </div>
       </div>
@@ -60,7 +60,7 @@ export const PinterestPanoOnizleme: React.FC<{ adres: string }> = ({ adres }) =>
       <div className="grid grid-cols-4 sm:grid-cols-6 gap-1.5">
         {gorunen.map(p => (
           <a key={p.id} href={p.adres} target="_blank" rel="noopener noreferrer" title={p.aciklama || 'Pinterest\'te aç'}
-            className="block aspect-square rounded-lg overflow-hidden border border-[#CFC5B4] dark:border-[#2C3C72] bg-[#F3EFE8] hover:border-[#F26B6F]">
+            className="block aspect-square rounded-lg overflow-hidden border border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#F3EFE8] hover:border-[#F26B6F]">
             <img src={p.resim} alt={p.aciklama} loading="lazy" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
           </a>
         ))}
@@ -68,7 +68,7 @@ export const PinterestPanoOnizleme: React.FC<{ adres: string }> = ({ adres }) =>
       <div className="flex flex-wrap items-center gap-2">
         {s.pinler.length > ILK && (
           <button type="button" onClick={() => setHepsi(h => !h)}
-            className="min-h-9 lg:min-h-0 px-2.5 py-1 text-[11px] font-semibold rounded-full border border-[#CFC5B4] dark:border-[#2C3C72] text-[#0E1C4F] dark:text-[#F3EFE8] hover:border-[#F26B6F] cursor-pointer">
+            className="min-h-9 lg:min-h-0 px-2.5 py-1 text-[11px] font-semibold rounded-full border border-[#CFC5B4] dark:border-[#3A3A3A] text-[#0E1C4F] dark:text-[#ECECEA] hover:border-[#F26B6F] cursor-pointer">
             {hepsi ? 'Daha az göster' : `Tümünü gör (${s.pinler.length})`}
           </button>
         )}

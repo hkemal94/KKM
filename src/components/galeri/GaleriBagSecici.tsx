@@ -25,7 +25,7 @@ const HedefSecenekleri: React.FC<{ hedefler: Item[] }> = ({ hedefler }) => (
   </>
 );
 
-const SECICI = 'w-full text-[10px] font-mono bg-white dark:bg-[#17345A] text-[#0E1C4F] dark:text-[#F3EFE8] border border-[#CFC5B4] dark:border-[#2C3C72] rounded p-1 cursor-pointer';
+const SECICI = 'w-full text-[10px] font-mono bg-white dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded p-1 cursor-pointer';
 
 export const GaleriBagSecici: React.FC<{
   gorsel: Item;
@@ -37,7 +37,7 @@ export const GaleriBagSecici: React.FC<{
     <div className="mt-1.5 space-y-1">
       {oneriler.length > 0 && (
         <div className="flex flex-wrap items-center gap-1">
-          <span className="flex items-center gap-0.5 text-[9px] font-mono uppercase tracking-wider text-[#6A5E4C] dark:text-[#A6B0C9]"
+          <span className="flex items-center gap-0.5 text-[9px] font-mono uppercase tracking-wider text-[#6A5E4C] dark:text-[#B8B6B2]"
                 title="Görselin adından tahmin; basınca bağlanır">
             <Sparkles className="w-2.5 h-2.5" /> öneri
           </span>
@@ -79,8 +79,8 @@ export const TopluBagCubugu: React.FC<{
   onHepsiniSec: () => void;
   onBagla: (hedefId: string) => void;
 }> = ({ secili, toplam, hedefler, onHepsiniSec, onBagla }) => (
-  <div className="mb-3 flex flex-wrap items-center gap-2 px-3 py-2 rounded-lg border border-[#CFC5B4] dark:border-[#2C3C72]
-                  bg-[#F3EFE8] dark:bg-[#17345A] text-[11px] font-mono text-[#6A5E4C] dark:text-[#A6B0C9]">
+  <div className="mb-3 flex flex-wrap items-center gap-2 px-3 py-2 rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A]
+                  bg-[#F3EFE8] dark:bg-[#2F2F2F] text-[11px] font-mono text-[#6A5E4C] dark:text-[#B8B6B2]">
     <button type="button" onClick={onHepsiniSec} className="underline underline-offset-2 hover:text-[#F26B6F] cursor-pointer">
       {secili === toplam ? 'Seçimi kaldır' : `Hepsini seç (${toplam})`}
     </button>

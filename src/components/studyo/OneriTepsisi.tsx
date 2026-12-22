@@ -102,7 +102,7 @@ export function useOneriIslemleri({ items, onUpdateItem, onAddItem, onDeleteItem
     const arac = aracBul(o.arac);
     const ad = uygulamaAdi(o);
     const is = calisan === a.id;
-    const kutu = `rounded-lg bg-white dark:bg-[#17345A] border border-[#CFC5B4] dark:border-[#2C3C72] p-2.5 text-[12px] leading-relaxed ${YAZI}`;
+    const kutu = `rounded-lg bg-white dark:bg-[#2F2F2F] border border-[#CFC5B4] dark:border-[#3A3A3A] p-2.5 text-[12px] leading-relaxed ${YAZI}`;
     return (
       <>
         {o.metin && <p className={`${kutu} whitespace-pre-line max-h-64 overflow-y-auto`}>{o.metin}</p>}
@@ -123,7 +123,7 @@ export function useOneriIslemleri({ items, onUpdateItem, onAddItem, onDeleteItem
         )}
         {o.gorseller && o.gorseller.length > 0 && (
           <div className="flex flex-wrap gap-2">
-            {o.gorseller.map(g => <img key={g} src={g} alt="Oyun deposundan taslak görsel" loading="lazy" className="h-20 rounded-lg border border-[#CFC5B4] dark:border-[#2C3C72] object-cover" />)}
+            {o.gorseller.map(g => <img key={g} src={g} alt="Oyun deposundan taslak görsel" loading="lazy" className="h-20 rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] object-cover" />)}
             <span className={`basis-full text-[10px] ${IKINCIL}`}>Oyunun deposundan taslak görsel; kanon değil, kayda eklenmez.</span>
           </div>
         )}
@@ -192,7 +192,7 @@ export function useOneriIslemleri({ items, onUpdateItem, onAddItem, onDeleteItem
           rows={2}
           value={duzenleme[a.id] ?? b.cevap}
           onChange={e => setDuzenleme(d => ({ ...d, [a.id]: e.target.value }))}
-          className={`w-full text-[13px] bg-white dark:bg-[#17345A] ${YAZI} border border-[#CFC5B4] dark:border-[#2C3C72] rounded-lg p-2 focus:outline-hidden focus:border-[#F26B6F]`}
+          className={`w-full text-[13px] bg-white dark:bg-[#2F2F2F] ${YAZI} border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-lg p-2 focus:outline-hidden focus:border-[#F26B6F]`}
         />
         <div className="flex flex-wrap gap-2">
           {!ortak && <button type="button" disabled={calisan === a.id} onClick={() => isle(a)} className={DUGME_LAC}>İşle · vikiye yaz</button>}

@@ -73,7 +73,7 @@ export const OyunIkonlari: React.FC = () => {
             className="absolute top-3 right-3 w-11 h-11 rounded-full bg-white/10 text-white flex items-center justify-center cursor-pointer"><X className="w-5 h-5" /></button>
           <img src={`${KLASOR}/${buyuk.dosya}.webp`} alt={buyuk.ad} className="max-w-[min(80vw,512px)] max-h-[75vh] object-contain rounded-[22%]" />
           <div className="text-[14px] font-semibold text-[#F3EFE8]">{buyuk.ad}</div>
-          {buyuk.notlar?.map(n => <div key={n} className="text-[12px] text-[#C9D0E3]">{n}</div>)}
+          {buyuk.notlar?.map(n => <div key={n} className="text-[12px] text-[#C9D0E3] dark:text-[#D0CEC9]">{n}</div>)}
         </div>
       )}
     </section>

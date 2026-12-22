@@ -56,32 +56,32 @@ export const TemizlikKarti: React.FC<Props> = ({ items, onDeleteItem }) => {
 
   if (!liste.length) {
     return rapor ? (
-      <p className="mb-2.5 px-4 py-2 rounded-lg bg-[#F3EFE8] dark:bg-[#17345A] text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9]">{rapor}</p>
+      <p className="mb-2.5 px-4 py-2 rounded-lg bg-[#F3EFE8] dark:bg-[#2F2F2F] text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">{rapor}</p>
     ) : null;
   }
 
   return (
-    <div className="mb-2.5 rounded-xl border border-[#F26B6F]/50 bg-[#FAF8F5] dark:bg-[#13204A] px-4 py-3">
+    <div className="mb-2.5 rounded-xl border border-[#F26B6F]/50 bg-[#FAF8F5] dark:bg-[#262626] px-4 py-3">
       <div className="flex items-start gap-3">
         <span className="font-mono text-lg font-bold text-[#D6484C] dark:text-[#F26B6F] leading-none mt-0.5 shrink-0 tabular-nums">{liste.length}</span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[13px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8]">kullanılmayan kayıt silinecek</span>
-          <span className="block mt-0.5 text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9] leading-snug">
+          <span className="block text-[13px] font-semibold text-[#0E1C4F] dark:text-[#ECECEA]">kullanılmayan kayıt silinecek</span>
+          <span className="block mt-0.5 text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2] leading-snug">
             {silmeOzeti(liste)}. Önce bütün kayıtların yedeği Drive'a kaydedilir, sonra silinir. Silinen geri gelmez.
           </span>
         </span>
       </div>
 
-      <button type="button" onClick={() => setAcik(a => !a)} className="mt-2 flex items-center gap-1 text-[11px] font-mono text-[#6A5E4C] dark:text-[#A6B0C9] hover:text-[#D6484C] cursor-pointer">
+      <button type="button" onClick={() => setAcik(a => !a)} className="mt-2 flex items-center gap-1 text-[11px] font-mono text-[#6A5E4C] dark:text-[#B8B6B2] hover:text-[#D6484C] cursor-pointer">
         {acik ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
         {acik ? 'listeyi kapat' : 'neler silinecek?'}
       </button>
       {acik && (
-        <ul className="mt-1 max-h-60 overflow-y-auto text-[11px] text-[#0E1C4F] dark:text-[#F3EFE8] divide-y divide-[#CFC5B4]/50 dark:divide-[#2C3C72]">
+        <ul className="mt-1 max-h-60 overflow-y-auto text-[11px] text-[#0E1C4F] dark:text-[#ECECEA] divide-y divide-[#CFC5B4]/50 dark:divide-[#3A3A3A]">
           {liste.map(s => (
             <li key={s.item.id} className="py-1 flex gap-2">
               <span className="flex-1 min-w-0 truncate">{s.item.title || s.item.id}</span>
-              <span className="shrink-0 text-[#6A5E4C] dark:text-[#A6B0C9]">{s.neden}</span>
+              <span className="shrink-0 text-[#6A5E4C] dark:text-[#B8B6B2]">{s.neden}</span>
             </li>
           ))}
         </ul>
@@ -91,7 +91,7 @@ export const TemizlikKarti: React.FC<Props> = ({ items, onDeleteItem }) => {
         {onay ? (
           <>
             <span className="text-[11px] font-semibold text-[#D6484C] dark:text-[#F26B6F]">{liste.length} kayıt kalıcı olarak silinsin mi?</span>
-            <button type="button" onClick={() => setOnay(false)} className="px-3 py-1.5 text-[11px] font-mono rounded-lg border border-[#CFC5B4] dark:border-[#2C3C72] text-[#6A5E4C] dark:text-[#A6B0C9] cursor-pointer">Vazgeç</button>
+            <button type="button" onClick={() => setOnay(false)} className="px-3 py-1.5 text-[11px] font-mono rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2] cursor-pointer">Vazgeç</button>
             <button type="button" onClick={sil} className="px-3 py-1.5 text-[11px] font-mono rounded-lg bg-[#F26B6F] text-white hover:opacity-90 cursor-pointer">Evet, sil</button>
           </>
         ) : (
@@ -106,7 +106,7 @@ export const TemizlikKarti: React.FC<Props> = ({ items, onDeleteItem }) => {
         )}
       </div>
       {yedek.uyari}
-      {rapor && <p className="mt-2 text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9]">{rapor}</p>}
+      {rapor && <p className="mt-2 text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">{rapor}</p>}
     </div>
   );
 };
@@ -144,30 +144,30 @@ export const EskiAlanKarti: React.FC<{ items: Item[]; onAlanSil: (id: string, yo
   };
 
   if (!liste.length) {
-    return rapor ? <p className="mb-2.5 px-4 py-2 rounded-lg bg-[#F3EFE8] dark:bg-[#17345A] text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9]">{rapor}</p> : null;
+    return rapor ? <p className="mb-2.5 px-4 py-2 rounded-lg bg-[#F3EFE8] dark:bg-[#2F2F2F] text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">{rapor}</p> : null;
   }
 
   return (
-    <div className="mb-2.5 rounded-xl border border-[#F26B6F]/50 bg-[#FAF8F5] dark:bg-[#13204A] px-4 py-3">
+    <div className="mb-2.5 rounded-xl border border-[#F26B6F]/50 bg-[#FAF8F5] dark:bg-[#262626] px-4 py-3">
       <div className="flex items-start gap-3">
         <span className="font-mono text-lg font-bold text-[#D6484C] dark:text-[#F26B6F] leading-none mt-0.5 shrink-0 tabular-nums">{liste.length}</span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[13px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8]">kayıtta kullanılmayan eski alan silinecek</span>
-          <span className="block mt-0.5 text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9] leading-snug">
+          <span className="block text-[13px] font-semibold text-[#0E1C4F] dark:text-[#ECECEA]">kayıtta kullanılmayan eski alan silinecek</span>
+          <span className="block mt-0.5 text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2] leading-snug">
             {eskiAlanOzeti(liste)}. Kayıtların kendisi, metinleri ve künyeleri kalır; yalnız bu alanlar gider. Önce yedek Drive'a kaydedilir. Silinen geri gelmez.
           </span>
         </span>
       </div>
-      <button type="button" onClick={() => setAcik(a => !a)} className="mt-2 flex items-center gap-1 text-[11px] font-mono text-[#6A5E4C] dark:text-[#A6B0C9] hover:text-[#D6484C] cursor-pointer">
+      <button type="button" onClick={() => setAcik(a => !a)} className="mt-2 flex items-center gap-1 text-[11px] font-mono text-[#6A5E4C] dark:text-[#B8B6B2] hover:text-[#D6484C] cursor-pointer">
         {acik ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
         {acik ? 'listeyi kapat' : 'hangi kayıtlar?'}
       </button>
       {acik && (
-        <ul className="mt-1 max-h-60 overflow-y-auto text-[11px] text-[#0E1C4F] dark:text-[#F3EFE8] divide-y divide-[#CFC5B4]/50 dark:divide-[#2C3C72]">
+        <ul className="mt-1 max-h-60 overflow-y-auto text-[11px] text-[#0E1C4F] dark:text-[#ECECEA] divide-y divide-[#CFC5B4]/50 dark:divide-[#3A3A3A]">
           {liste.map(e => (
             <li key={e.item.id} className="py-1 flex gap-2">
               <span className="flex-1 min-w-0 truncate">{e.item.title || e.item.id}</span>
-              <span className="shrink-0 text-[#6A5E4C] dark:text-[#A6B0C9] font-mono">{e.alanlar.join(', ')}</span>
+              <span className="shrink-0 text-[#6A5E4C] dark:text-[#B8B6B2] font-mono">{e.alanlar.join(', ')}</span>
             </li>
           ))}
         </ul>
@@ -176,7 +176,7 @@ export const EskiAlanKarti: React.FC<{ items: Item[]; onAlanSil: (id: string, yo
         {onay ? (
           <>
             <span className="text-[11px] font-semibold text-[#D6484C] dark:text-[#F26B6F]">{liste.length} kayıttaki eski alanlar silinsin mi?</span>
-            <button type="button" onClick={() => setOnay(false)} className="px-3 py-1.5 text-[11px] font-mono rounded-lg border border-[#CFC5B4] dark:border-[#2C3C72] text-[#6A5E4C] dark:text-[#A6B0C9] cursor-pointer">Vazgeç</button>
+            <button type="button" onClick={() => setOnay(false)} className="px-3 py-1.5 text-[11px] font-mono rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2] cursor-pointer">Vazgeç</button>
             <button type="button" onClick={sil} className="px-3 py-1.5 text-[11px] font-mono rounded-lg bg-[#F26B6F] text-white hover:opacity-90 cursor-pointer">Evet, sil</button>
           </>
         ) : (
@@ -187,7 +187,7 @@ export const EskiAlanKarti: React.FC<{ items: Item[]; onAlanSil: (id: string, yo
         )}
       </div>
       {yedek.uyari}
-      {rapor && <p className="mt-2 text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9]">{rapor}</p>}
+      {rapor && <p className="mt-2 text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">{rapor}</p>}
     </div>
   );
 };

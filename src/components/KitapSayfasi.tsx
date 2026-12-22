@@ -75,7 +75,7 @@ export default function KitapSayfasi({
             onClick={ornegiGetir}
             disabled={ornekKuruluyor}
             title="Excel'deki açılış zincirini örnek proje olarak getirir. Kanon değil; yeniden yazarken bakılacak iskelet."
-            className="flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-mono rounded-lg border border-dashed border-[#CFC5B4] dark:border-[#2C3C72] text-[#6A5E4C] dark:text-[#A6B0C9] hover:bg-[#F3EFE8]/60 dark:hover:bg-[#17345A] transition-colors cursor-pointer disabled:opacity-40"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-mono rounded-lg border border-dashed border-[#CFC5B4] dark:border-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2] hover:bg-[#F3EFE8]/60 dark:hover:bg-[#2F2F2F] transition-colors cursor-pointer disabled:opacity-40"
           >
             <Library className="w-3.5 h-3.5" />
             <span>

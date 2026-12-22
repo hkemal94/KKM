@@ -25,9 +25,9 @@ interface Props {
 
 export interface Is { id: string; ad: string; aciklama: string; calistir: () => Promise<string> }
 
-const KART = 'rounded-2xl border border-[#F26B6F]/50 bg-[#FAF8F5] dark:bg-[#13204A]';
-const IKINCIL = 'text-[#6A5E4C] dark:text-[#A6B0C9]';
-const YAZI = 'text-[#0E1C4F] dark:text-[#F3EFE8]';
+const KART = 'rounded-2xl border border-[#F26B6F]/50 bg-[#FAF8F5] dark:bg-[#262626]';
+const IKINCIL = 'text-[#6A5E4C] dark:text-[#B8B6B2]';
+const YAZI = 'text-[#0E1C4F] dark:text-[#ECECEA]';
 
 /**
  * Bekleyen işlerin listesi ve çalıştırma işi (2 Kasım, 3. adım). Kart ve
@@ -147,12 +147,12 @@ export const BekleyenIsler: React.FC<Props> = (props) => {
           hepsiOnay ? (
             <span className="ml-auto flex items-center gap-1.5">
               <span className="text-[11px] font-semibold text-[#D6484C] dark:text-[#F26B6F]">{bekleyen.length} iş sırayla yapılsın mı?</span>
-              <button type="button" onClick={() => setHepsiOnay(false)} className={`px-2.5 py-1 text-[11px] rounded-lg border border-[#CFC5B4] dark:border-[#2C3C72] ${IKINCIL} cursor-pointer`}>Vazgeç</button>
+              <button type="button" onClick={() => setHepsiOnay(false)} className={`px-2.5 py-1 text-[11px] rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] ${IKINCIL} cursor-pointer`}>Vazgeç</button>
               <button type="button" onClick={() => void hepsiniYap()} className="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-[#F26B6F] text-white cursor-pointer">Evet</button>
             </span>
           ) : (
             <button type="button" disabled={!!calisan} onClick={() => setHepsiOnay(true)}
-              className="ml-auto flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-semibold rounded-lg bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8] disabled:opacity-40 cursor-pointer">
+              className="ml-auto flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-semibold rounded-lg bg-[#0E1C4F] dark:bg-[#525252] text-[#F3EFE8] disabled:opacity-40 cursor-pointer">
               <Play className="w-3.5 h-3.5" /> Hepsini yap
             </button>
           )

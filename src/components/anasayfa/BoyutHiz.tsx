@@ -22,8 +22,8 @@ const TUR_ADI: Record<string, string> = {
 
 /** Tek dizi büyüklük çubuğu: lacivert, ince, uçları yuvarlak */
 const Cubuk: React.FC<{ oran: number; uyari?: boolean }> = ({ oran, uyari }) => (
-  <span className="block h-1.5 rounded-full bg-[#E4DCCD] dark:bg-[#2C3C72]/60 overflow-hidden">
-    <span className={`block h-full rounded-full ${uyari ? 'bg-[#D6484C] dark:bg-[#F26B6F]' : 'bg-[#0E1C4F] dark:bg-[#A6B0C9]'}`}
+  <span className="block h-1.5 rounded-full bg-[#E4DCCD] dark:bg-[#3A3A3A]/60 overflow-hidden">
+    <span className={`block h-full rounded-full ${uyari ? 'bg-[#D6484C] dark:bg-[#F26B6F]' : 'bg-[#0E1C4F] dark:bg-[#B8B6B2]'}`}
       style={{ width: `${Math.max(1.5, Math.min(100, oran * 100))}%` }} />
   </span>
 );
@@ -96,7 +96,7 @@ export const BoyutHiz: React.FC<{ items: Item[] }> = ({ items }) => {
               <th className="py-1 w-[35%] hidden sm:table-cell"><span className="sr-only">Oran</span></th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#E4DCCD] dark:divide-[#2C3C72]">
+          <tbody className="divide-y divide-[#E4DCCD] dark:divide-[#3A3A3A]">
             {kayit.turler.map(t => (
               <tr key={t.tur} title={`${TUR_ADI[t.tur] || t.tur}: ${t.sayi} kayıt, ${kb(t.bayt)}`}>
                 <td className={`py-1.5 ${YAZI}`}>{TUR_ADI[t.tur] || t.tur}</td>
@@ -158,7 +158,7 @@ export const BoyutHiz: React.FC<{ items: Item[] }> = ({ items }) => {
             ['Kayıtlar', acilis.kayitlar, 'Açılıştan kayıtların ekrana gelmesine'],
             ['Harita', acilis.harita, "Harita'ya girişten haritanın çizilmesine"]
           ] as const).map(([ad, ms, aciklama]) => (
-            <div key={ad} className="rounded-xl bg-[#F3EFE8] dark:bg-[#0B132B] p-3">
+            <div key={ad} className="rounded-xl bg-[#F3EFE8] dark:bg-[#1C1C1C] p-3">
               <dt className={`text-[12px] ${IKINCIL}`}>{ad}</dt>
               <dd className={`text-[22px] font-bold tabular-nums ${YAZI}`}>{sn(ms)}</dd>
               <dd className={`text-[11px] ${IKINCIL}`}>{ms === undefined && ad === 'Harita' ? "Bu açılışta Harita'ya girilmedi" : aciklama}</dd>
@@ -177,7 +177,7 @@ export const BoyutHiz: React.FC<{ items: Item[] }> = ({ items }) => {
                   <th className="py-1 w-[30%] hidden sm:table-cell"><span className="sr-only">Kayıtlar süresi</span></th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E4DCCD] dark:divide-[#2C3C72]">
+              <tbody className="divide-y divide-[#E4DCCD] dark:divide-[#3A3A3A]">
                 {acilis.gecmis.map(g => (
                   <tr key={g.tarih}>
                     <td className={`py-1.5 ${YAZI}`}>{new Date(g.tarih).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td>

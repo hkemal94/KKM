@@ -28,7 +28,7 @@ interface Props {
 
 const hataYazi = (e: unknown) => (e instanceof Error ? e.message : String(e));
 const KISA = 5;
-const durumCipi = (i: AjansIsi) => `not-italic shrink-0 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold tracking-wider ${i.durum === 'calisiyor' ? 'bg-[#F26B6F] text-white' : i.durum === 'bitti' ? 'bg-[#E4DCCD] dark:bg-[#2C3C72] text-[#6A5E4C] dark:text-[#A6B0C9]' : 'bg-[#F3EFE8] dark:bg-[#17345A] text-[#6A5E4C] dark:text-[#A6B0C9]'}`;
+const durumCipi = (i: AjansIsi) => `not-italic shrink-0 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold tracking-wider ${i.durum === 'calisiyor' ? 'bg-[#F26B6F] text-white' : i.durum === 'bitti' ? 'bg-[#E4DCCD] dark:bg-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2]' : 'bg-[#F3EFE8] dark:bg-[#2F2F2F] text-[#6A5E4C] dark:text-[#B8B6B2]'}`;
 const kimAdi = (k: string) => (k === 'Kemal' ? 'Kemal' : kimdeAdi(k));
 
 export const IsAkisiSayfasi: React.FC<Props> = ({ bildirimler, onGit, onAjan, odak }) => {
@@ -81,7 +81,7 @@ export const IsAkisiSayfasi: React.FC<Props> = ({ bildirimler, onGit, onAjan, od
     const k = `${on}:${i.id}`;
     const buAcik = acik === k;
     return (
-      <li key={k} className="border-t border-[#CFC5B4]/70 dark:border-[#2C3C72] first:border-0">
+      <li key={k} className="border-t border-[#CFC5B4]/70 dark:border-[#3A3A3A] first:border-0">
         <button type="button" onClick={() => ac(k)} aria-expanded={buAcik} className="w-full min-h-10 flex items-start gap-2 py-1.5 text-left cursor-pointer">
           <i className={`${durumCipi(i)} mt-0.5`}>{DURUM_ADI[i.durum].toLocaleUpperCase('tr')}</i>
           <span className={`flex-1 min-w-0 text-[12.5px] leading-snug ${buAcik ? '' : 'line-clamp-2'} ${YAZI}`}>{ek?.yazi ?? i.metin}</span>
@@ -156,12 +156,12 @@ export const IsAkisiSayfasi: React.FC<Props> = ({ bildirimler, onGit, onAjan, od
               const kemal = ozet.kimde.find(k => k.kimde === 'Kemal');
               const ad = (a: string, sayi?: number) => (
                 <button key={a} type="button" onClick={() => onAjan?.(a)} disabled={!onAjan}
-                  className={`min-h-8 inline-flex items-center gap-1 px-2 rounded-full border border-[#CFC5B4] dark:border-[#2C3C72] text-[11px] ${YAZI} hover:border-[#F26B6F] cursor-pointer disabled:cursor-default`}>
+                  className={`min-h-8 inline-flex items-center gap-1 px-2 rounded-full border border-[#CFC5B4] dark:border-[#3A3A3A] text-[11px] ${YAZI} hover:border-[#F26B6F] cursor-pointer disabled:cursor-default`}>
                   {kimdeAdi(a)}{sayi ? <b className="font-mono text-[10px] text-[#D6484C] dark:text-[#F26B6F]">{sayi}</b> : null}
                 </button>
               );
               return (
-                <div className="mt-3 pt-2 border-t border-[#CFC5B4]/70 dark:border-[#2C3C72] space-y-2">
+                <div className="mt-3 pt-2 border-t border-[#CFC5B4]/70 dark:border-[#3A3A3A] space-y-2">
                   {yalnizSirada.length > 0 && (
                     <div>
                       <p className={`text-[11px] ${IKINCIL}`}>İşi sırada bekleyenler (sayı: bekleyen iş)</p>
@@ -193,7 +193,7 @@ export const IsAkisiSayfasi: React.FC<Props> = ({ bildirimler, onGit, onAjan, od
               const k = `oncelik:${o.is.id}`;
               const buAcik = acik === k;
               return (
-                <div key={o.is.id} className="mt-2 rounded-xl border border-[#F26B6F]/60 bg-[#F3EFE8] dark:bg-[#17345A] p-3">
+                <div key={o.is.id} className="mt-2 rounded-xl border border-[#F26B6F]/60 bg-[#F3EFE8] dark:bg-[#2F2F2F] p-3">
                   <button type="button" onClick={() => ac(k)} aria-expanded={buAcik} className="w-full flex items-start gap-2 text-left cursor-pointer">
                     <i className="not-italic shrink-0 mt-0.5 px-1.5 py-0.5 rounded bg-[#F26B6F] text-white text-[9px] font-mono font-bold tracking-wider">ÖNCELİK</i>
                     <span className={`flex-1 min-w-0 text-[12.5px] leading-snug ${buAcik ? '' : 'line-clamp-2'} ${YAZI}`}>{o.is.metin}</span>
@@ -228,7 +228,7 @@ export const IsAkisiSayfasi: React.FC<Props> = ({ bildirimler, onGit, onAjan, od
           <section ref={sendenYeri} className={`${KART} p-4 scroll-mt-20`}>
             <div className={ETIKET}>Senden beklenen</div>
             {bildirimler && (
-              <button type="button" onClick={() => onGit?.('onay')} className="mt-2 w-full flex items-center gap-3 p-3 rounded-xl bg-[#F3EFE8] dark:bg-[#17345A] text-left hover:ring-1 hover:ring-[#F26B6F] cursor-pointer">
+              <button type="button" onClick={() => onGit?.('onay')} className="mt-2 w-full flex items-center gap-3 p-3 rounded-xl bg-[#F3EFE8] dark:bg-[#2F2F2F] text-left hover:ring-1 hover:ring-[#F26B6F] cursor-pointer">
                 <Inbox className="w-5 h-5 shrink-0 text-[#F26B6F]" />
                 <span className="flex-1 min-w-0">
                   <span className={`block text-[13px] font-semibold ${YAZI}`}>{toplamOnay ? `Onay bekleyenler · ${toplamOnay}` : 'Onayını bekleyen bir şey yok'}</span>

@@ -100,15 +100,15 @@ const BelgeKarti: React.FC<{ m: IsMedyasi; anahtar: string }> = ({ m, anahtar })
   };
 
   return (
-    <div className="rounded-xl border border-[#CFC5B4] dark:border-[#2C3C72] bg-[#F3EFE8] dark:bg-[#0B132B] overflow-hidden max-w-md">
+    <div className="rounded-xl border border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#F3EFE8] dark:bg-[#1C1C1C] overflow-hidden max-w-md">
       {genis && src && !hata && (
-        <iframe src={src} title={m.ad} loading="lazy" className={`block w-full h-72 bg-white border-b border-[#CFC5B4] dark:border-[#2C3C72]`} />
+        <iframe src={src} title={m.ad} loading="lazy" className={`block w-full h-72 bg-white border-b border-[#CFC5B4] dark:border-[#3A3A3A]`} />
       )}
       <div className="flex items-center gap-2 px-3 py-2 min-w-0">
         <FileText className="w-4 h-4 shrink-0 text-[#F26B6F]" />
         <span className={`flex-1 min-w-0 truncate text-[12px] font-semibold ${YAZI}`} title={m.ad}>{m.ad}</span>
         <button type="button" onClick={() => void ac()} disabled={okunuyor}
-          className="shrink-0 inline-flex items-center gap-1 min-h-9 px-3 rounded-xl text-[12px] font-semibold bg-[#0E1C4F] text-[#F3EFE8] dark:bg-[#2C3C72] cursor-pointer disabled:opacity-60">
+          className="shrink-0 inline-flex items-center gap-1 min-h-9 px-3 rounded-xl text-[12px] font-semibold bg-[#0E1C4F] text-[#F3EFE8] dark:bg-[#525252] cursor-pointer disabled:opacity-60">
           <ExternalLink className="w-3.5 h-3.5" /> {okunuyor ? 'Açılıyor…' : 'Aç'}
         </button>
       </div>
@@ -214,20 +214,20 @@ const MedyaOgesi: React.FC<{ m: IsMedyasi; anahtar: string; tek: boolean; no?: n
   const sonraki = () => setSira(n => n + 1);
   // boyut: tek görsel geniş; şeritte aynı yükseklikte yan yana (telefonda bir sonrakinin ucu görünür)
   const boy = 'w-full max-w-md max-h-[55vh] object-contain';
-  const cerceve = 'rounded-xl border border-[#CFC5B4] dark:border-[#2C3C72] bg-[#F3EFE8] dark:bg-[#0B132B]';
+  const cerceve = 'rounded-xl border border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#F3EFE8] dark:bg-[#1C1C1C]';
   if (!src && ajansVideosu && !oynat) return (
     <button type="button" onClick={() => setOynat(true)} aria-label={`${m.ad}: oynat`}
       className={`relative ${tek ? 'block w-full max-w-md aspect-video' : 'h-44 sm:h-56 aspect-video shrink-0 snap-start'} ${cerceve} bg-black flex flex-col items-center justify-center gap-1.5 cursor-pointer`}>
       <Play className="w-9 h-9 text-[#F3EFE8]" />
       <span className="px-3 text-[11px] text-[#F3EFE8]/80 truncate max-w-full">{m.ad}</span>
-      {no ? <span className="absolute top-1.5 left-1.5 min-w-6 h-6 px-1.5 rounded-full bg-[#0E1C4F]/85 text-[#F3EFE8] text-[11px] font-semibold tabular-nums flex items-center justify-center pointer-events-none">{no}</span> : null}
+      {no ? <span className="absolute top-1.5 left-1.5 min-w-6 h-6 px-1.5 rounded-full bg-[#0E1C4F]/85 dark:bg-[#1C1C1C]/85 text-[#F3EFE8] text-[11px] font-semibold tabular-nums flex items-center justify-center pointer-events-none">{no}</span> : null}
     </button>
   );
   if (!src) return (
     <span ref={yerTutucu} aria-label="Yükleniyor" className={`${tek ? 'block w-full max-w-md aspect-video' : 'h-44 sm:h-56 w-40 shrink-0 snap-start'} ${cerceve} animate-pulse`} />
   );
   // şeritte köşede sıra numarası: soru "2. görsel" derse hangisi olduğu görünsün
-  const numara = no ? <span className="absolute top-1.5 left-1.5 min-w-6 h-6 px-1.5 rounded-full bg-[#0E1C4F]/85 text-[#F3EFE8] text-[11px] font-semibold tabular-nums flex items-center justify-center pointer-events-none">{no}</span> : null;
+  const numara = no ? <span className="absolute top-1.5 left-1.5 min-w-6 h-6 px-1.5 rounded-full bg-[#0E1C4F]/85 dark:bg-[#1C1C1C]/85 text-[#F3EFE8] text-[11px] font-semibold tabular-nums flex items-center justify-center pointer-events-none">{no}</span> : null;
   if (m.tur === 'video') return (
     <span className={`relative ${tek ? 'block w-full max-w-md' : 'shrink-0 snap-start max-w-[80%]'}`}>
       <video src={src} controls playsInline preload="metadata" autoPlay={oynat} onError={sonraki} aria-label={m.ad} className={`${tek ? boy : 'h-44 sm:h-56 w-auto max-w-full'} ${cerceve} bg-black`} />
@@ -281,7 +281,7 @@ const Satir: React.FC<{ metin: string }> = ({ metin }) => (
       if (p.tur === 'kalin') return <strong key={n} className="font-semibold">{p.metin}</strong>;
       if (p.tur === 'egik') return <em key={n}>{p.metin}</em>;
       if (p.tur === 'cizili') return <s key={n} className="opacity-60">{p.metin}</s>;
-      if (p.tur === 'kod') return <code key={n} className="px-1 rounded bg-[#E4DCCD] dark:bg-[#0B132B] text-[0.92em]">{p.metin}</code>;
+      if (p.tur === 'kod') return <code key={n} className="px-1 rounded bg-[#E4DCCD] dark:bg-[#1C1C1C] text-[0.92em]">{p.metin}</code>;
       if (p.tur === 'baglanti') return /^https?:\/\//.test(p.adres)
         ? <a key={n} href={p.adres} target="_blank" rel="noreferrer" className="underline decoration-[#F26B6F] underline-offset-2">{p.metin}</a>
         : <span key={n}>{p.metin}</span>;
@@ -306,20 +306,20 @@ export const Metin: React.FC<{ md: string }> = ({ md }) => {
           case 'tablo': return (
             <div key={n} className="overflow-x-auto">
               <table className="w-full text-[12px] border-collapse">
-                {!b.baslik.every(h => !h) && <thead><tr>{b.baslik.map((h, k) => <th key={k} className={`text-left px-2 py-1 font-semibold ${IKINCIL} border-b border-[#CFC5B4] dark:border-[#2C3C72]`}><Satir metin={h} /></th>)}</tr></thead>}
-                <tbody>{b.satirlar.map((s, k) => <tr key={k} className="border-b border-[#E4DCCD] dark:border-[#2C3C72] last:border-0">{s.map((h, j) => <td key={j} className="align-top px-2 py-1"><Satir metin={h} /></td>)}</tr>)}</tbody>
+                {!b.baslik.every(h => !h) && <thead><tr>{b.baslik.map((h, k) => <th key={k} className={`text-left px-2 py-1 font-semibold ${IKINCIL} border-b border-[#CFC5B4] dark:border-[#3A3A3A]`}><Satir metin={h} /></th>)}</tr></thead>}
+                <tbody>{b.satirlar.map((s, k) => <tr key={k} className="border-b border-[#E4DCCD] dark:border-[#3A3A3A] last:border-0">{s.map((h, j) => <td key={j} className="align-top px-2 py-1"><Satir metin={h} /></td>)}</tr>)}</tbody>
               </table>
             </div>
           );
           case 'gorsel': return null;
-          case 'cizgi': return <hr key={n} className="border-[#E4DCCD] dark:border-[#2C3C72]" />;
+          case 'cizgi': return <hr key={n} className="border-[#E4DCCD] dark:border-[#3A3A3A]" />;
         }
       })}
     </div>
   );
 };
 
-const cip = (on: boolean) => `text-left min-h-11 lg:min-h-9 px-3 py-1.5 rounded-xl text-[12px] border cursor-pointer ${on ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] border-transparent text-[#F3EFE8]' : `border-[#CFC5B4] dark:border-[#2C3C72] ${YAZI} hover:border-[#F26B6F]`}`;
+const cip = (on: boolean) => `text-left min-h-11 lg:min-h-9 px-3 py-1.5 rounded-xl text-[12px] border cursor-pointer ${on ? 'bg-[#0E1C4F] dark:bg-[#525252] border-transparent text-[#F3EFE8]' : `border-[#CFC5B4] dark:border-[#3A3A3A] ${YAZI} hover:border-[#F26B6F]`}`;
 
 /**
  * Sorular. 17 Aralık (Kemal: "sorular neden hâlâ ayrı sayfa olarak geliyor"): her ekran boyunda satırın
@@ -359,7 +359,7 @@ const Sorular: React.FC<{ sorular: AjanSorusu[]; baslik?: string; soruMedyasi?: 
   return (
     <div className="space-y-3">
       {sorular.map((s, n) => (
-        <div key={s.id} className="rounded-xl border border-[#CFC5B4]/80 dark:border-[#2C3C72] p-2.5 space-y-1.5">
+        <div key={s.id} className="rounded-xl border border-[#CFC5B4]/80 dark:border-[#3A3A3A] p-2.5 space-y-1.5">
           {soruGorseli(s)}
           <div className={`text-[13px] font-semibold ${YAZI}`}>{n + 1}. <Satir metin={s.soru} /></div>
           {s.coklu && <p className={`text-[11px] ${IKINCIL}`}>Birden çok seçebilirsin.</p>}
@@ -369,12 +369,12 @@ const Sorular: React.FC<{ sorular: AjanSorusu[]; baslik?: string; soruMedyasi?: 
               const on = !serbest[s.id]?.trim() && (secim[s.id] || []).includes(a);
               return (
                 <button key={k} type="button" onClick={() => sec(s, a, on)} aria-pressed={on} className={cip(on)}>
-                  {on && <Check className="inline w-3 h-3 mr-1" />}<Satir metin={a} />{onerilenler(s).includes(k) && <span className="opacity-70"> · önerilen</span>}
+                  {on && <Check className="inline w-3 h-3 mr-1" />}<Satir metin={a} />{onerilenler(s).includes(k) && <span className="opacity-70 dark:opacity-85"> · önerilen</span>}
                 </button>
               );
             })}
             <input value={serbest[s.id] || ''} onChange={e => setSerbest(x => ({ ...x, [s.id]: e.target.value }))} placeholder="Ya da kendi cevabın…"
-              className={`min-h-11 lg:min-h-9 px-3 rounded-xl text-[12px] bg-[#F3EFE8] dark:bg-[#0B132B] ${YAZI} border border-transparent focus:border-[#F26B6F] focus:outline-hidden`} />
+              className={`min-h-11 lg:min-h-9 px-3 rounded-xl text-[12px] bg-[#F3EFE8] dark:bg-[#1C1C1C] ${YAZI} border border-transparent focus:border-[#F26B6F] focus:outline-hidden`} />
           </div>
         </div>
       ))}
@@ -409,10 +409,10 @@ export const AjanIsiIcerigi: React.FC<{ o: AjanOnerisi; anahtar: string; onCevap
       {medyalar.length > 0 && <MedyaSeridi medyalar={medyalar} anahtar={anahtar} baslik={o.baslik} />}
       {o.sorular?.length ? <Sorular sorular={o.sorular} baslik={o.baslik} onGonder={onCevapla} soruMedyasi={soruMedyasi} anahtar={anahtar} /> : null}
       {md && (
-        <div className="rounded-xl bg-[#F3EFE8]/70 dark:bg-[#0B132B]/60 p-3">
+        <div className="rounded-xl bg-[#F3EFE8]/70 dark:bg-[#1C1C1C]/60 p-3">
           <div className={uzun && !acik ? 'max-h-72 overflow-hidden relative' : ''}>
             <Metin md={md} />
-            {uzun && !acik && <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#F3EFE8] dark:from-[#0B132B]" />}
+            {uzun && !acik && <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#F3EFE8] dark:from-[#1C1C1C]" />}
           </div>
           {uzun && (
             <button type="button" onClick={() => setAcik(a => !a)} className={`mt-1 inline-flex items-center gap-1 text-[12px] font-semibold ${YAZI} cursor-pointer`}>

@@ -139,9 +139,9 @@ const asamaAdi = (t: TakipSatiri) => (t.durum.asama === 'ajanda' && t.durum.kimd
 const hataYazi = (e: unknown) => (e instanceof Error ? e.message : String(e));
 /** Bağlantı doğrudan bir görsel mi (önizleme için) */
 const GORSEL_ADRESI = /\.(png|jpe?g|webp|gif|avif)(\?.*)?$/i;
-const KUTU = `rounded-lg bg-white dark:bg-[#17345A] border border-[#CFC5B4] dark:border-[#2C3C72] p-2.5 text-[12px] leading-relaxed ${YAZI}`;
-const CIP_KUCUK = (aktif: boolean) => `shrink-0 min-h-8 px-2.5 rounded-full text-[11px] font-semibold flex items-center gap-1 cursor-pointer border ${aktif ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] border-transparent text-[#F3EFE8]' : 'border-transparent text-[#6A5E4C] dark:text-[#A6B0C9] hover:border-[#CFC5B4]'}`;
-const CIP = (aktif: boolean) => `shrink-0 min-h-9 px-3 rounded-full text-[12px] font-semibold flex items-center gap-1.5 cursor-pointer border ${aktif ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] border-transparent text-[#F3EFE8]' : 'border-[#CFC5B4] dark:border-[#2C3C72] text-[#0E1C4F] dark:text-[#F3EFE8] hover:border-[#F26B6F]'}`;
+const KUTU = `rounded-lg bg-white dark:bg-[#2F2F2F] border border-[#CFC5B4] dark:border-[#3A3A3A] p-2.5 text-[12px] leading-relaxed ${YAZI}`;
+const CIP_KUCUK = (aktif: boolean) => `shrink-0 min-h-8 px-2.5 rounded-full text-[11px] font-semibold flex items-center gap-1 cursor-pointer border ${aktif ? 'bg-[#0E1C4F] dark:bg-[#525252] border-transparent text-[#F3EFE8]' : 'border-transparent text-[#6A5E4C] dark:text-[#B8B6B2] hover:border-[#CFC5B4]'}`;
+const CIP = (aktif: boolean) => `shrink-0 min-h-9 px-3 rounded-full text-[12px] font-semibold flex items-center gap-1.5 cursor-pointer border ${aktif ? 'bg-[#0E1C4F] dark:bg-[#525252] border-transparent text-[#F3EFE8]' : 'border-[#CFC5B4] dark:border-[#3A3A3A] text-[#0E1C4F] dark:text-[#ECECEA] hover:border-[#F26B6F]'}`;
 
 export const OnayBekleyenler: React.FC<Props> = ({
   items, studyo, dugmeler, onUpdateItem, onAddItem, onDeleteItem, onAlanSil, onEksikler, onAjans, ilkAcik
@@ -574,7 +574,7 @@ export const OnayBekleyenler: React.FC<Props> = ({
     const p = panel?.anahtar === s.anahtar ? panel.tur : null;
     const t = suzgec === 'ajansta' ? takipBul.get(s.anahtar) : undefined;
     return (
-      <li key={s.anahtar} id={`onay-${s.anahtar}`} className="scroll-mt-20 border-t border-[#CFC5B4]/70 dark:border-[#2C3C72]">
+      <li key={s.anahtar} id={`onay-${s.anahtar}`} className="scroll-mt-20 border-t border-[#CFC5B4]/70 dark:border-[#3A3A3A]">
         <div className="flex items-center gap-2">
           {listeGorunumu && (
             <input
@@ -583,14 +583,14 @@ export const OnayBekleyenler: React.FC<Props> = ({
             />
           )}
           <button type="button" onClick={() => setAcik(buAcik ? null : s.anahtar)} className="flex-1 min-w-0 min-h-11 flex items-center gap-2.5 py-2 text-left cursor-pointer">
-            <i className="not-italic shrink-0 px-1.5 py-0.5 rounded bg-[#F3EFE8] dark:bg-[#17345A] text-[9px] font-mono font-bold tracking-wider text-[#6A5E4C] dark:text-[#A6B0C9]">{s.etiket}</i>
+            <i className="not-italic shrink-0 px-1.5 py-0.5 rounded bg-[#F3EFE8] dark:bg-[#2F2F2F] text-[9px] font-mono font-bold tracking-wider text-[#6A5E4C] dark:text-[#B8B6B2]">{s.etiket}</i>
             <span className="flex-1 min-w-0">
               <span className={`block truncate text-[13px] ${YAZI}`}>{s.baslik}</span>
               {/* 9 Aralık: ajans dışı aracın kaynak rozeti başlığın altında (telefonda başlığa yer kalsın) */}
               {s.rozet && <i className="not-italic inline-block mt-0.5 mr-1.5 px-1.5 py-px rounded border border-[#F26B6F] text-[9px] font-semibold tracking-wide text-[#F26B6F] align-middle" title="Kaynak: ajans dışı araç">{s.rozet}</i>}
               {!buAcik && s.ozet && <span className={`${s.rozet ? 'inline align-middle' : 'block'} text-[11px] leading-snug line-clamp-2 ${IKINCIL}`}>{s.ozet}</span>}
             </span>
-            {!buAcik && s.gorsel && <KucukResim adres={s.gorsel} anahtar={anahtar || ''} className="w-10 h-10 shrink-0 rounded-md object-cover border border-[#CFC5B4] dark:border-[#2C3C72]" />}
+            {!buAcik && s.gorsel && <KucukResim adres={s.gorsel} anahtar={anahtar || ''} className="w-10 h-10 shrink-0 rounded-md object-cover border border-[#CFC5B4] dark:border-[#3A3A3A]" />}
             {s.cozumBekliyor && <span className="shrink-0 px-1.5 py-0.5 rounded bg-[#F26B6F] text-white text-[9px] font-semibold tracking-wide">Çakışma</span>}
             {k?.durum === 'duzenle' && <Pencil className="w-3.5 h-3.5 shrink-0 text-[#F26B6F]" aria-label="Düzenleme notu var" />}
             {suzgec === 'bekletilen' && k?.tarih && <span className={`shrink-0 text-[10px] ${IKINCIL}`}>{tarihYaz(k.tarih)}</span>}
@@ -669,7 +669,7 @@ export const OnayBekleyenler: React.FC<Props> = ({
                     const on = secenekler.includes(h);
                     return (
                       <button key={h} type="button" aria-pressed={on} onClick={() => setSecenekler(x => (on ? x.filter(y => y !== h) : [...x, h]))}
-                        className={`min-h-9 px-2.5 rounded-full text-[11px] font-semibold border cursor-pointer ${on ? 'bg-[#F26B6F] border-transparent text-white' : 'border-[#CFC5B4] dark:border-[#2C3C72] hover:border-[#F26B6F]'}`}>
+                        className={`min-h-9 px-2.5 rounded-full text-[11px] font-semibold border cursor-pointer ${on ? 'bg-[#F26B6F] border-transparent text-white' : 'border-[#CFC5B4] dark:border-[#3A3A3A] hover:border-[#F26B6F]'}`}>
                         {h}
                       </button>
                     );
@@ -677,7 +677,7 @@ export const OnayBekleyenler: React.FC<Props> = ({
                 </div>
                 <textarea
                   rows={3} value={not} onChange={e => setNot(e.target.value)} placeholder={s.kaynak === 'ajan' ? 'Örnek: renkler daha soğuk olsun, tekneler daha küçük' : 'Örnek: ikinci paragrafı çıkar, daha sade anlat'}
-                  className={`w-full text-[13px] bg-[#FAF8F5] dark:bg-[#13204A] ${YAZI} border border-[#CFC5B4] dark:border-[#2C3C72] rounded-lg p-2 focus:outline-hidden focus:border-[#F26B6F]`}
+                  className={`w-full text-[13px] bg-[#FAF8F5] dark:bg-[#262626] ${YAZI} border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-lg p-2 focus:outline-hidden focus:border-[#F26B6F]`}
                 />
                 <div className="flex flex-wrap gap-2">
                   <button type="button" disabled={mesgul} onClick={() => void duzenle(s)} className={DUGME_LAC}>
@@ -696,14 +696,14 @@ export const OnayBekleyenler: React.FC<Props> = ({
                     const g = gunEkle(gun, x.n);
                     return (
                       <button key={x.ad} type="button" aria-pressed={bekletGun === g} onClick={() => setBekletGun(g)}
-                        className={`min-h-9 px-2.5 rounded-full text-[11px] font-semibold border cursor-pointer ${bekletGun === g ? 'bg-[#F26B6F] border-transparent text-white' : 'border-[#CFC5B4] dark:border-[#2C3C72] hover:border-[#F26B6F]'}`}>
+                        className={`min-h-9 px-2.5 rounded-full text-[11px] font-semibold border cursor-pointer ${bekletGun === g ? 'bg-[#F26B6F] border-transparent text-white' : 'border-[#CFC5B4] dark:border-[#3A3A3A] hover:border-[#F26B6F]'}`}>
                         {x.ad}
                       </button>
                     );
                   })}
                   <input type="date" value={bekletGun} min={gunEkle(gun, 1)} onChange={e => setBekletGun(e.target.value)}
                     aria-label="Hangi güne kadar"
-                    className={`min-h-9 px-2 rounded-lg text-[12px] bg-[#FAF8F5] dark:bg-[#13204A] ${YAZI} border border-[#CFC5B4] dark:border-[#2C3C72]`} />
+                    className={`min-h-9 px-2 rounded-lg text-[12px] bg-[#FAF8F5] dark:bg-[#262626] ${YAZI} border border-[#CFC5B4] dark:border-[#3A3A3A]`} />
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <button type="button" disabled={mesgul} onClick={() => void beklet(s)} className={DUGME_LAC}>
@@ -734,9 +734,9 @@ export const OnayBekleyenler: React.FC<Props> = ({
   const istekGoster = (t: TakipSatiri) => {
     const buAcik = acik === `takip:${t.kaynak}`;
     return (
-      <li key={t.kaynak} className="border-t border-[#CFC5B4]/70 dark:border-[#2C3C72]">
+      <li key={t.kaynak} className="border-t border-[#CFC5B4]/70 dark:border-[#3A3A3A]">
         <button type="button" onClick={() => setAcik(buAcik ? null : `takip:${t.kaynak}`)} className="w-full min-h-11 flex items-center gap-2.5 py-2 text-left cursor-pointer">
-          <i className="not-italic shrink-0 px-1.5 py-0.5 rounded bg-[#F3EFE8] dark:bg-[#17345A] text-[9px] font-mono font-bold tracking-wider text-[#6A5E4C] dark:text-[#A6B0C9]">İSTEK</i>
+          <i className="not-italic shrink-0 px-1.5 py-0.5 rounded bg-[#F3EFE8] dark:bg-[#2F2F2F] text-[9px] font-mono font-bold tracking-wider text-[#6A5E4C] dark:text-[#B8B6B2]">İSTEK</i>
           <span className={`flex-1 min-w-0 text-[13px] leading-snug line-clamp-2 ${YAZI}`}>{t.baslik}</span>
           <span className="shrink-0 text-[10px] font-semibold text-[#F26B6F]">{asamaAdi(t)}</span>
           {buAcik ? <ChevronDown className="w-4 h-4 text-[#F26B6F] shrink-0" /> : <ChevronRight className="w-4 h-4 text-[#CFC5B4] shrink-0" />}
@@ -754,7 +754,7 @@ export const OnayBekleyenler: React.FC<Props> = ({
         onClick={() => { setSuzgec(s.id); setSecili(new Set()); setPanel(null); }}
         className={kucukMu ? CIP_KUCUK(aktif) : CIP(aktif)}>
         {s.ad}
-        {s.sayi ? <span className={`px-1.5 rounded-full text-[10px] font-bold ${aktif ? 'bg-[#F26B6F] text-white' : 'bg-[#F3EFE8] dark:bg-[#0B132B]'}`}>{s.sayi}</span> : null}
+        {s.sayi ? <span className={`px-1.5 rounded-full text-[10px] font-bold ${aktif ? 'bg-[#F26B6F] text-white' : 'bg-[#F3EFE8] dark:bg-[#1C1C1C]'}`}>{s.sayi}</span> : null}
       </button>
     );
   };
@@ -789,14 +789,14 @@ export const OnayBekleyenler: React.FC<Props> = ({
       </div>
 
       {(mesaj || oneri.rapor) && (
-        <p className={`px-3 py-2 rounded-lg bg-[#F3EFE8] dark:bg-[#17345A] text-[12px] ${YAZI}`}>
+        <p className={`px-3 py-2 rounded-lg bg-[#F3EFE8] dark:bg-[#2F2F2F] text-[12px] ${YAZI}`}>
           {mesaj || oneri.rapor}{' '}
           <button type="button" onClick={() => { setMesaj(null); oneri.setRapor(null); }} className="underline cursor-pointer">tamam</button>
         </p>
       )}
 
       {okumaHatasi && (
-        <p role="alert" className="px-3 py-2 rounded-lg border border-[#F26B6F] bg-[#F26B6F]/10 text-[12px] leading-snug text-[#0E1C4F] dark:text-[#F3EFE8] flex flex-wrap items-center gap-x-3 gap-y-1">
+        <p role="alert" className="px-3 py-2 rounded-lg border border-[#F26B6F] bg-[#F26B6F]/10 text-[12px] leading-snug text-[#0E1C4F] dark:text-[#ECECEA] flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="min-w-0 flex-1 basis-60"><b>Ajansın dosyaları okunamadı:</b> {okumaHatasi}. Liste eksik görünüyor olabilir.</span>
           <span className="flex shrink-0 gap-3">
             <button type="button" disabled={okunuyor} onClick={() => { ajansOnbelleginiTemizle(); setTur(t => t + 1); }} className="underline font-semibold cursor-pointer disabled:opacity-60">{okunuyor ? 'Okunuyor…' : 'Yeniden dene'}</button>

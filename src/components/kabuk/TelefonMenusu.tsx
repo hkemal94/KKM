@@ -20,7 +20,7 @@ export interface MenuGrubu<S extends string = string> { grup: string; simge: Rea
 
 /** Alt menüdeki bir düğme: 52 px yüksek, ekranın beşte biri geniş */
 const DUGME = 'relative flex-1 min-w-11 my-1.5 mx-0.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] cursor-pointer';
-const renk = (aktif: boolean) => (aktif ? 'bg-[#F26B6F] text-white' : 'text-[#A6B0C9]');
+const renk = (aktif: boolean) => (aktif ? 'bg-[#F26B6F] text-white' : 'text-[#A6B0C9] dark:text-[#B8B6B2]');
 /** Ajans grubu telefonda "Daha fazla" adıyla durur */
 const ad = (grup: string) => (grup === 'Ajans' ? 'Daha fazla' : grup);
 
@@ -50,7 +50,7 @@ export function TelefonMenusu<S extends string>({ gruplar, activeTab, aktifGrup,
 
   return (
     <>
-      <nav aria-label="Ana menü" className="lg:hidden fixed inset-x-0 bottom-0 z-40 h-[calc(4rem+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] pl-[max(0.25rem,env(safe-area-inset-left))] pr-[max(0.25rem,env(safe-area-inset-right))] flex items-stretch justify-around bg-[#0E1C4F] dark:bg-[#081029]">
+      <nav aria-label="Ana menü" className="lg:hidden fixed inset-x-0 bottom-0 z-40 h-[calc(4rem+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] pl-[max(0.25rem,env(safe-area-inset-left))] pr-[max(0.25rem,env(safe-area-inset-right))] flex items-stretch justify-around bg-[#0E1C4F] dark:bg-[#161616]">
         {/* 14 Kasım, Kemal: "ana sayfa butonunu ekle menüye" */}
         <button type="button" onClick={() => { if (acikGrup) onGrupKapat(); onGit('ana'); }} aria-current={anaAktif ? 'page' : undefined} className={`${DUGME} ${renk(anaAktif)}`}>
           <Home className="w-5 h-5" />
@@ -66,7 +66,7 @@ export function TelefonMenusu<S extends string>({ gruplar, activeTab, aktifGrup,
           <span className="relative">
             <Inbox className="w-5 h-5" />
             {onaySayisi > 0 ? (
-              <span className={`absolute -top-2 left-3 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold leading-[18px] text-center tabular-nums ring-2 ring-[#0E1C4F] dark:ring-[#081029] ${onayAktif ? 'bg-white text-[#D6484C]' : 'bg-[#F26B6F] text-white'}`}>
+              <span className={`absolute -top-2 left-3 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold leading-[18px] text-center tabular-nums ring-2 ring-[#0E1C4F] dark:ring-[#161616] ${onayAktif ? 'bg-white text-[#D6484C]' : 'bg-[#F26B6F] text-white'}`}>
                 {onaySayisi > 99 ? '99+' : onaySayisi}
               </span>
             ) : onaySatiri?.nokta && !onayAktif ? (
@@ -100,13 +100,13 @@ export function TelefonMenusu<S extends string>({ gruplar, activeTab, aktifGrup,
       {acikGrup && (
         <div className="lg:hidden fixed inset-0 z-30 bg-black/40" onClick={onGrupKapat}>
           <div
-            className="absolute inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] max-h-[75vh] overflow-y-auto rounded-t-2xl bg-[#FAF8F5] dark:bg-[#13204A] px-4 pt-2 pb-5 space-y-3"
+            className="absolute inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] max-h-[75vh] overflow-y-auto rounded-t-2xl bg-[#FAF8F5] dark:bg-[#262626] px-4 pt-2 pb-5 space-y-3"
             onClick={e => e.stopPropagation()}
           >
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-[#F26B6F]" />
-              <span className="flex-1 text-[12px] font-bold uppercase tracking-[0.16em] text-[#6A5E4C] dark:text-[#A6B0C9]">{ad(acikGrup)}</span>
-              <button type="button" onClick={onGrupKapat} aria-label="Kapat" className="-mr-2 w-11 h-11 rounded-full flex items-center justify-center text-[#6A5E4C] dark:text-[#A6B0C9] cursor-pointer active:bg-[#E4DCCD] dark:active:bg-[#17345A]">
+              <span className="flex-1 text-[12px] font-bold uppercase tracking-[0.16em] text-[#6A5E4C] dark:text-[#B8B6B2]">{ad(acikGrup)}</span>
+              <button type="button" onClick={onGrupKapat} aria-label="Kapat" className="-mr-2 w-11 h-11 rounded-full flex items-center justify-center text-[#6A5E4C] dark:text-[#B8B6B2] cursor-pointer active:bg-[#E4DCCD] dark:active:bg-[#2F2F2F]">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -119,12 +119,12 @@ export function TelefonMenusu<S extends string>({ gruplar, activeTab, aktifGrup,
                     key={r.id}
                     type="button"
                     onClick={() => onGit(r.id)}
-                    className={`relative min-h-11 flex items-start gap-2.5 p-3 rounded-xl text-left cursor-pointer ${aktif ? 'bg-[#F26B6F] text-white' : 'bg-[#F3EFE8] dark:bg-[#0B132B] text-[#0E1C4F] dark:text-[#F3EFE8] active:bg-[#E4DCCD] dark:active:bg-[#17345A]'}`}
+                    className={`relative min-h-11 flex items-start gap-2.5 p-3 rounded-xl text-left cursor-pointer ${aktif ? 'bg-[#F26B6F] text-white' : 'bg-[#F3EFE8] dark:bg-[#1C1C1C] text-[#0E1C4F] dark:text-[#ECECEA] active:bg-[#E4DCCD] dark:active:bg-[#2F2F2F]'}`}
                   >
                     <Simge className={`w-5 h-5 shrink-0 ${aktif ? '' : 'text-[#D6484C] dark:text-[#F26B6F]'}`} />
                     <span className="min-w-0 leading-tight">
                       <span className="block text-[13px] font-semibold">{r.ad}</span>
-                      {r.alt && <span className={`block mt-0.5 text-[11px] ${aktif ? 'text-white/80' : 'text-[#6A5E4C] dark:text-[#A6B0C9]'}`}>{r.alt}</span>}
+                      {r.alt && <span className={`block mt-0.5 text-[11px] ${aktif ? 'text-white/80' : 'text-[#6A5E4C] dark:text-[#B8B6B2]'}`}>{r.alt}</span>}
                     </span>
                     {r.nokta && !aktif && <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#F26B6F]" />}
                   </button>

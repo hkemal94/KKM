@@ -24,7 +24,7 @@ export const AcilirBolum: React.FC<{
         type="button"
         onClick={() => setAcik(a => !a)}
         aria-expanded={acik}
-        className="min-h-8 inline-flex items-center gap-1 text-[12px] font-semibold text-[#6A5E4C] dark:text-[#A6B0C9] hover:text-[#F26B6F] dark:hover:text-[#F26B6F] cursor-pointer"
+        className="min-h-8 inline-flex items-center gap-1 text-[12px] font-semibold text-[#6A5E4C] dark:text-[#B8B6B2] hover:text-[#F26B6F] dark:hover:text-[#F26B6F] cursor-pointer"
       >
         <ChevronDown className={`w-3.5 h-3.5 transition-transform ${acik ? '' : '-rotate-90'}`} />
         {baslik}

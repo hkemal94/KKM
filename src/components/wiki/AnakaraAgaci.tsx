@@ -19,7 +19,7 @@ const Dugum: React.FC<{ d: CozulmusDugum; onNavigate: (id: string) => void }> = 
           <button
             type="button"
             onClick={() => onNavigate(d.madde!.id)}
-            className="text-[13px] px-2 py-0.5 rounded border border-bej/50 dark:border-lacivert-600/50 text-lacivert dark:text-krem hover:border-kiremit dark:hover:border-kiremit transition-colors"
+            className="text-[13px] px-2 py-0.5 rounded border border-bej/50 dark:border-[#3A3A3A] text-lacivert dark:text-[#ECECEA] hover:border-kiremit dark:hover:border-kiremit transition-colors"
           >
             {d.madde.title}
           </button>
@@ -29,7 +29,7 @@ const Dugum: React.FC<{ d: CozulmusDugum; onNavigate: (id: string) => void }> = 
         {d.not && <span className="text-[11px] italic text-gri dark:text-bej/85">({d.not})</span>}
       </span>
       {altlar.length > 0 && (
-        <ul className={`mt-1.5 ml-2 pl-3 border-l border-bej/50 dark:border-lacivert-600/50 ${
+        <ul className={`mt-1.5 ml-2 pl-3 border-l border-bej/50 dark:border-[#3A3A3A] ${
           // Alt dalı olmayan kardeşler yan yana dizilir (kompakt)
           altlar.every(a => a.alt.length === 0) ? 'flex flex-wrap gap-1.5' : 'space-y-1.5'}`}>
           {altlar.map(a => <Dugum key={a.ad} d={a} onNavigate={onNavigate} />)}
@@ -53,7 +53,7 @@ export const AnakaraAgaci: React.FC<{ agac: AgacVerisi; onNavigate: (id: string)
               <button
                 type="button"
                 onClick={() => onNavigate(i.id)}
-                className="text-[13px] px-2 py-0.5 rounded border border-bej/50 dark:border-lacivert-600/50 text-lacivert dark:text-krem hover:border-kiremit dark:hover:border-kiremit transition-colors"
+                className="text-[13px] px-2 py-0.5 rounded border border-bej/50 dark:border-[#3A3A3A] text-lacivert dark:text-[#ECECEA] hover:border-kiremit dark:hover:border-kiremit transition-colors"
               >
                 {i.title}
               </button>

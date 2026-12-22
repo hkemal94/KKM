@@ -103,14 +103,14 @@ export const OyunBaglantilari: React.FC<{
           {satirlar.map(s => {
             const Simge = SIMGE[s.id];
             return (
-              <li key={s.id} className="flex items-center gap-2.5 pl-2 min-h-11 border-t first:border-t-0 border-[#E4DCCD] dark:border-[#2C3C72]">
-                <Simge className={`w-4 h-4 shrink-0 ${s.adres ? 'text-[#0E1C4F] dark:text-[#F3EFE8]' : IKINCIL}`} />
+              <li key={s.id} className="flex items-center gap-2.5 pl-2 min-h-11 border-t first:border-t-0 border-[#E4DCCD] dark:border-[#3A3A3A]">
+                <Simge className={`w-4 h-4 shrink-0 ${s.adres ? 'text-[#0E1C4F] dark:text-[#ECECEA]' : IKINCIL}`} />
                 <span className="flex-1 min-w-0 py-1.5">
                   <span className={`block text-[13px] font-semibold leading-tight ${s.adres ? YAZI : IKINCIL}`}>{s.ad}</span>
                   {s.adres && <span className={`block text-[11px] leading-tight truncate ${IKINCIL}`}>{s.kaynak ? `${KAYNAK_YAZISI[s.kaynak]} · ` : ''}{kisaAdres(s.adres)}</span>}
                 </span>
                 {s.adres
-                  ? <a href={s.adres} target="_blank" rel="noopener noreferrer" className="shrink-0 min-h-11 lg:min-h-9 inline-flex items-center gap-1 px-3 rounded-lg text-[12px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8] hover:text-[#F26B6F]" aria-label={`${s.ad}: aç`}>Aç <ExternalLink className="w-3.5 h-3.5" /></a>
+                  ? <a href={s.adres} target="_blank" rel="noopener noreferrer" className="shrink-0 min-h-11 lg:min-h-9 inline-flex items-center gap-1 px-3 rounded-lg text-[12px] font-semibold text-[#0E1C4F] dark:text-[#ECECEA] hover:text-[#F26B6F]" aria-label={`${s.ad}: aç`}>Aç <ExternalLink className="w-3.5 h-3.5" /></a>
                   : oyunKaydi
                     ? <button type="button" onClick={() => ac(s.id)} className={`shrink-0 min-h-11 lg:min-h-9 inline-flex items-center gap-1 px-3 rounded-lg text-[12px] font-semibold ${IKINCIL} hover:text-[#F26B6F] cursor-pointer`} aria-label={`${s.ad}: ekle`}><Plus className="w-3.5 h-3.5" /> ekle</button>
                     : <span className={`shrink-0 px-3 text-[12px] ${IKINCIL}`}>boş</span>}
@@ -144,7 +144,7 @@ export const OyunBaglantilari: React.FC<{
                     onChange={e => setDuzen(d => ({ ...(d || {}), [t.id]: e.target.value }))}
                     placeholder={acik[t.id] ? kisaAdres(acik[t.id]!) : t.ipucu}
                     aria-invalid={!!sorun}
-                    className={`mt-1 w-full min-h-11 lg:min-h-0 text-[13px] bg-[#F3EFE8] dark:bg-[#0B132B] text-[#0E1C4F] dark:text-[#F3EFE8] rounded-lg px-2.5 py-2 focus:outline-hidden focus:ring-2 ${sorun ? 'ring-2 ring-[#B23A40] focus:ring-[#B23A40]' : 'focus:ring-[#F26B6F]/50'}`}
+                    className={`mt-1 w-full min-h-11 lg:min-h-0 text-[13px] bg-[#F3EFE8] dark:bg-[#1C1C1C] text-[#0E1C4F] dark:text-[#ECECEA] rounded-lg px-2.5 py-2 focus:outline-hidden focus:ring-2 ${sorun ? 'ring-2 ring-[#B23A40] focus:ring-[#B23A40]' : 'focus:ring-[#F26B6F]/50'}`}
                   />
                   {sorun && <span role="alert" className="mt-0.5 block text-[11px] leading-snug text-[#B23A40] dark:text-[#F26B6F]">{sorun}</span>}
                 </label>

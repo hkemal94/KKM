@@ -19,7 +19,7 @@ export const KunyeDegeri: React.FC<{ value: string }> = ({ value }) => {
           <span key={i} className="inline-flex items-center gap-1.5" title={kod || undefined}>
             {kod && (
               <span
-                className="inline-block w-4 h-4 rounded-full border border-lacivert/25 dark:border-krem/40 shrink-0"
+                className="inline-block w-4 h-4 rounded-full border border-lacivert/25 dark:border-[#ECECEA]/40 shrink-0"
                 style={{ background: kod }}
               />
             )}

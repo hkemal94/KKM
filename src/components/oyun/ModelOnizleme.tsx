@@ -112,7 +112,7 @@ const ModelOnizleme: React.FC<Props> = ({ dosya, ekDosya, baslik, buyuk, classNa
     <div className={`relative ${className ?? ''}`}>
       <canvas ref={tuval} aria-label={`${baslik} · 3B önizleme`} className="w-full h-full block cursor-grab active:cursor-grabbing" />
       {durum !== 'hazir' && (
-        <span className="absolute inset-0 flex items-center justify-center text-[12px] text-[#6A5E4C] dark:text-[#A6B0C9] pointer-events-none">
+        <span className="absolute inset-0 flex items-center justify-center text-[12px] text-[#6A5E4C] dark:text-[#B8B6B2] pointer-events-none">
           {durum === 'hata' ? '3B önizleme açılamadı' : 'Model yükleniyor…'}
         </span>
       )}

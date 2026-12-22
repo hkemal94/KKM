@@ -19,7 +19,7 @@ import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/s
  * KKM kayıtlarına hiçbir şey yazılmaz.
  */
 
-const kutu = 'text-[14px] bg-[#F3EFE8] dark:bg-[#0B132B] text-[#0E1C4F] dark:text-[#F3EFE8] rounded-xl px-3 py-2 focus:outline-hidden focus:ring-2 focus:ring-[#F26B6F]/50';
+const kutu = 'text-[14px] bg-[#F3EFE8] dark:bg-[#1C1C1C] text-[#0E1C4F] dark:text-[#ECECEA] rounded-xl px-3 py-2 focus:outline-hidden focus:ring-2 focus:ring-[#F26B6F]/50';
 type Gorunum = KozmetikGrubu | 'odul';
 
 /** "Oyunda" anahtarı */
@@ -28,7 +28,7 @@ const Anahtar: React.FC<{ acik: boolean; onDegis: (a: boolean) => void; etiket: 
     type="button" role="switch" aria-checked={acik} aria-label={etiket} onClick={() => onDegis(!acik)}
     className="inline-flex items-center gap-2 min-h-9 cursor-pointer"
   >
-    <span className={`relative w-10 h-6 rounded-full transition-colors ${acik ? 'bg-[#0E1C4F] dark:bg-[#F26B6F]' : 'bg-[#CFC5B4] dark:bg-[#2C3C72]'}`}>
+    <span className={`relative w-10 h-6 rounded-full transition-colors ${acik ? 'bg-[#0E1C4F] dark:bg-[#F26B6F]' : 'bg-[#CFC5B4] dark:bg-[#3A3A3A]'}`}>
       <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-[#FAF8F5] transition-all ${acik ? 'left-[1.125rem]' : 'left-0.5'}`} />
     </span>
     <span className={`text-[12px] font-semibold ${acik ? YAZI : IKINCIL}`}>{acik ? 'Oyunda' : 'Oyunda değil'}</span>
@@ -76,7 +76,7 @@ const AcilisSecimi: React.FC<{ acilis: Acilis; onDegis: (a: Acilis) => void; kil
 
 /** Ödül satırındaki öğe: grup · ad, oyunda değilse soluk */
 const OdulCipi: React.FC<{ o: OdulOgesi }> = ({ o }) => (
-  <span className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border border-[#CFC5B4] dark:border-[#2C3C72] text-[12px] ${o.oyunda ? YAZI : `${IKINCIL} opacity-60 line-through`}`} title={o.oyunda ? undefined : 'Oyunda değil'}>
+  <span className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] text-[12px] ${o.oyunda ? YAZI : `${IKINCIL} opacity-60 line-through`}`} title={o.oyunda ? undefined : 'Oyunda değil'}>
     {o.renk && <span className="w-3 h-3 rounded-full border border-black/10" style={{ background: o.renk }} />}
     <span className={IKINCIL}>{o.grupAdi}</span> · {o.ad}
   </span>
@@ -241,7 +241,7 @@ export const KartKozmetikleri: React.FC<{ depo: string }> = ({ depo }) => {
       <p className={`text-[13px] ${IKINCIL}`}>Hangi etkinlik ve büyük pulla ne açılıyor. Öğelerin açılış seçiminden çıkar; değiştirmek için ilgili gruba geç. Üstü çizili öğe oyunda değil.</p>
       <div className={`${KART} p-3 space-y-1`}>
         <h3 className={`text-[15px] font-bold ${YAZI} pb-1`}>Kulüp etkinlikleri</h3>
-        <div className="divide-y divide-[#E4DCCD] dark:divide-[#2C3C72]">
+        <div className="divide-y divide-[#E4DCCD] dark:divide-[#3A3A3A]">
           {oduller.etkinlik.map((l, i) => (
             <div key={i} className="py-2 flex flex-wrap items-center gap-2">
               <span className={`${ETIKET} w-24 shrink-0`}>{i + 1}. etkinlik</span>
@@ -253,7 +253,7 @@ export const KartKozmetikleri: React.FC<{ depo: string }> = ({ depo }) => {
       <div className={`${KART} p-3 space-y-1`}>
         <h3 className={`text-[15px] font-bold ${YAZI} pb-1`}>Büyük pullar</h3>
         {oduller.buyukPul.length ? (
-          <div className="divide-y divide-[#E4DCCD] dark:divide-[#2C3C72]">
+          <div className="divide-y divide-[#E4DCCD] dark:divide-[#3A3A3A]">
             {oduller.buyukPul.map((l, i) => (
               <div key={i} className="py-2 flex flex-wrap items-center gap-2">
                 <span className={`${ETIKET} w-24 shrink-0`}>{i + 1}. büyük pul</span>
@@ -292,7 +292,7 @@ export const KartKozmetikleri: React.FC<{ depo: string }> = ({ depo }) => {
               <h3 className={`text-[15px] font-bold ${YAZI} flex-1`}>Oyuna gidecek {satirlar.length} değişiklik</h3>
               <button type="button" className={`${DUGME_BOS} !min-h-9`} aria-label="Kapat" onClick={() => setOnayAcik(false)}><X className="w-3.5 h-3.5" /></button>
             </div>
-            <ul className="divide-y divide-[#E4DCCD] dark:divide-[#2C3C72]">
+            <ul className="divide-y divide-[#E4DCCD] dark:divide-[#3A3A3A]">
               {satirlar.map((s, i) => (
                 <li key={i} className="py-2 text-[13px]">
                   <div className={YAZI}><span className={IKINCIL}>{s.grup} ·</span> <b>{s.oge}</b> <span className={IKINCIL}>· {s.alan}</span></div>

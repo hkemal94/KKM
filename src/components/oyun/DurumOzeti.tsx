@@ -29,7 +29,7 @@ export const OyunKapagi: React.FC<{ depo?: string; yedek?: string; className: st
   const kaynak = (!kirik && kimlik?.kapak) || yedek;
   return kaynak
     ? <img src={kaynak} alt="" className={`${className} object-cover`} onError={() => setKirik(true)} />
-    : <span className={`${className} bg-[#0E1C4F] dark:bg-[#2C3C72] flex items-center justify-center`}><Gamepad2 className="w-8 h-8 text-[#F26B6F]" /></span>;
+    : <span className={`${className} bg-[#0E1C4F] dark:bg-[#3A3A3A] flex items-center justify-center`}><Gamepad2 className="w-8 h-8 text-[#F26B6F]" /></span>;
 };
 
 /**
@@ -46,10 +46,10 @@ export const OyunLogosu: React.FC<{ depo: string; className: string }> = ({ depo
     void oyunLogosunuOku(depo).then(l => { if (!iptal) setLogo(l); });
     return () => { iptal = true; };
   }, [depo]);
-  if (logo === undefined) return <span className={`${className} bg-[#F3EFE8] dark:bg-[#0B132B] animate-pulse`} />;
+  if (logo === undefined) return <span className={`${className} bg-[#F3EFE8] dark:bg-[#1C1C1C] animate-pulse`} />;
   if (!logo || kirik) return <OyunKapagi depo={depo} className={className} />;
   return (
-    <span className={`${className} bg-[#FAF8F5] border border-[#CFC5B4] dark:border-[#2C3C72] p-1 flex items-center justify-center`}>
+    <span className={`${className} bg-[#FAF8F5] border border-[#CFC5B4] dark:border-[#3A3A3A] p-1 flex items-center justify-center`}>
       <img src={logo} alt="" className="max-w-full max-h-full object-contain" onError={() => setKirik(true)} />
     </span>
   );

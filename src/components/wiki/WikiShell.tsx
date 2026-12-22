@@ -239,12 +239,12 @@ export const WikiShell: React.FC<WikiShellProps> = ({
                       {mahalleler.map(({ yer, icindekiler }) => (
                         <li
                           key={yer.id}
-                          className="border border-bej/45 dark:border-lacivert-600/45 rounded-lg bg-krem-acik/60 dark:bg-lacivert-800/35 overflow-hidden archive-shadow"
+                          className="border border-bej/45 dark:border-[#3A3A3A] rounded-lg bg-krem-acik/60 dark:bg-[#262626] overflow-hidden archive-shadow"
                         >
                           <button
                             type="button"
                             onClick={() => navigate(yer.id)}
-                            className="w-full text-left px-4 pt-3.5 pb-2 hover:bg-bej/12 dark:hover:bg-lacivert-600/25 transition-colors group"
+                            className="w-full text-left px-4 pt-3.5 pb-2 hover:bg-bej/12 dark:hover:bg-[#2F2F2F] transition-colors group"
                           >
                             <span className="flex items-center gap-2">
                               <MapPin size={13} className="text-kiremit shrink-0" />
@@ -261,7 +261,7 @@ export const WikiShell: React.FC<WikiShellProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => navigate(m.id)}
-                                    className="text-[12px] px-2 py-0.5 rounded border border-bej/50 dark:border-lacivert-600/50 hover:border-lacivert/45 dark:hover:border-bej/45 transition-colors"
+                                    className="text-[12px] px-2 py-0.5 rounded border border-bej/50 dark:border-[#3A3A3A] hover:border-lacivert/45 dark:hover:border-bej/45 transition-colors"
                                   >
                                     {m.title}
                                   </button>
@@ -277,8 +277,8 @@ export const WikiShell: React.FC<WikiShellProps> = ({
   );
 
   return (
-    <div className="paper-grain min-h-full bg-krem dark:bg-lacivert text-lacivert dark:text-krem">
-      <div className="sticky top-0 z-10 backdrop-blur bg-krem/90 dark:bg-lacivert/90 border-b border-bej/45 dark:border-lacivert-600/45">
+    <div className="paper-grain min-h-full bg-krem dark:bg-[#1C1C1C] text-lacivert dark:text-[#ECECEA]">
+      <div className="sticky top-0 z-10 backdrop-blur bg-krem/90 dark:bg-[#1C1C1C]/90 border-b border-bej/45 dark:border-[#3A3A3A]">
         <div className="max-w-5xl mx-auto px-4 py-3 flex items-center gap-3 flex-wrap">
           {/* KKM'de sayfa adı zaten üstte; viki başlığı yalnız sitede (1 Ekim, K-2) */}
           {readOnly && (
@@ -304,7 +304,7 @@ export const WikiShell: React.FC<WikiShellProps> = ({
                 setQ('');
                 setTypeFilter(null);
               }}
-              className="flex items-center gap-1 text-[12px] font-mono text-gri dark:text-bej/85 hover:text-lacivert dark:hover:text-krem transition-colors"
+              className="flex items-center gap-1 text-[12px] font-mono text-gri dark:text-bej/85 hover:text-lacivert dark:hover:text-[#ECECEA] transition-colors"
             >
               <ChevronLeft size={13} /> ada sayfası
             </button>
@@ -314,7 +314,7 @@ export const WikiShell: React.FC<WikiShellProps> = ({
             <button
               type="button"
               onClick={onRaporAc}
-              className="flex items-center gap-1.5 text-[11px] font-mono px-2.5 py-1.5 rounded border border-bej/55 dark:border-lacivert-600/55 hover:bg-bej/15 dark:hover:bg-lacivert-600/30 transition-colors text-[#F26B6F] dark:text-[#F26B6F] font-semibold cursor-pointer"
+              className="flex items-center gap-1.5 text-[11px] font-mono px-2.5 py-1.5 rounded border border-bej/55 dark:border-[#3A3A3A] hover:bg-bej/15 dark:hover:bg-[#2F2F2F] transition-colors text-[#F26B6F] dark:text-[#F26B6F] font-semibold cursor-pointer"
               title="Kapsamlı Düzada Evren Raporunu Aç"
             >
               <FileText size={12} />
@@ -326,7 +326,7 @@ export const WikiShell: React.FC<WikiShellProps> = ({
             <button
               type="button"
               onClick={() => { navigate(null); setTabloAcik(true); }}
-              className="flex items-center gap-1.5 text-[11px] font-mono px-2.5 py-1.5 rounded border border-bej/55 dark:border-lacivert-600/55 hover:bg-bej/15 dark:hover:bg-lacivert-600/30 transition-colors"
+              className="flex items-center gap-1.5 text-[11px] font-mono px-2.5 py-1.5 rounded border border-bej/55 dark:border-[#3A3A3A] hover:bg-bej/15 dark:hover:bg-[#2F2F2F] transition-colors"
               title="Maddeleri tablo olarak gör ve hücreden düzenle"
             >
               tablo
@@ -336,7 +336,7 @@ export const WikiShell: React.FC<WikiShellProps> = ({
             <button
               type="button"
               onClick={() => { navigate(null); setOnerilerAcik(true); }}
-              className="flex items-center gap-1.5 text-[11px] font-mono px-2.5 py-1.5 rounded border border-bej/55 dark:border-lacivert-600/55 hover:bg-bej/15 dark:hover:bg-lacivert-600/30 transition-colors"
+              className="flex items-center gap-1.5 text-[11px] font-mono px-2.5 py-1.5 rounded border border-bej/55 dark:border-[#3A3A3A] hover:bg-bej/15 dark:hover:bg-[#2F2F2F] transition-colors"
               title="Yazılarında geçen ama maddesi olmayan adlar"
             >
               madde önerileri{oneriSayisi ? ` · ${oneriSayisi}` : ''}
@@ -346,7 +346,7 @@ export const WikiShell: React.FC<WikiShellProps> = ({
             <button
               type="button"
               onClick={() => { navigate(null); setSablonAcik(true); }}
-              className="flex items-center gap-1.5 text-[11px] font-mono px-2.5 py-1.5 rounded border border-bej/55 dark:border-lacivert-600/55 hover:bg-bej/15 dark:hover:bg-lacivert-600/30 transition-colors"
+              className="flex items-center gap-1.5 text-[11px] font-mono px-2.5 py-1.5 rounded border border-bej/55 dark:border-[#3A3A3A] hover:bg-bej/15 dark:hover:bg-[#2F2F2F] transition-colors"
               title="Her türün künyesinde hangi alanlar olacağı"
             >
               alan şablonları
@@ -356,7 +356,7 @@ export const WikiShell: React.FC<WikiShellProps> = ({
             <button
               type="button"
               onClick={() => setYeniAcik(a => !a)}
-              className="ml-auto flex items-center gap-1.5 text-[11px] font-mono px-2.5 py-1.5 rounded border border-bej/55 dark:border-lacivert-600/55 hover:bg-bej/15 dark:hover:bg-lacivert-600/30 transition-colors"
+              className="ml-auto flex items-center gap-1.5 text-[11px] font-mono px-2.5 py-1.5 rounded border border-bej/55 dark:border-[#3A3A3A] hover:bg-bej/15 dark:hover:bg-[#2F2F2F] transition-colors"
             >
               + yeni madde
             </button>
@@ -365,7 +365,7 @@ export const WikiShell: React.FC<WikiShellProps> = ({
             <button
               type="button"
               onClick={() => setMode(m => (m === 'okuma' ? 'yonetim' : 'okuma'))}
-              className={`${onAddItem && mode === 'yonetim' ? '' : onRaporAc ? '' : 'ml-auto '} flex items-center gap-1.5 text-[11px] font-mono px-2.5 py-1.5 rounded border border-bej/55 dark:border-lacivert-600/55 hover:bg-bej/15 dark:hover:bg-lacivert-600/30 transition-colors`}
+              className={`${onAddItem && mode === 'yonetim' ? '' : onRaporAc ? '' : 'ml-auto '} flex items-center gap-1.5 text-[11px] font-mono px-2.5 py-1.5 rounded border border-bej/55 dark:border-[#3A3A3A] hover:bg-bej/15 dark:hover:bg-[#2F2F2F] transition-colors`}
             >
               {admin ? <Settings2 size={12} /> : <Eye size={12} />}
               {admin ? 'yönetim yüzü' : 'okuma yüzü'}
@@ -393,11 +393,11 @@ export const WikiShell: React.FC<WikiShellProps> = ({
             }}
             className="max-w-5xl mx-auto px-4 pb-3 flex flex-wrap items-center gap-2"
           >
-            <select value={yeniTur} onChange={e => setYeniTur(e.target.value as ItemType)} className="text-[13px] bg-white dark:bg-lacivert-800/60 border border-bej/70 rounded px-2 py-1.5">
+            <select value={yeniTur} onChange={e => setYeniTur(e.target.value as ItemType)} className="text-[13px] bg-white dark:bg-[#2E2E2E] border border-bej/70 rounded px-2 py-1.5">
               {YENI_TURLER.map(t => <option key={t.id} value={t.id}>{t.ad}</option>)}
             </select>
-            <input autoFocus value={yeniAd} onChange={e => setYeniAd(e.target.value)} placeholder="Adı (senin koyduğun ad)" className="flex-1 min-w-[180px] text-[13px] bg-white dark:bg-lacivert-800/60 border border-bej/70 rounded px-2.5 py-1.5" />
-            <button type="submit" disabled={!yeniAd.trim()} className="text-[12px] font-mono px-3 py-1.5 rounded bg-lacivert text-krem dark:bg-[#2C3C72] disabled:opacity-40">Oluştur</button>
+            <input autoFocus value={yeniAd} onChange={e => setYeniAd(e.target.value)} placeholder="Adı (senin koyduğun ad)" className="flex-1 min-w-[180px] text-[13px] bg-white dark:bg-[#2E2E2E] border border-bej/70 rounded px-2.5 py-1.5" />
+            <button type="submit" disabled={!yeniAd.trim()} className="text-[12px] font-mono px-3 py-1.5 rounded bg-lacivert text-krem dark:bg-[#525252] disabled:opacity-40">Oluştur</button>
           </form>
         )}
       </div>
@@ -434,7 +434,7 @@ export const WikiShell: React.FC<WikiShellProps> = ({
               </header>
             )}
 
-            <label className="flex items-center gap-2 px-3 py-2.5 mb-6 rounded-lg border border-bej/55 dark:border-lacivert-600/55 bg-white/70 dark:bg-lacivert-800/40">
+            <label className="flex items-center gap-2 px-3 py-2.5 mb-6 rounded-lg border border-bej/55 dark:border-[#3A3A3A] bg-white/70 dark:bg-[#262626]">
               <Search size={15} className="text-gri dark:text-bej/85 shrink-0" />
               <input
                 value={q}
@@ -494,11 +494,11 @@ export const WikiShell: React.FC<WikiShellProps> = ({
                 />
                 {/* Ada kartı: mahalleler kartın içinde (2 Aralık, Kemal) */}
                 {adaMaddesi ? (
-                  <section className="border border-bej/45 dark:border-lacivert-600/45 rounded-lg bg-krem-acik/60 dark:bg-lacivert-800/35 archive-shadow overflow-hidden">
+                  <section className="border border-bej/45 dark:border-[#3A3A3A] rounded-lg bg-krem-acik/60 dark:bg-[#262626] archive-shadow overflow-hidden">
                     <button
                       type="button"
                       onClick={() => navigate(adaMaddesi.id)}
-                      className="w-full text-left px-4 py-3.5 hover:bg-bej/12 dark:hover:bg-lacivert-600/25 transition-colors group"
+                      className="w-full text-left px-4 py-3.5 hover:bg-bej/12 dark:hover:bg-[#2F2F2F] transition-colors group"
                     >
                       <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-gri dark:text-bej/85">Ada</span>
                       <span className="mt-1 flex items-center gap-2">
@@ -506,7 +506,7 @@ export const WikiShell: React.FC<WikiShellProps> = ({
                         <span className="font-serif text-lg group-hover:underline decoration-lacivert/30 dark:decoration-bej/40 underline-offset-2">{adaMaddesi.title}</span>
                       </span>
                     </button>
-                    <div className="px-4 pb-4 pt-1 border-t border-bej/40 dark:border-lacivert-600/40">
+                    <div className="px-4 pb-4 pt-1 border-t border-bej/40 dark:border-[#3A3A3A]">
                       <h2 className="font-mono text-[10px] uppercase tracking-[0.14em] text-gri dark:text-bej/85 mt-3 mb-3">
                         Mahalleler
                       </h2>
@@ -543,7 +543,7 @@ export const WikiShell: React.FC<WikiShellProps> = ({
                           <button
                             type="button"
                             onClick={() => navigate(m.id)}
-                            className="text-[13px] px-2.5 py-1 rounded border border-bej/50 dark:border-lacivert-600/50 hover:border-lacivert/45 dark:hover:border-bej/45 transition-colors"
+                            className="text-[13px] px-2.5 py-1 rounded border border-bej/50 dark:border-[#3A3A3A] hover:border-lacivert/45 dark:hover:border-bej/45 transition-colors"
                           >
                             {m.title}
                           </button>
@@ -560,7 +560,7 @@ export const WikiShell: React.FC<WikiShellProps> = ({
                 */}
 
                 {admin && (health.unlinked > 0 || health.stubs > 0) && (
-                  <section className="pt-5 border-t border-bej/40 dark:border-lacivert-600/40">
+                  <section className="pt-5 border-t border-bej/40 dark:border-[#3A3A3A]">
                     <h2 className="font-mono text-[10px] uppercase tracking-[0.14em] text-gri dark:text-bej/85 mb-2">
                       Yapılacaklar
                     </h2>
@@ -571,7 +571,7 @@ export const WikiShell: React.FC<WikiShellProps> = ({
                         </span>
                       )}
                       {health.stubs > 0 && (
-                        <span className="text-[11px] font-mono px-2 py-1 rounded border border-bej/60 bg-bej/15 text-[#6b5b46] dark:text-[#A6B0C9]">
+                        <span className="text-[11px] font-mono px-2 py-1 rounded border border-bej/60 bg-bej/15 text-[#6b5b46] dark:text-[#B8B6B2]">
                           {health.stubs} taslak
                         </span>
                       )}
@@ -580,7 +580,7 @@ export const WikiShell: React.FC<WikiShellProps> = ({
                 )}
 
                 {/* İmza satırı (10 Aralık, Kemal): yalnız ekranda, kayda yazılmaz */}
-                <p className="pt-4 border-t border-bej/30 dark:border-lacivert-600/30 text-center text-[11px] text-gri dark:text-bej/70">
+                <p className="pt-4 border-t border-bej/30 dark:border-[#3A3A3A] text-center text-[11px] text-gri dark:text-bej/85">
                   {DUZADA_IMZASI}
                 </p>
               </div>
@@ -605,7 +605,7 @@ const MaddeButonu: React.FC<{
     <button
       type="button"
       onClick={onClick}
-      className="w-full h-full text-left px-3.5 py-3 rounded-lg border border-bej/45 dark:border-lacivert-600/45 bg-white/60 dark:bg-lacivert-800/35 hover:border-lacivert/40 dark:hover:border-bej/45 transition-colors archive-shadow group"
+      className="w-full h-full text-left px-3.5 py-3 rounded-lg border border-bej/45 dark:border-[#3A3A3A] bg-white/60 dark:bg-[#262626] hover:border-lacivert/40 dark:hover:border-bej/45 transition-colors archive-shadow group"
     >
       <span className="flex items-start gap-2">
         <span className="font-serif text-[15px] group-hover:underline decoration-lacivert/30 dark:decoration-bej/40 underline-offset-2 leading-snug">
@@ -624,7 +624,7 @@ const MaddeButonu: React.FC<{
           </span>
         )}
         {gercekYerMi(item) && (
-          <span title="Gerçek dünyadan bir yer" className="text-[9px] font-mono px-1 py-px rounded border border-[#0E1C4F]/25 text-[#0E1C4F] dark:border-[#F3EFE8]/30 dark:text-[#F3EFE8]">
+          <span title="Gerçek dünyadan bir yer" className="text-[9px] font-mono px-1 py-px rounded border border-[#0E1C4F]/25 text-[#0E1C4F] dark:border-[#ECECEA]/30 dark:text-[#ECECEA]">
             Gerçek yer
           </span>
         )}
@@ -649,8 +649,8 @@ const FilterChip: React.FC<{
     onClick={onClick}
     className={`text-[11px] font-mono px-2.5 py-1 rounded-full border transition-colors ${
       active
-        ? 'border-lacivert bg-lacivert text-krem dark:border-bej dark:bg-bej dark:text-lacivert'
-        : 'border-bej/55 dark:border-lacivert-600/55 text-gri dark:text-bej/85 hover:border-lacivert/40 dark:hover:border-bej/45'
+        ? 'border-lacivert bg-lacivert text-krem dark:border-bej dark:bg-bej dark:text-[#1C1C1C]'
+        : 'border-bej/55 dark:border-[#3A3A3A] text-gri dark:text-bej/85 hover:border-lacivert/40 dark:hover:border-bej/45'
     }`}
   >
     {label}

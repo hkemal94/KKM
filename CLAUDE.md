@@ -43,9 +43,15 @@ terimsiz olur. Kodu değil, **ekranda ne değiştiğini** anlat.
   rolleri (sans, serif, mono, blok…) Poppins; rol adları bilerek duruyor.
   Tek satır değişince ~1000 yer değişir — jetona dokunmadan önce sor.
 - Arayüz renkleri markanınki (Kemal, 28 Eylül gece): lacivert `#0E1C4F`,
-  vurgu kiremit `#F26B6F`, krem `#F3EFE8`, kâğıt `#FAF8F5`. Karanlık modda
-  lacivert düğmeler `dark:bg-[#2C3C72]` alır. Eski `#1B2A4A` / `#D35057`
-  kullanılmaz.
+  vurgu kiremit `#F26B6F`, krem `#F3EFE8`, kâğıt `#FAF8F5`. **Koyu tema kömür
+  gridir** (Kemal, 22 Aralık): zemin `#1C1C1C`, menü ve en koyu yüzey `#161616`,
+  kart `#262626`, giriş kutusu `#2E2E2E`, iç yüzey ve hover `#2F2F2F`, kenar
+  `#3A3A3A`, düğme ve belirgin kenar `#525252`, metin `#ECECEA`, ikincil metin
+  `#B8B6B2`, soluk metin `#9E9C98`; vurgu yine kiremit. Lacivert koyu temada zemin,
+  kart ya da kenar olmaz (`dark:` sınıfına `#0B132B`, `#13204A`, `#17345A`,
+  `#2C3C72` yazılmaz); lacivert ayrı bir gece tonudur. Logolar, palet örnekleri,
+  pul ve ürün görselleri, harita çizimi kendi renginde kalır. Eski `#1B2A4A` /
+  `#D35057` kullanılmaz.
 
 ## Kesin kurallar
 

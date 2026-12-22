@@ -158,9 +158,9 @@ export const Eksikler: React.FC<EksiklerProps> = ({
       )}
 
       {eksikler.length === 0 ? (
-        <div className="flex items-center gap-2.5 px-4 py-3 rounded-xl border border-[#CFC5B4] dark:border-[#2C3C72] bg-[#FAF8F5] dark:bg-[#13204A]">
-          <CircleCheck className="w-4 h-4 text-[#4A5E68] dark:text-[#A6B0C9] shrink-0" />
-          <p className="text-[13px] text-[#6A5E4C] dark:text-[#A6B0C9]">
+        <div className="flex items-center gap-2.5 px-4 py-3 rounded-xl border border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#FAF8F5] dark:bg-[#262626]">
+          <CircleCheck className="w-4 h-4 text-[#4A5E68] dark:text-[#B8B6B2] shrink-0" />
+          <p className="text-[13px] text-[#6A5E4C] dark:text-[#B8B6B2]">
             Takip ettiğim boşluk kalmadı. Yeni bir şey eklediğinde burası
             kendiliğinden dolar.
           </p>
@@ -176,26 +176,26 @@ export const Eksikler: React.FC<EksiklerProps> = ({
                 type="button"
                 onClick={() => liste.length ? setAcikEksik(acik ? null : e.anahtar) : onSelectArea(e.alan, e.hedefId)}
                 aria-expanded={liste.length ? acik : undefined}
-                className={`w-full text-left flex items-start gap-3 px-4 py-3 border border-[#CFC5B4] dark:border-[#2C3C72] bg-[#FAF8F5] dark:bg-[#13204A] hover:border-[#F26B6F] dark:hover:border-[#F26B6F] transition-colors cursor-pointer group archive-shadow ${acik ? 'rounded-t-xl border-[#F26B6F] dark:border-[#F26B6F]' : 'rounded-xl'}`}
+                className={`w-full text-left flex items-start gap-3 px-4 py-3 border border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#FAF8F5] dark:bg-[#262626] hover:border-[#F26B6F] dark:hover:border-[#F26B6F] transition-colors cursor-pointer group archive-shadow ${acik ? 'rounded-t-xl border-[#F26B6F] dark:border-[#F26B6F]' : 'rounded-xl'}`}
               >
                 <span className="font-mono text-lg font-bold text-[#F26B6F] leading-none mt-0.5 shrink-0 tabular-nums">
                   {e.sayi}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[13px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8]">
+                  <span className="block text-[13px] font-semibold text-[#0E1C4F] dark:text-[#ECECEA]">
                     {e.baslik}
                   </span>
-                  <span className="block mt-0.5 text-[11px] text-[#6A5E4C] dark:text-[#95A1C2] leading-snug">
+                  <span className="block mt-0.5 text-[11px] text-[#6A5E4C] dark:text-[#9E9C98] leading-snug">
                     {e.aciklama}
                   </span>
                 </span>
                 {liste.length
-                  ? <ChevronDown className={`w-3.5 h-3.5 mt-1 shrink-0 transition-transform ${acik ? 'rotate-180 text-[#F26B6F]' : 'text-[#6A5E4C] dark:text-[#95A1C2]'} group-hover:text-[#F26B6F]`} />
-                  : <ArrowRight className="w-3.5 h-3.5 mt-1 shrink-0 text-[#6A5E4C] dark:text-[#95A1C2] group-hover:text-[#F26B6F] transition-colors" />}
+                  ? <ChevronDown className={`w-3.5 h-3.5 mt-1 shrink-0 transition-transform ${acik ? 'rotate-180 text-[#F26B6F]' : 'text-[#6A5E4C] dark:text-[#9E9C98]'} group-hover:text-[#F26B6F]`} />
+                  : <ArrowRight className="w-3.5 h-3.5 mt-1 shrink-0 text-[#6A5E4C] dark:text-[#9E9C98] group-hover:text-[#F26B6F] transition-colors" />}
               </button>
               {acik && (
-                <div className="border border-t-0 border-[#F26B6F] rounded-b-xl bg-white/70 dark:bg-[#0E1C4F]/60 max-h-80 overflow-y-auto">
-                  <KisaListe className="divide-y divide-[#CFC5B4]/50 dark:divide-[#2C3C72]/60" dugmeClassName="px-4">
+                <div className="border border-t-0 border-[#F26B6F] rounded-b-xl bg-white/70 dark:bg-[#1C1C1C]/60 max-h-80 overflow-y-auto">
+                  <KisaListe className="divide-y divide-[#CFC5B4]/50 dark:divide-[#3A3A3A]" dugmeClassName="px-4">
                     {liste.map((k, n) => (
                       <li key={(k.id || k.ad) + n} className="flex items-center">
                         <div className="flex-1 min-w-0">
@@ -203,16 +203,16 @@ export const Eksikler: React.FC<EksiklerProps> = ({
                           <button
                             type="button"
                             onClick={() => onSelectArea(e.alan, k.id)}
-                            className="w-full text-left flex items-baseline gap-3 px-4 py-2 hover:bg-[#F3EFE8] dark:hover:bg-[#17345A] cursor-pointer"
+                            className="w-full text-left flex items-baseline gap-3 px-4 py-2 hover:bg-[#F3EFE8] dark:hover:bg-[#2F2F2F] cursor-pointer"
                           >
-                            <span className="text-[12px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8] shrink-0 max-w-[45%] truncate">{k.ad}</span>
-                            <span className="text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9] min-w-0 truncate flex-1">{k.not}</span>
+                            <span className="text-[12px] font-semibold text-[#0E1C4F] dark:text-[#ECECEA] shrink-0 max-w-[45%] truncate">{k.ad}</span>
+                            <span className="text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2] min-w-0 truncate flex-1">{k.not}</span>
                             <ArrowRight className="w-3 h-3 shrink-0 self-center text-[#F26B6F]" />
                           </button>
                         ) : (
                           <div className="flex items-baseline gap-3 px-4 py-2">
-                            <span className="text-[12px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8] shrink-0 max-w-[45%] truncate">{k.ad}</span>
-                            <span className="text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9] min-w-0 truncate">{k.not}</span>
+                            <span className="text-[12px] font-semibold text-[#0E1C4F] dark:text-[#ECECEA] shrink-0 max-w-[45%] truncate">{k.ad}</span>
+                            <span className="text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2] min-w-0 truncate">{k.not}</span>
                           </div>
                         )}
                         </div>
@@ -221,7 +221,7 @@ export const Eksikler: React.FC<EksiklerProps> = ({
                             type="button"
                             disabled={!!cozuluyor}
                             onClick={() => void coz(k.cozum!, `${e.anahtar}:${n}`)}
-                            className="shrink-0 mr-3 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8] hover:opacity-90 disabled:opacity-40 cursor-pointer"
+                            className="shrink-0 mr-3 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#0E1C4F] dark:bg-[#525252] text-[#F3EFE8] hover:opacity-90 disabled:opacity-40 cursor-pointer"
                           >
                             {cozuluyor === `${e.anahtar}:${n}` ? '…' : cozumAdi(k.cozum)}
                           </button>
@@ -229,16 +229,16 @@ export const Eksikler: React.FC<EksiklerProps> = ({
                       </li>
                     ))}
                   </KisaListe>
-                  <div className="sticky bottom-0 flex flex-wrap items-center gap-3 px-4 py-2 border-t border-[#CFC5B4]/50 dark:border-[#2C3C72]/60 bg-[#FAF8F5] dark:bg-[#13204A]">
+                  <div className="sticky bottom-0 flex flex-wrap items-center gap-3 px-4 py-2 border-t border-[#CFC5B4]/50 dark:border-[#3A3A3A] bg-[#FAF8F5] dark:bg-[#262626]">
                     <button
                       type="button"
                       disabled={istekDurumu[e.anahtar] === 'Gönderiliyor…'}
                       onClick={() => void oneriIste(e)}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8] hover:opacity-90 disabled:opacity-40 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#0E1C4F] dark:bg-[#525252] text-[#F3EFE8] hover:opacity-90 disabled:opacity-40 cursor-pointer"
                     >
                       <Bot className="w-3.5 h-3.5" /> Ajana öneri hazırlat
                     </button>
-                    <span className="text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9] min-w-0">
+                    <span className="text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2] min-w-0">
                       {istekDurumu[e.anahtar] || 'Ajan bu listedeki her biri için öneri hazırlar; uydurmaz, karar senin.'}
                     </span>
                   </div>

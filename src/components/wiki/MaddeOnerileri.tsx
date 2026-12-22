@@ -21,8 +21,8 @@ interface Props {
 
 const TURLER: OneriTuru[] = ['mekân', 'yer', 'cadde', 'meydan', 'yer_adi', 'kulüp', 'aile'];
 const CIP = (secili: boolean) => `min-h-8 px-2.5 py-0.5 rounded-full text-[11px] border cursor-pointer ${secili
-  ? 'bg-lacivert text-krem border-transparent dark:bg-[#2C3C72]'
-  : 'border-bej/80 dark:border-lacivert-600 text-gri dark:text-bej/85 hover:border-kiremit'}`;
+  ? 'bg-lacivert text-krem border-transparent dark:bg-[#525252]'
+  : 'border-bej/80 dark:border-[#525252] text-gri dark:text-bej/85 hover:border-kiremit'}`;
 
 export const MaddeOnerileri: React.FC<Props> = ({ items, onAddItem, onUpdateItem, onNavigate, onKapat }) => {
   const { oneriler, genel } = useMemo(() => maddeOnerileriAyrintili(items, reddedilenler(items)), [items]);
@@ -58,7 +58,7 @@ export const MaddeOnerileri: React.FC<Props> = ({ items, onAddItem, onUpdateItem
             kurumlar ve aileler. Adlar senin yazdığın gibi; <b>Madde aç</b> adıyla boş bir madde açar, metnini sen yazarsın.
           </p>
         </div>
-        <button type="button" onClick={onKapat} aria-label="Kapat" className="p-2 text-gri hover:text-lacivert dark:text-bej/85"><X size={18} /></button>
+        <button type="button" onClick={onKapat} aria-label="Kapat" className="p-2 text-gri hover:text-lacivert dark:text-bej/85 dark:hover:text-[#ECECEA]"><X size={18} /></button>
       </div>
 
       <div className="flex flex-wrap gap-1.5">
@@ -70,14 +70,14 @@ export const MaddeOnerileri: React.FC<Props> = ({ items, onAddItem, onUpdateItem
       </div>
 
       {hata && <p className="text-[12px] text-kiremit">{hata}</p>}
-      {!gorunen.length && <p className="text-[13px] text-gri dark:text-bej/80">Önerilecek madde yok: yazılarında geçen her adın maddesi var.</p>}
+      {!gorunen.length && <p className="text-[13px] text-gri dark:text-bej/85">Önerilecek madde yok: yazılarında geçen her adın maddesi var.</p>}
 
-      <ul className="divide-y divide-bej/50 dark:divide-lacivert-600/50">
+      <ul className="divide-y divide-bej/50 dark:divide-[#3A3A3A]">
         {gorunen.map(o => (
           <li key={o.ad} className="py-3 flex flex-wrap items-start gap-3">
             <div className="flex-1 min-w-[14rem]">
               <div className="text-[15px] font-semibold">{o.ad}</div>
-              <div className="mt-0.5 text-[12px] text-gri dark:text-bej/80">
+              <div className="mt-0.5 text-[12px] text-gri dark:text-bej/85">
                 {o.sayi} kez geçiyor:{' '}
                 {o.kaynaklar.slice(0, 4).map((k, n) => (
                   <React.Fragment key={k.id}>
@@ -89,11 +89,11 @@ export const MaddeOnerileri: React.FC<Props> = ({ items, onAddItem, onUpdateItem
               </div>
             </div>
             <select value={tur[o.ad] || o.tur} onChange={e => setTur(t => ({ ...t, [o.ad]: e.target.value as OneriTuru }))} aria-label="Türü"
-              className="text-[12px] bg-white dark:bg-lacivert-800/60 border border-bej/70 dark:border-lacivert-600/60 rounded px-2 py-1.5">
+              className="text-[12px] bg-white dark:bg-[#2E2E2E] border border-bej/70 dark:border-[#3A3A3A] rounded px-2 py-1.5">
               {TURLER.map(t => <option key={t} value={t}>{ONERI_TURU_ADI[t]}</option>)}
             </select>
             <button type="button" disabled={yaziliyor !== null} onClick={() => void ac(o)}
-              className="inline-flex items-center gap-1 text-[12px] font-mono px-3 py-1.5 rounded bg-lacivert text-krem dark:bg-[#2C3C72] disabled:opacity-40">
+              className="inline-flex items-center gap-1 text-[12px] font-mono px-3 py-1.5 rounded bg-lacivert text-krem dark:bg-[#525252] disabled:opacity-40">
               <Plus size={13} /> Madde aç
             </button>
             <button type="button" disabled={yaziliyor !== null} onClick={() => void onerme(o)} title="Bu adı bir daha önerme"
@@ -104,16 +104,16 @@ export const MaddeOnerileri: React.FC<Props> = ({ items, onAddItem, onUpdateItem
         ))}
       </ul>
       {genel.length > 0 && (
-        <details className="rounded border border-bej/60 dark:border-lacivert-600/60 px-3 py-2">
+        <details className="rounded border border-bej/60 dark:border-[#3A3A3A] px-3 py-2">
           <summary className="cursor-pointer text-[13px] text-gri dark:text-bej/85">Genel ifadeler (önerilmedi): {genel.length}</summary>
-          <p className="mt-2 text-[12px] text-gri dark:text-bej/75 leading-relaxed">
+          <p className="mt-2 text-[12px] text-gri dark:text-bej/85 leading-relaxed">
             Künyede ya da yazılarda geçen ama bir yerin adı olmayan tarifler ("aile evinde", "eşinin evinde"). Madde olarak önerilmez; burada yalnız görünsün diye duruyor.
           </p>
           <ul className="mt-2 space-y-1.5">
             {genel.map(g => (
               <li key={g.ad} className="text-[12px] leading-snug">
-                <span className="font-semibold text-lacivert dark:text-krem">{g.ad}</span>
-                <span className="text-gri dark:text-bej/75"> · {GENEL_NEDEN_ADI[g.neden]} · </span>
+                <span className="font-semibold text-lacivert dark:text-[#ECECEA]">{g.ad}</span>
+                <span className="text-gri dark:text-bej/85"> · {GENEL_NEDEN_ADI[g.neden]} · </span>
                 {g.kaynaklar.slice(0, 4).map((k, n) => (
                   <React.Fragment key={k.id}>
                     {n > 0 && ', '}
@@ -126,7 +126,7 @@ export const MaddeOnerileri: React.FC<Props> = ({ items, onAddItem, onUpdateItem
           </ul>
         </details>
       )}
-      <p className="text-[12px] text-gri dark:text-bej/75 leading-relaxed">
+      <p className="text-[12px] text-gri dark:text-bej/85 leading-relaxed">
         Öneriler kayıtlardan her açılışta yeniden çıkar; yapay zekâ kullanılmaz. Bir kişinin adı önerilmez (yalnız yapılar, yerler, kurumlar ve aileler); "aile evinde" gibi genel ifadeler de önerilmez.
       </p>
     </section>
