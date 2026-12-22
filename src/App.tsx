@@ -222,6 +222,8 @@ export default function App() {
   /** Durum'un sekmesi (1 Ekim: Neyin Eksik Durum'a katıldı) */
   const [durumSekme, setDurumSekme] = useState<DurumSekmesi>(() => durumSekmesi(ilkEkran?.durum));
   /** İşler ve takvim'in sekmesi (2 Kasım, yol haritası 3. adım) */
+  /** Yapılacaklar bu satırla açılsın (oyunun "Senden beklenen"i); açılınca boşalır */
+  const [islerSatiri, setIslerSatiri] = useState<string | null>(null);
   const [islerSekme, setIslerSekme] = useState<IslerSekmesi>(() => islerSekmesi(ilkEkran?.isler));
   /** Ajanlar ve otomasyonlar'ın sekmesi (2 Kasım, yol haritası 4. adım) */
   const [ajanlarSekme, setAjanlarSekme] = useState<AjanlarSekmesi>(() => ajanlarSekmesi(ilkEkran?.ajanlar));
@@ -749,7 +751,7 @@ export default function App() {
       // 2 Kasım: Takvim ve Yol haritası İşler ve takvim'de
       case 'takvim': setIslerSekme('takvim'); setActiveTab('isler'); break;
       case 'yolharitasi': setIslerSekme('yolharitasi'); setActiveTab('isler'); break;
-      case 'isler': setIslerSekme('yapilacaklar'); setActiveTab('isler'); break;
+      case 'isler': setIslerSatiri(ayrinti ?? null); setIslerSekme('yapilacaklar'); setActiveTab('isler'); break;
       // 3 Aralık: Ana sayfa → Senden beklenenler → "Tümünü gör"
       case 'sendenbeklenen': setIslerSekme('sende'); setActiveTab('isler'); break;
       // 2 Kasım: Durum → Ajans, Ajanlar ve otomasyonlar → Ajans bağlantısı oldu
@@ -1192,6 +1194,8 @@ export default function App() {
                 items={items}
                 sekme={islerSekme}
                 onSekme={setIslerSekme}
+                satir={islerSatiri}
+                onSatirAcildi={() => setIslerSatiri(null)}
                 onAjans={() => git('ajans')}
                 takvim={
                   <Takvim
@@ -1301,6 +1305,7 @@ export default function App() {
                 onUpdateItem={handleUpdateItem}
                 onDeleteItem={handleDeleteItem}
                 onAddItem={handleAddItem}
+                onGit={git}
                 onNavigateToTab={(tab, itemId) => {
                   setActiveTab(tab as Sayfa);
                   setActiveItemId(itemId || null);

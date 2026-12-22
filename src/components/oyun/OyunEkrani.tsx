@@ -21,6 +21,8 @@ export interface OyunEkraniProps {
   onDeleteItem: (itemId: string) => Promise<void>;
   onAddItem: (item: Omit<Item, 'id' | 'createdAt' | 'updatedAt' | 'userId'> & { id?: string }) => Promise<void>;
   onNavigateToTab: (tabName: string, itemId?: string | null) => void;
+  /** Sayfa ve ayrıntısı (Yapılacaklar'da satırın kodu) */
+  onGit?: (hedef: string, ayrinti?: string) => void;
   onSelectArea?: (area: AreaType, itemId?: string) => void;
 }
 
@@ -31,6 +33,7 @@ export const OyunEkrani: React.FC<OyunEkraniProps> = (p) => (
     onUpdateItem={p.onUpdateItem}
     onSelectArea={p.onSelectArea}
     onDeleteItem={p.onDeleteItem}
+    onGit={p.onGit}
   />
 );
 

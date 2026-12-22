@@ -150,17 +150,22 @@ function useYerTutma(gercek: YapilacakSatiri[], bekleyenler: string[], onKaydi: 
 }
 const YERE = { liste: 'listene döndü', gonder: "Gönderdiklerim'e geçti", kapandi: "Kapandı'ya geçti" };
 
-export const Yapilacaklar: React.FC<{ items: Item[]; onAjans: () => void }> = ({ items, onAjans }) => {
+export const Yapilacaklar: React.FC<{
+  items: Item[]; onAjans: () => void;
+  /** Bu kodla açılır: satırın sekmesi seçili, aramada kodu yazılı (oyunun "Senden beklenen"inden, 22 Aralık) */
+  satir?: string | null; onSatirAcildi?: () => void;
+}> = ({ items, onAjans, satir, onSatirAcildi }) => {
   const anahtar = anahtariOku();
   const d = useTablo();
   useCanliOkuma(!!anahtar);
   const [kol, setKol] = useKolModu();
-  const [gorunum, setGorunum] = useState<Gorunum>('liste');
-  const [ara, setAra] = useState('');
+  const [ilk] = useState(() => (satir ? d.tablo?.satirlar.find(s => s.code === satir) : undefined));
+  const [gorunum, setGorunum] = useState<Gorunum>(ilk ? satirYeri(ilk) : 'liste');
+  const [ara, setAra] = useState(ilk?.code || '');
   const [durum, setDurum] = useState('');
   const [faz, setFaz] = useState('');
   const [bolum, setBolum] = useState('');
-  const [kova, setKova] = useState<GonderiKovasi | ''>('');
+  const [kova, setKova] = useState<GonderiKovasi | ''>((ilk && gonderiKovasi(ilk)) || '');
   const [formAcik, setFormAcik] = useState(false);
   const [bilgi, setBilgi] = useState<Bilgi | null>(null);
   const [buyuk, setBuyuk] = useState<{ adres: string; baslik: string } | null>(null);
@@ -189,6 +194,8 @@ export const Yapilacaklar: React.FC<{ items: Item[]; onAjans: () => void }> = ({
   }, [birak]);
   const sekmeSec = (g: Gorunum, d: { durum?: string; kova?: GonderiKovasi } = {}) => { birak(); setGorunum(g); setDurum(d.durum || ''); setKova(d.kova || ''); };
   const sekmeler = useRef<HTMLDivElement>(null);
+  // Telefonda satır not kutusunun altında kalır; oraya kayılır
+  useEffect(() => { if (satir) { if (ilk) requestAnimationFrame(() => sekmeler.current?.scrollIntoView()); onSatirAcildi?.(); } }, [satir, ilk, onSatirAcildi]);
   const acikGrup = gorunum === 'gonder' ? kova : gorunum;
   const grupSec = (g: SeritGrubu) => {
     if (g === 'liste' || g === 'kapandi') sekmeSec(g === acikGrup ? 'liste' : g);

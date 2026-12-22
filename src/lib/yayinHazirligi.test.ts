@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { YAYIN_GRUPLARI, YAYIN_MADDELERI, kanitBaglantisi, yayiniCoz, yayinSayimi } from './yayinHazirligi';
+import { YAYIN_GRUPLARI, YAYIN_MADDELERI, kanitBaglantisi, playDurumu, yayiniCoz, yayinSayimi } from './yayinHazirligi';
 
 const ornek = (ad: string) => JSON.parse(readFileSync(new URL(`./testVerisi/${ad}.json`, import.meta.url), 'utf-8'));
 const madde = (d: ReturnType<typeof yayiniCoz>, id: string) => d!.maddeler.find(m => m.id === id)!;
@@ -89,4 +89,12 @@ test('yayin: kanıt bağlantısı', () => {
   assert.equal(kanitBaglantisi(depo, 'https://ornek.com/a?token=abc'), null);
   assert.equal(kanitBaglantisi(depo, 'https://kul:sifre@ornek.com/'), null);
   assert.equal(kanitBaglantisi(depo, 'magaza ayarlari.md'), null);
+});
+
+test("yayin: Google Play'de nerede (22 Aralık)", () => {
+  assert.equal(playDurumu([]), '');
+  assert.equal(playDurumu([{ id: 'kapali-test', durum: 'yapilmadi' }]), 'Google Play kapalı test: henüz yok');
+  assert.equal(playDurumu([{ id: 'kapali-test', durum: 'taslak' }]), 'Google Play kapalı test: hazırlanıyor');
+  assert.equal(playDurumu([{ id: 'kapali-test', durum: 'yapildi' }, { id: 'acik-yayin', durum: 'yapilmadi' }]), 'Google Play kapalı test: yapıldı');
+  assert.equal(playDurumu([{ id: 'acik-yayin', durum: 'yapildi' }]), "Google Play'de yayında");
 });

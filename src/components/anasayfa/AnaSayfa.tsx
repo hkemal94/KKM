@@ -13,7 +13,7 @@ import { ajanAdi, geceTurunuOku, gorselAdresi, gorselYolu, turGunuYazi, yazilarH
 import { onemliSonuclar, tekSatirUyari } from '../../lib/sabahTepsisi';
 import { durumOzetiniOku, type DurumOzeti } from '../../lib/oyunKimligi';
 import { projeOyunlari } from '../../lib/projeOyunlari';
-import { OyunLogosu } from '../oyun/DurumOzeti';
+import { OyunLogosu } from '../oyun/OyunKapagi';
 import { oyunIkonuBul } from '../oyun/OyunIkonlari';
 import { NotDefteri } from './NotDefteri';
 import { AracHaklariKutusu } from '../ajans/AracHaklari';
