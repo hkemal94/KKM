@@ -17,12 +17,24 @@
 }
 .yt :is(button, input, select, textarea, summary):focus-visible { outline: 2px solid var(--yt-vurgu); outline-offset: 2px; }
 
-/* Üst şerit: iki temada da kömür */
-.yt-serit { background: #262626; color: #ececea; border-bottom: 3px solid var(--yt-vurgu); padding: 20px 16px 10px; display: flex; flex-wrap: wrap; gap: 6px 18px; }
-.yt-serit b { display: block; font-size: 19px; line-height: 1; font-weight: 700; }
-.yt-serit span { font-size: 11.5px; color: #b5b5b2; }
-.yt-serit .yt-ayrac { width: 1px; background: #4a4a4a; align-self: stretch; }
-.yt-serit .yt-gonderi b { color: var(--yt-vurgu); }
+/* Üst şerit: iki temada da kömür. İlk kutu toplam, öbürleri "=" ve "+" ile parçaları; dar ekranda iki grup alt alta. */
+.yt-serit { background: #262626; color: #ececea; border-bottom: 3px solid var(--yt-vurgu); padding: 14px 16px 10px; container-type: inline-size; }
+.yt-sayaclar { display: flex; flex-direction: column; gap: 10px; }
+.yt-sayac { display: grid; gap: 8px 6px; }
+.yt-durumlar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.yt-gonderi { grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid #525252; padding-top: 10px; }
+.yt-sayac b { display: block; font-size: 19px; line-height: 1; font-weight: 700; white-space: nowrap; }
+.yt-sayac i { font-style: normal; font-size: 14px; font-weight: 500; color: #a3a3a0; margin-right: 5px; }
+.yt-sayac span { font-size: 11.5px; color: #b5b5b2; }
+.yt-sayac .yt-toplam span { color: #ececea; font-weight: 600; }
+.yt-gonderi b { color: var(--yt-vurgu); }
+@container (min-width: 620px) {
+  .yt-sayac { display: flex; gap: 6px 16px; }
+}
+@container (min-width: 1080px) {
+  .yt-sayaclar { flex-direction: row; gap: 18px; }
+  .yt-gonderi { border-top: 0; padding-top: 0; border-left: 1px solid #525252; padding-left: 18px; }
+}
 
 .yt-govde { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 18px; padding-block: 12px 48px; }
 /* "Kol olarak yazıyorsun" şeridi asılıyken arama ve sağ sütun onun altında durur */
@@ -44,6 +56,8 @@
 .yt-kume { margin-bottom: 16px; }
 .yt-kume h2 { font-size: 15.5px; font-weight: 700; margin: 0 0 5px; display: flex; gap: 8px; align-items: baseline; }
 .yt-kume h2 small { font-size: 11.5px; color: var(--yt-soluk); font-weight: 500; }
+.yt-kume h3 { font-size: 13px; font-weight: 600; margin: 8px 0 5px; }
+.yt-kume h3 small { font-size: 11.5px; color: var(--yt-soluk); font-weight: 500; margin-left: 4px; }
 .yt-aciklama { margin: -2px 0 8px; color: var(--yt-soluk); font-size: 12px; }
 .yt-bos { padding: 32px 16px; text-align: center; color: var(--yt-soluk); }
 
@@ -144,7 +158,7 @@
    görünen kutusundan büyük (::after; satır aralığını doldurur, yandaki düğmeye taşmaz) */
 @media (max-width: 1023px) {
   .yt :is(.yt-ara input, .yt-ara select, .yt-yazi, .yt-dugmeler select) { font-size: 16px; min-height: 40px; }
-  .yt-serit span, .yt-kume h2 small, .yt-etiketler, .yt-yukle, .yt-gonder small, .yt-konusma span, .yt-bolum span, .yt-araclar, .yt-ciktiserit > span,
+  .yt-serit span, .yt-kume :is(h2, h3) small, .yt-etiketler, .yt-yukle, .yt-gonder small, .yt-konusma span, .yt-bolum span, .yt-araclar, .yt-ciktiserit > span,
   .yt-sekmeler .yt-mini, :is(.yt-not, .yt-hareket) small { font-size: 12px; }
   .yt-dugmeler { gap: 8px 6px; }
   .yt-bolumler { gap: 8px 4px; }

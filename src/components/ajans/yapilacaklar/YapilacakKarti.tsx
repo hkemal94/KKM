@@ -4,7 +4,7 @@ import { anahtariOku } from '../../../lib/oyunAyarlari';
 import { gorselAdresi } from '../../../lib/geceTuru';
 import { GORSEL_KLASORU, YAPILACAKLAR_DALI } from '../../../lib/yapilacaklarDeposu';
 import {
-  DURUM_ADLARI, DURUM_DUGMELERI, durumDegisikligi, FAZLAR, fazAdi, geriAlDegisikligi, gonderDegisikligi, NOT_SINIRI, satirKimligi, TUR_ADLARI,
+  DURUM_ADLARI, DURUM_DUGMELERI, durumDegisikligi, FAZLAR, fazAdi, geriAlDegisikligi, gonderDegisikligi, NOT_SINIRI, satirDurumu, satirKimligi, TUR_ADLARI,
   type YapilacakSatiri
 } from '../../../lib/yapilacaklar';
 import type { GorselIsi } from '../../../lib/yapilacaklarDurumu';
@@ -76,7 +76,7 @@ interface Props {
 export const YapilacakKarti = React.memo<Props>(({ satir: s, yuklenen, kol, onGonderildi, onBuyut }) => {
   const [resimHatasi, setResimHatasi] = useState<string | null>(null);
   const kimlik = satirKimligi(s);
-  const durum = s.status || 'acik';
+  const durum = satirDurumu(s);
   const resimler = Array.isArray(s.images) ? s.images : [];
   const konusma = Array.isArray(s.log) ? s.log : [];
 
@@ -94,7 +94,7 @@ export const YapilacakKarti = React.memo<Props>(({ satir: s, yuklenen, kol, onGo
         <div className="yt-baslik">{s.title}</div>
         {s.desc && <div className="yt-tarif">{s.desc}</div>}
         <div className="yt-etiketler">
-          <span className="yt-etiket durum">{DURUM_ADLARI[durum] || durum}</span>
+          <span className="yt-etiket durum">{DURUM_ADLARI[durum]}</span>
           {s.kind && <span className={`yt-etiket ${s.kind}`}>{TUR_ADLARI[s.kind] || s.kind}</span>}
           {s.phase && <span className="yt-etiket">{fazAdi(s.phase)}</span>}
           {s.visual && <span className="yt-etiket">görsel</span>}
