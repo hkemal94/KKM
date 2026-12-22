@@ -352,7 +352,7 @@ export default function Kitap({
           {!activeBook ? (
             <div className="rounded-2xl bg-[#0E1C4F] dark:bg-[#262626] dark:border dark:border-[#3A3A3A] text-[#F3EFE8] p-5 flex flex-wrap items-center gap-4">
               <p className="flex-1 min-w-[220px] text-[15px] font-semibold">Henüz kitap yok. Önce kitabı aç; adını sen koyarsın.</p>
-              <button type="button" onClick={() => setShowCreateBook(true)} className="px-4 py-2.5 rounded-xl bg-[#F26B6F] text-white text-[13px] font-semibold hover:opacity-90 cursor-pointer">Kitabı aç</button>
+              <button type="button" onClick={() => setShowCreateBook(true)} className="px-4 py-2.5 rounded-xl bg-[#F26B6F] text-white dark:text-[#1C1C1C] text-[13px] font-semibold hover:opacity-90 cursor-pointer">Kitabı aç</button>
             </div>
           ) : (
             <section className="rounded-2xl bg-[#0E1C4F] dark:bg-[#262626] dark:border dark:border-[#3A3A3A] text-[#F3EFE8] p-5 lg:p-7 space-y-5">
@@ -398,7 +398,7 @@ export default function Kitap({
                 </div>
                 {devam ? (
                   <div className="flex flex-col items-start sm:items-end gap-1 min-w-0">
-                    <button type="button" onClick={() => bolumAc(devam.id)} className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#F26B6F] text-white text-[14px] font-semibold hover:opacity-90 cursor-pointer">
+                    <button type="button" onClick={() => bolumAc(devam.id)} className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#F26B6F] text-white dark:text-[#1C1C1C] text-[14px] font-semibold hover:opacity-90 cursor-pointer">
                       <Play className="w-4 h-4" /> Devam et
                     </button>
                     <span className="text-[11px] text-[#C9D0E3] dark:text-[#D0CEC9] max-w-[260px] truncate">
@@ -406,7 +406,7 @@ export default function Kitap({
                     </span>
                   </div>
                 ) : (
-                  <button type="button" onClick={() => setShowCreateChapter(true)} className="px-5 py-2.5 rounded-xl bg-[#F26B6F] text-white text-[14px] font-semibold hover:opacity-90 cursor-pointer">
+                  <button type="button" onClick={() => setShowCreateChapter(true)} className="px-5 py-2.5 rounded-xl bg-[#F26B6F] text-white dark:text-[#1C1C1C] text-[14px] font-semibold hover:opacity-90 cursor-pointer">
                     İlk bölümü aç
                   </button>
                 )}
@@ -421,7 +421,7 @@ export default function Kitap({
               )}
 
               {/* Bölümler (öyküler) */}
-              <ol className="divide-y divide-white/10 rounded-xl bg-white/5 overflow-hidden">
+              <ol className="divide-y divide-white/10 rounded-xl bg-white/5 dark:bg-[#2F2F2F]/5 overflow-hidden">
                 {satirlar.map((x, i) => (
                   <li key={x.bolum?.id || x.taslak?.oneriId || i} className="flex items-center gap-3 px-3 sm:px-4 py-3">
                     <span className="w-8 h-8 shrink-0 rounded-full bg-[#F3EFE8] text-[#0E1C4F] dark:text-[#1C1C1C] text-[13px] font-bold flex items-center justify-center">
@@ -431,7 +431,7 @@ export default function Kitap({
                       <div className="flex-1 min-w-0 space-y-1">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="text-[14px] font-semibold truncate">{x.bolum ? bolumAdi(x.bolum.title) : `${x.taslak.oyku}. öykü`}</span>
-                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#F26B6F] text-white">{x.taslak.surum}. sürüm · taslak</span>
+                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#F26B6F] text-white dark:text-[#1C1C1C]">{x.taslak.surum}. sürüm · taslak</span>
                         </div>
                         <div className="flex items-center gap-3 flex-wrap text-[11px] text-[#C9D0E3] dark:text-[#D0CEC9]">
                           {onOnay ? (
@@ -484,10 +484,10 @@ export default function Kitap({
                     placeholder="Bölümün adı"
                     value={newChapterTitle}
                     onChange={(e) => setNewChapterTitle(e.target.value)}
-                    className="flex-1 min-w-[180px] text-[13px] bg-white text-[#0E1C4F] rounded-lg px-3 py-2"
+                    className="flex-1 min-w-[180px] text-[13px] bg-white dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] rounded-lg px-3 py-2"
                   />
                   <button type="button" onClick={() => setShowCreateChapter(false)} className="px-3 py-2 text-[12px] rounded-lg border border-white/30 cursor-pointer">Vazgeç</button>
-                  <button type="submit" className="px-3 py-2 text-[12px] rounded-lg bg-[#F26B6F] text-white font-semibold cursor-pointer">Ekle</button>
+                  <button type="submit" className="px-3 py-2 text-[12px] rounded-lg bg-[#F26B6F] text-white dark:text-[#1C1C1C] font-semibold cursor-pointer">Ekle</button>
                 </form>
               ) : (
                 <button type="button" onClick={() => setShowCreateChapter(true)} className="flex items-center gap-1.5 text-[12px] text-[#C9D0E3] dark:text-[#D0CEC9] hover:text-white cursor-pointer">
@@ -536,11 +536,11 @@ export default function Kitap({
                   placeholder="Kitabın adı"
                   value={newBookTitle}
                   onChange={(e) => setNewBookTitle(e.target.value)}
-                  className="w-full text-xs bg-white dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] rounded p-2"
+                  className="w-full text-xs bg-white dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded p-2"
                 />
                 <div className="flex justify-end gap-2 text-xs">
                   <button type="button" onClick={() => setShowCreateBook(false)} className="px-2 py-1 border rounded cursor-pointer">Vazgeç</button>
-                  <button type="submit" className="px-3 py-1 bg-[#F26B6F] text-white rounded cursor-pointer">Ekle</button>
+                  <button type="submit" className="px-3 py-1 bg-[#F26B6F] text-white dark:text-[#1C1C1C] rounded cursor-pointer">Ekle</button>
                 </div>
               </form>
             )}
@@ -562,7 +562,7 @@ export default function Kitap({
           <div className="lg:col-span-2 bg-[#F6F1E7] dark:bg-[#262626] border-2 border-[#CFC5B4] dark:border-[#3A3A3A] rounded-xl p-6 md:p-10 paper-grain archive-shadow space-y-6 flex flex-col min-h-[600px]">
             
             {/* Header edit info */}
-            <div className="flex flex-col 2xl:flex-row 2xl:items-start justify-between gap-4 pb-4 border-b border-[#CFC5B4]/50">
+            <div className="flex flex-col 2xl:flex-row 2xl:items-start justify-between gap-4 pb-4 border-b border-[#CFC5B4]/50 dark:border-[#3A3A3A]">
               <div className="space-y-1 flex-1 min-w-0">
                 <span className="text-xs font-mono uppercase text-[#F26B6F] font-bold">
                   BÖLÜM YAZIM MASASI
@@ -573,7 +573,7 @@ export default function Kitap({
                   rows={2}
                   deger={activeChapter.title}
                   onKaydet={t => onUpdateItem({ ...activeChapter, title: t })}
-                  className="font-serif font-bold text-xl md:text-2xl text-[#0E1C4F] dark:text-[#ECECEA] italic bg-transparent focus:outline-hidden border-b border-transparent focus:border-[#CFC5B4] w-full resize-none leading-tight py-1 overflow-hidden"
+                  className="font-serif font-bold text-xl md:text-2xl text-[#0E1C4F] dark:text-[#ECECEA] italic bg-transparent focus:outline-hidden border-b border-transparent focus:border-[#CFC5B4] dark:focus:border-[#3A3A3A] w-full resize-none leading-tight py-1 overflow-hidden"
                   placeholder="Bölüm Başlığı"
                 />
               </div>
@@ -586,7 +586,7 @@ export default function Kitap({
                   type="button"
                   onClick={handleExportChapterToDoc}
                   disabled={isExportingDoc}
-                  className="px-3 py-1.5 bg-[#FAF7F2] hover:bg-[#FAF6EE] dark:bg-stone-900 border border-[#CFC5B4] dark:border-stone-850 text-stone-700 dark:text-[#B8B6B2] hover:text-[#F26B6F] text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
+                  className="px-3 py-1.5 bg-[#FAF7F2] hover:bg-[#FAF6EE] dark:hover:bg-[#2F2F2F] dark:bg-stone-900 border border-[#CFC5B4] dark:border-[#3A3A3A] text-stone-700 dark:text-[#B8B6B2] hover:text-[#F26B6F] text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
                   title="Google Dokümanı Olarak Dışa Aktar"
                 >
                   {isExportingDoc ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <FileText className="w-3.5 h-3.5" />}
@@ -602,7 +602,7 @@ export default function Kitap({
                   className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer shadow-xs ${
                     activeChapter.status === 'Yayında'
                       ? 'bg-emerald-700 hover:bg-emerald-800 text-white border border-emerald-500'
-                      : 'bg-[#F26B6F] hover:bg-[#b04046] text-white border border-[#c43b42] animate-pulse'
+                      : 'bg-[#F26B6F] hover:bg-[#b04046] dark:hover:bg-[#F58A8D] text-white dark:text-[#1C1C1C] border border-[#c43b42] animate-pulse'
                   }`}
                   title={activeChapter.status === 'Yayında' ? "Bölümü taslak durumuna geri çek" : "Bölümü evrene bağla ve Düzada'da yayınla!"}
                 >
@@ -703,7 +703,7 @@ export default function Kitap({
             </div>
 
             {/* Auto list of entities appearing in this chapter */}
-            <div className="pt-4 border-t border-[#CFC5B4]/50 space-y-2">
+            <div className="pt-4 border-t border-[#CFC5B4]/50 dark:border-[#3A3A3A] space-y-2">
               <span className="block text-xs font-mono uppercase text-[#6A5E4C] dark:text-[#B8B6B2] tracking-wider">
                 Bu bölümde geçenler (Varlık Kancaları)
               </span>
@@ -717,7 +717,7 @@ export default function Kitap({
                       className={`group flex items-center gap-1.5 text-xs px-3 py-1 rounded-full font-mono cursor-pointer transition-all duration-200 border ${
                         isExplicitlyLinked 
                           ? 'bg-[#0E1C4F] dark:bg-[#525252] text-white border-transparent hover:bg-[#F26B6F]' 
-                          : 'bg-white hover:bg-[#F3EFE8] dark:bg-stone-900 dark:hover:bg-[#2F2F2F] text-stone-700 dark:text-[#B8B6B2] border-[#CFC5B4] hover:border-[#F26B6F]'
+                          : 'bg-white hover:bg-[#F3EFE8] dark:bg-stone-900 dark:hover:bg-[#2F2F2F] text-stone-700 dark:text-[#B8B6B2] border-[#CFC5B4] dark:border-[#3A3A3A] hover:border-[#F26B6F]'
                       }`}
                       title={isExplicitlyLinked ? "Varlık sayfasına gitmek için tıklayın (Doğrudan kancalanmış)" : "Metinde tespit edildi. Kancalamak veya detayını görmek için tıklayın."}
                     >
@@ -749,7 +749,7 @@ export default function Kitap({
                               });
                             }
                           }}
-                          className="hover:text-[#F26B6F] font-mono text-[9px] border border-[#CFC5B4] px-1 rounded hover:bg-[#0E1C4F] dark:bg-[#525252] hover:text-white ml-1 transition-all font-bold"
+                          className="hover:text-[#F26B6F] font-mono text-[9px] border border-[#CFC5B4] dark:border-[#3A3A3A] px-1 rounded hover:bg-[#0E1C4F] dark:hover:bg-[#525252] dark:bg-[#525252] hover:text-white ml-1 transition-all font-bold"
                           title="Resmi olarak bölüme kancala"
                         >
                           + Kancala
@@ -771,7 +771,7 @@ export default function Kitap({
             
             {/* MANUAL TODOS - Kalan işler */}
             <div className="bg-[#F3EFE8] dark:bg-[#262626] border border-[#CFC5B4] dark:border-[#3A3A3A] p-5 rounded-xl paper-grain space-y-4">
-              <div className="flex items-center gap-2 border-b border-[#CFC5B4]/50 pb-2">
+              <div className="flex items-center gap-2 border-b border-[#CFC5B4]/50 dark:border-[#3A3A3A] pb-2">
                 <ListTodo className="w-5 h-5 text-[#F26B6F]" />
                 <h4 className="font-sans font-bold text-base text-[#0E1C4F] dark:text-[#ECECEA] tracking-tight">
                   Kalan İşler / Yapılacaklar
@@ -790,13 +790,13 @@ export default function Kitap({
                           type="checkbox"
                           checked={isChecked}
                           onChange={() => handleToggleTodo(idx)}
-                          className="rounded border-[#CFC5B4] text-[#F26B6F] focus:ring-[#F26B6F]"
+                          className="rounded border-[#CFC5B4] dark:border-[#3A3A3A] text-[#F26B6F] focus:ring-[#F26B6F]"
                         />
-                        <span className={`text-stone-700 ${isChecked ? 'line-through opacity-55' : ''}`}>
+                        <span className={`text-stone-700 dark:text-[#ECECEA] ${isChecked ? 'line-through opacity-55' : ''}`}>
                           {text}
                         </span>
                       </div>
-                      <button onClick={() => handleDeleteTodo(idx)} className="text-red-500 hover:underline">
+                      <button onClick={() => handleDeleteTodo(idx)} className="text-red-500 dark:text-[#F7A3A6] hover:underline">
                         Sil
                       </button>
                     </div>
@@ -810,7 +810,7 @@ export default function Kitap({
                   placeholder="Görev satırı..."
                   value={newTodoText}
                   onChange={(e) => setNewTodoText(e.target.value)}
-                  className="flex-1 text-xs bg-white border border-[#CFC5B4] rounded p-1.5"
+                  className="flex-1 text-xs bg-white dark:bg-[#2F2F2F] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded p-1.5"
                   onKeyDown={(e) => { if (e.key === 'Enter') handleAddTodo(); }}
                 />
                 <button
@@ -843,7 +843,7 @@ export default function Kitap({
                 <button
                   onClick={handleLinkEntity}
                   disabled={!selectedEntityId}
-                  className="px-3.5 py-2 bg-[#0E1C4F] hover:bg-slate-800 dark:bg-[#F26B6F] dark:hover:bg-[#b04046] text-white text-xs font-bold rounded-lg cursor-pointer transition-colors shrink-0"
+                  className="px-3.5 py-2 bg-[#0E1C4F] hover:bg-slate-800 dark:bg-[#F26B6F] dark:hover:bg-[#b04046] text-white dark:text-[#1C1C1C] text-xs font-bold rounded-lg cursor-pointer transition-colors shrink-0"
                 >
                   Kancala
                 </button>
@@ -851,7 +851,7 @@ export default function Kitap({
 
               {/* Dismissed list for un-dismissing */}
               {activeChapter.metadata?.dismissedSuggestions?.length > 0 && (
-                <div className="pt-2.5 border-t border-[#CFC5B4]/40 space-y-1">
+                <div className="pt-2.5 border-t border-[#CFC5B4]/40 dark:border-[#3A3A3A] space-y-1">
                   <span className="text-[10px] font-mono text-[#F26B6F] uppercase font-bold tracking-wider block">Yoksayılan Öneriler:</span>
                   <div className="flex flex-wrap gap-1.5">
                     {activeChapter.metadata.dismissedSuggestions.map((name: string) => (
@@ -872,7 +872,7 @@ export default function Kitap({
                               }
                             });
                           }}
-                          className="text-stone-500 dark:text-stone-400 hover:text-red-500 font-bold ml-1 transition-colors cursor-pointer text-xs"
+                          className="text-stone-500 dark:text-stone-400 hover:text-red-500 dark:hover:text-[#F7A3A6] font-bold ml-1 transition-colors cursor-pointer text-xs"
                           title="Öneriyi Geri Al (Yoksaymayı Kaldır)"
                         >
                           ✕

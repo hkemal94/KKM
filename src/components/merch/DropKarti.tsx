@@ -78,17 +78,17 @@ export const DropKarti: React.FC<Props> = ({ drop, kurumAdi, urunler, onAc, onUr
             <ExternalLink className="w-3 h-3" /> {ayna ? 'Canva tasarımı (galeri aynasından)' : 'Canva tahtası / dosya'}
           </a>
         ) : (
-          <span className="text-[#A99C87]">Canva bağlantısı yok · drop'u açıp Düzenle'den eklenir</span>
+          <span className="text-[#A99C87] dark:text-[#9E9C98]">Canva bağlantısı yok · drop'u açıp Düzenle'den eklenir</span>
         )}
       </div>
 
       {/* Alt satır: ürünler */}
-      <div className="mt-auto pt-2 border-t border-[#CFC5B4]/50 flex items-center justify-between gap-2 text-xs">
+      <div className="mt-auto pt-2 border-t border-[#CFC5B4]/50 dark:border-[#3A3A3A] flex items-center justify-between gap-2 text-xs">
         <button
           type="button"
           onClick={() => setAcik(a => !a)}
           disabled={o.urunSayisi === 0}
-          className="inline-flex items-center gap-1 font-semibold text-[#0E1C4F] dark:text-[#ECECEA] disabled:text-[#A99C87] disabled:cursor-default cursor-pointer"
+          className="inline-flex items-center gap-1 font-semibold text-[#0E1C4F] dark:text-[#ECECEA] disabled:text-[#A99C87] dark:disabled:text-[#9E9C98] disabled:cursor-default cursor-pointer"
         >
           {o.urunSayisi > 0 && (acik ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />)}
           {o.urunSayisi === 0 ? 'Ürün yok' : `${o.urunSayisi} ürün`}
@@ -111,7 +111,7 @@ export const DropKarti: React.FC<Props> = ({ drop, kurumAdi, urunler, onAc, onUr
       </div>
 
       {acik && o.urunSayisi > 0 && (
-        <ul className="divide-y divide-[#CFC5B4]/40 border border-[#CFC5B4]/60 rounded-lg bg-white/60 dark:bg-[#1C1C1C]/40">
+        <ul className="divide-y divide-[#CFC5B4]/40 dark:divide-[#3A3A3A] border border-[#CFC5B4]/60 dark:border-[#3A3A3A] rounded-lg bg-white/60 dark:bg-[#1C1C1C]/40">
           {urunler.map(u => (
             <li key={u.id}>
               <button

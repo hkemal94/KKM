@@ -845,9 +845,9 @@ export const DuzenleModu: React.FC<Props> = ({ api, items, depo: verilenDepo, on
   const toplam = toplamDegisiklik(taslak);
   const anahtar = anahtariOku();
   const dugme = 'inline-flex items-center justify-center gap-1.5 min-h-9 px-2.5 py-1.5 rounded-lg text-[12px] font-semibold border cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed';
-  const bos = `${dugme} bg-[#FAF8F5] text-[#0E1C4F] border-[#CFC5B4] hover:border-[#F26B6F]`;
+  const bos = `${dugme} bg-[#FAF8F5] dark:bg-[#262626] text-[#0E1C4F] dark:text-[#ECECEA] border-[#CFC5B4] dark:border-[#3A3A3A] hover:border-[#F26B6F]`;
   const dolu = `${dugme} bg-[#0E1C4F] dark:bg-[#525252] text-white border-transparent`;
-  const baslik = 'text-[10px] font-bold uppercase tracking-[0.14em] text-[#8A7C66]';
+  const baslik = 'text-[10px] font-bold uppercase tracking-[0.14em] text-[#8A7C66] dark:text-[#9E9C98]';
   const secimAdi = seciliYapi ? yapiAdi(seciliYapi) : seciliKucuk ? yapiAdi(seciliKucuk) : '';
   const etiket = secim ? grupEtiketi(secim.id) : undefined;
   const araclar: Array<{ id: Arac; ad: string; ikon: React.ReactNode; telefonda: boolean }> = [
@@ -871,8 +871,8 @@ export const DuzenleModu: React.FC<Props> = ({ api, items, depo: verilenDepo, on
 
   return (
     <div className={telefon
-      ? 'absolute left-2 right-2 bottom-2 max-h-[46%] overflow-y-auto rounded-xl bg-[#FAF8F5]/97 dark:bg-[#262626]/97 border border-[#CFC5B4] shadow-[0_8px_24px_-12px_rgba(14,28,79,0.5)] p-2 text-[#0E1C4F] dark:text-[#ECECEA] font-sans'
-      : 'absolute right-3 top-14 max-h-[calc(100%-4.25rem)] w-[19.5rem] overflow-y-auto rounded-xl bg-[#FAF8F5]/97 dark:bg-[#262626]/97 border border-[#CFC5B4] shadow-[0_8px_24px_-12px_rgba(14,28,79,0.5)] p-2.5 text-[#0E1C4F] dark:text-[#ECECEA] font-sans'}
+      ? 'absolute left-2 right-2 bottom-2 max-h-[46%] overflow-y-auto rounded-xl bg-[#FAF8F5]/97 dark:bg-[#262626]/97 border border-[#CFC5B4] dark:border-[#3A3A3A] shadow-[0_8px_24px_-12px_rgba(14,28,79,0.5)] p-2 text-[#0E1C4F] dark:text-[#ECECEA] font-sans'
+      : 'absolute right-3 top-14 max-h-[calc(100%-4.25rem)] w-[19.5rem] overflow-y-auto rounded-xl bg-[#FAF8F5]/97 dark:bg-[#262626]/97 border border-[#CFC5B4] dark:border-[#3A3A3A] shadow-[0_8px_24px_-12px_rgba(14,28,79,0.5)] p-2.5 text-[#0E1C4F] dark:text-[#ECECEA] font-sans'}
       onPointerDown={e => e.stopPropagation()}>
       <div className="flex items-center gap-1.5">
         <div className="text-[13px] font-semibold flex-1">Düzenle</div>
@@ -887,7 +887,7 @@ export const DuzenleModu: React.FC<Props> = ({ api, items, depo: verilenDepo, on
           <button key={a.id} type="button" onClick={() => setArac(a.id)} className={arac === a.id ? dolu : bos} aria-pressed={arac === a.id}>{a.ikon} {a.ad}</button>
         ))}
       </div>
-      {telefon && <div className="mt-1 text-[11px] text-[#6A5E4C]">Telefonda: bakma, bina taşı ve döndür, kare boyama, nokta seçme. Yol çizme, bina ve grup koyma, zemin bilgisayarda.</div>}
+      {telefon && <div className="mt-1 text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">Telefonda: bakma, bina taşı ve döndür, kare boyama, nokta seçme. Yol çizme, bina ve grup koyma, zemin bilgisayarda.</div>}
 
       {/* Araç ayrıntısı */}
       {arac === 'sec' && !secim && <p className="mt-2 text-[12px] leading-snug text-[#6A5E4C] dark:text-[#B8B6B2]">Bir yapıya, ağaca ya da yola dokun. Seçili yapıyı sürükleyerek taşırsın; R ile döner.</p>}
@@ -897,25 +897,25 @@ export const DuzenleModu: React.FC<Props> = ({ api, items, depo: verilenDepo, on
           <div className="mt-1 max-h-52 overflow-y-auto pr-1 space-y-1.5">
             {KATALOG.map(g => (
               <div key={g.baslik}>
-                <div className="text-[11px] font-semibold text-[#6A5E4C]">{g.baslik}</div>
+                <div className="text-[11px] font-semibold text-[#6A5E4C] dark:text-[#B8B6B2]">{g.baslik}</div>
                 <div className="flex flex-wrap gap-1 mt-0.5">
                   {g.modeller.map(m => (
-                    <button key={m.dosya} type="button" onClick={() => setModel(m)} className={`px-2 py-1 rounded-md text-[11px] border cursor-pointer ${model?.dosya === m.dosya ? 'bg-[#0E1C4F] dark:bg-[#525252] text-white border-transparent' : 'border-[#CFC5B4] hover:border-[#F26B6F]'}`}>{m.baslik}</button>
+                    <button key={m.dosya} type="button" onClick={() => setModel(m)} className={`px-2 py-1 rounded-md text-[11px] border cursor-pointer ${model?.dosya === m.dosya ? 'bg-[#0E1C4F] dark:bg-[#525252] text-white border-transparent' : 'border-[#CFC5B4] dark:border-[#3A3A3A] hover:border-[#F26B6F]'}`}>{m.baslik}</button>
                   ))}
                 </div>
               </div>
             ))}
           </div>
-          <p className="mt-1.5 text-[11px] text-[#6A5E4C]">{model ? `${model.baslik}: haritaya dokun, konur. Önü en yakın yola döner; R ile 15° çevir.` : 'Bir model seç.'}</p>
+          <p className="mt-1.5 text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">{model ? `${model.baslik}: haritaya dokun, konur. Önü en yakın yola döner; R ile 15° çevir.` : 'Bir model seç.'}</p>
         </div>
       )}
       {arac === 'yol' && (
         <div className="mt-2">
           <div className={baslik}>Kademe</div>
           <div className="mt-1 flex flex-wrap gap-1">
-            {KADEMELER.map(k => <button key={k.id} type="button" onClick={() => setKademe(k.id)} className={`px-2 py-1 rounded-md text-[11px] border cursor-pointer ${kademe === k.id ? 'bg-[#0E1C4F] dark:bg-[#525252] text-white border-transparent' : 'border-[#CFC5B4] hover:border-[#F26B6F]'}`}>{k.ad}</button>)}
+            {KADEMELER.map(k => <button key={k.id} type="button" onClick={() => setKademe(k.id)} className={`px-2 py-1 rounded-md text-[11px] border cursor-pointer ${kademe === k.id ? 'bg-[#0E1C4F] dark:bg-[#525252] text-white border-transparent' : 'border-[#CFC5B4] dark:border-[#3A3A3A] hover:border-[#F26B6F]'}`}>{k.ad}</button>)}
           </div>
-          <p className="mt-1.5 text-[11px] text-[#6A5E4C]">Haritaya dokunarak noktaları koy; yakın yolun ucuna oturur. Çift tık ya da Enter bitirir, Esc vazgeçer. Ad boş kalır (ad Kemal'in).</p>
+          <p className="mt-1.5 text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">Haritaya dokunarak noktaları koy; yakın yolun ucuna oturur. Çift tık ya da Enter bitirir, Esc vazgeçer. Ad boş kalır (ad Kemal'in).</p>
           {cizilen.length > 0 && (
             <div className="mt-1.5 flex gap-1">
               <button type="button" onClick={yolBitir} disabled={cizilen.length < 2} className={dolu}>Yolu bitir ({cizilen.length} nokta)</button>
@@ -931,11 +931,11 @@ export const DuzenleModu: React.FC<Props> = ({ api, items, depo: verilenDepo, on
             <div className="mt-1 max-h-56 overflow-y-auto pr-1 space-y-1.5">
               {gruplar.gruplar.map(g => (
                 <div key={g.id}>
-                  <div className="text-[11px] font-semibold text-[#6A5E4C]">{g.ad}</div>
+                  <div className="text-[11px] font-semibold text-[#6A5E4C] dark:text-[#B8B6B2]">{g.ad}</div>
                   <div className="flex flex-wrap gap-1 mt-0.5">
                     {g.cesitler.map(c => (
                       <button key={c.id} type="button" onClick={() => setCesitId(c.id)} title={c.tarif} data-cesit={c.id}
-                        className={`px-2 py-1 rounded-md text-[11px] border cursor-pointer ${cesitId === c.id ? 'bg-[#0E1C4F] dark:bg-[#525252] text-white border-transparent' : 'border-[#CFC5B4] hover:border-[#F26B6F]'}`}>
+                        className={`px-2 py-1 rounded-md text-[11px] border cursor-pointer ${cesitId === c.id ? 'bg-[#0E1C4F] dark:bg-[#525252] text-white border-transparent' : 'border-[#CFC5B4] dark:border-[#3A3A3A] hover:border-[#F26B6F]'}`}>
                         {c.cesit.toUpperCase()} · {c.en}×{c.boy}
                       </button>
                     ))}
@@ -944,7 +944,7 @@ export const DuzenleModu: React.FC<Props> = ({ api, items, depo: verilenDepo, on
               ))}
             </div>
           )}
-          <p className="mt-1.5 text-[11px] text-[#6A5E4C]">{cesit ? `${cesit.ad}: ${cesit.yer === 'serit' ? 'boş karelere' : cesit.yer === 'kiyi' ? 'kıyıya' : 'bir yolun yanına'} gel, dokun. Sığmazsa kenar kareleri kırpılır.` : 'Bir çeşit seç.'}</p>
+          <p className="mt-1.5 text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">{cesit ? `${cesit.ad}: ${cesit.yer === 'serit' ? 'boş karelere' : cesit.yer === 'kiyi' ? 'kıyıya' : 'bir yolun yanına'} gel, dokun. Sığmazsa kenar kareleri kırpılır.` : 'Bir çeşit seç.'}</p>
           {grupDurumu && <p className="mt-0.5 text-[11px] font-medium">{grupDurumu}</p>}
           {!kareler && <p className="text-[11px]">Kareler iniyor…</p>}
         </div>
@@ -954,12 +954,12 @@ export const DuzenleModu: React.FC<Props> = ({ api, items, depo: verilenDepo, on
           <div className={baslik}>Boş kareleri boya</div>
           <div className="mt-1 flex flex-wrap gap-1">
             {BOYALAR.map(b => (
-              <button key={b.id} type="button" onClick={() => setBoya(b.id)} className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] border cursor-pointer ${boya === b.id ? 'bg-[#0E1C4F] dark:bg-[#525252] text-white border-transparent' : 'border-[#CFC5B4] hover:border-[#F26B6F]'}`}>
-                <span className="w-2.5 h-2.5 rounded-sm border border-[#CFC5B4]" style={{ background: b.renk }} /> {b.ad}
+              <button key={b.id} type="button" onClick={() => setBoya(b.id)} className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] border cursor-pointer ${boya === b.id ? 'bg-[#0E1C4F] dark:bg-[#525252] text-white border-transparent' : 'border-[#CFC5B4] dark:border-[#3A3A3A] hover:border-[#F26B6F]'}`}>
+                <span className="w-2.5 h-2.5 rounded-sm border border-[#CFC5B4] dark:border-[#3A3A3A]" style={{ background: b.renk }} /> {b.ad}
               </button>
             ))}
           </div>
-          <p className="mt-1.5 text-[11px] text-[#6A5E4C]">Yolların yanındaki boş karelere dokun ya da sürükle. Arsa kareleri boyanmaz. {kareler ? '' : 'Kareler iniyor…'}</p>
+          <p className="mt-1.5 text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">Yolların yanındaki boş karelere dokun ya da sürükle. Arsa kareleri boyanmaz. {kareler ? '' : 'Kareler iniyor…'}</p>
         </div>
       )}
 
@@ -969,34 +969,34 @@ export const DuzenleModu: React.FC<Props> = ({ api, items, depo: verilenDepo, on
           <div className="mt-1 flex flex-wrap gap-1">
             {ZEMIN_ARACLARI.map(a => (
               <button key={a.id} type="button" onClick={() => setZeminArac(a.id)} title={a.tarif} data-zemin-araci={a.id}
-                className={`px-2 py-1 rounded-md text-[11px] border cursor-pointer ${zeminArac === a.id ? 'bg-[#0E1C4F] dark:bg-[#525252] text-white border-transparent' : 'border-[#CFC5B4] hover:border-[#F26B6F]'}`}>{a.ad}</button>
+                className={`px-2 py-1 rounded-md text-[11px] border cursor-pointer ${zeminArac === a.id ? 'bg-[#0E1C4F] dark:bg-[#525252] text-white border-transparent' : 'border-[#CFC5B4] dark:border-[#3A3A3A] hover:border-[#F26B6F]'}`}>{a.ad}</button>
             ))}
           </div>
           {zeminArac === 'kiyi' && (
             <div className="mt-1 flex gap-1">
               {([['kara', 'Kara aç (dışa)'], ['deniz', 'Deniz aç (içe)']] as const).map(([id, ad]) => (
                 <button key={id} type="button" onClick={() => setKiyiYon(id)} data-kiyi-yonu={id}
-                  className={`px-2 py-1 rounded-md text-[11px] border cursor-pointer ${kiyiYon === id ? 'bg-[#0E1C4F] dark:bg-[#525252] text-white border-transparent' : 'border-[#CFC5B4] hover:border-[#F26B6F]'}`}>{ad}</button>
+                  className={`px-2 py-1 rounded-md text-[11px] border cursor-pointer ${kiyiYon === id ? 'bg-[#0E1C4F] dark:bg-[#525252] text-white border-transparent' : 'border-[#CFC5B4] dark:border-[#3A3A3A] hover:border-[#F26B6F]'}`}>{ad}</button>
               ))}
             </div>
           )}
-          <label className="mt-1.5 block text-[11px] text-[#6A5E4C]">
+          <label className="mt-1.5 block text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">
             <span className="flex justify-between"><span>Boyut</span><span className="tabular-nums">{fircaR} m</span></span>
-            <input type="range" min={FIRCA.enAz} max={FIRCA.enCok} step={5} value={fircaR} onChange={e => setFircaR(Number(e.target.value))} className="w-full accent-[#0E1C4F]" data-firca-boyutu />
+            <input type="range" min={FIRCA.enAz} max={FIRCA.enCok} step={5} value={fircaR} onChange={e => setFircaR(Number(e.target.value))} className="w-full accent-[#0E1C4F] dark:accent-[#F26B6F]" data-firca-boyutu />
           </label>
-          <label className="mt-0.5 block text-[11px] text-[#6A5E4C]">
+          <label className="mt-0.5 block text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">
             <span className="flex justify-between"><span>Güç</span><span className="tabular-nums">%{Math.round(fircaGuc * 100)}</span></span>
-            <input type="range" min={10} max={100} step={5} value={Math.round(fircaGuc * 100)} onChange={e => setFircaGuc(Number(e.target.value) / 100)} className="w-full accent-[#0E1C4F]" data-firca-gucu />
+            <input type="range" min={10} max={100} step={5} value={Math.round(fircaGuc * 100)} onChange={e => setFircaGuc(Number(e.target.value) / 100)} className="w-full accent-[#0E1C4F] dark:accent-[#F26B6F]" data-firca-gucu />
           </label>
           <label className="mt-1 flex items-start gap-1.5 text-[11px] text-[#0E1C4F] dark:text-[#ECECEA] cursor-pointer">
-            <input type="checkbox" checked={korumali} onChange={e => setKorumali(e.target.checked)} className="mt-0.5 accent-[#0E1C4F]" data-kiyi-korumali />
+            <input type="checkbox" checked={korumali} onChange={e => setKorumali(e.target.checked)} className="mt-0.5 accent-[#0E1C4F] dark:accent-[#F26B6F]" data-kiyi-korumali />
             <span><span className="font-semibold">Kıyı korumalı</span>: fırça kıyı çizgisini ve kumsalı değiştirmez (yalnız "Kıyıyı çek" değiştirir).</span>
           </label>
-          <p className="mt-1.5 text-[11px] text-[#6A5E4C]">
+          <p className="mt-1.5 text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">
             {ZEMIN_ARACLARI.find(a => a.id === zeminArac)?.tarif} Kenarı yumuşak. Bas ve sürükle; [ ve ] boyutu değiştirir.
             {' '}Yollar, yapılar ve ağaçlar yeni zemine oturur; kalıcısı "Haritaya işle"de.
           </p>
-          {zeminBilgi && <p className="mt-0.5 text-[11px] text-[#8A7C66] tabular-nums">{zeminBilgi}</p>}
+          {zeminBilgi && <p className="mt-0.5 text-[11px] text-[#8A7C66] dark:text-[#9E9C98] tabular-nums">{zeminBilgi}</p>}
           {korumaUyarisi && korumali && zeminArac !== 'kiyi' && (
             <p className="mt-1 flex items-start gap-1 text-[11px] font-medium text-[#0E1C4F] dark:text-[#ECECEA]" data-koruma-uyarisi>
               <AlertTriangle className="w-3 h-3 mt-0.5 shrink-0 text-[#D9822B]" /> Fırçanın altında kıyı ya da kumsal var: kıyı korumalı açık, oraya dokunmaz; etkisi kıyıya 50 m'den yakında azalır.
@@ -1029,15 +1029,15 @@ export const DuzenleModu: React.FC<Props> = ({ api, items, depo: verilenDepo, on
                     <div className="flex items-start gap-1.5">
                       <div className="flex-1 min-w-0">
                         <div className="text-[12px] font-semibold leading-snug">
-                          {b.baslik}{b.mahalle ? <span className="font-normal text-[#8A7C66]"> · {MAHALLE_ADI[b.mahalle]}</span> : null}
+                          {b.baslik}{b.mahalle ? <span className="font-normal text-[#8A7C66] dark:text-[#9E9C98]"> · {MAHALLE_ADI[b.mahalle]}</span> : null}
                         </div>
                         <div className="text-[11px] leading-snug text-[#6A5E4C] dark:text-[#B8B6B2]">
                           {b.tur === 'ev' ? 'Oturanlar: ' : 'Künyesinde: '}{b.kisiler.map(k => k.ad).join(', ')}
                         </div>
-                        {b.ipucu && <div className="text-[10px] leading-snug text-[#8A7C66] truncate" title={b.ipucu}>"{b.ipucu}"</div>}
+                        {b.ipucu && <div className="text-[10px] leading-snug text-[#8A7C66] dark:text-[#9E9C98] truncate" title={b.ipucu}>"{b.ipucu}"</div>}
                       </div>
                       <button type="button" onClick={() => { if (hedef) { setNoktaHedef(null); return; } setNoktaHedef(b.anahtar); noktayaUc(b); }}
-                        className={`shrink-0 px-2 py-1 rounded-md text-[11px] border cursor-pointer ${hedef ? 'bg-[#0E1C4F] dark:bg-[#525252] text-white border-transparent' : 'border-[#CFC5B4] hover:border-[#F26B6F]'}`}>
+                        className={`shrink-0 px-2 py-1 rounded-md text-[11px] border cursor-pointer ${hedef ? 'bg-[#0E1C4F] dark:bg-[#525252] text-white border-transparent' : 'border-[#CFC5B4] dark:border-[#3A3A3A] hover:border-[#F26B6F]'}`}>
                         {hedef ? 'Seçiliyor…' : secilen ? 'Yeniden seç' : 'Yerini seç'}
                       </button>
                     </div>
@@ -1058,13 +1058,13 @@ export const DuzenleModu: React.FC<Props> = ({ api, items, depo: verilenDepo, on
 
       {/* Seçimin kartı */}
       {arac === 'sec' && (seciliYapi || seciliKucuk) && (
-        <div className="mt-2 p-2 rounded-lg border border-[#CFC5B4] bg-white/60 dark:bg-[#2F2F2F]/60">
+        <div className="mt-2 p-2 rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] bg-white/60 dark:bg-[#2F2F2F]/60">
           <div className="text-[13px] font-semibold">{secimAdi}</div>
-          <div className="text-[11px] text-[#8A7C66]">
+          <div className="text-[11px] text-[#8A7C66] dark:text-[#9E9C98]">
             {(seciliYapi?.dosya ?? seciliKucuk?.dosya ?? 'modelsiz').split('/').pop()?.replace(/\.glb$/, '')}
             {bagli.has(secim!.id) ? ' · viki bağlı' : ''}{taslak.yapilar[secim!.id] ? ' · taşındı' : ''}{taslak.yeniYapilar[secim!.id] ? ' · yeni' : ''}
           </div>
-          {etiket && <div className="text-[11px] text-[#8A7C66]">Grup: {gruplar?.cesit.get(etiket.sablon)?.ad ?? etiket.sablon} · öğe {etiket.yerel}</div>}
+          {etiket && <div className="text-[11px] text-[#8A7C66] dark:text-[#9E9C98]">Grup: {gruplar?.cesit.get(etiket.sablon)?.ad ?? etiket.sablon} · öğe {etiket.yerel}</div>}
           <div className="mt-1.5 flex flex-wrap gap-1">
             <button type="button" onClick={() => dondur(-DONUS)} className={bos} title="15° sola"><RotateCcw className="w-3.5 h-3.5" /> 15°</button>
             <button type="button" onClick={() => dondur(DONUS)} className={bos} title="15° sağa"><RotateCw className="w-3.5 h-3.5" /> 15°</button>
@@ -1074,33 +1074,33 @@ export const DuzenleModu: React.FC<Props> = ({ api, items, depo: verilenDepo, on
               title={bagli.has(secim!.id) ? 'Viki maddesine bağlı ya da evinde oturan var: silinmez' : 'Sil'}><Trash2 className="w-3.5 h-3.5" /> Sil</button>
             {etiket && !telefon && <button type="button" onClick={() => grubuSil(etiket.kimlik)} className={bos}>Bütün grubu sil</button>}
           </div>
-          {bagli.has(secim!.id) && <p className="mt-1 text-[11px] text-[#6A5E4C]">Viki maddesine bağlı ya da evinde oturan var: silinmez, taşınabilir.</p>}
-          <p className="mt-1 text-[11px] text-[#6A5E4C]">Taşımak için sürükle.</p>
+          {bagli.has(secim!.id) && <p className="mt-1 text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">Viki maddesine bağlı ya da evinde oturan var: silinmez, taşınabilir.</p>}
+          <p className="mt-1 text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">Taşımak için sürükle.</p>
         </div>
       )}
       {arac === 'sec' && seciliYol && (
-        <div className="mt-2 p-2 rounded-lg border border-[#CFC5B4] bg-white/60 dark:bg-[#2F2F2F]/60">
+        <div className="mt-2 p-2 rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] bg-white/60 dark:bg-[#2F2F2F]/60">
           <div className="flex items-center gap-1.5"><Route className="w-3.5 h-3.5" /><div className="text-[13px] font-semibold flex-1">Yol kartı</div></div>
-          <label className="mt-1.5 block text-[11px] text-[#6A5E4C]">Ad
+          <label className="mt-1.5 block text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">Ad
             <input type="text" value={String(seciliYol.p.ad ?? '')} placeholder="Adsız (ad Kemal'in)" maxLength={80}
               onChange={e => yolAlani(seciliYol.id, { ad: e.target.value })}
-              className="mt-0.5 w-full px-2 py-1 rounded-md border border-[#CFC5B4] bg-white dark:bg-[#262626] text-[12px] text-[#0E1C4F] dark:text-[#ECECEA]" />
+              className="mt-0.5 w-full px-2 py-1 rounded-md border border-[#CFC5B4] dark:border-[#3A3A3A] bg-white dark:bg-[#262626] text-[12px] text-[#0E1C4F] dark:text-[#ECECEA]" />
           </label>
           <div className="mt-1.5 grid grid-cols-2 gap-1.5">
-            <label className="block text-[11px] text-[#6A5E4C]">Kademe
+            <label className="block text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">Kademe
               <select value={String(seciliYol.p.kademe ?? 'sokak')} onChange={e => yolAlani(seciliYol.id, { kademe: e.target.value as Kademe })}
-                className="mt-0.5 w-full px-1.5 py-1 rounded-md border border-[#CFC5B4] bg-white dark:bg-[#262626] text-[12px] text-[#0E1C4F] dark:text-[#ECECEA]">
+                className="mt-0.5 w-full px-1.5 py-1 rounded-md border border-[#CFC5B4] dark:border-[#3A3A3A] bg-white dark:bg-[#262626] text-[12px] text-[#0E1C4F] dark:text-[#ECECEA]">
                 {KADEMELER.map(k => <option key={k.id} value={k.id}>{k.ad}</option>)}
               </select>
             </label>
-            <label className="block text-[11px] text-[#6A5E4C]">Tür (yüzey)
+            <label className="block text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">Tür (yüzey)
               <select value={String(seciliYol.p.tur ?? 'taş')} onChange={e => yolAlani(seciliYol.id, { tur: e.target.value as Yuzey })}
-                className="mt-0.5 w-full px-1.5 py-1 rounded-md border border-[#CFC5B4] bg-white dark:bg-[#262626] text-[12px] text-[#0E1C4F] dark:text-[#ECECEA]">
+                className="mt-0.5 w-full px-1.5 py-1 rounded-md border border-[#CFC5B4] dark:border-[#3A3A3A] bg-white dark:bg-[#262626] text-[12px] text-[#0E1C4F] dark:text-[#ECECEA]">
                 {YUZEYLER.map(k => <option key={k.id} value={k.id}>{k.ad}</option>)}
               </select>
             </label>
           </div>
-          <div className="mt-1 text-[11px] text-[#8A7C66]">{seciliYol.c.length} nokta · {Math.round(seciliYol.c.reduce((s, q, i) => s + (i ? Math.hypot(q[0] - seciliYol.c[i - 1][0], q[1] - seciliYol.c[i - 1][1]) : 0), 0))} m{seciliYol.yeni ? ' · yeni' : taslak.yollar[seciliYol.id] ? ' · değişti' : ''}{seciliYol.p.vikiId ? ' · viki bağlı' : ''}</div>
+          <div className="mt-1 text-[11px] text-[#8A7C66] dark:text-[#9E9C98]">{seciliYol.c.length} nokta · {Math.round(seciliYol.c.reduce((s, q, i) => s + (i ? Math.hypot(q[0] - seciliYol.c[i - 1][0], q[1] - seciliYol.c[i - 1][1]) : 0), 0))} m{seciliYol.yeni ? ' · yeni' : taslak.yollar[seciliYol.id] ? ' · değişti' : ''}{seciliYol.p.vikiId ? ' · viki bağlı' : ''}</div>
           {!telefon && (
             <div className="mt-1.5 flex flex-wrap gap-1">
               <button type="button" onClick={() => setBolAcik(b => !b)} className={bolAcik ? dolu : bos} title="Yolun üstünde bölünecek yere dokun"><Scissors className="w-3.5 h-3.5" /> Böl</button>
@@ -1109,7 +1109,7 @@ export const DuzenleModu: React.FC<Props> = ({ api, items, depo: verilenDepo, on
               <button type="button" onClick={() => yoluSil(seciliYol.id, seciliYol.p.vikiId)} disabled={!!seciliYol.p.vikiId} className={bos}><Trash2 className="w-3.5 h-3.5" /> Yolu sil</button>
             </div>
           )}
-          <p className="mt-1 text-[11px] text-[#6A5E4C]">{telefon ? 'Yolun güzergâhı bilgisayarda düzenlenir.' : bolAcik ? 'Yolun üstünde bölünecek yere dokun.' : 'Noktaları sürükleyerek taşı; yolun üstüne çift tık nokta ekler.'}</p>
+          <p className="mt-1 text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">{telefon ? 'Yolun güzergâhı bilgisayarda düzenlenir.' : bolAcik ? 'Yolun üstünde bölünecek yere dokun.' : 'Noktaları sürükleyerek taşı; yolun üstüne çift tık nokta ekler.'}</p>
         </div>
       )}
       {not && <p className="mt-2 text-[11px] font-medium text-[#0E1C4F] dark:text-[#ECECEA]">{not}</p>}
@@ -1160,7 +1160,7 @@ export const DuzenleModu: React.FC<Props> = ({ api, items, depo: verilenDepo, on
         {typeof isle === 'object' && 'hata' in isle && <p className="mt-1 text-[11px]">Gönderilemedi: {isle.hata}</p>}
         {typeof drive === 'object' && 'adres' in drive && <p className="mt-1 text-[11px]">Yedek Drive'da. <a href={drive.adres} target="_blank" rel="noreferrer" className="underline">Klasör</a></p>}
         {typeof drive === 'object' && 'hata' in drive && <p className="mt-1 text-[11px]">Drive'a yazılamadı: {drive.hata}</p>}
-        {!anahtar && !telefon && <p className="mt-1 text-[11px] text-[#8A7C66]">"Haritaya işle" için bu tarayıcıda GitHub anahtarı gerekir (Ajanlar ve otomasyonlar → Ajans bağlantısı).</p>}
+        {!anahtar && !telefon && <p className="mt-1 text-[11px] text-[#8A7C66] dark:text-[#9E9C98]">"Haritaya işle" için bu tarayıcıda GitHub anahtarı gerekir (Ajanlar ve otomasyonlar → Ajans bağlantısı).</p>}
       </div>
     </div>
   );

@@ -445,7 +445,7 @@ export default function Merch({
       {/* Sade başlık (1 Ekim, K-2) */}
       <SayfaBasi baslik="Merch">
           {/* Brand select filter (Rule 4) */}
-          <div className="flex items-center bg-[#F3EFE8] dark:bg-[#262626] border border-[#CFC5B4] rounded-lg p-1.5">
+          <div className="flex items-center bg-[#F3EFE8] dark:bg-[#262626] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-lg p-1.5">
             <span className="text-[9px] font-mono font-bold uppercase text-[#6A5E4C] dark:text-[#B8B6B2] px-2">Kurum:</span>
             <select
               value={seciliKurum}
@@ -511,7 +511,7 @@ export default function Merch({
       {/* VIEW 4: ÜRÜNLER TAB */}
       {activeTab === 'urunler' && !activeItem && (
         <div className="space-y-6 animate-in fade-in duration-200">
-          <div className="flex justify-between items-center pb-2 border-b border-[#CFC5B4]/50">
+          <div className="flex justify-between items-center pb-2 border-b border-[#CFC5B4]/50 dark:border-[#3A3A3A]">
             <h3 className="font-sans font-bold text-lg text-[#0E1C4F] dark:text-[#ECECEA] tracking-tight">
               Bütün ürünler ({products.length})
             </h3>
@@ -530,8 +530,8 @@ export default function Merch({
               if (dropProducts.length === 0) return null; // Only show drops that have products
               const isCollapsed = collapsedDrops[drop.id];
               return (
-                <div key={drop.id} className="bg-[#FAF8F5]/60 dark:bg-[#2F2F2F]/20 border border-[#CFC5B4] rounded-xl p-5 space-y-4 shadow-xs">
-                  <div className="flex justify-between items-center pb-2 border-b border-[#CFC5B4]/30">
+                <div key={drop.id} className="bg-[#FAF8F5]/60 dark:bg-[#2F2F2F]/20 border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-xl p-5 space-y-4 shadow-xs">
+                  <div className="flex justify-between items-center pb-2 border-b border-[#CFC5B4]/30 dark:border-[#3A3A3A]">
                     <div 
                       className="flex items-center gap-2 cursor-pointer select-none group"
                       onClick={() => {
@@ -568,13 +568,13 @@ export default function Merch({
                         <div 
                           key={p.id}
                           onClick={() => onSelectItem(p.id)}
-                          className="group bg-[#F3EFE8] dark:bg-[#262626] border border-[#CFC5B4] rounded-xl overflow-hidden cursor-pointer hover:border-[#F26B6F] transition-all archive-shadow p-3.5 space-y-3"
+                          className="group bg-[#F3EFE8] dark:bg-[#262626] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-xl overflow-hidden cursor-pointer hover:border-[#F26B6F] transition-all archive-shadow p-3.5 space-y-3"
                         >
                           <div className="h-32 bg-stone-100 rounded-lg overflow-hidden relative">
                             {kapak(p) ? (
                               <img src={kapak(p)} alt={p.title} className="w-full h-full object-contain p-2" />
                             ) : (
-                              <div className="w-full h-full flex items-center justify-center bg-stone-200">
+                              <div className="w-full h-full flex items-center justify-center bg-stone-200 dark:bg-[#3A3A3A]">
                                 <ShoppingBag className="w-8 h-8 text-stone-500 dark:text-stone-400" />
                               </div>
                             )}
@@ -622,8 +622,8 @@ export default function Merch({
 
             {/* Unassigned / Other Products */}
             {products.filter(p => !p.metadata?.dropId).length > 0 && (
-              <div className="bg-[#FAF8F5]/60 dark:bg-[#2F2F2F]/20 border border-[#CFC5B4] rounded-xl p-5 space-y-4 shadow-xs">
-                <div className="flex justify-between items-center pb-2 border-b border-[#CFC5B4]/30">
+              <div className="bg-[#FAF8F5]/60 dark:bg-[#2F2F2F]/20 border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-xl p-5 space-y-4 shadow-xs">
+                <div className="flex justify-between items-center pb-2 border-b border-[#CFC5B4]/30 dark:border-[#3A3A3A]">
                   <div 
                     className="flex items-center gap-2 cursor-pointer select-none group"
                     onClick={() => {
@@ -642,7 +642,7 @@ export default function Merch({
                     <h4 className="font-sans font-bold text-base text-[#0E1C4F] dark:text-[#ECECEA] group-hover:text-[#F26B6F] transition-colors tracking-tight">
                       Drop'a bağlı olmayan ürünler
                     </h4>
-                    <span className="text-[10px] font-mono bg-stone-200 text-stone-700 px-2 py-0.5 rounded-sm font-bold">
+                    <span className="text-[10px] font-mono bg-stone-200 dark:bg-[#3A3A3A] text-stone-700 dark:text-[#ECECEA] px-2 py-0.5 rounded-sm font-bold">
                       {products.filter(p => !p.metadata?.dropId).length} Ürün
                     </span>
                   </div>
@@ -654,13 +654,13 @@ export default function Merch({
                       <div 
                         key={p.id}
                         onClick={() => onSelectItem(p.id)}
-                        className="group bg-[#F3EFE8] dark:bg-[#262626] border border-[#CFC5B4] rounded-xl overflow-hidden cursor-pointer hover:border-[#F26B6F] transition-all archive-shadow p-3.5 space-y-3"
+                        className="group bg-[#F3EFE8] dark:bg-[#262626] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-xl overflow-hidden cursor-pointer hover:border-[#F26B6F] transition-all archive-shadow p-3.5 space-y-3"
                       >
                         <div className="h-32 bg-stone-100 rounded-lg overflow-hidden relative">
                           {kapak(p) ? (
                             <img src={kapak(p)} alt={p.title} className="w-full h-full object-contain p-2" />
                           ) : (
-                            <div className="w-full h-full flex items-center justify-center bg-stone-200">
+                            <div className="w-full h-full flex items-center justify-center bg-stone-200 dark:bg-[#3A3A3A]">
                               <ShoppingBag className="w-8 h-8 text-stone-500 dark:text-stone-400" />
                             </div>
                           )}
@@ -746,7 +746,7 @@ export default function Merch({
                 
                 {/* Left: Beautiful large image with gallery controls */}
                 <div className="lg:col-span-6 space-y-4">
-                  <div className="aspect-square bg-stone-100 dark:bg-stone-900 rounded-2xl overflow-hidden relative border border-[#CFC5B4]/60 flex items-center justify-center group/showcase shadow-md">
+                  <div className="aspect-square bg-stone-100 dark:bg-stone-900 rounded-2xl overflow-hidden relative border border-[#CFC5B4]/60 dark:border-[#3A3A3A] flex items-center justify-center group/showcase shadow-md">
                     {activeItem.images && activeItem.images.length > 0 ? (
                       <>
                         <img 
@@ -763,7 +763,7 @@ export default function Merch({
                               onClick={() => {
                                 setActiveImageIdx(prev => (prev - 1 + activeItem.images.length) % activeItem.images.length);
                               }}
-                              className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/95 dark:bg-[#262626]/95 border border-[#CFC5B4] text-[#0E1C4F] dark:text-[#ECECEA] flex items-center justify-center hover:bg-[#F26B6F] hover:text-white transition-all cursor-pointer opacity-100 lg:opacity-0 lg:group-hover/showcase:opacity-100 shadow-md z-10"
+                              className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/95 dark:bg-[#262626]/95 border border-[#CFC5B4] dark:border-[#3A3A3A] text-[#0E1C4F] dark:text-[#ECECEA] flex items-center justify-center hover:bg-[#F26B6F] hover:text-white dark:hover:text-[#1C1C1C] transition-all cursor-pointer opacity-100 lg:opacity-0 lg:group-hover/showcase:opacity-100 shadow-md z-10"
                               aria-label="Önceki Görsel"
                               title="Önceki Görsel"
                             >
@@ -775,7 +775,7 @@ export default function Merch({
                               onClick={() => {
                                 setActiveImageIdx(prev => (prev + 1) % activeItem.images.length);
                               }}
-                              className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/95 dark:bg-[#262626]/95 border border-[#CFC5B4] text-[#0E1C4F] dark:text-[#ECECEA] flex items-center justify-center hover:bg-[#F26B6F] hover:text-white transition-all cursor-pointer opacity-100 lg:opacity-0 lg:group-hover/showcase:opacity-100 shadow-md z-10"
+                              className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/95 dark:bg-[#262626]/95 border border-[#CFC5B4] dark:border-[#3A3A3A] text-[#0E1C4F] dark:text-[#ECECEA] flex items-center justify-center hover:bg-[#F26B6F] hover:text-white dark:hover:text-[#1C1C1C] transition-all cursor-pointer opacity-100 lg:opacity-0 lg:group-hover/showcase:opacity-100 shadow-md z-10"
                               aria-label="Sonraki Görsel"
                               title="Sonraki Görsel"
                             >
@@ -794,11 +794,11 @@ export default function Merch({
                         // Görsel yok: kurumun arması (Canva) — hazır fotoğraf değil
                         <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-10 bg-[#F3EFE8]">
                           <img src={kapak(activeItem)} alt="" className="max-h-[70%] object-contain" />
-                          <p className="text-[11px] text-stone-500 font-mono">Bu drop'un kendi görseli yok · kurum arması gösteriliyor</p>
+                          <p className="text-[11px] text-stone-500 dark:text-[#B8B6B2] font-mono">Bu drop'un kendi görseli yok · kurum arması gösteriliyor</p>
                         </div>
                       ) : (
                       <div className="text-center p-8 space-y-3">
-                        <Image className="w-16 h-16 mx-auto text-stone-300" />
+                        <Image className="w-16 h-16 mx-auto text-stone-300 dark:text-[#908E8A]" />
                         <p className="text-sm text-stone-500 dark:text-stone-400 font-mono">Görsel yok.</p>
                       </div>
                       )
@@ -818,7 +818,7 @@ export default function Merch({
                             className={`relative w-20 h-20 border rounded-xl overflow-hidden shrink-0 cursor-pointer transition-all ${
                               isSelected 
                                 ? 'border-[#F26B6F] ring-4 ring-[#F26B6F]/20 shadow-xs' 
-                                : 'border-[#CFC5B4] hover:border-[#F26B6F]'
+                                : 'border-[#CFC5B4] dark:border-[#3A3A3A] hover:border-[#F26B6F]'
                             }`}
                           >
                             <img src={img} alt="thumbnail" className="w-full h-full object-cover" />
@@ -832,9 +832,9 @@ export default function Merch({
                 {/* Right: Editorial Typography, Vision Block, and Collection Properties */}
                 <div className="lg:col-span-6 space-y-6 text-left">
                   {/* Brand & Theme Header */}
-                  <div className="border-b border-[#CFC5B4]/50 pb-4 space-y-1.5">
+                  <div className="border-b border-[#CFC5B4]/50 dark:border-[#3A3A3A] pb-4 space-y-1.5">
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-mono bg-[#F26B6F] text-white px-2.5 py-0.5 rounded font-bold uppercase tracking-wider">
+                      <span className="text-[10px] font-mono bg-[#F26B6F] text-white dark:text-[#1C1C1C] px-2.5 py-0.5 rounded font-bold uppercase tracking-wider">
                         {isDrop ? 'Drop' : 'Ürün'}
                       </span>
                       <span className="text-xs font-mono font-bold uppercase text-[#0E1C4F] dark:text-[#B8B6B2] bg-[#CFC5B4]/30 dark:bg-[#3A3A3A] px-2.5 py-0.5 rounded">
@@ -874,8 +874,8 @@ export default function Merch({
                   )}
 
                   {/* Specification Grid */}
-                  <div className="bg-[#FAF8F5]/40 dark:bg-[#2F2F2F]/5 border border-[#CFC5B4] rounded-xl p-5 space-y-3">
-                    <h3 className="font-sans font-bold text-sm text-[#0E1C4F] dark:text-[#ECECEA] border-b border-[#CFC5B4]/30 pb-2 tracking-tight">
+                  <div className="bg-[#FAF8F5]/40 dark:bg-[#2F2F2F]/5 border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-xl p-5 space-y-3">
+                    <h3 className="font-sans font-bold text-sm text-[#0E1C4F] dark:text-[#ECECEA] border-b border-[#CFC5B4]/30 dark:border-[#3A3A3A] pb-2 tracking-tight">
                       Bilgiler
                     </h3>
                     <div className="grid grid-cols-2 gap-4 text-xs">
@@ -910,7 +910,7 @@ export default function Merch({
 
               {/* INTERACTIVE SHOWCASE SHOP WINDOW / PRODUCTS CATALOG INSIDE DROP */}
               {isDrop && (
-                <div className="pt-6 border-t border-[#CFC5B4]/50 space-y-4 text-left">
+                <div className="pt-6 border-t border-[#CFC5B4]/50 dark:border-[#3A3A3A] space-y-4 text-left">
                   <div className="flex justify-between items-center">
                     <div>
                       <h2 className="font-sans font-bold text-xl text-[#0E1C4F] dark:text-[#ECECEA] tracking-tight">
@@ -927,7 +927,7 @@ export default function Merch({
                         setShowCreateForm('merch_urun');
                         setSelectedParentId(activeItem.id);
                       }}
-                      className="px-3.5 py-1.5 bg-[#F26B6F] text-white hover:bg-[#B23A40] text-xs font-mono font-bold rounded-lg transition-colors cursor-pointer shadow-xs flex items-center gap-1"
+                      className="px-3.5 py-1.5 bg-[#F26B6F] text-white dark:text-[#1C1C1C] hover:bg-[#B23A40] dark:hover:bg-[#F58A8D] text-xs font-mono font-bold rounded-lg transition-colors cursor-pointer shadow-xs flex items-center gap-1"
                     >
                       <Plus className="w-4 h-4" />
                       <span>Ürün ekle</span>
@@ -939,7 +939,7 @@ export default function Merch({
                       <div 
                         key={p.id}
                         onClick={() => onSelectItem(p.id)}
-                        className="group bg-[#FAF8F5] dark:bg-[#262626] border border-[#CFC5B4] rounded-2xl overflow-hidden cursor-pointer hover:border-[#F26B6F] hover:shadow-lg transition-all duration-300 p-3 space-y-3 flex flex-col"
+                        className="group bg-[#FAF8F5] dark:bg-[#262626] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-2xl overflow-hidden cursor-pointer hover:border-[#F26B6F] hover:shadow-lg transition-all duration-300 p-3 space-y-3 flex flex-col"
                       >
                         {/* Polaroid style image stage */}
                         <div className="aspect-square bg-stone-100 dark:bg-stone-950 rounded-xl overflow-hidden relative shadow-inner">
@@ -951,7 +951,7 @@ export default function Merch({
                             />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center bg-stone-200 dark:bg-[#2F2F2F]">
-                              <ShoppingBag className="w-10 h-10 text-stone-300" />
+                              <ShoppingBag className="w-10 h-10 text-stone-300 dark:text-[#908E8A]" />
                             </div>
                           )}
                           <span className="absolute top-2 right-2 text-[9px] font-mono bg-[#0E1C4F] dark:bg-[#525252]/90 backdrop-blur-xs text-white px-2 py-0.5 rounded capitalize">
@@ -969,7 +969,7 @@ export default function Merch({
                             </h4>
                           </div>
                           
-                          <div className="flex justify-between items-center pt-2 border-t border-[#CFC5B4]/30">
+                          <div className="flex justify-between items-center pt-2 border-t border-[#CFC5B4]/30 dark:border-[#3A3A3A]">
                             <span className="text-[10px] font-mono text-[#6A5E4C] dark:text-[#B8B6B2]">
                               {p.metadata?.variantColor || 'Renk yazılmadı'}
                             </span>
@@ -982,7 +982,7 @@ export default function Merch({
                     ))}
                     
                     {activeProducts.length === 0 && (
-                      <div className="col-span-full py-8 text-center bg-white/20 dark:bg-stone-900/10 border border-dashed border-[#CFC5B4] rounded-2xl">
+                      <div className="col-span-full py-8 text-center bg-white/20 dark:bg-stone-900/10 border border-dashed border-[#CFC5B4] dark:border-[#3A3A3A] rounded-2xl">
                         <ShoppingBag className="w-10 h-10 mx-auto text-[#6A5E4C] dark:text-[#B8B6B2] opacity-60 mb-2" />
                         <p className="text-xs text-[#6A5E4C] dark:text-[#B8B6B2] italic font-serif">
                           Bu drop'ta henüz ürün yok. Yukarıdaki düğmeyle eklenir.
@@ -1058,7 +1058,7 @@ export default function Merch({
             })()}
 
             {/* VIEW TAB SELECTOR - GÖSTERİM VE EDİTÖR SEKMELERİ */}
-            <div className="flex border-b border-[#CFC5B4] pb-px justify-between items-center gap-4">
+            <div className="flex border-b border-[#CFC5B4] dark:border-[#3A3A3A] pb-px justify-between items-center gap-4">
               <div className="flex gap-2">
                 <button
                   type="button"
@@ -1091,7 +1091,7 @@ export default function Merch({
                 <button
                   type="button"
                   onClick={() => setIsFullScreenBrochure(true)}
-                  className="px-3 py-1.5 bg-[#0E1C4F]/10 hover:bg-[#F26B6F]/10 dark:bg-stone-800 text-[11px] font-mono text-[#0E1C4F] dark:text-[#ECECEA] rounded-md border border-[#CFC5B4] hover:border-[#F26B6F] transition-all cursor-pointer flex items-center gap-1 shadow-2xs"
+                  className="px-3 py-1.5 bg-[#0E1C4F]/10 hover:bg-[#F26B6F]/10 dark:bg-stone-800 text-[11px] font-mono text-[#0E1C4F] dark:text-[#ECECEA] rounded-md border border-[#CFC5B4] dark:border-[#3A3A3A] hover:border-[#F26B6F] transition-all cursor-pointer flex items-center gap-1 shadow-2xs"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-[#F26B6F]" />
                   <span>Tam ekran</span>
@@ -1139,7 +1139,7 @@ export default function Merch({
                             status: 'Konsept'
                           });
                         }}
-                        className="px-4 py-2 bg-[#F26B6F] text-white font-bold rounded-lg hover:bg-[#b04046] transition-colors cursor-pointer"
+                        className="px-4 py-2 bg-[#F26B6F] text-white dark:text-[#1C1C1C] font-bold rounded-lg hover:bg-[#b04046] dark:hover:bg-[#F58A8D] transition-colors cursor-pointer"
                       >
                         Kabul et
                       </button>
@@ -1148,7 +1148,7 @@ export default function Merch({
                           await onDeleteItem(activeItem.id);
                           onSelectItem(null);
                         }}
-                        className="px-4 py-2 bg-stone-200 text-[#0E1C4F] rounded-lg hover:bg-stone-300 transition-colors cursor-pointer font-semibold"
+                        className="px-4 py-2 bg-stone-200 dark:bg-[#3A3A3A] text-[#0E1C4F] dark:text-[#ECECEA] rounded-lg hover:bg-stone-300 dark:hover:bg-[#525252] transition-colors cursor-pointer font-semibold"
                       >
                         Reddet ve sil
                       </button>
@@ -1172,7 +1172,7 @@ export default function Merch({
                       <button
                         key={st}
                         onClick={async () => await onUpdateItem({ ...activeItem, status: st })}
-                        className={`py-2 rounded-lg border cursor-pointer transition-colors ${isActive ? 'bg-[#F26B6F] text-white border-transparent font-bold' : 'bg-white dark:bg-[#2F2F2F] border-[#CFC5B4] text-[#6A5E4C] dark:text-[#B8B6B2]'}`}
+                        className={`py-2 rounded-lg border cursor-pointer transition-colors ${isActive ? 'bg-[#F26B6F] text-white dark:text-[#1C1C1C] border-transparent font-bold' : 'bg-white dark:bg-[#2F2F2F] border-[#CFC5B4] dark:border-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2]'}`}
                       >
                         {st}
                       </button>
@@ -1187,7 +1187,7 @@ export default function Merch({
                       <button
                         key={st}
                         onClick={() => handleUpdateProductStatus(activeItem, st)}
-                        className={`py-2 rounded-md border cursor-pointer transition-colors ${isActive ? 'bg-[#F26B6F] text-white border-transparent font-bold' : 'bg-white dark:bg-[#2F2F2F] border-[#CFC5B4] text-[#6A5E4C] dark:text-[#B8B6B2]'}`}
+                        className={`py-2 rounded-md border cursor-pointer transition-colors ${isActive ? 'bg-[#F26B6F] text-white dark:text-[#1C1C1C] border-transparent font-bold' : 'bg-white dark:bg-[#2F2F2F] border-[#CFC5B4] dark:border-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2]'}`}
                       >
                         {st}
                       </button>
@@ -1203,16 +1203,16 @@ export default function Merch({
                     type="date"
                     value={dropTarihi(activeItem)}
                     onChange={e => void onUpdateItem({ ...activeItem, metadata: { ...activeItem.metadata, cikisTarihi: e.target.value || '' }, updatedAt: Date.now() })}
-                    className="bg-white dark:bg-[#2F2F2F] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded px-2 py-1 text-[#0E1C4F] dark:text-[#ECECEA]"
+                    className="dark:[color-scheme:dark] bg-white dark:bg-[#2F2F2F] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded px-2 py-1 text-[#0E1C4F] dark:text-[#ECECEA]"
                   />
-                  {!dropTarihi(activeItem) && <span className="text-[#A99C87]">boş · takvimde görünmez</span>}
+                  {!dropTarihi(activeItem) && <span className="text-[#A99C87] dark:text-[#9E9C98]">boş · takvimde görünmez</span>}
                 </label>
               )}
               {activeItem.type === 'merch_urun' && <AsamaYapilacaklari urun={activeItem} onUpdateItem={onUpdateItem} />}
             </div>
 
             {/* Düzenle (Edit) Button Bar */}
-            <div className="flex justify-between items-center bg-white/50 dark:bg-[#2F2F2F]/20 p-3.5 rounded-xl border border-[#CFC5B4]/30">
+            <div className="flex justify-between items-center bg-white/50 dark:bg-[#2F2F2F]/20 p-3.5 rounded-xl border border-[#CFC5B4]/30 dark:border-[#3A3A3A]">
               <div className="text-xs font-mono text-[#6A5E4C] dark:text-[#B8B6B2]">
                 Marka: <span className="font-bold text-[#0E1C4F] dark:text-[#ECECEA]">{brands.find(b => b.id === activeItem.metadata?.brandId)?.title || "Marka seçilmedi"}</span>
                 {kurumuNe(activeItem) && (
@@ -1222,7 +1222,7 @@ export default function Merch({
                 {canvaBaglantisi(activeItem) ? (
                   <a href={canvaBaglantisi(activeItem)} target="_blank" rel="noopener noreferrer" className="font-bold text-[#0E1C4F] dark:text-[#ECECEA] underline decoration-[#F26B6F]">Canva tahtası</a>
                 ) : (
-                  <span className="text-[#A99C87]">Canva bağlantısı yok</span>
+                  <span className="text-[#A99C87] dark:text-[#9E9C98]">Canva bağlantısı yok</span>
                 )}
               </div>
               <button
@@ -1233,15 +1233,15 @@ export default function Merch({
                     startEditing();
                   }
                 }}
-                className="px-3.5 py-1.5 bg-[#0E1C4F] dark:bg-stone-200 text-white dark:text-[#1C1C1C] hover:opacity-90 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer shadow-xs"
+                className="px-3.5 py-1.5 bg-[#0E1C4F] dark:bg-[#525252] text-white hover:opacity-90 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer shadow-xs"
               >
                 {isEditing ? 'Vazgeç' : 'Bilgileri düzenle'}
               </button>
             </div>
 
             {isEditing ? (
-              <div className="bg-white/80 dark:bg-[#2F2F2F]/45 border border-[#CFC5B4]/50 p-5 rounded-xl space-y-4 animate-in fade-in duration-200 text-left">
-                <h3 className="font-sans font-bold text-sm text-[#0E1C4F] dark:text-[#ECECEA] border-b border-[#CFC5B4]/30 pb-2 tracking-tight">
+              <div className="bg-white/80 dark:bg-[#2F2F2F]/45 border border-[#CFC5B4]/50 dark:border-[#3A3A3A] p-5 rounded-xl space-y-4 animate-in fade-in duration-200 text-left">
+                <h3 className="font-sans font-bold text-sm text-[#0E1C4F] dark:text-[#ECECEA] border-b border-[#CFC5B4]/30 dark:border-[#3A3A3A] pb-2 tracking-tight">
                   {MERCH_TUR_ADI[activeItem.type] ?? 'Kayıt'} bilgilerini düzenle
                 </h3>
                 
@@ -1253,7 +1253,7 @@ export default function Merch({
                       required
                       value={editTitle}
                       onChange={(e) => setEditTitle(e.target.value)}
-                      className="w-full text-xs bg-[#F6F1E7] dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] rounded p-2 focus:outline-hidden focus:border-[#F26B6F]"
+                      className="w-full text-xs bg-[#F6F1E7] dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded p-2 focus:outline-hidden focus:border-[#F26B6F]"
                     />
                   </div>
 
@@ -1262,7 +1262,7 @@ export default function Merch({
                     <select
                       value={editBrandId}
                       onChange={(e) => setEditBrandId(e.target.value)}
-                      className="w-full text-xs bg-[#F6F1E7] dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] rounded p-2"
+                      className="w-full text-xs bg-[#F6F1E7] dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded p-2"
                     >
                       <option value="">Seç</option>
                       {brands.map(b => (
@@ -1277,7 +1277,7 @@ export default function Merch({
                       <select
                         value={editKurumId}
                         onChange={(e) => setEditKurumId(e.target.value)}
-                        className="w-full text-xs bg-[#F6F1E7] dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] rounded p-2"
+                        className="w-full text-xs bg-[#F6F1E7] dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded p-2"
                       >
                         <option value="">Kurumsuz — doğrudan marka</option>
                         {kurumlar.map(k => (
@@ -1294,7 +1294,7 @@ export default function Merch({
                       value={editCanva}
                       onChange={(e) => setEditCanva(e.target.value)}
                       placeholder="https://www.canva.com/design/…"
-                      className="w-full text-xs bg-[#F6F1E7] dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] rounded p-2 focus:outline-hidden focus:border-[#F26B6F]"
+                      className="w-full text-xs bg-[#F6F1E7] dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded p-2 focus:outline-hidden focus:border-[#F26B6F]"
                     />
                   </div>
 
@@ -1303,7 +1303,7 @@ export default function Merch({
                     <select
                       value={editPriority}
                       onChange={(e) => setEditPriority(e.target.value)}
-                      className="w-full text-xs bg-[#F6F1E7] dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] rounded p-2"
+                      className="w-full text-xs bg-[#F6F1E7] dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded p-2"
                     >
                       <option value="düşük">Düşük</option>
                       <option value="orta">Orta</option>
@@ -1317,7 +1317,7 @@ export default function Merch({
                       <select
                         value={editStatus}
                         onChange={(e) => setEditStatus(e.target.value)}
-                        className="w-full text-xs bg-[#F6F1E7] dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] rounded p-2"
+                        className="w-full text-xs bg-[#F6F1E7] dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded p-2"
                       >
                         {['Konsept', 'Tasarım', 'Üretim', 'Satışta'].map(st => (
                           <option key={st} value={st}>{st}</option>
@@ -1327,7 +1327,7 @@ export default function Merch({
                       <select
                         value={editStatus}
                         onChange={(e) => setEditStatus(e.target.value)}
-                        className="w-full text-xs bg-[#F6F1E7] dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] rounded p-2"
+                        className="w-full text-xs bg-[#F6F1E7] dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded p-2"
                       >
                         {['Konsept', 'Tasarım', 'Üretim', 'Satışta'].map(st => (
                           <option key={st} value={st}>{st}</option>
@@ -1338,7 +1338,7 @@ export default function Merch({
                         type="text"
                         value={editStatus}
                         onChange={(e) => setEditStatus(e.target.value)}
-                        className="w-full text-xs bg-[#F6F1E7] dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] rounded p-2 focus:outline-hidden"
+                        className="w-full text-xs bg-[#F6F1E7] dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded p-2 focus:outline-hidden"
                       />
                     )}
                   </div>
@@ -1350,7 +1350,7 @@ export default function Merch({
                         <select
                           value={editParentId}
                           onChange={(e) => setEditParentId(e.target.value)}
-                          className="w-full text-xs bg-[#F6F1E7] dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] rounded p-2"
+                          className="w-full text-xs bg-[#F6F1E7] dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded p-2"
                         >
                           <option value="">Seç</option>
                           {activeDrops.map(d => (
@@ -1365,7 +1365,7 @@ export default function Merch({
                           type="text"
                           value={editVariantColor}
                           onChange={(e) => setEditVariantColor(e.target.value)}
-                          className="w-full text-xs bg-[#F6F1E7] dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] rounded p-2"
+                          className="w-full text-xs bg-[#F6F1E7] dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded p-2"
                         />
                       </div>
 
@@ -1374,7 +1374,7 @@ export default function Merch({
                         <select
                           value={editCategory}
                           onChange={(e) => setEditCategory(e.target.value)}
-                          className="w-full text-xs bg-[#F6F1E7] dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] rounded p-2"
+                          className="w-full text-xs bg-[#F6F1E7] dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded p-2"
                         >
                           <option value="giyim">Giyim</option>
                           <option value="baskı">Baskı / Poster</option>
@@ -1392,7 +1392,7 @@ export default function Merch({
                     rows={4}
                     value={editNotes}
                     onChange={(e) => setEditNotes(e.target.value)}
-                    className="w-full text-xs bg-[#F6F1E7] dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] rounded p-2 focus:outline-hidden focus:border-[#F26B6F]"
+                    className="w-full text-xs bg-[#F6F1E7] dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded p-2 focus:outline-hidden focus:border-[#F26B6F]"
                   />
                 </div>
 
@@ -1400,14 +1400,14 @@ export default function Merch({
                   <button
                     type="button"
                     onClick={() => setIsEditing(false)}
-                    className="px-3 py-1.5 border border-[#CFC5B4] text-[#6A5E4C] dark:text-[#B8B6B2] rounded hover:bg-stone-100 dark:hover:bg-[#2F2F2F] cursor-pointer font-bold"
+                    className="px-3 py-1.5 border border-[#CFC5B4] dark:border-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2] rounded hover:bg-stone-100 dark:hover:bg-[#2F2F2F] cursor-pointer font-bold"
                   >
                     Vazgeç
                   </button>
                   <button
                     type="button"
                     onClick={handleSaveEdit}
-                    className="px-4 py-1.5 bg-[#3E8E5E] text-white rounded hover:opacity-95 cursor-pointer font-bold"
+                    className="px-4 py-1.5 bg-[#3E8E5E] dark:bg-[#336659] text-white rounded hover:opacity-95 cursor-pointer font-bold"
                   >
                     Kaydet
                   </button>
@@ -1418,8 +1418,8 @@ export default function Merch({
                 
                 {/* Left Column: Rich Visuals & Gallery */}
                 <div className="space-y-6">
-                  <div className="bg-white/40 dark:bg-[#2F2F2F]/10 p-4 border border-[#CFC5B4] rounded-xl space-y-4">
-                    <div className="flex justify-between items-center pb-2 border-b border-[#CFC5B4]/30">
+                  <div className="bg-white/40 dark:bg-[#2F2F2F]/10 p-4 border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-xl space-y-4">
+                    <div className="flex justify-between items-center pb-2 border-b border-[#CFC5B4]/30 dark:border-[#3A3A3A]">
                       <span className="block text-xs font-mono uppercase text-[#6A5E4C] dark:text-[#B8B6B2] font-bold">
                         Görseller
                       </span>
@@ -1449,7 +1449,7 @@ export default function Merch({
                         />
                         <label
                           htmlFor="showcase-file-upload-input"
-                          className="text-[10px] font-mono bg-[#F26B6F] text-white px-2 py-1 rounded cursor-pointer hover:bg-[#b04046]"
+                          className="text-[10px] font-mono bg-[#F26B6F] text-white dark:text-[#1C1C1C] px-2 py-1 rounded cursor-pointer hover:bg-[#b04046] dark:hover:bg-[#F58A8D]"
                         >
                           + Görsel yükle
                         </label>
@@ -1457,7 +1457,7 @@ export default function Merch({
                     </div>
 
                     {/* Large active visual showcase */}
-                    <div className="aspect-square bg-stone-100 rounded-lg overflow-hidden relative border border-[#CFC5B4]/30 flex items-center justify-center group/showcase">
+                    <div className={`aspect-square bg-stone-100 ${activeItem.images?.length ? '' : 'dark:bg-[#2F2F2F]'} rounded-lg overflow-hidden relative border border-[#CFC5B4]/30 dark:border-[#3A3A3A] flex items-center justify-center group/showcase`}>
                       {activeItem.images && activeItem.images.length > 0 ? (
                         <>
                           <img 
@@ -1474,7 +1474,7 @@ export default function Merch({
                                 onClick={() => {
                                   setActiveImageIdx(prev => (prev - 1 + activeItem.images.length) % activeItem.images.length);
                                 }}
-                                className="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 dark:bg-[#262626]/90 border border-[#CFC5B4] text-[#0E1C4F] dark:text-[#ECECEA] flex items-center justify-center hover:bg-[#F26B6F] hover:text-white transition-all cursor-pointer opacity-0 group-hover/showcase:opacity-100 shadow-md z-10"
+                                className="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 dark:bg-[#262626]/90 border border-[#CFC5B4] dark:border-[#3A3A3A] text-[#0E1C4F] dark:text-[#ECECEA] flex items-center justify-center hover:bg-[#F26B6F] hover:text-white dark:hover:text-[#1C1C1C] transition-all cursor-pointer opacity-0 group-hover/showcase:opacity-100 shadow-md z-10"
                                 aria-label="Önceki Görsel"
                                 title="Önceki Görsel"
                               >
@@ -1486,7 +1486,7 @@ export default function Merch({
                                 onClick={() => {
                                   setActiveImageIdx(prev => (prev + 1) % activeItem.images.length);
                                 }}
-                                className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 dark:bg-[#262626]/90 border border-[#CFC5B4] text-[#0E1C4F] dark:text-[#ECECEA] flex items-center justify-center hover:bg-[#F26B6F] hover:text-white transition-all cursor-pointer opacity-0 group-hover/showcase:opacity-100 shadow-md z-10"
+                                className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 dark:bg-[#262626]/90 border border-[#CFC5B4] dark:border-[#3A3A3A] text-[#0E1C4F] dark:text-[#ECECEA] flex items-center justify-center hover:bg-[#F26B6F] hover:text-white dark:hover:text-[#1C1C1C] transition-all cursor-pointer opacity-0 group-hover/showcase:opacity-100 shadow-md z-10"
                                 aria-label="Sonraki Görsel"
                                 title="Sonraki Görsel"
                               >
@@ -1502,7 +1502,7 @@ export default function Merch({
                         </>
                       ) : (
                         <div className="text-center p-6 space-y-2">
-                          <Image className="w-12 h-12 mx-auto text-stone-300" />
+                          <Image className="w-12 h-12 mx-auto text-stone-300 dark:text-[#908E8A]" />
                           <p className="text-xs text-[#6A5E4C] dark:text-[#B8B6B2] italic">Görsel yok.</p>
                         </div>
                       )}
@@ -1520,7 +1520,7 @@ export default function Merch({
                               className={`relative w-16 h-16 border rounded-lg overflow-hidden shrink-0 cursor-pointer group transition-all ${
                                 isSelected 
                                   ? 'border-[#F26B6F] ring-2 ring-[#F26B6F]/30' 
-                                  : 'border-[#CFC5B4] hover:border-[#F26B6F]'
+                                  : 'border-[#CFC5B4] dark:border-[#3A3A3A] hover:border-[#F26B6F]'
                               }`}
                             >
                               <img src={img} alt="mockup thumbnail" className="w-full h-full object-cover" />
@@ -1551,13 +1551,13 @@ export default function Merch({
                 <div className="space-y-6 text-left">
                   {/* Local Unsaved Changes Banner */}
                   {hasLocalChanges && (
-                    <div className="bg-[#3E8E5E]/10 border border-[#3E8E5E] p-3.5 rounded-lg flex justify-between items-center animate-in slide-in-from-top-2">
-                      <span className="text-xs font-mono text-[#3E8E5E] font-bold">
+                    <div className="bg-[#3E8E5E]/10 dark:bg-[#336659]/10 border border-[#3E8E5E] p-3.5 rounded-lg flex justify-between items-center animate-in slide-in-from-top-2">
+                      <span className="text-xs font-mono text-[#3E8E5E] dark:text-[#8FC4A8] font-bold">
                         Kaydedilmemiş değişiklik var
                       </span>
                       <button
                         onClick={handleSaveLocalChanges}
-                        className="px-3 py-1 bg-[#3E8E5E] text-white text-xs font-mono rounded-md hover:bg-emerald-600 transition-colors font-bold cursor-pointer"
+                        className="px-3 py-1 bg-[#3E8E5E] dark:bg-[#336659] text-white text-xs font-mono rounded-md hover:bg-emerald-600 dark:hover:bg-emerald-800 transition-colors font-bold cursor-pointer"
                       >
                         Şimdi Kaydet
                       </button>
@@ -1569,7 +1569,7 @@ export default function Merch({
                     <label className="block text-xs font-mono uppercase text-[#6A5E4C] dark:text-[#B8B6B2] font-bold tracking-wider">
                       Açıklama
                     </label>
-                    <div className="bg-white dark:bg-[#2F2F2F]/10 border border-[#CFC5B4] rounded-xl p-4 min-h-[120px] relative">
+                    <div className="bg-white dark:bg-[#2F2F2F]/10 border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-xl p-4 min-h-[120px] relative">
                       <textarea
                         rows={5}
                         value={localNotes}
@@ -1611,7 +1611,7 @@ export default function Merch({
                           placeholder="Örn: Zeytin Yeşili, Ekru..."
                           value={localVariantColor}
                           onChange={(e) => setLocalVariantColor(e.target.value)}
-                          className="w-full text-xs bg-white dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] rounded p-2"
+                          className="w-full text-xs bg-white dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded p-2"
                         />
                       </div>
                       <div className="space-y-1.5">
@@ -1621,7 +1621,7 @@ export default function Merch({
                         <select
                           value={localCategory}
                           onChange={(e) => setLocalCategory(e.target.value)}
-                          className="w-full text-xs bg-white dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] rounded p-2"
+                          className="w-full text-xs bg-white dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded p-2"
                         >
                           <option value="giyim">Giyim</option>
                           <option value="baskı">Baskı / Poster</option>
@@ -1639,8 +1639,8 @@ export default function Merch({
                       disabled={!hasLocalChanges}
                       className={`px-5 py-2.5 rounded-lg text-xs font-mono font-bold flex items-center gap-1.5 transition-all shadow-sm ${
                         hasLocalChanges
-                          ? "bg-[#3E8E5E] text-white cursor-pointer hover:bg-emerald-600"
-                          : "bg-stone-200 text-stone-500 dark:text-stone-400 cursor-not-allowed"
+                          ? "bg-[#3E8E5E] dark:bg-[#336659] text-white cursor-pointer hover:bg-emerald-600 dark:hover:bg-emerald-800"
+                          : "bg-stone-200 dark:bg-[#3A3A3A] text-stone-500 dark:text-stone-400 cursor-not-allowed"
                       }`}
                     >
                       <Check className="w-4 h-4" />
@@ -1654,7 +1654,7 @@ export default function Merch({
 
             {/* List products inside drop / Two way linkage */}
             {activeItem.type === 'drop' && (
-              <div className="pt-4 border-t border-[#CFC5B4]/40 space-y-3">
+              <div className="pt-4 border-t border-[#CFC5B4]/40 dark:border-[#3A3A3A] space-y-3">
                 <div className="flex justify-between items-center">
                   <h4 className="font-sans font-bold text-base text-[#0E1C4F] dark:text-[#ECECEA] tracking-tight">
                     Bu drop'taki ürünler
@@ -1672,7 +1672,7 @@ export default function Merch({
                     <div 
                       key={p.id}
                       onClick={() => onSelectItem(p.id)}
-                      className="p-3 bg-white dark:bg-[#2F2F2F] border border-[#CFC5B4] hover:border-[#F26B6F] rounded-lg cursor-pointer flex justify-between items-center text-xs"
+                      className="p-3 bg-white dark:bg-[#2F2F2F] border border-[#CFC5B4] dark:border-[#3A3A3A] hover:border-[#F26B6F] rounded-lg cursor-pointer flex justify-between items-center text-xs"
                     >
                       <div>
                         <h5 className="font-bold text-[#0E1C4F] dark:text-[#ECECEA]">{p.title}</h5>
@@ -1691,7 +1691,7 @@ export default function Merch({
             )}
 
             {/* Delete / Archive Drop Action */}
-            <div className="pt-4 border-t border-[#CFC5B4]/30 flex justify-end gap-2 text-xs font-mono">
+            <div className="pt-4 border-t border-[#CFC5B4]/30 dark:border-[#3A3A3A] flex justify-end gap-2 text-xs font-mono">
               <button
                 type="button"
                 onClick={async () => {
@@ -1705,8 +1705,8 @@ export default function Merch({
                 }}
                 className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
                   archiveConfirmId === activeItem.id
-                    ? "bg-amber-500 text-white font-bold hover:bg-amber-600"
-                    : "bg-[#CFC5B4]/30 dark:bg-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2] hover:bg-[#CFC5B4]/50"
+                    ? "bg-amber-500 text-white dark:text-[#1C1C1C] font-bold hover:bg-amber-600"
+                    : "bg-[#CFC5B4]/30 dark:bg-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2] hover:bg-[#CFC5B4]/50 dark:hover:bg-[#3A3A3A]/50"
                 }`}
               >
                 {archiveConfirmId === activeItem.id ? "Emin misin? Bir daha bas" : "Arşivle"}
@@ -1725,7 +1725,7 @@ export default function Merch({
                 className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
                   deleteConfirmId === activeItem.id
                     ? "bg-red-600 text-white font-bold hover:bg-red-700"
-                    : "bg-red-100 text-red-600 hover:bg-red-600 hover:text-white"
+                    : "bg-red-100 dark:bg-red-950/40 text-red-600 dark:text-[#F7A3A6] hover:bg-red-600 hover:text-white"
                 }`}
               >
                 {deleteConfirmId === activeItem.id ? "Emin misin? Bir daha bas" : "Sil"}
@@ -1742,23 +1742,23 @@ export default function Merch({
                 <button
                   type="button"
                   onClick={() => setIsFullScreenBrochure(false)}
-                  className="absolute top-6 right-6 text-white hover:text-[#F26B6F] font-mono flex items-center gap-1.5 bg-white/10 hover:bg-white/20 px-4 py-2 rounded-full cursor-pointer transition-all z-50 shadow-md"
+                  className="absolute top-6 right-6 text-white hover:text-[#F26B6F] font-mono flex items-center gap-1.5 bg-white/10 dark:bg-[#2F2F2F]/10 hover:bg-white/20 px-4 py-2 rounded-full cursor-pointer transition-all z-50 shadow-md"
                 >
                   <span>✕ Kapat</span>
                 </button>
 
                 {/* Book container */}
-                <div className="max-w-6xl w-full bg-[#FAF8F5] text-[#0E1C4F] rounded-3xl overflow-hidden shadow-2xl flex flex-col lg:flex-row border border-[#CFC5B4]/60 paper-grain max-h-[90vh]">
+                <div className="max-w-6xl w-full bg-[#FAF8F5] dark:bg-[#262626] text-[#0E1C4F] dark:text-[#ECECEA] rounded-3xl overflow-hidden shadow-2xl flex flex-col lg:flex-row border border-[#CFC5B4]/60 dark:border-[#3A3A3A] paper-grain max-h-[90vh]">
                   
                   {/* Left page: Visual showcase */}
-                  <div className="lg:w-1/2 bg-stone-100 flex flex-col justify-between p-6 sm:p-8 border-b lg:border-b-0 lg:border-r border-[#CFC5B4]/40 overflow-y-auto">
+                  <div className="lg:w-1/2 bg-stone-100 dark:bg-[#1C1C1C] flex flex-col justify-between p-6 sm:p-8 border-b lg:border-b-0 lg:border-r border-[#CFC5B4]/40 dark:border-[#3A3A3A] overflow-y-auto">
                     <div className="flex-1 flex items-center justify-center min-h-[300px] relative group/modal-showcase">
                       {activeItem.images && activeItem.images.length > 0 ? (
                         <>
                           <img 
                             src={activeItem.images[Math.min(activeImageIdx, activeItem.images.length - 1)] || activeItem.images[0]} 
                             alt={activeItem.title} 
-                            className="max-h-[50vh] object-contain rounded-2xl shadow-md" 
+                            className="max-h-[50vh] object-contain rounded-2xl shadow-md dark:bg-[#F3EFE8]" 
                           />
                           
                           {activeItem.images.length > 1 && (
@@ -1770,7 +1770,7 @@ export default function Merch({
                                 }}
                                 aria-label="Önceki görsel"
                                 title="Önceki görsel"
-                                className="absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 border border-[#CFC5B4] text-[#0E1C4F] flex items-center justify-center hover:bg-[#F26B6F] hover:text-white transition-all cursor-pointer shadow-md z-10"
+                                className="absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 dark:bg-[#2F2F2F]/95 border border-[#CFC5B4] dark:border-[#3A3A3A] text-[#0E1C4F] dark:text-[#ECECEA] flex items-center justify-center hover:bg-[#F26B6F] hover:text-white dark:hover:text-[#1C1C1C] transition-all cursor-pointer shadow-md z-10"
                               >
                                 <ChevronLeft className="w-6 h-6" />
                               </button>
@@ -1782,7 +1782,7 @@ export default function Merch({
                                 }}
                                 aria-label="Sonraki görsel"
                                 title="Sonraki görsel"
-                                className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 border border-[#CFC5B4] text-[#0E1C4F] flex items-center justify-center hover:bg-[#F26B6F] hover:text-white transition-all cursor-pointer shadow-md z-10"
+                                className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 dark:bg-[#2F2F2F]/95 border border-[#CFC5B4] dark:border-[#3A3A3A] text-[#0E1C4F] dark:text-[#ECECEA] flex items-center justify-center hover:bg-[#F26B6F] hover:text-white dark:hover:text-[#1C1C1C] transition-all cursor-pointer shadow-md z-10"
                               >
                                 <ChevronRight className="w-6 h-6" />
                               </button>
@@ -1791,7 +1791,7 @@ export default function Merch({
                         </>
                       ) : (
                         <div className="text-center p-8">
-                          <Image className="w-16 h-16 mx-auto text-stone-300 mb-2" />
+                          <Image className="w-16 h-16 mx-auto text-stone-300 dark:text-[#908E8A] mb-2" />
                           <p className="text-sm text-stone-500 dark:text-stone-400 font-mono">Görsel yok.</p>
                         </div>
                       )}
@@ -1808,7 +1808,7 @@ export default function Merch({
                             className={`relative w-14 h-14 border rounded-lg overflow-hidden shrink-0 cursor-pointer transition-all ${
                               idx === Math.min(activeImageIdx, activeItem.images.length - 1)
                                 ? "border-[#F26B6F] ring-2 ring-[#F26B6F]/30"
-                                : "border-[#CFC5B4]/50 hover:border-[#F26B6F]"
+                                : "border-[#CFC5B4]/50 dark:border-[#3A3A3A] hover:border-[#F26B6F]"
                             }`}
                           >
                             <img src={img} alt="thumbnail" className="w-full h-full object-cover" />
@@ -1822,16 +1822,16 @@ export default function Merch({
                   <div className="lg:w-1/2 p-6 sm:p-10 flex flex-col justify-between overflow-y-auto max-h-[90vh]">
                     <div className="space-y-6 text-left">
                       {/* Brand and Series */}
-                      <div className="border-b border-[#CFC5B4]/40 pb-4 space-y-2">
+                      <div className="border-b border-[#CFC5B4]/40 dark:border-[#3A3A3A] pb-4 space-y-2">
                         <div className="flex items-center gap-2 text-[10px] font-mono tracking-wider text-[#F26B6F] font-bold uppercase">
                           <span>Kems Company</span>
                           <span>•</span>
                           <span>{brands.find(b => b.id === activeItem.metadata?.brandId)?.title || "Genel Serisi"}</span>
                         </div>
-                        <h2 className="font-sans font-bold text-3xl text-[#0E1C4F] tracking-tight leading-tight">
+                        <h2 className="font-sans font-bold text-3xl text-[#0E1C4F] dark:text-[#ECECEA] tracking-tight leading-tight">
                           {activeItem.title}
                         </h2>
-                        <div className="inline-flex items-center gap-2 font-mono text-[10px] bg-stone-100 px-2.5 py-1 rounded-sm text-[#0E1C4F] border border-[#CFC5B4]/40 font-semibold">
+                        <div className="inline-flex items-center gap-2 font-mono text-[10px] bg-stone-100 dark:bg-[#2F2F2F] px-2.5 py-1 rounded-sm text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4]/40 dark:border-[#3A3A3A] font-semibold">
                           DURUM: {activeItem.status}
                         </div>
                       </div>
@@ -1839,7 +1839,7 @@ export default function Merch({
                       {/* Editorial Vision Story */}
                       <div className="space-y-2">
                         <h4 className="text-[10px] font-mono font-bold tracking-widest text-[#F26B6F] uppercase">AÇIKLAMA</h4>
-                        <p className="font-serif italic text-base leading-relaxed text-[#0E1C4F]/90 bg-[#FAF8F5]/80 p-5 border-l-2 border-[#F26B6F] rounded-r-lg relative">
+                        <p className="font-serif italic text-base leading-relaxed text-[#0E1C4F]/90 dark:text-[#ECECEA] bg-[#FAF8F5]/80 dark:bg-[#262626]/80 p-5 border-l-2 border-[#F26B6F] rounded-r-lg relative">
                           {localNotes || "Açıklama yazılmadı."}
                         </p>
                       </div>
@@ -1847,34 +1847,34 @@ export default function Merch({
                       {/* Edisyon Notları */}
                       {localEditionNotes && (
                         <div className="p-4 bg-[#BBA591]/10 border border-[#BBA591]/30 rounded-xl space-y-1 text-xs">
-                          <span className="block font-mono text-[10px] font-bold uppercase text-[#6A5E4C]">EDİSYON NOTLARI</span>
-                          <p className="leading-relaxed italic text-[#0E1C4F]/80">{localEditionNotes}</p>
+                          <span className="block font-mono text-[10px] font-bold uppercase text-[#6A5E4C] dark:text-[#B8B6B2]">EDİSYON NOTLARI</span>
+                          <p className="leading-relaxed italic text-[#0E1C4F]/80 dark:text-[#ECECEA]">{localEditionNotes}</p>
                         </div>
                       )}
 
                       {/* Catalog pieces list inside fullscreen modal */}
                       {activeItem.type === 'drop' && (
-                        <div className="space-y-3 pt-4 border-t border-[#CFC5B4]/30">
-                          <h4 className="font-sans font-bold text-sm text-[#0E1C4F] tracking-tight">Ürünler ({products.filter(p => p.metadata?.dropId === activeItem.id).length})</h4>
+                        <div className="space-y-3 pt-4 border-t border-[#CFC5B4]/30 dark:border-[#3A3A3A]">
+                          <h4 className="font-sans font-bold text-sm text-[#0E1C4F] dark:text-[#ECECEA] tracking-tight">Ürünler ({products.filter(p => p.metadata?.dropId === activeItem.id).length})</h4>
                           <div className="grid grid-cols-2 gap-3 max-h-[220px] overflow-y-auto pr-1">
                             {products.filter(p => p.metadata?.dropId === activeItem.id).map(p => (
                               <div
                                 key={p.id}
-                                className="p-2.5 bg-white border border-[#CFC5B4] rounded-xl flex gap-2.5 items-center text-left cursor-pointer hover:border-[#F26B6F] transition-all"
+                                className="p-2.5 bg-white dark:bg-[#2F2F2F] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-xl flex gap-2.5 items-center text-left cursor-pointer hover:border-[#F26B6F] transition-all"
                                 onClick={() => {
                                   setIsFullScreenBrochure(false);
                                   onSelectItem(p.id);
                                 }}
                               >
-                                <div className="w-10 h-10 rounded-lg overflow-hidden bg-stone-100 shrink-0">
+                                <div className={`w-10 h-10 rounded-lg overflow-hidden bg-stone-100 ${p.images?.[0] ? '' : 'dark:bg-[#3A3A3A]'} shrink-0`}>
                                   {p.images && p.images[0] ? (
                                     <img src={p.images[0]} alt="" className="w-full h-full object-cover" />
                                   ) : (
-                                    <div className="w-full h-full flex items-center justify-center"><ShoppingBag className="w-4 h-4 text-stone-300" /></div>
+                                    <div className="w-full h-full flex items-center justify-center"><ShoppingBag className="w-4 h-4 text-stone-300 dark:text-[#908E8A]" /></div>
                                   )}
                                 </div>
                                 <div className="min-w-0 flex-1">
-                                  <h5 className="font-serif font-bold text-xs text-[#0E1C4F] truncate">{p.title}</h5>
+                                  <h5 className="font-serif font-bold text-xs text-[#0E1C4F] dark:text-[#ECECEA] truncate">{p.title}</h5>
                                   <p className="text-[9px] font-mono text-[#6A5E4C] dark:text-[#B8B6B2] capitalize truncate">{p.metadata?.category || 'Ürün'} • {p.metadata?.variantColor || '—'}</p>
                                 </div>
                               </div>
@@ -1885,7 +1885,7 @@ export default function Merch({
                     </div>
 
                     {/* Decorative footer stamp */}
-                    <div className="pt-8 border-t border-[#CFC5B4]/20 flex justify-between items-center text-[9px] font-mono text-[#6A5E4C] dark:text-[#B8B6B2]">
+                    <div className="pt-8 border-t border-[#CFC5B4]/20 dark:border-[#3A3A3A] flex justify-between items-center text-[9px] font-mono text-[#6A5E4C] dark:text-[#B8B6B2]">
                       <span>Kems Company</span>
                     </div>
                   </div>
@@ -1900,13 +1900,13 @@ export default function Merch({
       {/* Creation form modal overlays (Tema, Drop, Urun) */}
       {showCreateForm && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <form onSubmit={handleCreateMerch} className="bg-[#F3EFE8] border-2 border-[#CFC5B4] rounded-xl max-w-md w-full p-6 space-y-4 paper-grain animate-in zoom-in-95 duration-200">
-            <h3 className="font-sans font-bold text-lg text-[#0E1C4F] border-b border-[#CFC5B4]/50 pb-2 capitalize tracking-tight">
+          <form onSubmit={handleCreateMerch} className="bg-[#F3EFE8] dark:bg-[#262626] border-2 border-[#CFC5B4] dark:border-[#3A3A3A] rounded-xl max-w-md w-full p-6 space-y-4 paper-grain animate-in zoom-in-95 duration-200">
+            <h3 className="font-sans font-bold text-lg text-[#0E1C4F] dark:text-[#ECECEA] border-b border-[#CFC5B4]/50 dark:border-[#3A3A3A] pb-2 capitalize tracking-tight">
               Yeni {showCreateForm === 'drop' ? 'drop' : 'ürün'}
             </h3>
 
             <div>
-              <label className="block text-xs font-mono text-[#6A5E4C] mb-1">
+              <label className="block text-xs font-mono text-[#6A5E4C] dark:text-[#B8B6B2] mb-1">
                 Ad *
               </label>
               <input
@@ -1914,20 +1914,20 @@ export default function Merch({
                 required
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
-                className="w-full text-xs bg-[#F6F1E7] text-[#0E1C4F] border border-[#CFC5B4] rounded p-2 focus:outline-hidden focus:border-[#F26B6F]"
+                className="w-full text-xs bg-[#F6F1E7] dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded p-2 focus:outline-hidden focus:border-[#F26B6F]"
                 placeholder="Kayıttaki adı"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-mono text-[#6A5E4C] mb-1">
+              <label className="block text-xs font-mono text-[#6A5E4C] dark:text-[#B8B6B2] mb-1">
                 Marka *
               </label>
               <select
                 required
                 value={createFormBrandId}
                 onChange={(e) => setCreateFormBrandId(e.target.value)}
-                className="w-full text-xs bg-[#F6F1E7] text-[#0E1C4F] border border-[#CFC5B4] rounded p-2"
+                className="w-full text-xs bg-[#F6F1E7] dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded p-2"
               >
                 <option value="">Seç</option>
                 {brands.map(b => (
@@ -1938,13 +1938,13 @@ export default function Merch({
 
             {showCreateForm === 'drop' && kurumlar.length > 0 && (
               <div>
-                <label className="block text-xs font-mono text-[#6A5E4C] mb-1">
+                <label className="block text-xs font-mono text-[#6A5E4C] dark:text-[#B8B6B2] mb-1">
                   Kurum (evrende) — isteğe bağlı
                 </label>
                 <select
                   value={createFormKurumId}
                   onChange={(e) => setCreateFormKurumId(e.target.value)}
-                  className="w-full text-xs bg-[#F6F1E7] text-[#0E1C4F] border border-[#CFC5B4] rounded p-2"
+                  className="w-full text-xs bg-[#F6F1E7] dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded p-2"
                 >
                   <option value="">Kurumsuz — doğrudan marka</option>
                   {kurumlar.map(k => (
@@ -1960,14 +1960,14 @@ export default function Merch({
             {showCreateForm === 'merch_urun' && (
               <>
                 <div>
-                  <label className="block text-xs font-mono text-[#6A5E4C] mb-1">
+                  <label className="block text-xs font-mono text-[#6A5E4C] dark:text-[#B8B6B2] mb-1">
                     Drop
                   </label>
                   <select
                     required
                     value={selectedParentId}
                     onChange={(e) => setSelectedParentId(e.target.value)}
-                    className="w-full text-xs bg-[#F6F1E7] text-[#0E1C4F] border border-[#CFC5B4] rounded p-2"
+                    className="w-full text-xs bg-[#F6F1E7] dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded p-2"
                   >
                     <option value="">Drop seç</option>
                     {activeDrops.map(d => (
@@ -1978,25 +1978,25 @@ export default function Merch({
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-mono text-[#6A5E4C] mb-1">
+                    <label className="block text-xs font-mono text-[#6A5E4C] dark:text-[#B8B6B2] mb-1">
                       Renk / Varyant
                     </label>
                     <input
                       type="text"
                       value={newVariantColor}
                       onChange={(e) => setNewVariantColor(e.target.value)}
-                      className="w-full text-xs bg-[#F6F1E7] text-[#0E1C4F] border border-[#CFC5B4] rounded p-2"
+                      className="w-full text-xs bg-[#F6F1E7] dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded p-2"
                       placeholder="Ekru, Lacivert vb."
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-mono text-[#6A5E4C] mb-1">
+                    <label className="block text-xs font-mono text-[#6A5E4C] dark:text-[#B8B6B2] mb-1">
                       Kategori
                     </label>
                     <select
                       value={newCategory}
                       onChange={(e) => setNewCategory(e.target.value)}
-                      className="w-full text-xs bg-[#F6F1E7] text-[#0E1C4F] border border-[#CFC5B4] rounded p-2"
+                      className="w-full text-xs bg-[#F6F1E7] dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded p-2"
                     >
                       <option value="giyim">Giyim</option>
                       <option value="baskı">Baskı / Poster</option>
@@ -2009,14 +2009,14 @@ export default function Merch({
             )}
 
             <div>
-              <label className="block text-xs font-mono text-[#6A5E4C] mb-1">
+              <label className="block text-xs font-mono text-[#6A5E4C] dark:text-[#B8B6B2] mb-1">
                 Açıklama
               </label>
               <textarea
                 rows={3}
                 value={newNotes}
                 onChange={(e) => setNewNotes(e.target.value)}
-                className="w-full text-xs bg-[#F6F1E7] text-[#0E1C4F] border border-[#CFC5B4] rounded p-2"
+                className="w-full text-xs bg-[#F6F1E7] dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded p-2"
                 placeholder="İsteğe bağlı"
               />
             </div>
@@ -2025,13 +2025,13 @@ export default function Merch({
               <button
                 type="button"
                 onClick={() => setShowCreateForm(null)}
-                className="px-3 py-1.5 border border-[#CFC5B4] rounded hover:bg-stone-100"
+                className="px-3 py-1.5 border border-[#CFC5B4] dark:border-[#3A3A3A] rounded hover:bg-stone-100 dark:hover:bg-[#3A3A3A]"
               >
                 Vazgeç
               </button>
               <button
                 type="submit"
-                className="px-4 py-1.5 bg-[#F26B6F] text-white rounded hover:bg-[#B23A40]"
+                className="px-4 py-1.5 bg-[#F26B6F] text-white dark:text-[#1C1C1C] rounded hover:bg-[#B23A40] dark:hover:bg-[#F58A8D]"
               >
                 Oluştur
               </button>
