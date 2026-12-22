@@ -38,8 +38,8 @@ export const Ayrintilar: React.FC<{ liste: Ayrinti[] }> = ({ liste }) => {
 };
 
 /** Açılır kart. İçerik ilk açılışta çizilir, kapanınca gizlenir (içindeki yazı kaybolmaz). `acik` verilirse dışarıdan yönetilir. */
-export const Katla: React.FC<{ baslik: React.ReactNode; alt?: React.ReactNode; sag?: React.ReactNode; acik?: boolean; onDegis?: (a: boolean) => void; className?: string; children: React.ReactNode }> = ({ baslik, alt, sag, acik, onDegis, className = '', children }) => {
-  const [ic, setIc] = useState(false);
+export const Katla: React.FC<{ baslik: React.ReactNode; alt?: React.ReactNode; sag?: React.ReactNode; acik?: boolean; ilkAcik?: boolean; onDegis?: (a: boolean) => void; className?: string; children: React.ReactNode }> = ({ baslik, alt, sag, acik, ilkAcik = false, onDegis, className = '', children }) => {
+  const [ic, setIc] = useState(ilkAcik);
   const gorunur = acik ?? ic;
   const cizildi = useRef(false);
   if (gorunur) cizildi.current = true;

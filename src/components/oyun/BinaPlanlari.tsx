@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Maximize2, Minus, Plus, X } from 'lucide-react';
 import { BolumBasligi, Rozet } from '../kabuk/Parcalar';
 import { DUGME_BOS, IKINCIL, KART, YAZI } from '../anasayfa/stil';
+import { Katla } from './OyunParcalari';
 
 /**
  * The Imperial Kemskoy · bina ve kat planları (4 Kasım).
@@ -109,7 +110,7 @@ const Kucukler: React.FC<{ gorseller: Gorsel[]; onAc: (a: Acik) => void }> = ({ 
 export const BinaPlanlari: React.FC = () => {
   const [acik, setAcik] = useState<Acik | null>(null);
   return (
-    <div className="space-y-5">
+    <div className="space-y-2">
       <div className={`${KART} p-4 flex gap-3 items-start`}>
         <Rozet renk="dikkat">taslak</Rozet>
         <p className={`flex-1 text-[13px] leading-relaxed ${IKINCIL}`}>
@@ -126,9 +127,8 @@ export const BinaPlanlari: React.FC = () => {
       </section>
 
       {PLANLAR.map(p => (
-        <section key={p.dosya} className="space-y-2">
-          <BolumBasligi baslik={`${p.baslik} planı`} renk="lacivert"
-            ek={<button type="button" onClick={() => setAcik({ adres: `${KOK}${p.dosya}`, baslik: `${p.baslik} planı`, plan: true })} className={DUGME_BOS}><Maximize2 className="w-3.5 h-3.5" /> Tam ekran</button>} />
+        <Katla key={p.dosya} baslik={`${p.baslik} planı`}>
+          <button type="button" onClick={() => setAcik({ adres: `${KOK}${p.dosya}`, baslik: `${p.baslik} planı`, plan: true })} className={`${DUGME_BOS} mb-2`}><Maximize2 className="w-3.5 h-3.5" /> Tam ekran</button>
           <div className={`${KART} overflow-hidden`}>
             <button type="button" onClick={() => setAcik({ adres: `${KOK}${p.dosya}`, baslik: `${p.baslik} planı`, plan: true })}
               className="block w-full bg-white cursor-zoom-in" aria-label={`${p.baslik} planını tam ekran aç`}>
@@ -138,17 +138,11 @@ export const BinaPlanlari: React.FC = () => {
               {p.aciklama.map(s => <li key={s}>{s}</li>)}
             </ul>
           </div>
-        </section>
+        </Katla>
       ))}
 
-      <section className="space-y-2">
-        <BolumBasligi baslik="3B iç görünüm · giriş katı" sayi={GIRIS_GORUNUMLERI.length} renk="bitti" />
-        <Kucukler gorseller={GIRIS_GORUNUMLERI} onAc={setAcik} />
-      </section>
-      <section className="space-y-2">
-        <BolumBasligi baslik="3B iç görünüm · oda katı" sayi={ODA_GORUNUMLERI.length} renk="bitti" />
-        <Kucukler gorseller={ODA_GORUNUMLERI} onAc={setAcik} />
-      </section>
+      <Katla baslik="3B iç görünüm · giriş katı" sag={GIRIS_GORUNUMLERI.length}><Kucukler gorseller={GIRIS_GORUNUMLERI} onAc={setAcik} /></Katla>
+      <Katla baslik="3B iç görünüm · oda katı" sag={ODA_GORUNUMLERI.length}><Kucukler gorseller={ODA_GORUNUMLERI} onAc={setAcik} /></Katla>
 
       {acik && <TamEkran acik={acik} onKapat={() => setAcik(null)} />}
     </div>

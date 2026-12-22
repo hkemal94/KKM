@@ -5,11 +5,13 @@ import { istekEkle } from '../../lib/kemalIstekleri';
 import { depoSayfasi } from '../../lib/depoBelgesi';
 import { assetleriListele, gizliAdres, grupla, istekMetni, type Asset } from '../../lib/oyunAssetleri';
 import { DUGME_BOS, DUGME_LAC, IKINCIL, KART, YAZI } from '../anasayfa/stil';
+import { Katla } from './OyunParcalari';
 
 /**
  * Oyunun assetleri (2 Kasım, `lib/oyunAssetleri.ts`). Oyunun deposundan her
  * açılışta okunur; yalnız gösterir. "Ajana değiştirt" ve "Yeni çalışma başlat"
  * ajansa istek yazar (`kkm/istekler.json`); oyuna hiçbir şey yazılmaz.
+ * 22 Aralık: gruplar kapalı gelir; görseller grup açılınca iner.
  */
 
 /** Gizli depodaki görseli anahtarla, açıktakini doğrudan gösterir */
@@ -122,7 +124,7 @@ export const OyunAssetleri: React.FC<Props> = ({ depo, kaynak, kok = 'public/', 
   const ust = (
     <div className="flex flex-wrap items-center gap-2">
       <span className={`text-[13px] ${IKINCIL} min-w-0`}>
-        {Array.isArray(liste) ? `${liste.length} asset · ` : ''}Okunuyor: <span className={`font-semibold ${YAZI}`}>{depo}</span> · {kok}
+        {Array.isArray(liste) ? `${liste.length} asset` : ''}
       </span>
       <span className="flex-1" />
       <button type="button" onClick={() => { setSecimModu(m => !m); setSecim(new Set()); setYeniAcik(false); }} className={secimModu ? DUGME_LAC : DUGME_BOS}>
@@ -137,7 +139,7 @@ export const OyunAssetleri: React.FC<Props> = ({ depo, kaynak, kok = 'public/', 
   if (!Array.isArray(liste)) return <div className="space-y-4">{ust}<p className={`text-[14px] ${IKINCIL}`}>Okunamadı: {liste.hata}</p></div>;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-2">
       {ust}
       {secimModu && (
         <div className={`${KART} p-4 space-y-3`}>
@@ -154,8 +156,8 @@ export const OyunAssetleri: React.FC<Props> = ({ depo, kaynak, kok = 'public/', 
       )}
       {liste.length === 0 && <p className={`text-[14px] ${IKINCIL}`}>{bosYazi || 'Bu klasörde görsel ya da 3B model yok.'}</p>}
       {gruplar.map(g => (
-        <section key={g.grup} className="space-y-2">
-          <p className={`text-[13px] font-semibold ${YAZI}`}>{g.grup} <span className={`font-normal ${IKINCIL}`}>· {g.assetler.length}</span></p>
+        <Katla key={g.grup} baslik={g.grup} ilkAcik={gruplar.length === 1}
+          sag={(n => (n ? <span className="font-semibold text-[#C23B40] dark:text-[#F26B6F]">{n} seçili</span> : g.assetler.length))(g.assetler.filter(a => secim.has(a.yol)).length)}>
           <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2">
             {g.assetler.map(a => {
               const secili = secim.has(a.yol);
@@ -173,7 +175,7 @@ export const OyunAssetleri: React.FC<Props> = ({ depo, kaynak, kok = 'public/', 
               );
             })}
           </div>
-        </section>
+        </Katla>
       ))}
 
       {acik && (
