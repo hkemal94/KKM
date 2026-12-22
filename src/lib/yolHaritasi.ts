@@ -879,6 +879,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Evren Raporu: bölümler kapalı başlar, madde tek satır, basınca kısa özeti; arama bütün bölümlerde; Yazdır kalktı; Tarihçe\'de yalnız tarihi olanlar', not: 'PDF ve .md çıktısı aynı ve tam. Kayıtlara bir şey yazılmaz.' },
   { id: 'youtube-sayilari', paket: 'K', kimde: 'claude', nereden: 'Kemal, 22 Aralık: YouTube\'da yalnız bugünkü sayılar', bitti: true,
     ad: 'İçerik → Profiller: kartta YouTube abone, izlenme ve video sayısı, bugünkü; anahtar yokken "YouTube bağlı değil"', not: 'Hiçbir kayda ve dosyaya yazılmaz. Anahtar yalnız sunucuda. Gerçek anahtarla denenmedi.' },
+  { id: 'cards-club-simge', paket: 'K', kimde: 'claude', nereden: 'Kemal, 22 Aralık: "açık ve kapalı kartlı simge olsun"', bitti: true,
+    ad: 'Oyunlar ve Ana sayfa: Düzada Cards Club\'ın yeni simgesi (yelpaze, açık ve kapalı kart)', not: 'Yalnız görsel. Yazı logosu en az 100 piksel ister, KKM\'deki küçük kutulara konmadı.' },
 ];
 
 /** Kemal'in ekrandan eklediği iş (kkm_ayar → isler) */

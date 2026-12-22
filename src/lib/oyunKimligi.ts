@@ -55,9 +55,12 @@ export function oyunKimliginiOku(depo: string): Promise<OyunKimligi> {
  * Yalnız var olan, onaylı logolar; aday logolar buraya girmez.
  *   minigolf: DMC monogramı v3 (Kemal'in dosyası, 1 Aralık onaylı;
  *             minigolf deposu docs/marka/logo/dmc-monogram.svg, aynen)
+ *   kart-oyunu: yelpaze simgesinin küçük boy çizimi (22 Aralık onaylı; marka kitindeki `ikon-kucuk`,
+ *             aynen). Yazı logosu en az 100 px ister, bu kutuya sığmaz. Adı `ikon.svg` olan kendi zeminli çizimdir, kutuyu doldurur
  */
 const YEREL_LOGOLAR: Record<string, string> = {
   minigolf: '/oyunlar/minigolf/logo.svg',
+  'kart-oyunu': '/oyunlar/kart-oyunu/ikon.svg',
 };
 
 /** Oyunun logosu: önce deposundaki liste.json, yoksa KKM'deki kopya; ikisi de yoksa null */
