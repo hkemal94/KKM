@@ -180,7 +180,7 @@ export const AutoLinkedText: React.FC<AutoLinkProps> = ({
               showBroken ? (
                 <span
                   key={`b-${mi}`}
-                  className="text-kiremit underline decoration-dotted decoration-kiremit/60 cursor-help"
+                  className="text-[#C23B40] dark:text-kiremit underline decoration-dotted decoration-kiremit/60 cursor-help"
                   title="Bu ada sahip bir madde yok — henüz yazılmamış olabilir"
                 >
                   {m.label}

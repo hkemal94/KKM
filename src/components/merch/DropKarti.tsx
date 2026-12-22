@@ -42,7 +42,7 @@ export const DropKarti: React.FC<Props> = ({ drop, kurumAdi, urunler, onAc, onUr
           {drop.title}
         </button>
         {drop.isProposal && (
-          <span className="shrink-0 text-[10px] font-mono bg-[#F26B6F]/15 text-[#F26B6F] px-1.5 py-0.5 rounded">öneri</span>
+          <span className="shrink-0 text-[10px] font-mono bg-[#F26B6F]/15 text-[#C23B40] dark:text-[#F26B6F] px-1.5 py-0.5 rounded">öneri</span>
         )}
       </div>
       <div className="text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2] -mt-2">
@@ -55,7 +55,7 @@ export const DropKarti: React.FC<Props> = ({ drop, kurumAdi, urunler, onAc, onUr
           {DROP_ADIMLARI.map((ad, i) => (
             <div key={ad} className="space-y-1" title={o.urunSayisi ? `${o.adimdakiUrun[i]} ürün bu adımda` : undefined}>
               <div className={`h-1.5 rounded-full ${i < o.adim ? 'bg-[#0E1C4F] dark:bg-[#B8B6B2]' : i === o.adim ? 'bg-[#F26B6F]' : 'bg-[#CFC5B4]/50 dark:bg-[#3A3A3A]'}`} />
-              <div className={`text-[10px] leading-tight ${i === o.adim ? 'font-bold text-[#F26B6F]' : 'text-[#6A5E4C] dark:text-[#B8B6B2]'}`}>
+              <div className={`text-[10px] leading-tight ${i === o.adim ? 'font-bold text-[#C23B40] dark:text-[#F26B6F]' : 'text-[#6A5E4C] dark:text-[#B8B6B2]'}`}>
                 {ad}
                 {o.urunSayisi > 0 && o.adimdakiUrun[i] > 0 && (
                   <span className="block font-normal text-[#6A5E4C] dark:text-[#B8B6B2]">{o.adimdakiUrun[i]} ürün</span>
@@ -78,7 +78,7 @@ export const DropKarti: React.FC<Props> = ({ drop, kurumAdi, urunler, onAc, onUr
             <ExternalLink className="w-3 h-3" /> {ayna ? 'Canva tasarımı (galeri aynasından)' : 'Canva tahtası / dosya'}
           </a>
         ) : (
-          <span className="text-[#A99C87] dark:text-[#9E9C98]">Canva bağlantısı yok · drop'u açıp Düzenle'den eklenir</span>
+          <span className="text-[#6A5E4C] dark:text-[#9E9C98]">Canva bağlantısı yok · drop'u açıp Düzenle'den eklenir</span>
         )}
       </div>
 
@@ -95,12 +95,12 @@ export const DropKarti: React.FC<Props> = ({ drop, kurumAdi, urunler, onAc, onUr
         </button>
         <div className="flex items-center gap-3">
           {onUrunEkle && (
-            <button type="button" onClick={onUrunEkle} className="inline-flex items-center gap-0.5 text-[#F26B6F] hover:underline cursor-pointer">
+            <button type="button" onClick={onUrunEkle} className="inline-flex items-center gap-0.5 text-[#C23B40] dark:text-[#F26B6F] hover:underline cursor-pointer">
               <Plus className="w-3 h-3" /> Ürün ekle
             </button>
           )}
           {onArsivdenCikar && (
-            <button type="button" onClick={onArsivdenCikar} className="text-[#F26B6F] hover:underline cursor-pointer">
+            <button type="button" onClick={onArsivdenCikar} className="text-[#C23B40] dark:text-[#F26B6F] hover:underline cursor-pointer">
               Arşivden çıkar
             </button>
           )}

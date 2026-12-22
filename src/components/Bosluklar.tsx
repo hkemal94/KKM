@@ -313,7 +313,7 @@ export const Bosluklar: React.FC<{
             title="Bütün boşlukları göster"
             className={`px-4 py-3 rounded-xl border text-left cursor-pointer transition-colors bg-[#FAF8F5] dark:bg-[#262626] ${acikTur === null ? 'border-[#F26B6F]' : 'border-[#F26B6F]/40 hover:border-[#F26B6F]'}`}
           >
-            <span className="block font-mono text-2xl font-bold text-[#F26B6F] tabular-nums leading-none">
+            <span className="block font-mono text-2xl font-bold text-[#C23B40] dark:text-[#F26B6F] tabular-nums leading-none">
               {bosluklar.length}
             </span>
             <span className="block mt-1 text-[10px] font-mono uppercase tracking-widest text-[#6A5E4C] dark:text-[#B8B6B2]">
@@ -377,7 +377,7 @@ export const Bosluklar: React.FC<{
                                              text-[#0E1C4F] dark:text-[#ECECEA] truncate">
                               {liste[0].item.title}
                             </span>
-                            <span className="shrink-0 flex items-center gap-1 font-mono text-[11px] text-[#F26B6F]">
+                            <span className="shrink-0 flex items-center gap-1 font-mono text-[11px] text-[#C23B40] dark:text-[#F26B6F]">
                               <PenLine className="w-3 h-3" />
                               {liste.length}
                             </span>

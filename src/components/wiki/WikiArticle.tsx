@@ -59,7 +59,7 @@ const RelationGroup: React.FC<{
   return (
     <div>
       <h3 className={kompakt
-        ? 'text-[9px] font-mono uppercase tracking-wide text-gri dark:text-bej/85 mb-1'
+        ? 'text-[11px] font-mono uppercase tracking-wide text-gri dark:text-bej/85 mb-1'
         : 'text-[11px] font-mono text-gri dark:text-bej/85 mb-1.5'}>
         {label}
         {count > LIMIT && <span className="ml-1.5 opacity-60">{count}</span>}
@@ -498,13 +498,13 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
                     onClick={() => onNavigate(otherId)}
                     className={`${kompakt ? 'text-[12px] px-2 py-0.5' : 'text-[13px] px-2.5 py-1'} rounded border transition-colors ${
                       r.isProposal
-                        ? 'border-dashed border-kiremit/50 text-kiremit hover:bg-kiremit/8'
+                        ? 'border-dashed border-kiremit/50 text-[#C23B40] dark:text-kiremit hover:bg-kiremit/8'
                         : 'border-bej/50 dark:border-[#3A3A3A] text-lacivert dark:text-[#ECECEA] hover:border-lacivert/50 dark:hover:border-bej/50 hover:bg-lacivert/5 dark:hover:bg-bej/10'
                     }`}
                     title={r.reason}
                   >
                     <KisiAdi ad={otherTitle} />
-                    <span className="ml-1.5 text-[9px] font-mono text-gri dark:text-bej/85">
+                    <span className="ml-1.5 text-[11px] font-mono text-gri dark:text-bej/85">
                       {TYPE_LABELS[otherType] || otherType}
                     </span>
                   </button>
@@ -545,7 +545,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
             {TYPE_LABELS[item.type] || item.type}
           </span>
           {item.isProposal && (
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full border border-dashed border-kiremit/60 text-kiremit">
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full border border-dashed border-kiremit/60 text-[#C23B40] dark:text-kiremit">
               henüz resmi değil
             </span>
           )}
@@ -719,7 +719,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
       {admin && (unlinked || stub) && (
         <div className="mb-6 space-y-2">
           {unlinked && (
-            <p className="flex items-start gap-2 text-[13px] px-3 py-2 rounded border border-kiremit/30 bg-kiremit/8 text-kiremit">
+            <p className="flex items-start gap-2 text-[13px] px-3 py-2 rounded border border-kiremit/30 bg-kiremit/8 text-[#C23B40] dark:text-kiremit">
               <Unlink size={14} className="mt-0.5 shrink-0" />
               <span>
                 Bu madde evrende hiçbir şeye bağlı değil. Bağlanmayan maddeler
@@ -796,7 +796,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
                   <h2 className="font-sans text-xl text-lacivert dark:text-[#ECECEA] mb-2 flex items-center gap-2 tracking-tight">
                     {block.heading}
                     {admin && block.status === 'öneri' && (
-                      <span className="text-[9px] font-mono px-1.5 py-0.5 rounded border border-dashed border-kiremit/50 text-kiremit">
+                      <span className="text-[11px] font-mono px-1.5 py-0.5 rounded border border-dashed border-kiremit/50 text-[#C23B40] dark:text-kiremit">
                         öneri
                       </span>
                     )}
@@ -814,7 +814,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
                 </div>
                 {admin && onUpdateItem && block.anahtar && bekleyenler.get(block.anahtar) && (
                   <div className="mt-3 rounded-lg border border-dashed border-kiremit/60 bg-krem-acik/60 dark:bg-[#262626] p-3 space-y-2">
-                    <div className="text-[10px] font-mono uppercase tracking-[0.12em] text-kiremit">Bu bölüm için yeni öneri bekliyor</div>
+                    <div className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#C23B40] dark:text-kiremit">Bu bölüm için yeni öneri bekliyor</div>
                     <p className="text-[13px] whitespace-pre-line text-lacivert dark:text-[#ECECEA]/85">{bekleyenler.get(block.anahtar)}</p>
                     <div className="flex flex-wrap gap-2">
                       {([['yerine', 'Yerine koy'], ['alta', 'Altına ekle'], ['at', 'At']] as const).map(([is, ad]) => (
@@ -863,7 +863,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
                   <li key={a.id}>
                     <button type="button" onClick={() => onNavigate(a.id)}
                       className="text-[13px] px-2.5 py-1 rounded border border-bej/50 dark:border-[#3A3A3A] text-lacivert dark:text-[#ECECEA] hover:border-lacivert/50 dark:hover:border-bej/50">
-                      {a.title}<span className="ml-1.5 text-[9px] font-mono text-gri dark:text-bej/85">{TYPE_LABELS[a.type] || a.type}</span>
+                      {a.title}<span className="ml-1.5 text-[11px] font-mono text-gri dark:text-bej/85">{TYPE_LABELS[a.type] || a.type}</span>
                     </button>
                   </li>
                 ))}
@@ -890,7 +890,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
                           <button type="button" onClick={() => onNavigate(k.id)}
                             className="text-[13px] px-2.5 py-1 rounded border border-bej/50 dark:border-[#3A3A3A] text-lacivert dark:text-[#ECECEA] hover:border-lacivert/50 dark:hover:border-bej/50 hover:bg-lacivert/5 dark:hover:bg-bej/10">
                             <KisiAdi ad={k.title} />
-                            <span className="ml-1.5 text-[9px] font-mono text-gri dark:text-bej/85">{TYPE_LABELS[k.type] || k.type}</span>
+                            <span className="ml-1.5 text-[11px] font-mono text-gri dark:text-bej/85">{TYPE_LABELS[k.type] || k.type}</span>
                           </button>
                         </li>
                       ))}

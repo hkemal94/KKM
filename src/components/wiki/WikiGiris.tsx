@@ -93,7 +93,7 @@ export const WikiGiris: React.FC<WikiGirisProps> = ({
                   onClick={() => onTipSec(k.tip)}
                   className="flex items-baseline gap-2 px-3 py-2 rounded-lg border border-bej/50 dark:border-[#3A3A3A] bg-krem-acik/60 dark:bg-[#262626] hover:border-kiremit dark:hover:border-kiremit transition-colors cursor-pointer archive-shadow"
                 >
-                  <span className="font-mono text-[15px] font-bold text-kiremit tabular-nums">
+                  <span className="font-mono text-[15px] font-bold text-[#C23B40] dark:text-kiremit tabular-nums">
                     {k.sayi}
                   </span>
                   <span className="text-[13px] text-lacivert dark:text-[#ECECEA]">
@@ -143,7 +143,7 @@ export const WikiGiris: React.FC<WikiGirisProps> = ({
           >
             <Sparkles size={14} className="mt-0.5 shrink-0 text-kiremit" />
             <span className="min-w-0 flex-1">
-              <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-kiremit mb-0.5">
+              <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#C23B40] dark:text-kiremit mb-0.5">
                 Bugün buna bakabilirsin
               </span>
               <span className="block font-serif text-[15px] text-lacivert dark:text-[#ECECEA] leading-tight">

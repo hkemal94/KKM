@@ -69,7 +69,7 @@ export const MaddeOnerileri: React.FC<Props> = ({ items, onAddItem, onUpdateItem
         })}
       </div>
 
-      {hata && <p className="text-[12px] text-kiremit">{hata}</p>}
+      {hata && <p className="text-[12px] text-[#C23B40] dark:text-kiremit">{hata}</p>}
       {!gorunen.length && <p className="text-[13px] text-gri dark:text-bej/85">Önerilecek madde yok: yazılarında geçen her adın maddesi var.</p>}
 
       <ul className="divide-y divide-bej/50 dark:divide-[#3A3A3A]">

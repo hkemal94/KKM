@@ -140,7 +140,7 @@ export const WikiRooms: React.FC<WikiRoomsProps> = ({ rooms, onNavigate }) => {
                           {room.title}
                         </span>
                         {tip && (
-                          <span className="ml-auto text-[9px] font-mono text-gri dark:text-bej/85">
+                          <span className="ml-auto text-[11px] font-mono text-gri dark:text-bej/85">
                             {tip}
                           </span>
                         )}

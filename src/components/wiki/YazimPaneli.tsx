@@ -111,7 +111,7 @@ export const YazimPaneli: React.FC<Props> = ({ metin, items, onMaddeAc, onAddIte
               <div className="flex items-start gap-2">
                 <div className="flex-1 min-w-0">
                   <div className="text-[13px] font-semibold text-[#0E1C4F] dark:text-[#ECECEA]">{madde.title}</div>
-                  <div className="text-[9px] font-mono uppercase text-[#6A5E4C] dark:text-[#B8B6B2]">{TYPE_LABELS[madde.type as ItemType] || madde.type}</div>
+                  <div className="text-[11px] font-mono uppercase text-[#6A5E4C] dark:text-[#B8B6B2]">{TYPE_LABELS[madde.type as ItemType] || madde.type}</div>
                 </div>
                 <button type="button" aria-label="Künyeyi kapat" onClick={() => setSecili(null)} className="cursor-pointer"><X className="w-3.5 h-3.5 text-[#6A5E4C]" /></button>
               </div>
@@ -121,7 +121,7 @@ export const YazimPaneli: React.FC<Props> = ({ metin, items, onMaddeAc, onAddIte
                   <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[11px]">
                     {kunye.map((f, idx) => (
                       <React.Fragment key={`${f.id}-${idx}`}>
-                        <dt className="font-mono text-[9px] uppercase pt-0.5 text-[#6A5E4C] dark:text-[#B8B6B2]">{f.label}</dt>
+                        <dt className="font-mono text-[11px] uppercase pt-0.5 text-[#6A5E4C] dark:text-[#B8B6B2]">{f.label}</dt>
                         <dd className="text-[#0E1C4F] dark:text-[#ECECEA] leading-snug min-w-0"><KunyeDegeri value={f.value} /></dd>
                       </React.Fragment>
                     ))}
