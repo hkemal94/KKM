@@ -54,7 +54,7 @@ export const Kanallar: React.FC<Props> = ({ items, onAddItem, onUpdateItem, onDe
           
           <button
             onClick={() => setIsEditingChannels(!isEditingChannels)}
-            className="text-xs font-mono bg-white dark:bg-[#2F2F2F] hover:bg-stone-50 border border-[#CFC5B4] dark:border-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2] px-3 py-1 rounded-md transition-colors flex items-center gap-1.5 cursor-pointer shadow-3xs font-bold"
+            className="text-xs font-mono bg-white dark:bg-[#2F2F2F] hover:bg-stone-50 dark:hover:bg-[#3A3A3A] border border-[#CFC5B4] dark:border-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2] px-3 py-1 rounded-md transition-colors flex items-center gap-1.5 cursor-pointer shadow-3xs font-bold"
           >
             <Edit3 className="w-3.5 h-3.5 text-[#F26B6F]" />
             <span>{isEditingChannels ? 'Kanalları Kilitle' : 'Düzenle'}</span>
@@ -67,11 +67,11 @@ export const Kanallar: React.FC<Props> = ({ items, onAddItem, onUpdateItem, onDe
         {/* Channels display / editing container */}
         {isEditingChannels ? (
           <div className="space-y-4 animate-in fade-in duration-200">
-            <div className="space-y-2 max-h-60 overflow-y-auto bg-white/40 dark:bg-black/15 p-3 rounded-lg border border-[#CFC5B4]/50">
+            <div className="space-y-2 max-h-60 overflow-y-auto bg-white/40 dark:bg-black/15 p-3 rounded-lg border border-[#CFC5B4]/50 dark:border-[#3A3A3A]">
               <span className="text-[10px] font-mono uppercase text-[#6A5E4C] dark:text-[#B8B6B2] font-bold">Aktif Yayınlar:</span>
               
               {items.filter(i => i.type === 'channel' && !i.archived).map(ch => (
-                <div key={ch.id} className="p-2.5 bg-white dark:bg-[#2F2F2F] border border-[#CFC5B4]/50 rounded-lg text-xs font-mono">
+                <div key={ch.id} className="p-2.5 bg-white dark:bg-[#2F2F2F] border border-[#CFC5B4]/50 dark:border-[#3A3A3A] rounded-lg text-xs font-mono">
                   {editingChannelId === ch.id ? (
                     <div className="space-y-2">
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -81,7 +81,7 @@ export const Kanallar: React.FC<Props> = ({ items, onAddItem, onUpdateItem, onDe
                             type="text"
                             value={editChannelTitle}
                             onChange={(e) => setEditChannelTitle(e.target.value)}
-                            className="w-full text-xs bg-stone-50 dark:bg-[#2E2E2E] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] rounded p-1 focus:outline-hidden"
+                            className="w-full text-xs bg-stone-50 dark:bg-[#2E2E2E] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded p-1 focus:outline-hidden"
                           />
                         </div>
                         <div>
@@ -90,7 +90,7 @@ export const Kanallar: React.FC<Props> = ({ items, onAddItem, onUpdateItem, onDe
                             type="url"
                             value={editChannelUrl}
                             onChange={(e) => setEditChannelUrl(e.target.value)}
-                            className="w-full text-xs bg-stone-50 dark:bg-[#2E2E2E] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] rounded p-1 focus:outline-hidden"
+                            className="w-full text-xs bg-stone-50 dark:bg-[#2E2E2E] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded p-1 focus:outline-hidden"
                           />
                         </div>
                         <div>
@@ -98,7 +98,7 @@ export const Kanallar: React.FC<Props> = ({ items, onAddItem, onUpdateItem, onDe
                           <select
                             value={editChannelPlatform}
                             onChange={(e) => setEditChannelPlatform(e.target.value as any)}
-                            className="w-full text-xs bg-stone-50 dark:bg-[#2E2E2E] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] rounded p-1 focus:outline-hidden"
+                            className="w-full text-xs bg-stone-50 dark:bg-[#2E2E2E] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded p-1 focus:outline-hidden"
                           >
                             <option value="youtube">YouTube</option>
                             <option value="tiktok">TikTok</option>
@@ -112,7 +112,7 @@ export const Kanallar: React.FC<Props> = ({ items, onAddItem, onUpdateItem, onDe
                         <button
                           type="button"
                           onClick={() => setEditingChannelId(null)}
-                          className="px-2 py-1 text-[10px] bg-stone-200 text-stone-700 rounded hover:bg-stone-300 cursor-pointer"
+                          className="px-2 py-1 text-[10px] bg-stone-200 dark:bg-[#3A3A3A] text-stone-700 dark:text-[#ECECEA] rounded hover:bg-stone-300 dark:hover:bg-[#525252] cursor-pointer"
                         >
                           İptal
                         </button>
@@ -131,7 +131,7 @@ export const Kanallar: React.FC<Props> = ({ items, onAddItem, onUpdateItem, onDe
                             });
                             setEditingChannelId(null);
                           }}
-                          className="px-2 py-1 text-[10px] bg-emerald-600 text-white rounded hover:bg-emerald-700 cursor-pointer font-bold"
+                          className="px-2 py-1 text-[10px] bg-emerald-600 dark:bg-emerald-700 text-white rounded hover:bg-emerald-700 cursor-pointer font-bold"
                         >
                           Kaydet
                         </button>
@@ -175,7 +175,7 @@ export const Kanallar: React.FC<Props> = ({ items, onAddItem, onUpdateItem, onDe
                           className={`p-1 cursor-pointer transition-all rounded text-[11px] font-mono font-bold flex items-center gap-0.5 ${
                             deleteConfirmChannelId === ch.id
                               ? "text-white bg-red-600 px-1.5 animate-pulse"
-                              : "text-red-500 hover:text-red-700"
+                              : "text-red-500 dark:text-[#F7A3A6] hover:text-red-700 dark:hover:text-[#F7A3A6]"
                           }`}
                           title={deleteConfirmChannelId === ch.id ? "Silmek için tekrar tıklayın" : "Sil"}
                         >
@@ -216,7 +216,7 @@ export const Kanallar: React.FC<Props> = ({ items, onAddItem, onUpdateItem, onDe
                       }
                       alert("Varsayılan kanallar veritabanına eklendi!");
                     }}
-                    className="text-[11px] font-mono bg-[#F26B6F] text-white px-3 py-1.5 rounded hover:bg-[#D6484C] transition-colors cursor-pointer font-bold"
+                    className="text-[11px] font-mono bg-[#F26B6F] text-white dark:text-[#1C1C1C] px-3 py-1.5 rounded hover:bg-[#D6484C] dark:hover:bg-[#F58A8D] transition-colors cursor-pointer font-bold"
                   >
                     Varsayılan Kanalları Klonla
                   </button>
@@ -250,7 +250,7 @@ export const Kanallar: React.FC<Props> = ({ items, onAddItem, onUpdateItem, onDe
                 setNewChannelPlatform('custom');
                 alert("Yeni kanal başarıyla eklendi!");
               }}
-              className="bg-white/45 dark:bg-[#2F2F2F]/15 border border-[#CFC5B4] p-4 rounded-lg space-y-3"
+              className="bg-white/45 dark:bg-[#2F2F2F]/15 border border-[#CFC5B4] dark:border-[#3A3A3A] p-4 rounded-lg space-y-3"
             >
               <span className="text-[10px] font-mono font-bold text-[#0E1C4F] dark:text-[#ECECEA] block uppercase">
                 Yeni Kanal / Bağlantı Ekle
@@ -265,7 +265,7 @@ export const Kanallar: React.FC<Props> = ({ items, onAddItem, onUpdateItem, onDe
                     placeholder="Örn: Spotify Çalma Listesi"
                     value={newChannelTitle}
                     onChange={(e) => setNewChannelTitle(e.target.value)}
-                    className="w-full text-xs bg-white dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] rounded p-2 focus:outline-hidden"
+                    className="w-full text-xs bg-white dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded p-2 focus:outline-hidden"
                   />
                 </div>
 
@@ -277,7 +277,7 @@ export const Kanallar: React.FC<Props> = ({ items, onAddItem, onUpdateItem, onDe
                     placeholder="https://..."
                     value={newChannelUrl}
                     onChange={(e) => setNewChannelUrl(e.target.value)}
-                    className="w-full text-xs bg-white dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] rounded p-2 focus:outline-hidden"
+                    className="w-full text-xs bg-white dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded p-2 focus:outline-hidden"
                   />
                 </div>
 
@@ -286,7 +286,7 @@ export const Kanallar: React.FC<Props> = ({ items, onAddItem, onUpdateItem, onDe
                   <select
                     value={newChannelPlatform}
                     onChange={(e) => setNewChannelPlatform(e.target.value as any)}
-                    className="w-full text-xs bg-white dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] rounded p-2 text-[#0E1C4F]"
+                    className="w-full text-xs bg-white dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded p-2 text-[#0E1C4F]"
                   >
                     <option value="youtube">YouTube</option>
                     <option value="instagram">Instagram</option>
@@ -300,7 +300,7 @@ export const Kanallar: React.FC<Props> = ({ items, onAddItem, onUpdateItem, onDe
               <div className="flex justify-end">
                 <button
                   type="submit"
-                  className="bg-[#F26B6F] hover:bg-[#D6484C] text-white px-4 py-1.5 rounded text-xs font-mono font-bold transition-all cursor-pointer"
+                  className="bg-[#F26B6F] hover:bg-[#D6484C] dark:hover:bg-[#F58A8D] text-white dark:text-[#1C1C1C] px-4 py-1.5 rounded text-xs font-mono font-bold transition-all cursor-pointer"
                 >
                   + Kanalı Ekle
                 </button>
@@ -317,11 +317,11 @@ export const Kanallar: React.FC<Props> = ({ items, onAddItem, onUpdateItem, onDe
                 const isTwitter = ch.metadata?.platform === 'twitter';
                 
                 let icon = <ExternalLink className="w-4 h-4" />;
-                let btnClass = "bg-stone-500/10 text-stone-700 dark:text-stone-300 border border-dashed border-stone-500/40 hover:bg-stone-500 hover:text-white";
+                let btnClass = "bg-stone-500/10 text-stone-700 dark:text-stone-300 border border-dashed border-stone-500/40 dark:border-[#3A3A3A] hover:bg-stone-500 hover:text-white";
                 
                 if (isYoutube) {
                   icon = <Youtube className="w-4 h-4" />;
-                  btnClass = "bg-[#F26B6F]/10 text-[#F26B6F] border border-dashed border-[#F26B6F]/40 hover:bg-[#F26B6F] hover:text-white";
+                  btnClass = "bg-[#F26B6F]/10 text-[#F26B6F] border border-dashed border-[#F26B6F]/40 hover:bg-[#F26B6F] hover:text-white dark:hover:text-[#1C1C1C]";
                 } else if (isInstagram) {
                   icon = <Instagram className="w-4 h-4" />;
                   btnClass = "bg-pink-600/10 text-pink-700 dark:text-pink-400 border border-dashed border-pink-600/40 hover:bg-pink-600 hover:text-white";

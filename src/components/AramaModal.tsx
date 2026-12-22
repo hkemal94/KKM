@@ -49,7 +49,7 @@ export default function AramaModal({ isOpen, onClose, items, onSelectResult }: A
           />
           <button 
             onClick={onClose}
-            className="text-[#6A5E4C] dark:text-[#B8B6B2] hover:text-[#F26B6F] transition-colors p-1 rounded-lg hover:bg-[#CFC5B4]/20"
+            className="text-[#6A5E4C] dark:text-[#B8B6B2] hover:text-[#F26B6F] transition-colors p-1 rounded-lg hover:bg-[#CFC5B4]/20 dark:hover:bg-[#3A3A3A]/20"
           >
             <X className="w-5 h-5" />
           </button>
@@ -100,7 +100,7 @@ export default function AramaModal({ isOpen, onClose, items, onSelectResult }: A
                     <div className="flex items-center gap-1.5 flex-wrap pt-1">
                       <Tag className="w-3 h-3 text-[#6A5E4C] dark:text-[#9E9C98]" />
                       {Array.from(new Set(item.tags)).map((t, idx) => (
-                        <span key={`${t}-${idx}`} className="text-[10px] text-[#6A5E4C] dark:text-[#B8B6B2] font-mono bg-[#E4DCCD]/30 px-1 py-0.1 rounded-xs">
+                        <span key={`${t}-${idx}`} className="text-[10px] text-[#6A5E4C] dark:text-[#B8B6B2] font-mono bg-[#E4DCCD]/30 dark:bg-[#3A3A3A]/30 px-1 py-0.1 rounded-xs">
                           #{t}
                         </span>
                       ))}

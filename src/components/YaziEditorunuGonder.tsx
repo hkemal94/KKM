@@ -63,7 +63,7 @@ export const YaziEditorunuGonder: React.FC<{ yazi: Item; onUpdateItem: (item: It
         type="button"
         onClick={() => void gonder()}
         disabled={gidiyor || gitti}
-        className="px-3 py-1.5 bg-[#FAF7F2] hover:bg-[#FAF6EE] dark:bg-stone-900 border border-[#CFC5B4] dark:border-stone-850 text-stone-700 dark:text-[#B8B6B2] hover:text-[#F26B6F] text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+        className="px-3 py-1.5 bg-[#FAF7F2] hover:bg-[#FAF6EE] dark:hover:bg-[#2F2F2F] dark:bg-stone-900 border border-[#CFC5B4] dark:border-[#3A3A3A] text-stone-700 dark:text-[#B8B6B2] hover:text-[#F26B6F] text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
         title="Metin ajansın gizli deposuna gider; Kanon Denetçisi yazım, akış ve tutarlılık notu bırakır, metni yeniden yazmaz"
       >
         <Send className="w-3.5 h-3.5" />
@@ -71,7 +71,7 @@ export const YaziEditorunuGonder: React.FC<{ yazi: Item; onUpdateItem: (item: It
           {gidiyor ? 'Gönderiliyor…' : gitti ? 'Ajansa gitti' : onceki ? `Gönderildi · ${new Date(onceki).toLocaleDateString('tr-TR')} · Yeniden gönder` : 'Kanon Denetçisi\'ne gönder'}
         </span>
       </button>
-      {hata && <span className="text-[11px] text-[#B23A40] font-sans max-w-60">{hata}</span>}
+      {hata && <span className="text-[11px] text-[#B23A40] dark:text-[#F7A3A6] font-sans max-w-60">{hata}</span>}
     </div>
   );
 };

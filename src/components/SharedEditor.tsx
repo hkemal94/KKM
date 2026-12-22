@@ -355,13 +355,13 @@ export default function SharedEditor({
             <Quote className="w-4 h-4" />
           </button>
 
-          <span className="w-px h-4 bg-[#CFC5B4]/50 mx-1" />
+          <span className="w-px h-4 bg-[#CFC5B4]/50 dark:bg-[#3A3A3A]/50 mx-1" />
 
           {/* Distraction-Free Focus Toggle */}
           <button
             type="button"
             onClick={() => setFocusMode(!focusMode)}
-            className={`p-1.5 rounded transition-all flex items-center gap-1.5 text-xs font-mono font-bold ${focusMode ? 'bg-[#F26B6F] text-white' : 'bg-[#0E1C4F]/5 hover:bg-[#0E1C4F]/10 text-[#0E1C4F] dark:text-[#B8B6B2]'}`}
+            className={`p-1.5 rounded transition-all flex items-center gap-1.5 text-xs font-mono font-bold ${focusMode ? 'bg-[#F26B6F] text-white dark:text-[#1C1C1C]' : 'bg-[#0E1C4F]/5 hover:bg-[#0E1C4F]/10 dark:hover:bg-[#525252]/10 text-[#0E1C4F] dark:text-[#B8B6B2]'}`}
             title="Odak / Dikkat Dağıtmayan Mod"
           >
             {focusMode ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
@@ -372,16 +372,16 @@ export default function SharedEditor({
         {/* Live Autosave & Session Status Indicator */}
         <div className="flex items-center gap-3 font-mono text-xs">
           {sessionWords > 0 && (
-            <span className="text-[#3E8E5E] font-bold animate-pulse">
+            <span className="text-[#3E8E5E] dark:text-[#8FC4A8] font-bold animate-pulse">
               +{sessionWords} kelime (oturum)
             </span>
           )}
 
-          <div className="flex items-center gap-1.5 bg-white/40 dark:bg-stone-900/40 px-2.5 py-1 rounded-full border border-[#CFC5B4]/30">
+          <div className="flex items-center gap-1.5 bg-white/40 dark:bg-stone-900/40 px-2.5 py-1 rounded-full border border-[#CFC5B4]/30 dark:border-[#3A3A3A]">
             {isSaved ? (
               <>
-                <Check className="w-3.5 h-3.5 text-[#3E8E5E]" />
-                <span className="text-[#3E8E5E] text-[10px] font-bold uppercase tracking-wider">Kaydedildi</span>
+                <Check className="w-3.5 h-3.5 text-[#3E8E5E] dark:text-[#8FC4A8]" />
+                <span className="text-[#3E8E5E] dark:text-[#8FC4A8] text-[10px] font-bold uppercase tracking-wider">Kaydedildi</span>
               </>
             ) : kayitHatasi ? (
               <span className="text-[#B23A40] dark:text-[#F26B6F] text-[10px] font-bold uppercase tracking-wider">Kaydedilemedi</span>
@@ -416,14 +416,14 @@ export default function SharedEditor({
                     <button
                       type="button"
                       onClick={() => handleConnectLink(s.name, s.entity!.id, s.entity!.title)}
-                      className="px-2 py-1 bg-[#F26B6F] hover:bg-[#b04046] text-white text-[10px] font-mono font-bold rounded flex items-center gap-1 cursor-pointer transition-colors"
+                      className="px-2 py-1 bg-[#F26B6F] hover:bg-[#b04046] dark:hover:bg-[#F58A8D] text-white dark:text-[#1C1C1C] text-[10px] font-mono font-bold rounded flex items-center gap-1 cursor-pointer transition-colors"
                     >
                       <Link className="w-3 h-3" /> 🔗 Bağla
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDismissSuggestion(s.entity?.title || s.name)}
-                      className="px-2 py-1 border border-stone-200 dark:border-stone-800 text-stone-500 dark:text-stone-400 hover:text-red-500 hover:border-red-200 text-[10px] font-mono font-bold rounded flex items-center gap-1 cursor-pointer transition-colors"
+                      className="px-2 py-1 border border-stone-200 dark:border-stone-800 text-stone-500 dark:text-stone-400 hover:text-red-500 dark:hover:text-[#F7A3A6] hover:border-red-200 text-[10px] font-mono font-bold rounded flex items-center gap-1 cursor-pointer transition-colors"
                       title="Bu öneriyi bir daha gösterme"
                     >
                       <X className="w-3 h-3" /> Reddet
@@ -446,7 +446,7 @@ export default function SharedEditor({
                       <button
                         type="button"
                         onClick={() => handleConnectProposal(s.name, 'mekan')}
-                        className="px-2 py-1 bg-[#3E8E5E] hover:opacity-90 text-white text-[10px] font-bold rounded-md flex items-center gap-1 cursor-pointer transition-all"
+                        className="px-2 py-1 bg-[#3E8E5E] dark:bg-[#336659] hover:opacity-90 text-white text-[10px] font-bold rounded-md flex items-center gap-1 cursor-pointer transition-all"
                         title="Mekan olarak kurgu evrenine ekle"
                       >
                         📍 Mekan
@@ -462,7 +462,7 @@ export default function SharedEditor({
                       <button
                         type="button"
                         onClick={() => handleDismissSuggestion(s.name)}
-                        className="px-2 py-1 border border-stone-200 dark:border-stone-800 text-stone-500 dark:text-stone-400 hover:text-red-500 hover:border-red-200 text-[10px] font-mono font-bold rounded-md flex items-center gap-1 cursor-pointer transition-all"
+                        className="px-2 py-1 border border-stone-200 dark:border-stone-800 text-stone-500 dark:text-stone-400 hover:text-red-500 dark:hover:text-[#F7A3A6] hover:border-red-200 text-[10px] font-mono font-bold rounded-md flex items-center gap-1 cursor-pointer transition-all"
                         title="Bu ismi bir daha önerme"
                       >
                         <X className="w-3 h-3" /> Reddet

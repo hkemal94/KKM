@@ -40,6 +40,8 @@ tonu. KKM'nin koyu temasında zemin, kart, kenar, düğme ve yazılar lacivertte
 palet örnekleri, pullar, oyun görselleri ve harita çizimi kendi renginde. Renkler `CLAUDE.md` → "Arayüz renkleri" ve
 `docs/02-marka-kiti.md` → "Koyu ton"da. Kayda dokunmaz, düğme yok.
 
+**Aynı gün, eski pencereler** (M, `koyu-eski-pencereler`; Kemal: "Evet"): marka, drop ve ürün pencereleri, drop ayrıntısı, Fikirler panosu, haritanın Düzenle panosu, blog ve kitap yazma masası da koyuda kömür; açık tema aynı.
+
 ## 19 Aralık: Onay bekleyenler hafifledi (K, `onay-ekrani-hafif`)
 
 Küçük resimler satır ekrana girince, varsa gece turunun küçük kopyasıyla; açılan işte şeritte yalnız görünen resimler; ajansın videosu "Oynat"a basınca iner (Kemal, 19 Aralık: telefon ısınıyor). Kayda dokunmaz.

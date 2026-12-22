@@ -55,7 +55,7 @@ export default function HizliNotModal({ isOpen, onClose, onSave }: HizliNotModal
           </div>
           <button 
             onClick={onClose}
-            className="text-[#6A5E4C] dark:text-[#B8B6B2] hover:text-[#F26B6F] transition-colors p-1 rounded-lg hover:bg-[#CFC5B4]/20"
+            className="text-[#6A5E4C] dark:text-[#B8B6B2] hover:text-[#F26B6F] transition-colors p-1 rounded-lg hover:bg-[#CFC5B4]/20 dark:hover:bg-[#3A3A3A]/20"
           >
             <X className="w-5 h-5" />
           </button>
@@ -150,14 +150,14 @@ export default function HizliNotModal({ isOpen, onClose, onSave }: HizliNotModal
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border border-[#CFC5B4] dark:border-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2] rounded-lg text-xs font-mono hover:bg-[#CFC5B4]/10 transition-colors"
+              className="px-4 py-2 border border-[#CFC5B4] dark:border-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2] rounded-lg text-xs font-mono hover:bg-[#CFC5B4]/10 dark:hover:bg-[#3A3A3A]/10 transition-colors"
             >
               Vazgeç
             </button>
             <button
               type="submit"
               disabled={saving || !title.trim()}
-              className="px-5 py-2 bg-[#F26B6F] hover:bg-[#B23A40] disabled:bg-[#F26B6F]/50 text-[#F3EFE8] rounded-lg text-xs font-mono flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="px-5 py-2 bg-[#F26B6F] hover:bg-[#B23A40] dark:hover:bg-[#F58A8D] disabled:bg-[#F26B6F]/50 text-[#F3EFE8] dark:text-[#1C1C1C] dark:disabled:text-[#ECECEA] rounded-lg text-xs font-mono flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <Send className="w-3.5 h-3.5" />
               {saving ? "Kaydediliyor..." : "Fikir Olarak Kaydet"}

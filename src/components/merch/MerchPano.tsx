@@ -91,7 +91,7 @@ export const MerchPano: React.FC<Props> = ({ urunler, items, kapak, onUpdateItem
                     <div key={u.id} className="rounded-xl bg-[#FAF8F5] dark:bg-[#262626] border border-[#CFC5B4] dark:border-[#3A3A3A] p-2.5">
                       <button type="button" onClick={() => onAc(u.id)} className="w-full flex items-start gap-2.5 text-left cursor-pointer">
                         <span className="w-11 h-11 rounded-lg bg-[#F3EFE8] dark:bg-[#2F2F2F] shrink-0 overflow-hidden flex items-center justify-center">
-                          {g ? <img src={g} alt="" className="w-full h-full object-contain p-0.5" /> : <span className="text-[9px] text-[#6A5E4C]">görsel yok</span>}
+                          {g ? <img src={g} alt="" className="w-full h-full object-contain p-0.5" /> : <span className="text-[9px] text-[#6A5E4C] dark:text-[#B8B6B2]">görsel yok</span>}
                         </span>
                         <span className="min-w-0">
                           <span className="block text-[12px] font-semibold leading-snug text-[#0E1C4F] dark:text-[#ECECEA] line-clamp-2">{u.title}</span>
@@ -99,8 +99,8 @@ export const MerchPano: React.FC<Props> = ({ urunler, items, kapak, onUpdateItem
                         </span>
                       </button>
                       <div className="mt-2 flex items-center gap-1">
-                        <button type="button" onClick={() => tasi(u, -1)} disabled={a === 'Konsept'} title="Bir aşama geri" className="p-1.5 rounded-lg text-[#6A5E4C] dark:text-[#B8B6B2] hover:text-[#D6484C] disabled:opacity-25 cursor-pointer"><ChevronLeft className="w-4 h-4" /></button>
-                        <button type="button" onClick={() => tasi(u, 1)} disabled={a === 'Satışta'} title="Bir aşama ileri" className="p-1.5 rounded-lg text-[#6A5E4C] dark:text-[#B8B6B2] hover:text-[#D6484C] disabled:opacity-25 cursor-pointer"><ChevronRight className="w-4 h-4" /></button>
+                        <button type="button" onClick={() => tasi(u, -1)} disabled={a === 'Konsept'} title="Bir aşama geri" className="p-1.5 rounded-lg text-[#6A5E4C] dark:text-[#B8B6B2] hover:text-[#D6484C] dark:hover:text-[#F26B6F] disabled:opacity-25 cursor-pointer"><ChevronLeft className="w-4 h-4" /></button>
+                        <button type="button" onClick={() => tasi(u, 1)} disabled={a === 'Satışta'} title="Bir aşama ileri" className="p-1.5 rounded-lg text-[#6A5E4C] dark:text-[#B8B6B2] hover:text-[#D6484C] dark:hover:text-[#F26B6F] disabled:opacity-25 cursor-pointer"><ChevronRight className="w-4 h-4" /></button>
                         {teknikFoy(u.title) && (
                           <a href={teknikFoy(u.title)!.adres} target="_blank" rel="noopener noreferrer" title={teknikFoy(u.title)!.ad} className="flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-semibold text-[#0E1C4F] dark:text-[#ECECEA] hover:underline">
                             Tech pack <ExternalLink className="w-3 h-3" />
@@ -111,7 +111,7 @@ export const MerchPano: React.FC<Props> = ({ urunler, items, kapak, onUpdateItem
                             Canva'da aç <ExternalLink className="w-3 h-3" />
                           </a>
                         ) : (
-                          <button type="button" onClick={() => { setBaglantiAcik(u.id); setBaglanti(''); }} className="ml-auto flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] text-[#6A5E4C] dark:text-[#B8B6B2] hover:text-[#D6484C] cursor-pointer">
+                          <button type="button" onClick={() => { setBaglantiAcik(u.id); setBaglanti(''); }} className="ml-auto flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] text-[#6A5E4C] dark:text-[#B8B6B2] hover:text-[#D6484C] dark:hover:text-[#F26B6F] cursor-pointer">
                             <Link2 className="w-3 h-3" /> Canva bağla
                           </button>
                         )}

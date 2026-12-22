@@ -57,7 +57,7 @@ export const KitapIndir: React.FC<{
                 <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#6A5E4C] dark:text-[#B8B6B2]">Kitabı indir</div>
                 <div className="text-[16px] font-bold text-[#0E1C4F] dark:text-[#ECECEA] truncate">{kitap.title}</div>
               </div>
-              <button type="button" aria-label="Kapat" onClick={() => setAcik(false)} className="cursor-pointer"><X className="w-4 h-4 text-[#6A5E4C]" /></button>
+              <button type="button" aria-label="Kapat" onClick={() => setAcik(false)} className="cursor-pointer"><X className="w-4 h-4 text-[#6A5E4C] dark:text-[#B8B6B2]" /></button>
             </div>
 
             <label className="block">

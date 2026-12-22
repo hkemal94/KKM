@@ -56,12 +56,12 @@ export const AsamaYapilacaklari: React.FC<Props> = ({ urun, onUpdateItem }) => {
               type="button"
               aria-label={y.bitti ? 'Yapılmadı olarak işaretle' : 'Yapıldı olarak işaretle'}
               onClick={() => void yaz(hepsi.map(x => (x.id === y.id ? { ...x, bitti: !x.bitti } : x)))}
-              className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 cursor-pointer ${y.bitti ? 'bg-[#F26B6F] border-[#F26B6F] text-white' : 'border-[#CFC5B4] dark:border-[#3A3A3A]'}`}
+              className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 cursor-pointer ${y.bitti ? 'bg-[#F26B6F] border-[#F26B6F] text-white dark:text-[#1C1C1C]' : 'border-[#CFC5B4] dark:border-[#3A3A3A]'}`}
             >
               {y.bitti && <Check className="w-3 h-3" />}
             </button>
-            <span className={`flex-1 text-[12px] ${y.bitti ? 'line-through text-[#A99C87]' : 'text-[#0E1C4F] dark:text-[#ECECEA]'}`}>{y.metin}</span>
-            <button type="button" aria-label="Sil" onClick={() => void yaz(hepsi.filter(x => x.id !== y.id))} className="opacity-0 group-hover:opacity-100 focus:opacity-100 p-0.5 text-[#A99C87] hover:text-[#F26B6F] cursor-pointer">
+            <span className={`flex-1 text-[12px] ${y.bitti ? 'line-through text-[#A99C87] dark:text-[#9E9C98]' : 'text-[#0E1C4F] dark:text-[#ECECEA]'}`}>{y.metin}</span>
+            <button type="button" aria-label="Sil" onClick={() => void yaz(hepsi.filter(x => x.id !== y.id))} className="opacity-0 group-hover:opacity-100 focus:opacity-100 p-0.5 text-[#A99C87] dark:text-[#9E9C98] hover:text-[#F26B6F] cursor-pointer">
               <X className="w-3.5 h-3.5" />
             </button>
           </li>
