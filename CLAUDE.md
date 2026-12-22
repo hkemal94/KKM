@@ -230,7 +230,7 @@ terimsiz olur. Kodu değil, **ekranda ne değiştiğini** anlat.
 **Bu deponun işi:** Komuta Merkezi'nin bütün ekranları ve **sosyal medya**
 sayfası (Araçlar, 29 Eylül gece; kararlar `docs/04-durum.md`'de). Hepsi bu
 depoda, KKM'nin parçası. Sosyal medyada paylaşımı Kemal yapar; Buffer
-bağlantısı 2. adım.
+kullanılmaz (Kemal, 22 Aralık: pahalı).
 
 **Kalkanlar** (2 Kasım, Kemal; yol haritası 1. adım): Ana sayfa (Bugün, Ada,
 yüzde şeridi), Durum → Yüzdeler, Atölye → Tuval ve Site (önizleme, sayfalar,
@@ -267,3 +267,4 @@ Eski otel yazıları ve ad / tarih soruları vikiye işlendi (kanon kartı,
 sorular `docs/soru-cevap/acik-sorular.md`'de. Eski "Eylül Hanım hakkında
 hiçbir şey yazma" kuralı kalktı (Kemal, 22 Ekim: "Eylül'ün yasaklarını
 kaldırabilirsin"); Eylül Hanım = Eylül Alimyeri, öbür kişiler gibi.
+22 Aralık (Kemal: "ikisi de kalkabilir"): DK Lite maskotuyla bağ kurulmaz sınırı da kalktı; yeni bağ yine Kemal onaylayınca girer.

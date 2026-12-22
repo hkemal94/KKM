@@ -19,6 +19,12 @@ yazar, ikisi satır ve alan düzeyinde birleşir. Satırlar taşınana kadar say
 seferlik düğme: "Eski yol haritasından N işi al" (yalnız iş varken). Firestore'a yazılmaz. **Sırada (ikinci PR,
 Kemal'in onayıyla):** Kimde ne var, Yapılacak ekle, Senden beklenenler ve Yol haritası ekranlarının kalkması.
 
+## 22 Aralık: Buffer kalktı, Eylül Alimyeri sınırı bitti (K, `buffer-kalkti`)
+
+Kemal (22 Aralık): Buffer kullanılmayacak, pahalı. Gönderi kartındaki soluk "Buffer'a gönder" ve yol haritasındaki
+satırı kalktı; aşağıdaki eski kayıtlarda geçen Buffer planları geçersiz. Aynı gün: Eylül Alimyeri'nin DK Lite
+maskotuyla bağ kurulmaması sınırı da kalktı. Kayda dokunmaz.
+
 ## 22 Aralık: koyu tema kömür gri (K, `koyu-tema-komur`)
 
 Kemal (22 Aralık): koyu ton kömür ve Kems grisi `#525252`, vurgu kiremit; lacivert koyu ton değil, ayrı bir gece
@@ -2040,8 +2046,7 @@ telefonda Diğer → Araçlar). Kemal'in kararları:
   "Pinleri getir"e basınca herkese açık panonun pinleri gelir, "Galeriye al"
   ile galeri görseli olur. Bu ortamdan Pinterest kapalı olduğu için **pin
   getirme test edilemedi**; yalnız hata ekranı görüldü.
-- **Buffer:** 2. adım. Kartta soluk "Buffer'a gönder · 2. adım" duruyor;
-  Kemal Buffer hesabı açınca bağlanacak.
+- **Buffer:** kullanılmayacak (Kemal, 22 Aralık: pahalı); karttaki "Buffer'a gönder" kalktı.
 - **Ürün hatları:** Kems Watch Co, Kems Coffee Co, KC's Objects Kems
   Company'nin ürün hatları; tek marka kuralı değişmedi.
 

@@ -16,7 +16,7 @@ import type { Item, ItemType } from '../types';
  *   - Seriler: ad (Kemal koyar), renk, düzen (haftanın günü, ayın günü ya da
  *     düzensiz). Düzenli serilerin boş günleri takvimde kesikli görünür;
  *     kayıt yalnız Kemal basınca oluşur.
- *   - Numara yok. Paylaşımı Kemal yapar; Buffer ikinci adım.
+ *   - Numara yok. Paylaşımı Kemal yapar; Buffer kullanılmaz (Kemal, 22 Aralık).
  *
  * Kayıtlar: `sosyal_gonderi` ve `sosyal_seri`. Firestore iç içe dizi
  * kabul etmez; bütün diziler düz metin dizisi.
