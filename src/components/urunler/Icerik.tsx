@@ -3,6 +3,7 @@ import { GomuluSayfa } from '../kabuk/SayfaBasi';
 import { SekmeCipleri } from './SekmeCipleri';
 import { IcerikVideo } from './IcerikVideo';
 import { IcerikProfiller } from './IcerikProfiller';
+import { SosyalKilavuzBaglantisi } from './SosyalKilavuzBaglantisi';
 
 /**
  * Ürünler → İçerik (2 Kasım, yol haritası 6. adım; Kemal: "tek içerik ekranı
@@ -47,6 +48,7 @@ export default function Icerik({ sekme, onSekme, sosyal, blog, fanzin, kitap, on
     <div className="space-y-4 animate-in fade-in duration-300">
       <SekmeCipleri etiket="İçerik" sekmeler={SEKMELER} aktif={ust} onSec={s => onSekme(s === 'yazi' ? 'blog' : s)} />
       {ust === 'yazi' && <SekmeCipleri etiket="Yazı işleri" sekmeler={YAZI_SEKMELERI} aktif={sekme as YaziSekmesi} onSec={onSekme} />}
+      {(sekme === 'profiller' || sekme === 'sosyal') && <SosyalKilavuzBaglantisi />}
       {sekme === 'profiller' && <IcerikProfiller onAjans={onAjans} onZamanlayici={onZamanlayici} />}
       {sekme === 'sosyal' && sosyal}
       {sekme === 'blog' && blog}

@@ -48,7 +48,7 @@ function siraya<T>(is: () => Promise<T>): Promise<T> {
   return p;
 }
 
-export interface Yazilan { dosya: YapilacaklarDosyasi; sha: string; eskiSha: string; eksik: string[] }
+export interface Yazilan { dosya: YapilacaklarDosyasi; sha: string; eskiSha: string; eksik: string[]; cakisan: string[] }
 
 export function tabloyaYaz(anahtar: string, b: Bekleyen): Promise<Yazilan> {
   return siraya(async () => {
@@ -63,14 +63,14 @@ export function tabloyaYaz(anahtar: string, b: Bekleyen): Promise<Yazilan> {
         }
       },
       async ({ sha, dosya }) => {
-        const { dosya: yeni, eksik } = birlestir(dosya, b);
-        if (JSON.stringify(yeni) === JSON.stringify(dosya)) return { dosya, sha, eskiSha: sha, eksik }; // önceki deneme zaten yazmış
+        const { dosya: yeni, eksik, cakisan } = birlestir(dosya, b);
+        if (JSON.stringify(yeni) === JSON.stringify(dosya)) return { dosya, sha, eskiSha: sha, eksik, cakisan }; // önceki deneme zaten yazmış
         const sonHal = { ...yeni, guncellendi: new Date().toISOString() };
         const s = await github<{ content: { sha: string } }>(anahtar, `/repos/${AJANS_DEPOSU}/contents/${YAPILACAKLAR_YOLU}`, {
           method: 'PUT',
           govde: { message: `${YAYINI_ATLA} KKM: yapılacaklar tablosu (${bekleyenSayisi(b)} değişiklik)`, content: base64(tabloMetni(sonHal)), branch: YAPILACAKLAR_DALI, sha }
         });
-        return { dosya: sonHal, sha: s.content.sha, eskiSha: sha, eksik };
+        return { dosya: sonHal, sha: s.content.sha, eskiSha: sha, eksik, cakisan };
       },
       { deneme: 4 }
     );

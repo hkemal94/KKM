@@ -4,8 +4,12 @@
  * Tablo ajansın gizli deposunda, `yapilacaklar` dalında `yapilacaklar.json` olarak durur; KKM ve Kems
  * aynı dosyaya yazar. İki taraf birbirinin değişikliğini silmesin diye KKM hiçbir zaman ekrandaki
  * tablonun tamamını yazmaz: Kemal'in dokunduğu satırların dokunduğu alanları (`Bekleyen`) dosyanın o
- * anki hâlinin üstüne uygular (`birlestir`). Konuşmaya (`log`), `handledAt`, `bucket` gibi Kems'in
+ * anki hâlinin üstüne uygular (`birlestir`). Konuşmaya (`log`), `handledAt`, `bucket` gibi Kol ve Kems'in
  * alanlarına ve tanımadığı alanlara dokunmaz.
+ *
+ * "Kol olarak yaz" açıkken (22 Aralık) Ajan Kolu üstlenir, cevap yazar, kapatır. Bunlar `Bekleyen`in ayrı
+ * bölümlerinde durur (`kol`, `konusma`, `okunan`); Kemal'in düğmeleri onlara hiç yazmaz. Konuşma yalnız sona
+ * eklenir. Kol'un gördüğünden beri başkası üstlendiyse ya da kapattıysa ezilmez, `cakisan` ile söylenir.
  *
  * Saf iş: ağ ve tarayıcı yok (okuma ve yazma `yapilacaklarDeposu.ts`, ekranın durumu
  * `yapilacaklarDurumu.ts`).
@@ -31,12 +35,24 @@ export interface YapilacaklarDosyasi { surum: number; guncellendi: string; satir
 export type SatirDegisikligi = Partial<Pick<YapilacakSatiri,
   'status' | 'changedAt' | 'phase' | 'comment' | 'sent' | 'sentAt' | 'handled' | 'takenBy'>>;
 
-/** Kemal'in henüz yazılmamış değişiklikleri; anahtarlar `satirKimligi` */
+/** Kol'un bir satırdaki yazılmamış işi. `gorulen`: düğmeye basıldığında satırın hâli; dosyada başkaysa yazılmaz. */
+export interface KolIsi {
+  sahip?: { takenBy: string; bucket: string; gorulen: { takenBy: string } };
+  kapanis?: { handled: true; handledBy: string; handledAt: string; status?: YapilacakDurumu; changedAt?: string; gorulen: { takenBy: string; sentAt: string } }
+    | { handled: false; gorulen: { handledAt: string } };
+}
+
+/** Henüz yazılmamış değişiklikler; anahtarlar `satirKimligi` */
 export interface Bekleyen {
   alanlar: Record<string, SatirDegisikligi>;
   resimler: Record<string, string[]>;
   yeniler: YapilacakSatiri[];
   notlar: GenelNot[];
+  /** Yalnız "Kol olarak yaz" açıkken dolar */
+  kol: Record<string, KolIsi>;
+  konusma: Record<string, KonusmaSatiri[]>;
+  /** Kol'un okuduğu genel notların kimlikleri */
+  okunan: string[];
 }
 
 export const BOLUM_ADLARI: Record<string, string> = {
@@ -101,13 +117,23 @@ const sade = (s?: string) => (s || '').trim().replace(/\s+/g, ' ').toLocaleLower
 
 // ------------------------------------------------------------- değişiklikler
 
-export const bosBekleyen = (): Bekleyen => ({ alanlar: {}, resimler: {}, yeniler: [], notlar: [] });
+export const bosBekleyen = (): Bekleyen => ({ alanlar: {}, resimler: {}, yeniler: [], notlar: [], kol: {}, konusma: {}, okunan: [] });
 export const bekleyenSayisi = (b: Bekleyen) =>
-  new Set([...Object.keys(b.alanlar), ...Object.keys(b.resimler), ...b.yeniler.map(satirKimligi)]).size + b.notlar.length;
+  new Set([...Object.keys(b.alanlar), ...Object.keys(b.resimler), ...b.yeniler.map(satirKimligi), ...Object.keys(b.kol), ...Object.keys(b.konusma)]).size
+  + b.notlar.length + b.okunan.length;
 export const bekleyenVarMi = (b: Bekleyen) => bekleyenSayisi(b) > 0;
 
-export const satirDegistir = (b: Bekleyen, kimlik: string, d: SatirDegisikligi): Bekleyen =>
-  ({ ...b, alanlar: { ...b.alanlar, [kimlik]: { ...b.alanlar[kimlik], ...d } } });
+/** Son basılan geçerli: Gönder / Geri al Kol'un bekleyen işini, durum düğmesi kapanışın durumunu düşürür */
+export const satirDegistir = (b: Bekleyen, kimlik: string, d: SatirDegisikligi): Bekleyen => {
+  const { [kimlik]: is, ...oburleri } = b.kol;
+  let kol = b.kol;
+  if (is && 'sent' in d) kol = oburleri;
+  else if (is?.kapanis?.handled && 'status' in d) {
+    const { status: _durum, changedAt: _zaman, ...kapanis } = is.kapanis;
+    kol = { ...b.kol, [kimlik]: { ...is, kapanis } };
+  }
+  return { ...b, kol, alanlar: { ...b.alanlar, [kimlik]: { ...b.alanlar[kimlik], ...d } } };
+};
 export const resimEkle = (b: Bekleyen, kimlik: string, ad: string): Bekleyen =>
   ({ ...b, resimler: { ...b.resimler, [kimlik]: [...new Set([...(b.resimler[kimlik] || []), ad])] } });
 
@@ -120,6 +146,71 @@ export const geriAlDegisikligi = (): SatirDegisikligi => ({ sent: false, handled
 
 export const okunurZaman = (d: Date) =>
   d.toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' });
+
+// --------------------------------------------------------- Kol olarak yazma
+
+export const KOL = 'Kol';
+/** Satır Kol'dan başkasının üstündeyse onun adı */
+export const baskasi = (s: YapilacakSatiri) => (s.takenBy && s.takenBy !== KOL ? s.takenBy : '');
+const kolIsi = (b: Bekleyen, s: YapilacakSatiri, d: KolIsi): Bekleyen =>
+  ({ ...b, kol: { ...b.kol, [satirKimligi(s)]: { ...b.kol[satirKimligi(s)], ...d } } });
+
+/** Satırı bir gruba verir; `kol` üstlenmektir, öbürlerinde üstlenen boşalır. `s` ekrandaki satır. */
+export function kimeGecti(b: Bekleyen, s: YapilacakSatiri, bucket: string): Bekleyen {
+  // Yazılmamış önceki basışın sonucu ekranda görünür; asıl görülen, ondan önceki hâldir
+  const once = b.kol[satirKimligi(s)]?.sahip;
+  const gorulen = once && !baskasi(s) ? once.gorulen : { takenBy: s.takenBy || '' };
+  return kolIsi(b, s, { sahip: { takenBy: bucket === 'kol' ? KOL : '', bucket, gorulen } });
+}
+export const kolCevabi = (b: Bekleyen, s: YapilacakSatiri, metin: string, simdi: Date): Bekleyen => {
+  const text = metin.trim().slice(0, NOT_SINIRI);
+  const kimlik = satirKimligi(s);
+  return text ? { ...b, konusma: { ...b.konusma, [kimlik]: [...(b.konusma[kimlik] || []), { who: KOL, text, when: okunurZaman(simdi), at: simdi.toISOString() }] } } : b;
+};
+export const kolKapat = (b: Bekleyen, s: YapilacakSatiri, status: YapilacakDurumu, sonuc: string, simdi: Date): Bekleyen =>
+  kolIsi(kolCevabi(b, s, sonuc, simdi), s, {
+    kapanis: { handled: true, handledBy: KOL, handledAt: simdi.toISOString(), status, changedAt: simdi.toISOString(), gorulen: { takenBy: s.takenBy || '', sentAt: s.sentAt || '' } }
+  });
+export const kolYenidenAc = (b: Bekleyen, s: YapilacakSatiri): Bekleyen =>
+  kolIsi(b, s, { kapanis: { handled: false, gorulen: { handledAt: s.handledAt || '' } } });
+export const notOkundu = (b: Bekleyen, id: string): Bekleyen => ({ ...b, okunan: [...new Set([...b.okunan, id])] });
+
+/** Kol'un işini satıra uygular; araya giren olduysa o parça uygulanmaz, `soyle` ile bildirilir */
+function kolUygula(ilk: YapilacakSatiri, is: KolIsi, soyle: (ne: string) => void): YapilacakSatiri {
+  let s = ilk;
+  const arayaGiren = (gorulen: string) => (baskasi(s) !== gorulen ? baskasi(s) : '');
+  if (is.sahip) {
+    const { gorulen, ...yeni } = is.sahip;
+    const kim = arayaGiren(gorulen.takenBy);
+    if (!kim) s = { ...s, ...yeni };
+    // Zaten istenen gruptaysa (önceki deneme yazmış, o da üstlenmiş) söylenecek bir şey yok
+    else if (yeni.takenBy || s.bucket !== yeni.bucket) soyle(`bu arada ${kim} üstlenmiş, ${yeni.takenBy ? 'üstlenmen' : 'grup değişikliğin'} yazılmadı`);
+  }
+  if (is.kapanis?.handled) {
+    const { gorulen, ...yeni } = is.kapanis;
+    if (s.handledAt === yeni.handledAt) return s; // önceki deneme zaten yazmış; sonra yeniden açıldıysa öyle kalır
+    const kim = arayaGiren(gorulen.takenBy);
+    if (kim) soyle(`bu arada ${kim} üstlenmiş, kapatılmadı`);
+    else if (s.handled && s.handledBy !== KOL) soyle(`bu arada ${s.handledBy || 'başkası'} kapatmış, onunki kaldı`);
+    else if ((s.sentAt || '') !== gorulen.sentAt) soyle('Kemal bu arada yeniden göndermiş, kapatılmadı');
+    else s = { ...s, ...yeni };
+  } else if (is.kapanis?.handled === false && s.handled) {
+    if (s.handledBy !== KOL && (s.handledAt || '') !== is.kapanis.gorulen.handledAt) soyle(`bu arada ${s.handledBy || 'başkası'} yeniden kapatmış, açılmadı`);
+    else s = { ...s, handled: false };
+  }
+  return s;
+}
+
+const ayniKonusma = (a: KonusmaSatiri, b: KonusmaSatiri) => a.at === b.at && a.who === b.who && a.text === b.text;
+/** Yalnız sona ekler; aynı satır (zaman, kim, metin) ikinci kez girmez */
+const konusmayaEkle = (log: KonusmaSatiri[] | undefined, yeniler: KonusmaSatiri[]) =>
+  yeniler.reduce((l, y) => (l.some(x => ayniKonusma(x, y)) ? l : [...l, y]), Array.isArray(log) ? log : []);
+
+/** Kol'un açtığı satır: yazısı Kemal'in notuna değil açıklamaya girer; `from` tanıma önekiyle başlar */
+export function kolunSatiri(s: YapilacakSatiri, simdi: Date): YapilacakSatiri {
+  const gun = simdi.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: 'Europe/Istanbul' });
+  return { ...s, desc: s.comment, comment: '', from: `${s.from} · ${KOL} · ${gun}` };
+}
 
 export const yeniSatir = (bolum: string, baslik: string, not: string, simdi: Date, ek = Math.random().toString(36).slice(2, 6)): YapilacakSatiri => ({
   code: '', cat: bolum, title: baslik.trim(), desc: '', kind: 'kayitli', status: 'acik', phase: '',
@@ -151,9 +242,10 @@ export function eskiIslerdenSatirlar(isler: EskiIs[], satirlar: YapilacakSatiri[
 /**
  * Bekleyen değişiklikleri dosyanın verilen (taze) hâline uygular. Aynı bekleyen iki kez uygulansa da
  * sonuç aynıdır (yazma olup cevabı gelmediyse yeniden denenebilsin). Dokunulmayan satırlar aynı nesne
- * kalır. `eksik`: Kemal'in değiştirdiği ama dosyada artık bulunmayan satırlar.
+ * kalır. `eksik`: değiştirilen ama dosyada artık bulunmayan satırlar. `cakisan`: Kol'un, araya giren
+ * olduğu için uygulanmayan işleri (okunacak cümle).
  */
-export function birlestir(dosya: YapilacaklarDosyasi, b: Bekleyen): { dosya: YapilacaklarDosyasi; eksik: string[] } {
+export function birlestir(dosya: YapilacaklarDosyasi, b: Bekleyen): { dosya: YapilacaklarDosyasi; eksik: string[]; cakisan: string[] } {
   const satirlar = [...dosya.satirlar];
   for (const y of b.yeniler) {
     if (satirlar.some(s => s.from === y.from)) continue;
@@ -176,11 +268,23 @@ export function birlestir(dosya: YapilacaklarDosyasi, b: Bekleyen): { dosya: Yap
     if (i === undefined) { eksik.add(kimlik); continue; }
     satirlar[i] = { ...satirlar[i], images: [...new Set([...(satirlar[i].images || []), ...adlar])] };
   }
+  const cakisan: string[] = [];
+  for (const [kimlik, is] of Object.entries(b.kol)) {
+    const i = yer.get(kimlik);
+    if (i === undefined) { eksik.add(kimlik); continue; }
+    satirlar[i] = kolUygula(satirlar[i], is, ne => cakisan.push(`${satirlar[i].code}: ${ne}`));
+  }
+  for (const [kimlik, yeniler] of Object.entries(b.konusma)) {
+    const i = yer.get(kimlik);
+    if (i === undefined) { eksik.add(kimlik); continue; }
+    satirlar[i] = { ...satirlar[i], log: konusmayaEkle(satirlar[i].log, yeniler) };
+  }
   const notKimlikleri = new Set(dosya.notlar.map(n => n.id));
-  const notlar = [...dosya.notlar, ...b.notlar.filter(n => !notKimlikleri.has(n.id))];
-  return { dosya: { ...dosya, satirlar, notlar }, eksik: [...eksik] };
+  const notlar = [...dosya.notlar, ...b.notlar.filter(n => !notKimlikleri.has(n.id))].map(n => (b.okunan.includes(n.id) && !n.done ? { ...n, done: true } : n));
+  return { dosya: { ...dosya, satirlar, notlar }, eksik: [...eksik], cakisan };
 }
 
+const ayni = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 /** Yazılanlar bekleyenden düşer; yazma sürerken yapılan yeni değişiklikler kalır */
 export function yazilaniCikar(b: Bekleyen, yazilan: Bekleyen): Bekleyen {
   const alanlar: Bekleyen['alanlar'] = {};
@@ -196,9 +300,25 @@ export function yazilaniCikar(b: Bekleyen, yazilan: Bekleyen): Bekleyen {
     const kalan = adlar.filter(a => !yazilan.resimler[kimlik]?.includes(a));
     if (kalan.length) resimler[kimlik] = kalan;
   }
+  const kol: Bekleyen['kol'] = {};
+  for (const [kimlik, is] of Object.entries(b.kol)) {
+    const eski = yazilan.kol[kimlik];
+    const kalan: KolIsi = {};
+    if (is.sahip && !ayni(is.sahip, eski?.sahip)) kalan.sahip = eski?.sahip ? { ...is.sahip, gorulen: { takenBy: eski.sahip.takenBy } } : is.sahip;
+    if (is.kapanis && !ayni(is.kapanis, eski?.kapanis)) kalan.kapanis = is.kapanis;
+    if (kalan.sahip || kalan.kapanis) kol[kimlik] = kalan;
+  }
+  const konusma: Bekleyen['konusma'] = {};
+  for (const [kimlik, l] of Object.entries(b.konusma)) {
+    const kalan = l.filter(x => !yazilan.konusma[kimlik]?.some(y => ayniKonusma(x, y)));
+    if (kalan.length) konusma[kimlik] = kalan;
+  }
   const satirlar = new Set(yazilan.yeniler.map(y => y.from));
   const notlar = new Set(yazilan.notlar.map(n => n.id));
-  return { alanlar, resimler, yeniler: b.yeniler.filter(y => !satirlar.has(y.from)), notlar: b.notlar.filter(n => !notlar.has(n.id)) };
+  return {
+    alanlar, resimler, kol, konusma, okunan: b.okunan.filter(id => !yazilan.okunan.includes(id)),
+    yeniler: b.yeniler.filter(y => !satirlar.has(y.from)), notlar: b.notlar.filter(n => !notlar.has(n.id))
+  };
 }
 
 // ------------------------------------------------------------------- görünüm

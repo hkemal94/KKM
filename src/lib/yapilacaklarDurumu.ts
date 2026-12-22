@@ -1,8 +1,8 @@
 import { GithubHatasi } from './oyunAyarlari';
 import type { Okunan, Yazilan } from './yapilacaklarDeposu';
 import {
-  bekleyenSayisi, bekleyenVarMi, birlestir, bosBekleyen, okunurZaman, resimEkle, satirDegistir, satirKimligi, yazilaniCikar,
-  type Bekleyen, type SatirDegisikligi, type YapilacakSatiri, type YapilacaklarDosyasi
+  bekleyenSayisi, bekleyenVarMi, birlestir, bosBekleyen, kimeGecti, kolCevabi, kolKapat, kolYenidenAc, notOkundu, okunurZaman, resimEkle,
+  satirDegistir, satirKimligi, yazilaniCikar, type Bekleyen, type SatirDegisikligi, type YapilacakDurumu, type YapilacakSatiri, type YapilacaklarDosyasi
 } from './yapilacaklar';
 
 /**
@@ -29,7 +29,7 @@ const SON_YERI = 'kkm-yapilacaklar-son';
 
 export interface GorselIsi { kimlik: string; ad: string; onizleme: string; hata?: string }
 export interface TabloDurumu {
-  /** Dosyanın son hâli + Kemal'in bekleyen değişiklikleri; henüz okunmadıysa null */
+  /** Dosyanın son hâli + bekleyen değişiklikleri; henüz okunmadıysa null */
   tablo: YapilacaklarDosyasi | null;
   /** Dal ya da dosya yok: tablo henüz taşınmadı */
   yok: boolean;
@@ -40,7 +40,7 @@ export interface TabloDurumu {
   kayit: 'bos' | 'bekliyor' | 'kaydediliyor' | 'kaydedildi' | 'hata';
   kayitHatasi: string | null;
   bekleyen: number;
-  /** Yazılamayan değişiklik (satır tabloda artık yok) */
+  /** Yazılamayan değişiklik (satır tabloda artık yok ya da Kol'un işinde araya giren oldu) */
   uyari: string | null;
   /** Yüklenen ya da yüklenemeyen görseller */
   gorseller: GorselIsi[];
@@ -124,7 +124,7 @@ export function tabloKur(bag: Baglanti) {
       const kalan = bekleyenVarMi(bekleyen);
       ciz({
         kayit: kalan ? 'bekliyor' : 'kaydedildi', yok: false, okundu: simdi(), okumaHatasi: null,
-        ...(s.eksik.length ? { uyari: eksikUyarisi(s.eksik, gonderilen) } : {})
+        ...(s.eksik.length || s.cakisan.length ? { uyari: [...s.cakisan, ...(s.eksik.length ? [eksikUyarisi(s.eksik, gonderilen)] : [])].join(' · ') } : {})
       });
       if (kalan && !zamanlayici) planla(BIRIKTIRME_MS);
     }).catch(e => {
@@ -135,7 +135,11 @@ export function tabloKur(bag: Baglanti) {
   }
 
   const eksikUyarisi = (eksik: string[], b: Bekleyen) =>
-    `Tabloda artık bulunmayan satıra yazılamadı: ${eksik.map(k => { const n = b.alanlar[k]?.comment; return n ? `${k} (notun: "${n}")` : k; }).join(', ')}`;
+    `Tabloda artık bulunmayan satıra yazılamadı: ${eksik.map(k => {
+      const n = b.alanlar[k]?.comment;
+      const c = b.konusma[k]?.map(l => l.text).join(' / ');
+      return `${k}${n ? ` (notun: "${n}")` : ''}${c ? ` (cevabın: "${c}")` : ''}`;
+    }).join(', ')}`;
 
   function degistir(yeni: Bekleyen, hemen = false) {
     bekleyen = yeni;
@@ -186,6 +190,12 @@ export function tabloKur(bag: Baglanti) {
     durum: () => durum,
     abone: (f: () => void) => { dinleyiciler.add(f); return () => { dinleyiciler.delete(f); }; },
     satir: (kimlik: string, d: SatirDegisikligi, hemen = false) => degistir(satirDegistir(bekleyen, kimlik, d), hemen),
+    // "Kol olarak yaz" açıkken; hepsi hemen gider. `s` ekrandaki satır.
+    kimeGecti: (s: YapilacakSatiri, bucket: string) => degistir(kimeGecti(bekleyen, s, bucket), true),
+    cevapYaz: (s: YapilacakSatiri, metin: string) => degistir(kolCevabi(bekleyen, s, metin, new Date(simdi())), true),
+    kapat: (s: YapilacakSatiri, d: YapilacakDurumu, sonuc: string) => degistir(kolKapat(bekleyen, s, d, sonuc, new Date(simdi())), true),
+    yenidenAc: (s: YapilacakSatiri) => degistir(kolYenidenAc(bekleyen, s), true),
+    notOkundu: (id: string) => degistir(notOkundu(bekleyen, id), true),
     /** Yeni satırları ekler (kodları yazılırken kesinleşir); ekrandaki satırları döner */
     satirEkle(yeniler: YapilacakSatiri[]): YapilacakSatiri[] {
       if (!yeniler.length) return [];

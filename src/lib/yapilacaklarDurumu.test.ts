@@ -24,7 +24,7 @@ function kur(yer = new Map<string, string>()) {
       const s = birlestir(depo.dosya, b);
       const eskiSha = `s${depo.surum}`;
       depo.dosya = s.dosya; depo.surum++;
-      return { dosya: s.dosya, sha: `s${depo.surum}`, eskiSha, eksik: s.eksik };
+      return { dosya: s.dosya, sha: `s${depo.surum}`, eskiSha, eksik: s.eksik, cakisan: s.cakisan };
     },
     gorselYaz: async (_, ad) => { if (depo.hata) throw depo.hata; depo.resimler.push(ad); },
     sakla: { al: k => yer.get(k) ?? null, koy: (k, d) => { if (d === null) yer.delete(k); else yer.set(k, d); } }
