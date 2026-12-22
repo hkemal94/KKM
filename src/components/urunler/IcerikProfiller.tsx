@@ -14,6 +14,7 @@ import type { Olcum, SayiDosyasi } from '../../lib/profilSayilari';
 import { olcumKaydet, profilSayilariOku } from '../../lib/profilSayilariDeposu';
 import { ProfilSayilariKutusu, type SayiDurumu } from './ProfilSayilariKutusu';
 import { SosyalIstatistikKutusu } from './SosyalIstatistik';
+import { useYoutube, YoutubeSayilari } from './YoutubeSayilari';
 import { onizlemeYollari } from '../../lib/icerikTakvimi';
 import { onizlemeYokGoster } from '../../lib/icerikOnizleme';
 import { OnizlemeBuyuk, OnizlemeSeridi } from './IcerikOnizleme';
@@ -104,7 +105,9 @@ export const ProfilKartlari: React.FC<{
   onZamanlayici?: () => void;
   /** profili Takvim görünümünde açar */
   onTakvim?: (id: string) => void;
-}> = ({ veri, onSec, sayilar, sayiDurumu = 'hazir', onSayiKaydet, onZamanlayici, onTakvim }) => (
+}> = ({ veri, onSec, sayilar, sayiDurumu = 'hazir', onSayiKaydet, onZamanlayici, onTakvim }) => {
+  const youtube = useYoutube();
+  return (
   <div className="grid gap-3 sm:grid-cols-2 items-start">
     {veri.profiller.map(p => {
       const ic = veri.icerikler.filter(i => i.profil === p.id);
@@ -129,12 +132,14 @@ export const ProfilKartlari: React.FC<{
         {p.id === HAFTALIK_PROFIL && <HaftalikTaslak icerikler={veri.icerikler} onZamanlayici={onZamanlayici} onTakvim={onTakvim ? () => onTakvim(p.id) : undefined} />}
         <ProfilSayilariKutusu profil={p} olcumler={sayilar?.profiller[p.id]} durum={sayiDurumu}
           onKaydet={onSayiKaydet ? (k, o) => onSayiKaydet(p, k, o) : undefined} />
+        {p.kanallar.some(k => k.platform === 'youtube' && k.acik) && <YoutubeSayilari d={youtube} profil={p.id} />}
         {p.id === SOSYAL_PROFIL && <SosyalIstatistikKutusu />}
         </div>
       );
     })}
   </div>
-);
+  );
+};
 
 export const IcerikProfiller: React.FC<{ onAjans: () => void; onZamanlayici?: () => void }> = ({ onAjans, onZamanlayici }) => {
   const anahtar = anahtariOku();
