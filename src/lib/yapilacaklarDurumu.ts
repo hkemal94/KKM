@@ -40,6 +40,8 @@ export interface TabloDurumu {
   kayit: 'bos' | 'bekliyor' | 'kaydediliyor' | 'kaydedildi' | 'hata';
   kayitHatasi: string | null;
   bekleyen: number;
+  /** Yazılmamış değişikliği olan satırların kimlikleri */
+  bekleyenSatirlar: string[];
   /** Yazılamayan değişiklik (satır tabloda artık yok ya da Kol'un işinde araya giren oldu) */
   uyari: string | null;
   /** Yüklenen ya da yüklenemeyen görseller */
@@ -84,12 +86,12 @@ export function tabloKur(bag: Baglanti) {
   let sinirSonu = 0;
   let kalici = false;
   let durum: TabloDurumu = {
-    tablo: null, yok: false, okunuyor: false, okundu: 0, okumaHatasi: null, kayit: 'bos', kayitHatasi: null, bekleyen: 0, uyari: null, gorseller: []
+    tablo: null, yok: false, okunuyor: false, okundu: 0, okumaHatasi: null, kayit: 'bos', kayitHatasi: null, bekleyen: 0, bekleyenSatirlar: [], uyari: null, gorseller: []
   };
   const dinleyiciler = new Set<() => void>();
   const guncelle = (d: Partial<TabloDurumu>) => { durum = { ...durum, ...d }; dinleyiciler.forEach(f => f()); };
   const ciz = (d: Partial<TabloDurumu> = {}) =>
-    guncelle({ tablo: sunucu ? birlestir(sunucu, bekleyen).dosya : null, bekleyen: bekleyenSayisi(bekleyen), ...d });
+    guncelle({ tablo: sunucu ? birlestir(sunucu, bekleyen).dosya : null, bekleyen: bekleyenSayisi(bekleyen), bekleyenSatirlar: Object.keys(bekleyen.alanlar), ...d });
   const taslagiSakla = () => bag.sakla.koy(TASLAK_YERI, bekleyenVarMi(bekleyen) ? JSON.stringify(bekleyen) : null);
   const sonuSakla = () => { if (sunucu) bag.sakla.koy(SON_YERI, JSON.stringify({ dosya: sunucu, etag })); };
 

@@ -17,23 +17,29 @@
 }
 .yt :is(button, input, select, textarea, summary):focus-visible { outline: 2px solid var(--yt-vurgu); outline-offset: 2px; }
 
-/* Üst şerit: iki temada da kömür. İlk kutu toplam, öbürleri "=" ve "+" ile parçaları; dar ekranda iki grup alt alta. */
+/* Üst şerit: iki temada da kömür. İlk kutu toplam, öbürleri "=" ve "+" ile parçaları; durumlar bir sıra, yerler altında. */
 .yt-serit { background: #262626; color: #ececea; border-bottom: 3px solid var(--yt-vurgu); padding: 14px 16px 10px; container-type: inline-size; }
-.yt-sayaclar { display: flex; flex-direction: column; gap: 10px; }
-.yt-sayac { display: grid; gap: 8px 6px; }
-.yt-durumlar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.yt-gonderi { grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid #525252; padding-top: 10px; }
-.yt-sayac b { display: block; font-size: 19px; line-height: 1; font-weight: 700; white-space: nowrap; }
+.yt-sayaclar { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.yt-sayac { display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.yt-sayac + .yt-sayac { flex: 1 0 100%; border-top: 1px solid #525252; padding-top: 8px; }
+.yt-durumlar { flex: 1 0 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.yt-sayac b { display: block; font-size: 17px; line-height: 1; font-weight: 700; white-space: nowrap; }
 .yt-sayac i { font-style: normal; font-size: 14px; font-weight: 500; color: #a3a3a0; margin-right: 5px; }
 .yt-sayac span { font-size: 11.5px; color: #b5b5b2; }
 .yt-sayac .yt-toplam span { color: #ececea; font-weight: 600; }
 .yt-gonderi b { color: var(--yt-vurgu); }
-@container (min-width: 620px) {
-  .yt-sayac { display: flex; gap: 6px 16px; }
+@container (min-width: 322px) and (max-width: 619px) {
+  .yt-sayac.yt-gonderi { display: grid; grid-template-columns: repeat(5, auto); gap: 6px 8px; }
+  .yt-gonderi span { display: block; line-height: 1.25; }
 }
-@container (min-width: 1080px) {
-  .yt-sayaclar { flex-direction: row; gap: 18px; }
-  .yt-gonderi { border-top: 0; padding-top: 0; border-left: 1px solid #525252; padding-left: 18px; }
+@container (min-width: 620px) {
+  .yt-sayac { gap: 6px 16px; }
+  .yt-durumlar { display: flex; }
+  .yt-sayac b { font-size: 19px; }
+}
+@container (min-width: 760px) {
+  .yt-sayac.yt-yerler { flex: none; padding-right: 18px; }
+  .yt-sayac.yt-gonderi { flex: 1 0 auto; }
 }
 
 .yt-govde { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 18px; padding-block: 12px 48px; }
@@ -64,8 +70,6 @@
 /* Satır. Ekran dışındakini tarayıcı çizmez. */
 .yt-satir { background: var(--yt-kart); border: 1px solid var(--yt-cizgi); border-radius: 10px; padding: 7px 10px; margin-bottom: 5px; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 1px 8px; content-visibility: auto; contain-intrinsic-size: auto 150px; }
 .yt-satir > * { min-width: 0; }
-.yt-satir.bitti { opacity: .6; }
-.yt-satir.sil { opacity: .42; }
 .yt-kod { font-weight: 700; color: var(--yt-vurgu); font-size: 12px; padding-top: 2px; }
 .yt-baslik { font-weight: 600; font-size: 13.5px; overflow-wrap: anywhere; }
 .yt-tarif { font-size: 12px; color: var(--yt-soluk); margin-top: 1px; max-width: 100ch; line-height: 1.4; overflow-wrap: anywhere; white-space: pre-line; }

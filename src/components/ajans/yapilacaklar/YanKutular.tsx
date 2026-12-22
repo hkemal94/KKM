@@ -51,9 +51,9 @@ export const HareketKutusu: React.FC<{ satirlar: YapilacakSatiri[]; okunan: Gene
   );
 };
 
-/** Bölüm süzgeci: adı ve satır sayısı */
+/** Bölüm süzgeci: açık sekmedeki satırlar (`satirlar`). Boş bölüm görünmez; seçiliyse kalır ki kapatılabilsin. */
 export const Bolumler: React.FC<{ satirlar: YapilacakSatiri[]; secili: string; onSec: (b: string) => void }> = ({ satirlar, secili, onSec }) => {
-  const kodlar = [...new Set<string>(satirlar.map(s => s.cat))].sort();
+  const kodlar = [...new Set<string>([...satirlar.map(s => s.cat), ...(secili ? [secili] : [])])].sort();
   return (
     <nav className="yt-kutu" aria-label="Bölümler">
       <h3>Bölümler</h3>
