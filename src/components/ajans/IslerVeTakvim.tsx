@@ -26,6 +26,9 @@ interface Props {
   items: Item[];
   sekme: IslerSekmesi;
   onSekme: (s: IslerSekmesi) => void;
+  /** Yapılacaklar'da açılacak satırın kodu */
+  satir?: string | null;
+  onSatirAcildi?: () => void;
   takvim: React.ReactNode;
   yolHaritasi: React.ReactNode;
   onAjans: () => void;
@@ -40,12 +43,12 @@ const BOLUMLER = [
   { id: 'yolharitasi', label: 'Yol haritası' }
 ];
 
-export const IslerVeTakvim: React.FC<Props> = ({ items, sekme, onSekme, takvim, yolHaritasi, onAjans }) => (
+export const IslerVeTakvim: React.FC<Props> = ({ items, sekme, onSekme, satir, onSatirAcildi, takvim, yolHaritasi, onAjans }) => (
   <div className="space-y-5 animate-in fade-in duration-300">
     <SayfaBasi baslik="İşler ve takvim" />
     <HaftalikOzet />
     <SayfaRayi baslik="İşler ve takvim" bolumler={BOLUMLER} aktifId={sekme} onSec={id => onSekme(id as IslerSekmesi)} />
-    {sekme === 'yapilacaklar' && <Yapilacaklar items={items} onAjans={onAjans} />}
+    {sekme === 'yapilacaklar' && <Yapilacaklar items={items} onAjans={onAjans} satir={satir} onSatirAcildi={onSatirAcildi} />}
     {sekme === 'kimde' && <><YapilacakEkle /><KimdeNeVar items={items} onAjans={onAjans} /></>}
     {sekme === 'sende' && <SendenBeklenenler onAjans={onAjans} />}
     {sekme === 'ozelgunler' && <OzelGunler />}

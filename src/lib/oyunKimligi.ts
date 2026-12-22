@@ -12,11 +12,15 @@ import { EKRAN_KLASORU, LISTE_YOLU } from './ekranGoruntuleri';
  *     ilk telefon görüntüsü), `logo` (deponun köküne göre yol), `kaynak`
  *     (oyunun yayındaki adresi)
  *   docs/yol-haritasi.md — "Neredeyiz", "Sıra / Sıradaki" ve "…bekleyenler"
- *     bölümlerinin ilk maddeleri
+ *     bölümlerinin ilk maddeleri; en başta "**Kısaca:**" ve "**Sırada:**" satırları
  */
 
 export interface OyunKimligi { kapak?: string; logo?: string; oyunAdresi?: string }
-export interface DurumOzeti { guncelleme?: string; neredeyiz: string[]; siradaki: string[]; bekleyen: string[] }
+export interface DurumOzeti {
+  guncelleme?: string; neredeyiz: string[]; siradaki: string[]; bekleyen: string[];
+  /** Dosyanın başındaki "**Kısaca:** …" ve "**Sırada:** …" (22 Aralık); satır yoksa alan da yok */
+  kisaca?: string; sirada?: string;
+}
 
 const kimlikOnbellek = new Map<string, Promise<OyunKimligi>>();
 
@@ -135,6 +139,23 @@ function tarihliBaslik(baslik: string): { metin: string; tarih: string } | null 
 }
 
 /**
+ * Dosyanın en başında (ilk "## "ten önce) "**Etiket:** …" satırı, ajansın KKM için yazdığı tek cümle. Alt satıra
+ * taşan cümle de alınır; boş satır, başka etiket, liste, tablo ya da alıntı bitirir.
+ */
+export function bastakiSatir(md: string, etiket: 'Kısaca' | 'Sırada'): string | undefined {
+  const satirlar = md.replace(/\r\n?/g, '\n').split(/^## /m)[0].split('\n');
+  const bas = `**${etiket}:**`;
+  const i = satirlar.findIndex(s => s.trim().startsWith(bas));
+  if (i < 0) return undefined;
+  const parca = [satirlar[i].trim().slice(bas.length)];
+  for (const s of satirlar.slice(i + 1)) {
+    if (!s.trim() || /^\s*(\*\*|#|>|\||[-*+] |\d+[.)] )/.test(s)) break;
+    parca.push(s);
+  }
+  return duzYazi(parca.join(' ')) || undefined;
+}
+
+/**
  * Yol haritasının özeti: "Neredeyiz", "Sıra / Sıradaki" ve "…bekleyenler"
  * bölümlerinin ilk maddeleri.
  *
@@ -172,7 +193,11 @@ export function yolHaritasiniOzetle(md: string): DurumOzeti {
   // Neredeyiz tablosunda "Sıradaki" satırı varsa (Dondurmacı Kızlar) eski "Sıra" tablosundan güncel
   const tablodaSiradaki = maddeler(neredeyizGovde, 50).filter(m => /^S[ıi]radaki: /.test(m)).map(m => m.replace(/^S[ıi]radaki: /, '')).slice(0, 1);
 
+  const kisaca = bastakiSatir(md, 'Kısaca');
+  const bastakiSirada = bastakiSatir(md, 'Sırada');
   return {
+    ...(kisaca ? { kisaca } : {}),
+    ...(bastakiSirada ? { sirada: bastakiSirada } : {}),
     guncelleme: g ? g[1].trim() : tarihli[0]?.tarih,
     neredeyiz: taze.length
       ? [...taze.map(t => t.metin), ...maddeler(neredeyizGovde, 5)].slice(0, 5)

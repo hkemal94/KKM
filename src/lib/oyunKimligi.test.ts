@@ -67,3 +67,15 @@ test('kısa durum: ilk cümle, yoksa kesilmiş yazı, yoksa Sırada', () => {
   assert.equal(kisaDurum(o([], ['Sıradaki iş'])), 'Sıradaki iş');
   assert.equal(kisaDurum(null), '');
 });
+
+test('başındaki Kısaca ve Sırada satırları (22 Aralık)', () => {
+  const md = '# Örnek\n\n**Kısaca:** Oyun `web`de oynanıyor.\n**Sırada:** örnek adım\n  ve devamı.\n\nSon güncelleme: **1 Ocak 2027**.\n\n## Neredeyiz\n\n- a\n';
+  const o = yolHaritasiniOzetle(md);
+  assert.equal(o.kisaca, 'Oyun web' + 'de oynanıyor.');
+  assert.equal(o.sirada, 'örnek adım ve devamı.');
+  assert.deepEqual(o.neredeyiz, ['a']);
+  // Satır yoksa ya da bir bölümün içindeyse alan yok, özet bugünkü gibi
+  const eski = yolHaritasiniOzetle('# Örnek\n\n## Neredeyiz\n\n**Kısaca:** başka yer\n\n- a\n');
+  assert.equal('kisaca' in eski || 'sirada' in eski, false);
+  assert.deepEqual(eski.neredeyiz, ['a']);
+});

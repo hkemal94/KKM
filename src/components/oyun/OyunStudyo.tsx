@@ -30,18 +30,18 @@ import { OyunAssetleri } from './OyunAssetleri';
 import { BinaGalerisi } from './BinaGalerisi';
 import { yasayanGorseller } from '../../lib/silinenGorseller';
 import { EkranGoruntuleri } from './EkranGoruntuleri';
-import { DurumOzeti, OyunKapagi } from './DurumOzeti';
+import { OyunKapagi } from './OyunKapagi';
+import { OyunBugun } from './OyunBugun';
 import { BinaPlanlari } from './BinaPlanlari';
 import { PlanGalerisi } from './PlanGalerisi';
 import { MinigolfBolumleri } from './MinigolfBolumleri';
 import { ORTAK_DEPO, ORTAK_KLASOR } from '../../lib/oyunAssetleri';
 import { YOL_HARITASI_YOLLARI, oynaAdresi as oynanacakAdres } from '../../lib/depoBelgesi';
-import { SayfaRayi } from '../SayfaRayi';
 import { ayrilmayaIzinVar } from '../../lib/kaydedilmemis';
 import { DIRLIK_MADDESI } from '../../lib/dirlikStadi';
-import { DUGME_BOS, DUGME_LAC, DUGME_VURGU, IKINCIL, KART, YAZI } from '../anasayfa/stil';
+import { DUGME_BOS, DUGME_LAC, IKINCIL, KART, YAZI } from '../anasayfa/stil';
 import { SekmeCipleri } from '../urunler/SekmeCipleri';
-import { durumOzetiniOkuOnbellekli, kisaDurum, oyunKimliginiOku } from '../../lib/oyunKimligi';
+import { durumOzetiniOkuOnbellekli, kisaDurum, oyunKimliginiOku, type DurumOzeti } from '../../lib/oyunKimligi';
 
 /**
  * Oyun: fikir ve süreç (1 Ekim). Kemal: "Oyun ekranı 7 ekran ama bir işe
@@ -49,9 +49,9 @@ import { durumOzetiniOkuOnbellekli, kisaDurum, oyunKimliginiOku } from '../../li
  * oluşturmuyor". 15 Aralık (Kemal, yayın hazırlığı planı 4. adım): 9 sekme
  * (Minigolf'te 11) beşe indi, aynı bilginin kopyaları tek yerde toplandı:
  *
- *   Özet      — depodan durum özeti (neredeyiz, sırada, senden beklenen, pullar),
- *               künye, Bağlantılar (`OyunBaglantilari`), tanıtım yazıları; yol
- *               haritası açılır kutuda
+ *   Bugün     — 22 Aralık (Kemal; eski Özet'in yerine, `OyunBugun`): neredeyiz, senden
+ *               beklenen, dene; son değişenler, sırada, pullar, künye ve tanıtım,
+ *               Bağlantılar (`OyunBaglantilari`) ve yol haritası altta kapalı
  *   Tasarım   — deposu olan oyunda depodaki tasarım belgesi ve fikir notları; KKM'deki
  *               eski adımlar ve "Yapım aşaması ve işler" kapalı Arşiv'de (silinmez).
  *               Deposu olmayan oyunda adımlar ve işler eskisi gibi açık
@@ -62,13 +62,13 @@ import { durumOzetiniOkuOnbellekli, kisaDurum, oyunKimliginiOku } from '../../li
  *               ajansın oyun belgeleri (`OyunBelgeleri`; 15 Aralık'a kadar Oyunlar ana sayfasındaydı)
  *   Ayarlar   — oyunun ayar dosyası; değişiklik Kemal'in düğmesiyle oyunun deposunda PR olur
  *
- * Üstte tek "Oyna"; PDF, NPC yarat, Ajansa gönder "Daha fazla"da.
+ * "Oyna" Bugün'de; PDF, NPC yarat, Ajansa gönder "…" menüsünde.
  * Her şey Kemal'in kayıtlarına yalnız düğmeyle yazılır (gdd_bolum, oyun_fikir,
  * oyun_is, oyun_tanitim). Oyunun kendisi ayrı depoda; oraya yalnız Ayarlar
  * sekmesinin "Oyuna gönder" düğmesi PR açar.
  */
 
-type Sekme = 'ozet' | 'tasarim' | 'gorsel' | 'yayin' | 'ayar';
+type Sekme = 'bugun' | 'tasarim' | 'gorsel' | 'yayin' | 'ayar';
 /** Görseller sekmesinin alt bölümleri */
 type GorselAlt = 'ekran' | 'bolumler' | 'plan' | 'bina' | 'kozmetik' | 'asset' | 'logo';
 /** Mağaza rehberi oyunun deposunda (DK Lite: BENIOKU.md, Cards Club: README.md) */
@@ -97,6 +97,8 @@ export interface OyunStudyoProps {
   onUpdateItem: (item: Item) => Promise<void>;
   onSelectArea?: (area: AreaType, itemId?: string) => void;
   onDeleteItem?: (id: string) => Promise<void>;
+  /** Başka sayfaya geçiş (Yapılacaklar'daki satır, Ajans bağlantısı) */
+  onGit?: (hedef: string, ayrinti?: string) => void;
 }
 
 /** Fikir notu penceresi: başlık, kategori, not */
@@ -301,15 +303,23 @@ const minigolfDeposuBul = (kayit?: Item): string => {
   return /minigolf/i.test(depo) ? depo : (/golf/i.test(oyunAdi(kayit) || '') ? 'hkemal94/minigolf' : '');
 };
 
-const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => void; ilkGorsel?: GorselAlt }> = ({ items, onAddItem, onUpdateItem, onDeleteItem, oyunId, onGeri, ilkGorsel }) => {
+const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => void; ilkGorsel?: GorselAlt }> = ({ items, onAddItem, onUpdateItem, onDeleteItem, onGit, oyunId, onGeri, ilkGorsel }) => {
   const isler = useMemo(() => oyunIsleri(items, oyunId), [items, oyunId]);
   const suAn = useMemo(() => projeAsamasi(items, oyunId), [items, oyunId]);
   const belgeler = useMemo(() => gddBolumleri(items, oyunId), [items, oyunId]);
   const fikirler = useMemo(() => oyunFikirleri(items, oyunId), [items, oyunId]);
   const oyunKaydi = items.find(i => i.id === oyunId && !i.archived);
   const depo = String((oyunKaydi?.metadata as { depo?: string } | undefined)?.depo || '').trim();
+  /** Başlığın altındaki "Güncel: …" */
+  const [ozet, setOzet] = useState<DurumOzeti | null>(null);
+  useEffect(() => {
+    let iptal = false;
+    setOzet(null);
+    if (depo) void durumOzetiniOkuOnbellekli(depo).then(o => { if (!iptal) setOzet(o); });
+    return () => { iptal = true; };
+  }, [depo]);
   /**
-   * Tek "Oyna" (19 Kasım; 15 Aralık: durum özetindeki "Oyunu aç" bununla birleşti):
+   * Tek "Oyna" (19 Kasım; 15 Aralık: durum özetindeki "Oyunu aç" bununla birleşti; 22 Aralık: Bugün'de):
    * depodaki oyun adresi varsa o, yoksa depodan türetilen adres; depo boşsa ya da oynanacak
    * sürüm yoksa (22 Aralık: The Imperial Kemskoy) düğme yok.
    */
@@ -336,14 +346,14 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
   /** Düzada Cards Club (8 Aralık): "Kozmetik ve ödüller", oyun deposundaki src/oyun/kozmetikler.json'dan */
   const kartDeposu = kartDeposuBul(depo, oyunAdi(oyunKaydi) || '');
 
-  const [sekme, setSekme] = useState<Sekme>(ilkGorsel ? 'gorsel' : 'ozet');
+  const [sekme, setSekme] = useState<Sekme>(ilkGorsel ? 'gorsel' : 'bugun');
   const [gorselAlt, setGorselAlt] = useState<GorselAlt>(ilkGorsel ?? 'ekran');
   /** Deposu olan oyunda eski süreç arşivi (kapalı başlar) */
   const [arsivAcik, setArsivAcik] = useState(false);
   const [dahaAcik, setDahaAcik] = useState(false);
 
   useEffect(() => {
-    if (!depo && (sekme === 'yayin' || sekme === 'ayar')) setSekme('ozet');
+    if (!depo && (sekme === 'yayin' || sekme === 'ayar')) setSekme('bugun');
   }, [depo, sekme]);
   const [pdfDurumu, setPdfDurumu] = useState<'' | 'hazirlaniyor' | 'hata'>('');
   const [yeniIs, setYeniIs] = useState<string | null>(null);
@@ -483,27 +493,23 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
     </section>
   );
 
-  /** Özet: durum, künye, bağlantılar, tanıtım; yol haritası açılır kutuda */
-  const Ozet = (
-    <div className="space-y-4">
-      {depo && <DurumOzeti depo={depo} />}
-      {/* Masaüstünde künye ve bağlantılar sağda dar sütun, tanıtım solda; telefonda künye üstte */}
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px] items-start">
-        <div className="min-w-0 order-2 lg:order-1 space-y-4">
-          <OyunVitrini key={oyunId} items={items} oyunId={oyunId} onAddItem={onAddItem} onUpdateItem={onUpdateItem} />
-          {depo && (
-            <Acilir baslik="Yol haritası · depodan">
-              <DepoBelgesi key="yol" depo={depo} yollar={YOL_HARITASI_YOLLARI}
-                bulunamazsa="Bu oyunun deposunda henüz yol haritası yok (docs/yol-haritasi.md). Oyun ajanı yazınca burada görünür." />
-            </Acilir>
-          )}
-        </div>
-        <div className="min-w-0 order-1 lg:order-2 space-y-4">
-          {KunyeKarti}
-          <OyunBaglantilari depo={depo} oyunKaydi={oyunKaydi} onUpdateItem={onUpdateItem} />
-        </div>
-      </div>
-    </div>
+  /** Bugün: üç kart; künye, tanıtım, bağlantılar ve yol haritası altta kapalı (3. adımda Dosyalar'a taşınır) */
+  const Bugun = (
+    <OyunBugun depo={depo} ad={oyunAdi(oyunKaydi) || ''} oynaAdresi={oynaAdresi} asama={suAn ? `${suAn.ad} (${suAn.terim})` : undefined}
+      onGorseller={() => { setGorselAlt('ekran'); sekmeSec('gorsel'); }} onGit={(h, a) => onGit?.(h, a)}
+      ekler={[
+        { id: 'kunye', ad: 'Künye ve tanıtım', icerik: (
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px] items-start">
+            <div className="min-w-0 order-2 lg:order-1"><OyunVitrini key={oyunId} items={items} oyunId={oyunId} onAddItem={onAddItem} onUpdateItem={onUpdateItem} /></div>
+            <div className="min-w-0 order-1 lg:order-2">{KunyeKarti}</div>
+          </div>
+        ) },
+        { id: 'baglanti', ad: 'Bağlantılar', icerik: <OyunBaglantilari depo={depo} oyunKaydi={oyunKaydi} onUpdateItem={onUpdateItem} /> },
+        ...(depo ? [{ id: 'yol', ad: 'Yol haritası', icerik: (
+          <DepoBelgesi key="yol" depo={depo} yollar={YOL_HARITASI_YOLLARI}
+            bulunamazsa="Bu oyunun deposunda henüz yol haritası yok (docs/yol-haritasi.md). Oyun ajanı yazınca burada görünür." />
+        ) }] : [])
+      ]} />
   );
 
   const odakBolum = odak ? GDD_BOLUMLERI.find(x => x.id === odak)! : null;
@@ -725,23 +731,30 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
   ) : null;
 
   const sekmeler: Array<{ id: Sekme; label: string }> = [
-    { id: 'ozet', label: 'Özet' },
-    { id: 'tasarim', label: depo ? `Tasarım${fikirler.length ? ` · ${fikirler.length} not` : ''}` : `Tasarım · ${yapilan}/${ADIM_SIRASI.length}` },
-    { id: 'gorsel', label: 'Görseller' },
+    { id: 'bugun', label: 'Bugün' },
     ...(depo ? [{ id: 'yayin' as const, label: 'Yayın' }] : []),
+    { id: 'gorsel', label: 'Görseller' },
+    { id: 'tasarim', label: 'Tasarım' },
     ...(ayarVar ? [{ id: 'ayar' as const, label: 'Ayarlar' }] : [])
   ];
+  const ikon = oyunIkonuBul(depo || undefined, oyunAdi(oyunKaydi) || '');
   const sekmeSec = (id: Sekme) => { if (!ayrilmayaIzinVar()) return; setSekme(id); window.scrollTo({ top: 0 }); };
 
   return (
     <div className="space-y-4 animate-in fade-in duration-300">
-      <button type="button" onClick={onGeri} className={DUGME_BOS}><ArrowLeft className="w-3.5 h-3.5" /> Oyunlar</button>
-      <SayfaBasi baslik={oyunAdi(oyunKaydi) || 'Adsız oyun'}>
-        {oynaAdresi && <a href={oynaAdresi} target="_blank" rel="noreferrer" className={DUGME_VURGU} title="Oyun yeni sekmede açılır"><Play className="w-3.5 h-3.5" /> Oyna</a>}
-        {/* PDF, NPC ve Ajansa gönder tek "Daha fazla"da (15 Aralık) */}
-        <div className="relative">
-          <button type="button" onClick={() => setDahaAcik(a => !a)} aria-expanded={dahaAcik} aria-haspopup="menu" className={DUGME_BOS}>
-            <MoreHorizontal className="w-3.5 h-3.5" /> Daha fazla
+      <div className="flex items-center gap-2.5 lg:gap-3">
+        <button type="button" onClick={onGeri} aria-label="Oyunlar'a dön" title="Oyunlar" className={`${DUGME_BOS} w-11 lg:w-10 lg:min-h-10 !px-0 shrink-0`}><ArrowLeft className="w-4 h-4" /></button>
+        {ikon
+          ? <img src={`${IKON_KLASORU}/${ikon.dosya}-kucuk.webp`} alt="" width={192} height={192} className="w-12 h-12 rounded-xl object-cover shrink-0" />
+          : <OyunKapagi depo={depo || undefined} yedek={depo ? undefined : yasayanGorseller(oyunKaydi?.images)[0]} className="w-12 h-12 rounded-xl shrink-0" />}
+        <div className="flex-1 min-w-0">
+          <h1 className={`text-[20px] lg:text-[24px] font-bold leading-tight break-words ${YAZI}`}>{oyunAdi(oyunKaydi) || 'Adsız oyun'}</h1>
+          {ozet?.guncelleme && <p className={`text-[12px] ${IKINCIL}`}>Güncel: {ozet.guncelleme}</p>}
+        </div>
+        {/* PDF, NPC ve Ajansa gönder tek menüde (15 Aralık) */}
+        <div className="relative shrink-0">
+          <button type="button" onClick={() => setDahaAcik(a => !a)} aria-expanded={dahaAcik} aria-haspopup="menu" aria-label="Daha fazla" title="Daha fazla" className={`${DUGME_BOS} w-11 lg:w-10 lg:min-h-10 !px-0`}>
+            <MoreHorizontal className="w-4 h-4" />
           </button>
           {dahaAcik && (
             <>
@@ -763,18 +776,20 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
             </>
           )}
         </div>
-      </SayfaBasi>
+      </div>
       {pdfDurumu === 'hata' && <p className="text-[13px] text-[#B23A40] dark:text-[#F26B6F]">Oyun PDF'i hazırlanamadı; yeniden dene.</p>}
       {ajansAcik && <AjansaGonder items={items} oyunId={oyunId} oyunAdi={oyunAdi(oyunKaydi) || 'Adsız oyun'} onKapat={() => setAjansAcik(false)} />}
 
-      <SayfaRayi
-        baslik={oyunAdi(oyunKaydi) || 'Oyun'}
-        bolumler={sekmeler}
-        aktifId={sekme}
-        onSec={id => sekmeSec(id as Sekme)}
-      />
+      <div role="tablist" aria-label="Oyunun sayfaları" className="flex border-b border-[#E4DCCD] dark:border-[#3A3A3A]">
+        {sekmeler.map(x => (
+          <button key={x.id} type="button" role="tab" aria-selected={sekme === x.id} onClick={() => sekmeSec(x.id)}
+            className={`flex-1 lg:flex-none min-w-0 px-0.5 lg:px-4 min-h-11 lg:min-h-10 flex items-center justify-center text-[13.5px] lg:text-[14px] font-semibold border-b-2 -mb-px cursor-pointer ${sekme === x.id ? `border-[#F26B6F] ${YAZI}` : `border-transparent ${IKINCIL} hover:text-[#F26B6F]`}`}>
+            {x.label}
+          </button>
+        ))}
+      </div>
 
-      {sekme === 'ozet' && Ozet}
+      {sekme === 'bugun' && Bugun}
       {sekme === 'tasarim' && Tasarim}
       {sekme === 'gorsel' && Gorseller}
       {sekme === 'yayin' && Yayin}

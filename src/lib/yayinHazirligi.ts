@@ -205,6 +205,15 @@ export function yayinSayimi(maddeler: { durum: YayinDurumu }[]): YayinSayimi {
   return s;
 }
 
+/** Oyun sayfasındaki tek satır (22 Aralık): Google Play'de nerede; dosyada bilgi yoksa boş */
+export function playDurumu(maddeler: Pick<YayinMaddesi, 'id' | 'durum'>[]): string {
+  const d = (id: string) => maddeler.find(m => m.id === id)?.durum ?? 'bilinmiyor';
+  if (d('acik-yayin') === 'yapildi') return "Google Play'de yayında";
+  const test = d('kapali-test');
+  if (test === 'bilinmiyor') return '';
+  return `Google Play kapalı test: ${test === 'yapildi' ? 'yapıldı' : test === 'taslak' ? 'hazırlanıyor' : 'henüz yok'}`;
+}
+
 /** Şifre, anahtar, kod taşıyan adres gösterilmez (plan 3c): kullanıcı adı-şifre ya da sorgudaki gizli değer */
 const GIZLI_ADRES = /^https:\/\/[^/]*@|[?&#][^\s]*(token|key|secret|sig|signature|password|passwd|sifre|şifre|code|auth)/i;
 
