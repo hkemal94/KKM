@@ -308,8 +308,9 @@ Ayrıntı ve bölüm iskeletleri: `docs/soru-cevap/metin-1.md`.
   dışında kaldı; yıllar içinde, kendi istekleriyle yavaş yavaş adadan
   ayrıldılar, 1923–1950 arasında (yalnız İskele değil; Kemal, 16 Kasım ve
   1 Aralık).
-- **Merkez çarşısı** — kahvehane, bakkal, fırın, eczanenin yanında terzi,
-  kasap, berber (adsız, tarihsiz).
+- **Merkez çarşısı** — kahvehane, bakkal (Derya Bakkal), fırın, eczanenin
+  yanında terzi (Terzi Nebahat), kasap, berber (Berber Sinan). Üç ad: Kemal,
+  22 Aralık; fırın ve kasap adsız. Esnaf tarihsiz.
 - **Taş çeşme** — sözlü anlatı: antik bir kaynağın üstüne yapıldığı
   anlatılır (kanıtlanmış bilgi değil).
 - **Liman** — devlet yaptı.

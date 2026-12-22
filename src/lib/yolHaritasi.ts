@@ -853,6 +853,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Oyunlar listesi: üstte dört sayı (oyun, oynanıyor, yayında, senden iş), tek listede her oyunun tek cümlesi, "Senden N iş" ve yayın çubuğu; sayı oyunu açınca görünenle aynı', not: '"Ortak assetler"in adı "Ortak dosyalar" oldu, "Yeni oyun" listenin sonunda. Kayda yazan kod yok, tek seferlik düğme yok.' },
   { id: 'carsi-adlari', paket: 'H', kimde: 'claude', nereden: '22 Aralık · Kemal (Merkez çarşısının üç dükkânının adı)', bitti: true,
     ad: 'Yaşayan harita, Merkez çarşısı: kartlarda "Derya Bakkal", "Berber Sinan", "Terzi Nebahat"', not: 'Fırın ve Kasap cins adla durur. Yalnız haritadaki kartın adı; vikiye ve kayda bir şey yazılmaz, tek seferlik düğme yok.' },
+  { id: 'carsi-kunye', paket: 'W', kimde: 'claude', nereden: '22 Aralık · Kemal (çarşının üç adı onaylı; Cards Club\'ın yeni ikonu)', bitti: true,
+    ad: 'Künye: Merkez çarşısında Derya Bakkal, Terzi Nebahat, Berber Sinan. Oyunlar: Düzada Cards Club\'ın yeni ikonu (maça, ada ve deniz)', not: 'Künyede tarihsiz kalır. Yalnız belge ve iki resim dosyası; kayda yazan kod yok, tek seferlik düğme yok.' },
 ];
 
 /** Kemal'in ekrandan eklediği iş (kkm_ayar → isler) */
