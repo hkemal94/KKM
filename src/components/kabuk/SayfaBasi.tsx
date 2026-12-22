@@ -19,7 +19,7 @@ export const SayfaBasi: React.FC<{ baslik: string; children?: React.ReactNode; c
   if (gomulu && !children) return null;
   return (
     <div className={`${children && !yalnizMasada ? 'flex' : 'hidden lg:flex'} flex-wrap items-center gap-2 ${className}`}>
-      {!gomulu && <h1 className="hidden lg:block text-[24px] font-bold tracking-tight text-[#0E1C4F] dark:text-[#F3EFE8]">{baslik}</h1>}
+      {!gomulu && <h1 className="hidden lg:block text-[24px] font-bold tracking-tight text-[#0E1C4F] dark:text-[#ECECEA]">{baslik}</h1>}
       {children && <div className={`flex flex-wrap items-center gap-1.5 ${gomulu ? '' : 'lg:ml-auto'}`}>{children}</div>}
     </div>
   );

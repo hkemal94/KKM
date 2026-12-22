@@ -121,7 +121,7 @@ export const SayfaRayi: React.FC<SayfaRayiProps> = ({
      * sayfanın üstünde yana kayan bir şerit (telefon).
      */
     <div className="-mx-4 px-4 lg:mx-0 lg:px-0">
-      <span className="hidden lg:block text-[10px] font-mono uppercase tracking-wider text-[#6A5E4C] dark:text-[#95A1C2] font-bold px-1 mb-1.5">
+      <span className="hidden lg:block text-[10px] font-mono uppercase tracking-wider text-[#6A5E4C] dark:text-[#9E9C98] font-bold px-1 mb-1.5">
         {baslik ?? 'Bu sayfada'}
       </span>
       <nav className="flex lg:flex-col gap-1.5 lg:gap-0.5 overflow-x-auto [scrollbar-width:none] lg:overflow-visible text-[13px] lg:font-mono lg:text-[11px] pb-1 lg:pb-0">
@@ -135,13 +135,13 @@ export const SayfaRayi: React.FC<SayfaRayiProps> = ({
               /* Telefonda 44 px çip, seçili olan dolu lacivert (1 Ekim, iskelet) */
               className={`shrink-0 lg:w-full text-left min-h-11 lg:min-h-0 px-4 lg:px-3 lg:py-1.5 rounded-full lg:rounded-lg flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap border lg:border-0 font-semibold lg:font-normal ${
                 bu
-                  ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8] border-transparent lg:text-[#0E1C4F] lg:dark:text-[#F3EFE8] lg:font-bold lg:bg-[#FAF8F5] lg:dark:bg-[#17345A] lg:shadow-sm'
-                  : 'bg-[#FAF8F5] dark:bg-[#13204A] lg:bg-transparent lg:dark:bg-transparent text-[#6A5E4C] dark:text-[#A6B0C9] hover:bg-[#F6F1E7] dark:hover:bg-[#202E5C] border-[#CFC5B4]/70 dark:border-[#2C3C72]'
+                  ? 'bg-[#0E1C4F] dark:bg-[#525252] text-[#F3EFE8] border-transparent lg:text-[#0E1C4F] lg:dark:text-[#ECECEA] lg:font-bold lg:bg-[#FAF8F5] lg:dark:bg-[#2F2F2F] lg:shadow-sm'
+                  : 'bg-[#FAF8F5] dark:bg-[#262626] lg:bg-transparent lg:dark:bg-transparent text-[#6A5E4C] dark:text-[#B8B6B2] hover:bg-[#F6F1E7] dark:hover:bg-[#2F2F2F] border-[#CFC5B4]/70 dark:border-[#3A3A3A]'
               }`}
             >
               <span
                 className={`hidden lg:block w-1 h-3.5 rounded-full shrink-0 ${
-                  bu ? 'bg-[#F26B6F]' : 'bg-[#CFC5B4]/60 dark:bg-[#2C3C72]'
+                  bu ? 'bg-[#F26B6F]' : 'bg-[#CFC5B4]/60 dark:bg-[#3A3A3A]'
                 }`}
               />
               <span className="lg:truncate">{b.label}</span>

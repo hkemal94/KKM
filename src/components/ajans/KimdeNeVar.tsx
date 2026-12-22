@@ -87,9 +87,9 @@ export const KimdeNeVar: React.FC<Props> = ({ items, onAjans }) => {
     const birlesti = birlesen.has(i.id);
     const durum = birlesti ? 'Bitti' : DURUM_ADI[i.durum];
     return (
-      <li key={i.id} className="border-t border-[#CFC5B4]/70 dark:border-[#2C3C72]">
+      <li key={i.id} className="border-t border-[#CFC5B4]/70 dark:border-[#3A3A3A]">
         <button type="button" onClick={() => setAcik(buAcik ? null : i.id)} className="w-full min-h-11 flex items-center gap-2.5 py-2 text-left cursor-pointer">
-          <i className={`not-italic shrink-0 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold tracking-wider ${i.durum === 'calisiyor' ? 'bg-[#F26B6F] text-white' : 'bg-[#F3EFE8] dark:bg-[#17345A] text-[#6A5E4C] dark:text-[#A6B0C9]'}`}>{durum.toLocaleUpperCase('tr')}</i>
+          <i className={`not-italic shrink-0 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold tracking-wider ${i.durum === 'calisiyor' ? 'bg-[#F26B6F] text-white' : 'bg-[#F3EFE8] dark:bg-[#2F2F2F] text-[#6A5E4C] dark:text-[#B8B6B2]'}`}>{durum.toLocaleUpperCase('tr')}</i>
           <span className={`flex-1 min-w-0 text-[13px] leading-snug line-clamp-2 ${YAZI}`}>{i.metin}</span>
           <span className={`shrink-0 text-[10px] ${IKINCIL}`}>{kimdeAdi(i.kimde)}</span>
           {buAcik ? <ChevronDown className="w-4 h-4 text-[#F26B6F] shrink-0" /> : <ChevronRight className="w-4 h-4 text-[#CFC5B4] shrink-0" />}
@@ -119,9 +119,9 @@ export const KimdeNeVar: React.FC<Props> = ({ items, onAjans }) => {
     const buAcik = acik === k;
     const asama = t.durum.asama === 'ajanda' && t.durum.kimde ? kimdeAdi(t.durum.kimde) : ASAMALAR.find(a => a.id === t.durum.asama)?.ad;
     return (
-      <li key={k} className="border-t border-[#CFC5B4]/70 dark:border-[#2C3C72]">
+      <li key={k} className="border-t border-[#CFC5B4]/70 dark:border-[#3A3A3A]">
         <button type="button" onClick={() => setAcik(buAcik ? null : k)} className="w-full min-h-11 flex items-center gap-2.5 py-2 text-left cursor-pointer">
-          <i className="not-italic shrink-0 px-1.5 py-0.5 rounded bg-[#F3EFE8] dark:bg-[#17345A] text-[9px] font-mono font-bold tracking-wider text-[#6A5E4C] dark:text-[#A6B0C9]">{t.kapat ? 'KAPATILDI' : t.ajan === 'antigravity' && t.tur === 'istek' ? 'ANTIGRAVITY' : t.tur === 'istek' ? 'İSTEK' : 'DÜZENLE'}</i>
+          <i className="not-italic shrink-0 px-1.5 py-0.5 rounded bg-[#F3EFE8] dark:bg-[#2F2F2F] text-[9px] font-mono font-bold tracking-wider text-[#6A5E4C] dark:text-[#B8B6B2]">{t.kapat ? 'KAPATILDI' : t.ajan === 'antigravity' && t.tur === 'istek' ? 'ANTIGRAVITY' : t.tur === 'istek' ? 'İSTEK' : 'DÜZENLE'}</i>
           <span className={`flex-1 min-w-0 text-[13px] leading-snug line-clamp-2 ${YAZI}`}>{t.baslik}</span>
           <span className="shrink-0 text-[10px] font-semibold text-[#F26B6F]">{asama}</span>
           {buAcik ? <ChevronDown className="w-4 h-4 text-[#F26B6F] shrink-0" /> : <ChevronRight className="w-4 h-4 text-[#CFC5B4] shrink-0" />}

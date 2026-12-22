@@ -30,9 +30,9 @@ export function panoAdresiniOku(metin: string): { kullanici: string; pano: strin
   return k ? { kullanici: k[1], pano: k[2] } : null;
 }
 
-const CIZGI = 'border-[#CFC5B4] dark:border-[#2C3C72]';
-const IKINCIL = 'text-[#6A5E4C] dark:text-[#A6B0C9]';
-const YAZI = 'text-[#0E1C4F] dark:text-[#F3EFE8]';
+const CIZGI = 'border-[#CFC5B4] dark:border-[#3A3A3A]';
+const IKINCIL = 'text-[#6A5E4C] dark:text-[#B8B6B2]';
+const YAZI = 'text-[#0E1C4F] dark:text-[#ECECEA]';
 const DUGME = `px-3 py-1.5 rounded-lg text-[11px] font-semibold border ${CIZGI} ${YAZI} hover:border-[#F26B6F] disabled:opacity-40 cursor-pointer`;
 
 export const PinterestPanolari: React.FC<Props> = ({ items, onAddItem, onDeleteItem }) => {
@@ -118,7 +118,7 @@ export const PinterestPanolari: React.FC<Props> = ({ items, onAddItem, onDeleteI
       <div className="flex flex-col sm:flex-row gap-2">
         <input value={adres} onChange={e => setAdres(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') void ekle(); }}
           placeholder="Pano adresi · pinterest.com/kullanici/pano-adi"
-          className={`flex-1 text-[13px] bg-white dark:bg-[#17345A] ${YAZI} border ${CIZGI} rounded-lg px-2.5 py-2 focus:outline-hidden focus:border-[#F26B6F]`} />
+          className={`flex-1 text-[13px] bg-white dark:bg-[#2F2F2F] ${YAZI} border ${CIZGI} rounded-lg px-2.5 py-2 focus:outline-hidden focus:border-[#F26B6F]`} />
         <button type="button" disabled={!adres.trim()} onClick={() => void ekle()} className={`${DUGME} inline-flex items-center justify-center gap-1`}><Plus className="w-3 h-3" /> Panoyu ekle</button>
       </div>
       {hata && <p className="text-[12px] text-[#B23A40] dark:text-[#F26B6F]">{hata}</p>}
@@ -151,7 +151,7 @@ export const PinterestPanolari: React.FC<Props> = ({ items, onAddItem, onDeleteI
                     const alindi = galeridekiler.has(pin.image);
                     const bekliyor = aliniyor.has(pin.image);
                     return (
-                      <div key={`${pin.link || pin.image}-${idx}`} className={`rounded-lg overflow-hidden border ${CIZGI} bg-[#F3EFE8] dark:bg-[#17345A]`}>
+                      <div key={`${pin.link || pin.image}-${idx}`} className={`rounded-lg overflow-hidden border ${CIZGI} bg-[#F3EFE8] dark:bg-[#2F2F2F]`}>
                         <a href={pin.link} target="_blank" rel="noreferrer" title={pin.title}>
                           <img src={pin.image} alt="" loading="lazy" referrerPolicy="no-referrer" className="w-full aspect-[3/4] object-cover" />
                         </a>

@@ -12,11 +12,11 @@ import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from './stil';
 const PAKETLER: PaketKodu[] = ['H', 'W', 'M', 'K'];
 const PAKET_RENGI: Record<PaketKodu, string> = {
   H: 'bg-[#2F7A45]/15 text-[#2F7A45] dark:text-[#9FD3A9]',
-  W: 'bg-[#0E1C4F]/10 text-[#0E1C4F] dark:bg-[#2C3C72] dark:text-[#F3EFE8]',
+  W: 'bg-[#0E1C4F]/10 text-[#0E1C4F] dark:bg-[#525252] dark:text-[#ECECEA]',
   M: 'bg-[#F26B6F]/15 text-[#D6484C] dark:text-[#F26B6F]',
-  K: 'bg-[#CFC5B4]/40 text-[#6A5E4C] dark:bg-[#2C3C72]/60 dark:text-[#A6B0C9]'
+  K: 'bg-[#CFC5B4]/40 text-[#6A5E4C] dark:bg-[#3A3A3A]/60 dark:text-[#B8B6B2]'
 };
-const SECIM = `text-[12px] bg-white dark:bg-[#17345A] border border-[#CFC5B4] dark:border-[#2C3C72] rounded-lg px-2 py-1.5 ${YAZI}`;
+const SECIM = `text-[12px] bg-white dark:bg-[#2F2F2F] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-lg px-2 py-1.5 ${YAZI}`;
 
 type Kim = 'hepsi' | 'kemal' | 'claude';
 
@@ -88,7 +88,7 @@ export const YolHaritasiListesi: React.FC<Props> = ({ ayar, yaz }) => {
             <b className="font-mono">{p}</b> {PAKET_ADLARI[p]}
           </Cip>
         ))}
-        <span className="w-px bg-[#CFC5B4] dark:bg-[#2C3C72] mx-1" />
+        <span className="w-px bg-[#CFC5B4] dark:bg-[#3A3A3A] mx-1" />
         <Cip secili={kim === 'hepsi'} onClick={() => setKim('hepsi')}>Herkes</Cip>
         <Cip secili={kim === 'kemal'} onClick={() => setKim('kemal')}>Senden</Cip>
         <Cip secili={kim === 'claude'} onClick={() => setKim('claude')}>Claude'dan</Cip>
@@ -103,7 +103,7 @@ export const YolHaritasiListesi: React.FC<Props> = ({ ayar, yaz }) => {
               </button>
             )
             : <div className={`text-[11px] font-semibold uppercase tracking-wider ${IKINCIL}`}>{g.baslik}</div>}
-          {(g.baslik !== UZAK || uzakAcik) && <ul className="mt-1 divide-y divide-[#E4DCCD] dark:divide-[#2C3C72]">
+          {(g.baslik !== UZAK || uzakAcik) && <ul className="mt-1 divide-y divide-[#E4DCCD] dark:divide-[#3A3A3A]">
             {g.isler.map(i => (
               <li key={i.id} className="py-2 flex items-start gap-2.5">
                 <span className={`mt-0.5 shrink-0 w-6 text-center py-0.5 rounded text-[10px] font-mono font-bold ${PAKET_RENGI[i.paket]}`} title={PAKET_ADLARI[i.paket]}>{i.paket}</span>
@@ -130,7 +130,7 @@ export const YolHaritasiListesi: React.FC<Props> = ({ ayar, yaz }) => {
       {gorunen.length === 0 && <p className={`text-[12px] ${IKINCIL}`}>Bu süzgeçte açık iş yok.</p>}
 
       {/* Yeni iş */}
-      <div className="rounded-xl border border-dashed border-[#CFC5B4] dark:border-[#2C3C72] p-3 space-y-2">
+      <div className="rounded-xl border border-dashed border-[#CFC5B4] dark:border-[#3A3A3A] p-3 space-y-2">
         <div className={ETIKET}>Yeni iş ekle</div>
         <input value={yeniAd} onChange={e => setYeniAd(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') void ekle(); }}
           placeholder="Ne yapılacak?" className={`w-full ${SECIM}`} />
@@ -182,8 +182,8 @@ function sira(baslik: string): number {
 const Cip: React.FC<{ secili: boolean; onClick: () => void; children: React.ReactNode }> = ({ secili, onClick, children }) => (
   <button type="button" onClick={onClick}
     className={`min-h-9 lg:min-h-0 px-2.5 py-1 rounded-full text-[11px] border cursor-pointer ${secili
-      ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8] border-transparent'
-      : 'border-[#CFC5B4] dark:border-[#2C3C72] text-[#0E1C4F] dark:text-[#F3EFE8] hover:border-[#F26B6F]'}`}>
+      ? 'bg-[#0E1C4F] dark:bg-[#525252] text-[#F3EFE8] border-transparent'
+      : 'border-[#CFC5B4] dark:border-[#3A3A3A] text-[#0E1C4F] dark:text-[#ECECEA] hover:border-[#F26B6F]'}`}>
     {children}
   </button>
 );

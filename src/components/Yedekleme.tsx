@@ -54,8 +54,8 @@ const tarihYaz = (ms: number) => new Date(ms).toLocaleString('tr-TR', { day: 'nu
 const hataYaz = (e: unknown) => e instanceof Error ? e.message : 'bilinmeyen hata';
 const izinYok = () => new DriveHatasi('izin', 'Drive izni verilmedi.');
 
-const kucukDugme = 'shrink-0 min-h-8 px-2.5 rounded-lg border border-[#CFC5B4] dark:border-[#2C3C72] text-[11px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8] hover:bg-[#F3EFE8] dark:hover:bg-[#17345A] disabled:opacity-40 cursor-pointer';
-const baglanti = 'text-[11px] underline text-[#0E1C4F] dark:text-[#F3EFE8] hover:text-[#F26B6F]';
+const kucukDugme = 'shrink-0 min-h-8 px-2.5 rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] text-[11px] font-semibold text-[#0E1C4F] dark:text-[#ECECEA] hover:bg-[#F3EFE8] dark:hover:bg-[#2F2F2F] disabled:opacity-40 cursor-pointer';
+const baglanti = 'text-[11px] underline text-[#0E1C4F] dark:text-[#ECECEA] hover:text-[#F26B6F]';
 
 export const Yedekleme: React.FC<YedeklemeProps> = ({ items, settings, onKayit, tetikSinifi, etiket }) => {
   const [acik, setAcik] = useState(false);
@@ -256,14 +256,14 @@ export const Yedekleme: React.FC<YedeklemeProps> = ({ items, settings, onKayit, 
   const eski = gun === null || gun >= 30;
   const sonYazi = sonYedekYazisi(sonYedek);
   const [enSon, ...oncekiler] = liste ?? [];
-  const notSinifi = 'text-[11px] leading-snug text-[#6A5E4C] dark:text-[#A6B0C9]';
+  const notSinifi = 'text-[11px] leading-snug text-[#6A5E4C] dark:text-[#B8B6B2]';
 
   /** Bir yedeğin satırı: tarih, tür, boyut; İndir · Bundan geri yükle · Drive'da aç */
   const satir = (y: DriveYedegi) => (
     <li key={y.id} className="py-2">
       <div className="flex items-baseline gap-2">
-        <span className="text-[12px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8]">{tarihYaz(y.olusturma)}</span>
-        <span className="flex-1 min-w-0 truncate text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9]">
+        <span className="text-[12px] font-semibold text-[#0E1C4F] dark:text-[#ECECEA]">{tarihYaz(y.olusturma)}</span>
+        <span className="flex-1 min-w-0 truncate text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">
           {YEDEK_TURU_ADI[y.tur]}{y.islem ? ` · ${y.islem}` : ''}{y.boyut !== undefined ? ` · ${boyutYaz(y.boyut)}` : ''}
         </span>
       </div>
@@ -287,8 +287,8 @@ export const Yedekleme: React.FC<YedeklemeProps> = ({ items, settings, onKayit, 
         ref={tetik}
         onClick={() => setAcik(true)}
         title={sonYazi}
-        className={tetikSinifi ?? `relative p-2 bg-white dark:bg-[#17345A] border border-[#CFC5B4]
-                   dark:border-[#2C3C72] text-[#6A5E4C] dark:text-[#A6B0C9]
+        className={tetikSinifi ?? `relative p-2 bg-white dark:bg-[#2F2F2F] border border-[#CFC5B4]
+                   dark:border-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2]
                    rounded-lg hover:text-[#F26B6F] transition-colors cursor-pointer`}
       >
         <Archive className="w-4 h-4 shrink-0" />
@@ -313,23 +313,23 @@ export const Yedekleme: React.FC<YedeklemeProps> = ({ items, settings, onKayit, 
         >
           <div
             className="w-full max-w-md my-auto rounded-xl bg-[#FAF8F5]
-                       dark:bg-[#13204A] border border-[#CFC5B4]
-                       dark:border-[#2C3C72] p-5 max-h-[90vh] overflow-y-auto"
+                       dark:bg-[#262626] border border-[#CFC5B4]
+                       dark:border-[#3A3A3A] p-5 max-h-[90vh] overflow-y-auto"
             onClick={e => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="font-mono text-sm font-bold text-[#0E1C4F]
-                               dark:text-[#F3EFE8]">
+                               dark:text-[#ECECEA]">
                   Yedekleme
                 </h2>
-                <p className="mt-0.5 text-xs text-[#6A5E4C] dark:text-[#A6B0C9]">
+                <p className="mt-0.5 text-xs text-[#6A5E4C] dark:text-[#B8B6B2]">
                   {sonYazi}.{sonYedek.kaynak === 'tarayici' && sonYedek.zaman !== null && ' (Bu tarayıcının bilgisi; Drive okununca düzelir.)'}
                 </p>
               </div>
               <button
                 onClick={() => setAcik(false)}
-                className="p-1 text-[#6A5E4C] dark:text-[#A6B0C9]
+                className="p-1 text-[#6A5E4C] dark:text-[#B8B6B2]
                            hover:text-[#F26B6F] cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -351,9 +351,9 @@ export const Yedekleme: React.FC<YedeklemeProps> = ({ items, settings, onKayit, 
             </div>
 
             {/* Drive'daki yedekler: tarih, tür, boyut; İndir · Bundan geri yükle · Drive'da aç */}
-            <div className="mt-4 border-t border-[#CFC5B4]/60 dark:border-[#2C3C72]/60 pt-3">
+            <div className="mt-4 border-t border-[#CFC5B4]/60 dark:border-[#3A3A3A] pt-3">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="flex-1 min-w-0 text-[12px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8]">
+                <span className="flex-1 min-w-0 text-[12px] font-semibold text-[#0E1C4F] dark:text-[#ECECEA]">
                   Drive'daki yedekler
                 </span>
                 {klasor && <a href={klasorAdresi(klasor)} target="_blank" rel="noreferrer" className={baglanti}>Klasörü aç</a>}
@@ -364,14 +364,14 @@ export const Yedekleme: React.FC<YedeklemeProps> = ({ items, settings, onKayit, 
                 )}
               </div>
               {liste && liste.length === 0 && (
-                <p className="mt-1.5 text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9]">"{DRIVE_KLASORU}" klasöründe henüz yedek yok.</p>
+                <p className="mt-1.5 text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">"{DRIVE_KLASORU}" klasöründe henüz yedek yok.</p>
               )}
               {enSon && (
                 <ul className="mt-1.5">{satir(enSon)}</ul>
               )}
               {oncekiler.length > 0 && (
-                <AcilirBolum baslik={`Tüm yedekler (${liste!.length})`} className="border-t border-[#CFC5B4]/50 dark:border-[#2C3C72]/60 pt-1">
-                  <ul className="divide-y divide-[#CFC5B4]/50 dark:divide-[#2C3C72]/60">{oncekiler.map(satir)}</ul>
+                <AcilirBolum baslik={`Tüm yedekler (${liste!.length})`} className="border-t border-[#CFC5B4]/50 dark:border-[#3A3A3A] pt-1">
+                  <ul className="divide-y divide-[#CFC5B4]/50 dark:divide-[#3A3A3A]">{oncekiler.map(satir)}</ul>
                 </AcilirBolum>
               )}
             </div>
@@ -381,9 +381,9 @@ export const Yedekleme: React.FC<YedeklemeProps> = ({ items, settings, onKayit, 
                 onClick={() => dosyaGirdisi.current?.click()}
                 disabled={!!calisiyor}
                 className="flex items-center justify-center gap-2 py-2.5 rounded-lg
-                           border border-[#CFC5B4] dark:border-[#2C3C72]
-                           text-[#6A5E4C] dark:text-[#A6B0C9] text-xs font-mono
-                           hover:bg-[#F3EFE8] dark:hover:bg-[#17345A]
+                           border border-[#CFC5B4] dark:border-[#3A3A3A]
+                           text-[#6A5E4C] dark:text-[#B8B6B2] text-xs font-mono
+                           hover:bg-[#F3EFE8] dark:hover:bg-[#2F2F2F]
                            disabled:opacity-40 cursor-pointer"
               >
                 <Upload className="w-3.5 h-3.5" />
@@ -402,14 +402,14 @@ export const Yedekleme: React.FC<YedeklemeProps> = ({ items, settings, onKayit, 
             </div>
 
             {durum && (
-              <p className={`mt-3 px-3 py-2 rounded-lg bg-[#F3EFE8] dark:bg-[#17345A] text-xs
-                            ${durum.hata ? 'text-[#D6484C] dark:text-[#F26B6F] font-semibold' : 'text-[#6A5E4C] dark:text-[#A6B0C9]'}`}>
+              <p className={`mt-3 px-3 py-2 rounded-lg bg-[#F3EFE8] dark:bg-[#2F2F2F] text-xs
+                            ${durum.hata ? 'text-[#D6484C] dark:text-[#F26B6F] font-semibold' : 'text-[#6A5E4C] dark:text-[#B8B6B2]'}`}>
                 {durum.metin}
               </p>
             )}
             {izinEksik && (
               <button type="button" onClick={() => void izniYenile()} disabled={!!calisiyor}
-                className="mt-2 w-full min-h-11 rounded-lg bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8] text-[13px] font-semibold hover:opacity-90 disabled:opacity-40 cursor-pointer">
+                className="mt-2 w-full min-h-11 rounded-lg bg-[#0E1C4F] dark:bg-[#525252] text-[#F3EFE8] text-[13px] font-semibold hover:opacity-90 disabled:opacity-40 cursor-pointer">
                 {calisiyor === 'yenile' ? 'İzin soruluyor…' : 'Drive iznini yenile'}
               </button>
             )}
@@ -435,9 +435,9 @@ export const Yedekleme: React.FC<YedeklemeProps> = ({ items, settings, onKayit, 
             <button
               onClick={() => setAcik(false)}
               className="mt-4 w-full py-2 rounded-lg border border-[#CFC5B4]
-                         dark:border-[#2C3C72] text-[#6A5E4C] dark:text-[#A6B0C9]
+                         dark:border-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2]
                          text-xs font-mono hover:bg-[#F3EFE8]
-                         dark:hover:bg-[#17345A] cursor-pointer"
+                         dark:hover:bg-[#2F2F2F] cursor-pointer"
             >
               Kapat
             </button>

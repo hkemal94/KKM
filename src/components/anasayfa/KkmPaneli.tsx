@@ -72,10 +72,10 @@ export const KkmPaneli: React.FC<Props> = ({ items, oranlar: o, eposta, onUpdate
                   <span className={`ml-auto ${IKINCIL}`}>hedef %</span>
                   <input type="number" min={0} max={100} value={h ?? ''} placeholder="–"
                     onChange={e => setHedef(x => { const y = { ...x }; if (e.target.value === '') delete y[m.id]; else y[m.id] = Math.max(0, Math.min(100, Number(e.target.value))); return y; })}
-                    className={`w-14 text-right text-[12px] font-mono bg-white dark:bg-[#17345A] border border-[#CFC5B4] dark:border-[#2C3C72] rounded px-1.5 py-0.5 ${YAZI}`} />
+                    className={`w-14 text-right text-[12px] font-mono bg-white dark:bg-[#2F2F2F] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded px-1.5 py-0.5 ${YAZI}`} />
                 </div>
                 {typeof h === 'number' && (
-                  <div className="mt-1 h-1.5 rounded-full bg-[#E4DCCD] dark:bg-[#2C3C72] overflow-hidden">
+                  <div className="mt-1 h-1.5 rounded-full bg-[#E4DCCD] dark:bg-[#3A3A3A] overflow-hidden">
                     <i className="block h-full bg-[#F26B6F]" style={{ width: `${Math.min(100, ((m.simdi ?? 0) / Math.max(1, h)) * 100)}%` }} />
                   </div>
                 )}
@@ -100,7 +100,7 @@ export const KkmPaneli: React.FC<Props> = ({ items, oranlar: o, eposta, onUpdate
           )}
         </div>
         {!eposta && <p className={`mt-2 text-[11px] ${IKINCIL}`}>Google ile bağlanınca açılır.</p>}
-        {ozetAcik && <pre className={`mt-2 max-h-56 overflow-y-auto whitespace-pre-wrap text-[11px] leading-relaxed font-sans rounded-lg bg-white dark:bg-[#17345A] p-2 ${YAZI}`}>{ozet.metin}</pre>}
+        {ozetAcik && <pre className={`mt-2 max-h-56 overflow-y-auto whitespace-pre-wrap text-[11px] leading-relaxed font-sans rounded-lg bg-white dark:bg-[#2F2F2F] p-2 ${YAZI}`}>{ozet.metin}</pre>}
       </section>
 
       <YolHaritasiListesi ayar={kayitli} yaz={yaz} />

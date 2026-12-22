@@ -47,10 +47,10 @@ import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/s
 const AZAMI_BAYT = 350_000;
 const kabaBoyut = (d: string) => { const i = d.indexOf(','); return i < 0 ? d.length : Math.floor((d.length - i - 1) * 0.75); };
 
-const GIRDI = `w-full text-[13px] bg-[#FAF8F5] dark:bg-[#13204A] ${YAZI} border border-[#CFC5B4] dark:border-[#2C3C72] rounded-lg px-2.5 py-2 focus:outline-hidden focus:border-[#F26B6F]`;
+const GIRDI = `w-full text-[13px] bg-[#FAF8F5] dark:bg-[#262626] ${YAZI} border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-lg px-2.5 py-2 focus:outline-hidden focus:border-[#F26B6F]`;
 const CIP = (secili: boolean) => `min-h-9 lg:min-h-0 px-2.5 py-1 text-[11px] rounded-full border cursor-pointer transition-colors ${secili
   ? 'border-[#F26B6F] text-[#F26B6F]'
-  : 'border-[#CFC5B4] dark:border-[#2C3C72] text-[#6A5E4C] dark:text-[#A6B0C9] hover:border-[#F26B6F]'}`;
+  : 'border-[#CFC5B4] dark:border-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2] hover:border-[#F26B6F]'}`;
 
 const PinterestRozeti: React.FC = () => (
   <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-semibold bg-[#F26B6F] text-white">Pinterest</span>
@@ -58,7 +58,7 @@ const PinterestRozeti: React.FC = () => (
 
 /** Her referans görselin üstünde: başkasının işi, kopyalanmaz */
 const ReferansRozeti: React.FC = () => (
-  <span className="absolute bottom-1.5 left-1.5 inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-semibold whitespace-nowrap bg-[#0E1C4F]/85 text-[#F3EFE8] pointer-events-none">
+  <span className="absolute bottom-1.5 left-1.5 inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-semibold whitespace-nowrap bg-[#0E1C4F]/85 dark:bg-[#1C1C1C]/85 text-[#F3EFE8] pointer-events-none">
     Referans · kopyalanmaz
   </span>
 );
@@ -137,7 +137,7 @@ const IlhamFormu: React.FC<{
       <div className="grid gap-3 sm:grid-cols-[160px_1fr]">
         {/* Görsel */}
         <div className="space-y-1.5">
-          <div className="relative w-full aspect-square rounded-xl overflow-hidden border border-[#CFC5B4] dark:border-[#2C3C72] bg-[#F3EFE8] flex items-center justify-center">
+          <div className="relative w-full aspect-square rounded-xl overflow-hidden border border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#F3EFE8] flex items-center justify-center">
             {t.gorsel
               ? <GorselImg src={t.gorsel} alt="" className="w-full h-full object-contain" />
               : <ImageIcon className="w-6 h-6 text-[#CFC5B4]" />}
@@ -201,7 +201,7 @@ const IlhamFormu: React.FC<{
             {t.baglar.map(id => {
               const k = items.find(i => i.id === id);
               return (
-                <li key={id} className="inline-flex items-center gap-1 pl-2.5 pr-1 py-0.5 rounded-full border border-[#CFC5B4] dark:border-[#2C3C72] text-[12px]">
+                <li key={id} className="inline-flex items-center gap-1 pl-2.5 pr-1 py-0.5 rounded-full border border-[#CFC5B4] dark:border-[#3A3A3A] text-[12px]">
                   {k && onMaddeAc
                     ? <button type="button" onClick={() => onMaddeAc(id)} className={`${YAZI} hover:text-[#F26B6F] cursor-pointer`}>{k.title}</button>
                     : <span className={k ? YAZI : IKINCIL}>{k ? k.title : 'silinmiş kayıt'}</span>}
@@ -263,7 +263,7 @@ const IlhamKarti: React.FC<{
         {b.baglanti && pinterestMi(b.baglanti) && <span className="absolute top-1.5 left-1.5"><PinterestRozeti /></span>}
         {k.images?.[0] && <ReferansRozeti />}
       </button>
-      <div className="flex-1 min-w-0 px-3 py-2 sm:border-t border-l sm:border-l-0 border-[#CFC5B4]/60 dark:border-[#2C3C72] space-y-1">
+      <div className="flex-1 min-w-0 px-3 py-2 sm:border-t border-l sm:border-l-0 border-[#CFC5B4]/60 dark:border-[#3A3A3A] space-y-1">
         <button type="button" onClick={onAc} className={`block w-full text-left text-[12px] font-semibold truncate cursor-pointer hover:text-[#F26B6F] ${YAZI}`}>{k.title}</button>
         <p className={`text-[10px] truncate ${IKINCIL}`}>
           {ILHAM_TURU_ADI[b.tur]}
@@ -274,20 +274,20 @@ const IlhamKarti: React.FC<{
         {etiketler.length > 0 && (
           <div className="flex flex-wrap gap-1">
             {etiketler.slice(0, 4).map(e => (
-              <span key={e} className={`px-1.5 py-px rounded-full border border-[#CFC5B4] dark:border-[#2C3C72] text-[9px] ${IKINCIL}`}>{e}</span>
+              <span key={e} className={`px-1.5 py-px rounded-full border border-[#CFC5B4] dark:border-[#3A3A3A] text-[9px] ${IKINCIL}`}>{e}</span>
             ))}
             {etiketler.length > 4 && <span className={`text-[9px] ${IKINCIL}`}>+{etiketler.length - 4}</span>}
           </div>
         )}
         <div className="flex items-center gap-1 pt-0.5">
           <select value={hedef} onChange={e => setHedef(e.target.value as IlhamBolumu | '')} aria-label={`${k.title}: bölüme taşı`}
-            className={`flex-1 min-w-0 min-h-9 lg:min-h-0 px-1.5 py-0.5 rounded-md text-[10px] bg-[#FAF8F5] dark:bg-[#13204A] ${IKINCIL} border border-[#CFC5B4] dark:border-[#2C3C72]`}>
+            className={`flex-1 min-w-0 min-h-9 lg:min-h-0 px-1.5 py-0.5 rounded-md text-[10px] bg-[#FAF8F5] dark:bg-[#262626] ${IKINCIL} border border-[#CFC5B4] dark:border-[#3A3A3A]`}>
             <option value="">Bölüme taşı…</option>
             {BOLUMLER.filter(x => x.anahtar !== simdiki).map(x => <option key={x.anahtar} value={x.anahtar}>{x.ad}</option>)}
           </select>
           <button type="button" disabled={!hedef || kilitli} onClick={() => { if (hedef) { onTasi(hedef); setHedef(''); } }}
             title="Seçili bölüme taşı (kayda yalnız bölüm yazılır)"
-            className={`min-h-9 lg:min-h-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold border border-[#CFC5B4] dark:border-[#2C3C72] ${YAZI} hover:border-[#F26B6F] disabled:opacity-40 cursor-pointer`}>
+            className={`min-h-9 lg:min-h-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold border border-[#CFC5B4] dark:border-[#3A3A3A] ${YAZI} hover:border-[#F26B6F] disabled:opacity-40 cursor-pointer`}>
             <ArrowRightLeft className="w-3 h-3" /> Taşı
           </button>
         </div>
@@ -532,7 +532,7 @@ export default function IlhamVeKaynaklar({ items, onAddItem, onUpdateItem, onDel
         </details>
       </div>
 
-      {istekMesaji && <p className={`px-3 py-2 rounded-lg bg-[#F3EFE8] dark:bg-[#17345A] text-[12px] ${YAZI}`}>{istekMesaji}</p>}
+      {istekMesaji && <p className={`px-3 py-2 rounded-lg bg-[#F3EFE8] dark:bg-[#2F2F2F] text-[12px] ${YAZI}`}>{istekMesaji}</p>}
       {!anahtar && <p className={`text-[11px] ${IKINCIL}`}>"İlhamı ajansa gönder", "Pinterest'e bak" ve "Ajana ilham tamamlat" için bu tarayıcıda GitHub anahtarı gerekir (Ajanlar ve otomasyonlar → Ajans bağlantısı).</p>}
 
       {ekleAcik && (
@@ -544,7 +544,7 @@ export default function IlhamVeKaynaklar({ items, onAddItem, onUpdateItem, onDel
         </section>
       )}
 
-      {rapor && <p className={`px-3 py-2 rounded-lg bg-[#F3EFE8] dark:bg-[#17345A] text-[12px] ${YAZI}`}>{rapor}</p>}
+      {rapor && <p className={`px-3 py-2 rounded-lg bg-[#F3EFE8] dark:bg-[#2F2F2F] text-[12px] ${YAZI}`}>{rapor}</p>}
 
       {/* Süzgeç */}
       {hepsi.length > 0 && (
@@ -557,7 +557,7 @@ export default function IlhamVeKaynaklar({ items, onAddItem, onUpdateItem, onDel
             })}
             {bagliMarkalar.length > 0 && (
               <select value={markaSuzgeci} onChange={e => setMarkaSuzgeci(e.target.value)} aria-label="Bağlı marka"
-                className={`min-h-9 lg:min-h-0 ml-auto px-2 py-1 rounded-lg text-[12px] bg-[#FAF8F5] dark:bg-[#13204A] ${YAZI} border border-[#CFC5B4] dark:border-[#2C3C72]`}>
+                className={`min-h-9 lg:min-h-0 ml-auto px-2 py-1 rounded-lg text-[12px] bg-[#FAF8F5] dark:bg-[#262626] ${YAZI} border border-[#CFC5B4] dark:border-[#3A3A3A]`}>
                 <option value="">Bütün markalar</option>
                 {bagliMarkalar.map(m => <option key={m.id} value={m.id}>{m.title}</option>)}
               </select>
@@ -613,7 +613,7 @@ export default function IlhamVeKaynaklar({ items, onAddItem, onUpdateItem, onDel
                   <span className={`text-[11px] font-normal ${IKINCIL}`}>{liste.length} kayıt</span>
                 </h2>
                 {liste.length === 0 ? (
-                  <p className={`px-3 py-2 rounded-lg border border-dashed border-[#CFC5B4] dark:border-[#2C3C72] text-[11px] ${IKINCIL}`}>Bu bölümde henüz kayıt yok.</p>
+                  <p className={`px-3 py-2 rounded-lg border border-dashed border-[#CFC5B4] dark:border-[#3A3A3A] text-[11px] ${IKINCIL}`}>Bu bölümde henüz kayıt yok.</p>
                 ) : (
                   <div className={`grid grid-cols-1 sm:grid-cols-2 gap-3 ${bolumSekmesi === 'hepsi' ? 'xl:grid-cols-3' : 'lg:grid-cols-3 xl:grid-cols-5'}`}>
                     {liste.map(k => (

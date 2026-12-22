@@ -57,7 +57,7 @@ export const HaftalikOzet: React.FC = () => {
       </div>
       <div className="grid grid-cols-3 gap-2 text-center">
         {[['Geçen 7 günde biten', biten.length], ['Açık iş', acik.length], ['Senden beklenen', sende.length]].map(([ad, n]) => (
-          <div key={ad} className="rounded-xl bg-[#F3EFE8] dark:bg-[#17345A] px-2 py-2">
+          <div key={ad} className="rounded-xl bg-[#F3EFE8] dark:bg-[#2F2F2F] px-2 py-2">
             <div className={`text-[18px] font-bold leading-none ${YAZI}`}>{n}</div>
             <div className={`mt-1 text-[10px] ${IKINCIL}`}>{ad}</div>
           </div>

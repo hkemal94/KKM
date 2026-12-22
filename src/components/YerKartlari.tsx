@@ -19,12 +19,12 @@ import { derlemeyiUygula, derlenecekler, ekDuzeltmeler } from '../lib/mahalleDer
 
 type YeniKayit = Omit<Item, 'id' | 'createdAt' | 'updatedAt' | 'userId'> & { id?: string };
 
-const KUTU = 'mb-2.5 px-4 py-3 rounded-xl border border-[#F26B6F]/40 bg-[#FAF8F5] dark:bg-[#13204A]';
-const BASLIK = 'text-[13px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8]';
-const ACIKLAMA = 'mt-0.5 text-[12px] text-[#6A5E4C] dark:text-[#A6B0C9]';
-const DUGME = 'shrink-0 min-h-9 px-3 rounded-lg bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8] text-[12px] font-semibold disabled:opacity-40 cursor-pointer';
-const BOS_DUGME = 'shrink-0 min-h-9 px-3 rounded-lg border border-[#CFC5B4] dark:border-[#2C3C72] text-[12px] text-[#0E1C4F] dark:text-[#F3EFE8] disabled:opacity-40 cursor-pointer';
-const SECIM = 'min-h-9 text-[12px] bg-white dark:bg-[#17345A] text-[#0E1C4F] dark:text-[#F3EFE8] border border-[#CFC5B4] dark:border-[#2C3C72] rounded-lg px-2';
+const KUTU = 'mb-2.5 px-4 py-3 rounded-xl border border-[#F26B6F]/40 bg-[#FAF8F5] dark:bg-[#262626]';
+const BASLIK = 'text-[13px] font-semibold text-[#0E1C4F] dark:text-[#ECECEA]';
+const ACIKLAMA = 'mt-0.5 text-[12px] text-[#6A5E4C] dark:text-[#B8B6B2]';
+const DUGME = 'shrink-0 min-h-9 px-3 rounded-lg bg-[#0E1C4F] dark:bg-[#525252] text-[#F3EFE8] text-[12px] font-semibold disabled:opacity-40 cursor-pointer';
+const BOS_DUGME = 'shrink-0 min-h-9 px-3 rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] text-[12px] text-[#0E1C4F] dark:text-[#ECECEA] disabled:opacity-40 cursor-pointer';
+const SECIM = 'min-h-9 text-[12px] bg-white dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-lg px-2';
 
 export const YerKartlariKarti: React.FC<{
   items: Item[];
@@ -60,12 +60,12 @@ export const YerKartlariKarti: React.FC<{
         </div>
       </div>
       {liste.length > 0 && (
-        <KisaListe className="mt-2.5 divide-y divide-[#CFC5B4]/50 dark:divide-[#2C3C72]/60">
+        <KisaListe className="mt-2.5 divide-y divide-[#CFC5B4]/50 dark:divide-[#3A3A3A]">
           {liste.map(({ item, tahmin }) => {
             const s = secim[item.id] ?? tahmin ?? '';
             return (
               <li key={item.id} className="py-2 flex flex-wrap items-center gap-2">
-                <button type="button" onClick={() => onAc(item.id)} className="flex-1 min-w-[140px] text-left text-[13px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8] hover:underline cursor-pointer truncate">
+                <button type="button" onClick={() => onAc(item.id)} className="flex-1 min-w-[140px] text-left text-[13px] font-semibold text-[#0E1C4F] dark:text-[#ECECEA] hover:underline cursor-pointer truncate">
                   {item.title}
                 </button>
                 <select aria-label={`${item.title} türü`} value={s} onChange={e => setSecim(m => ({ ...m, [item.id]: e.target.value as ItemType | '' }))} className={SECIM}>
@@ -84,8 +84,8 @@ export const YerKartlariKarti: React.FC<{
         </KisaListe>
       )}
       {onAddItem && (adaYok || yolYok) && (
-        <div className="mt-2.5 pt-2.5 border-t border-[#CFC5B4]/50 dark:border-[#2C3C72]/60 flex flex-wrap items-center gap-2">
-          <span className="flex-1 min-w-[180px] text-[12px] text-[#6A5E4C] dark:text-[#A6B0C9]">Boş açılır; metnini ve adını sen yazarsın.</span>
+        <div className="mt-2.5 pt-2.5 border-t border-[#CFC5B4]/50 dark:border-[#3A3A3A] flex flex-wrap items-center gap-2">
+          <span className="flex-1 min-w-[180px] text-[12px] text-[#6A5E4C] dark:text-[#B8B6B2]">Boş açılır; metnini ve adını sen yazarsın.</span>
           {adaYok && (
             <button type="button" disabled={!!calisan} onClick={() => void isle('ada', () => onAddItem(adaMaddesiKaydi()))} className={DUGME}>
               {calisan === 'ada' ? '…' : 'Düzada maddesini aç'}
@@ -113,12 +113,12 @@ export const MahalleDerlemeKarti: React.FC<{ items: Item[]; onAc: (id: string) =
           <p className={BASLIK}>{liste.length} mahallede tekrar eden bilgi var</p>
         </div>
       </div>
-      <KisaListe className="mt-2.5 divide-y divide-[#CFC5B4]/50 dark:divide-[#2C3C72]/60">
+      <KisaListe className="mt-2.5 divide-y divide-[#CFC5B4]/50 dark:divide-[#3A3A3A]">
         {liste.map(t => (
           <li key={t.item.id} className="py-2 flex flex-wrap items-center gap-2">
             <button type="button" onClick={() => onAc(t.item.id)} className="flex-1 min-w-[160px] text-left cursor-pointer">
-              <span className="block text-[13px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8] hover:underline">{t.item.title}</span>
-              <span className="block text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9]">
+              <span className="block text-[13px] font-semibold text-[#0E1C4F] dark:text-[#ECECEA] hover:underline">{t.item.title}</span>
+              <span className="block text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">
                 {[
                   ...t.ayniBasliklar.map(b => `${b.baslik} ×${b.sayi}`),
                   t.benzerCumle ? `${t.benzerCumle} tekrar eden cümle${t.ornek ? ` (${t.ornek.a} ↔ ${t.ornek.b})` : ''}` : ''
@@ -147,7 +147,7 @@ export const MaddeSoruTuruKarti: React.FC<{
   const [calisiyor, setCalisiyor] = useState(false);
   const [rapor, setRapor] = useState<string | null>(null);
 
-  if (rapor) return <p className="mb-2.5 px-4 py-3 rounded-xl bg-[#FAF8F5] dark:bg-[#13204A] text-[13px] text-[#336659] dark:text-[#8FC4A8]">{rapor}</p>;
+  if (rapor) return <p className="mb-2.5 px-4 py-3 rounded-xl bg-[#FAF8F5] dark:bg-[#262626] text-[13px] text-[#336659] dark:text-[#8FC4A8]">{rapor}</p>;
   if (!yeniler.length && !duzelt.length) return null;
 
   const isle = async () => {
@@ -184,9 +184,9 @@ export const MaddeSoruTuruKarti: React.FC<{
         </button>
       </div>
       {acik && (
-        <ul className="mt-2.5 space-y-1 text-[12px] text-[#0E1C4F] dark:text-[#F3EFE8]">
-          {yeniler.map((y, idx) => <li key={`yeni-${y.title}-${idx}`}>＋ {y.title} <span className="text-[#6A5E4C] dark:text-[#A6B0C9]">· {turAdi(y.type)}</span></li>)}
-          {duzelt.map((x, idx) => <li key={`duzelt-${x.item.id}-${idx}`}>✎ {x.item.title} <span className="text-[#6A5E4C] dark:text-[#A6B0C9]">· {x.neler.join(' · ')}</span></li>)}
+        <ul className="mt-2.5 space-y-1 text-[12px] text-[#0E1C4F] dark:text-[#ECECEA]">
+          {yeniler.map((y, idx) => <li key={`yeni-${y.title}-${idx}`}>＋ {y.title} <span className="text-[#6A5E4C] dark:text-[#B8B6B2]">· {turAdi(y.type)}</span></li>)}
+          {duzelt.map((x, idx) => <li key={`duzelt-${x.item.id}-${idx}`}>✎ {x.item.title} <span className="text-[#6A5E4C] dark:text-[#B8B6B2]">· {x.neler.join(' · ')}</span></li>)}
         </ul>
       )}
     </div>
@@ -205,7 +205,7 @@ export const ClaudeDerlemeKarti: React.FC<{ items: Item[]; onUpdateItem: (item: 
   const [calisiyor, setCalisiyor] = useState(false);
   const [rapor, setRapor] = useState<string | null>(null);
 
-  if (rapor) return <p className="mb-2.5 px-4 py-3 rounded-xl bg-[#FAF8F5] dark:bg-[#13204A] text-[13px] text-[#336659] dark:text-[#8FC4A8]">{rapor}</p>;
+  if (rapor) return <p className="mb-2.5 px-4 py-3 rounded-xl bg-[#FAF8F5] dark:bg-[#262626] text-[13px] text-[#336659] dark:text-[#8FC4A8]">{rapor}</p>;
   if (!liste.length && !ekler.length) return null;
 
   const isle = async () => {
@@ -224,7 +224,7 @@ export const ClaudeDerlemeKarti: React.FC<{ items: Item[]; onUpdateItem: (item: 
     } finally { setCalisiyor(false); }
   };
 
-  const kutu = 'rounded-lg border border-[#CFC5B4] dark:border-[#2C3C72] bg-white dark:bg-[#17345A] p-2.5 text-[12px] leading-relaxed text-[#0E1C4F] dark:text-[#F3EFE8] max-h-72 overflow-y-auto';
+  const kutu = 'rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] bg-white dark:bg-[#2F2F2F] p-2.5 text-[12px] leading-relaxed text-[#0E1C4F] dark:text-[#ECECEA] max-h-72 overflow-y-auto';
   return (
     <div className={KUTU}>
       <div className="flex items-start gap-3">
@@ -240,7 +240,7 @@ export const ClaudeDerlemeKarti: React.FC<{ items: Item[]; onUpdateItem: (item: 
           {calisiyor ? 'Yazılıyor…' : 'Derlenmiş hâli koy'}
         </button>
       </div>
-      <KisaListe className="mt-2.5 divide-y divide-[#CFC5B4]/50 dark:divide-[#2C3C72]/60">
+      <KisaListe className="mt-2.5 divide-y divide-[#CFC5B4]/50 dark:divide-[#3A3A3A]">
         {liste.map(x => {
           const eski = ((x.item.metadata?.wikiSections as Array<{ title: string; status: string; content: string }> | undefined) || [])
             .filter(b => b.status === 'öneri' && String(b.content || '').trim());
@@ -248,14 +248,14 @@ export const ClaudeDerlemeKarti: React.FC<{ items: Item[]; onUpdateItem: (item: 
           return (
             <li key={`liste-${x.item.id}`} className="py-2">
               <button type="button" onClick={() => setAcik(buAcik ? null : x.item.id)} className="w-full flex items-center gap-2 text-left cursor-pointer">
-                <span className="flex-1 text-[13px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8]">{x.item.title}</span>
-                <span className="text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9]">{eski.length} öneri bölümü → {x.bolumler.length}</span>
+                <span className="flex-1 text-[13px] font-semibold text-[#0E1C4F] dark:text-[#ECECEA]">{x.item.title}</span>
+                <span className="text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">{eski.length} öneri bölümü → {x.bolumler.length}</span>
                 <span className="text-[11px] text-[#D6484C] dark:text-[#F26B6F]">{buAcik ? 'gizle' : 'eski / yeni'}</span>
               </button>
               {buAcik && (
                 <div className="mt-2 grid gap-2 md:grid-cols-2">
                   <div className={kutu}>
-                    <div className="mb-1 text-[10px] font-mono uppercase tracking-wider text-[#6A5E4C] dark:text-[#A6B0C9]">Eski (gidecek)</div>
+                    <div className="mb-1 text-[10px] font-mono uppercase tracking-wider text-[#6A5E4C] dark:text-[#B8B6B2]">Eski (gidecek)</div>
                     {eski.map((b, n) => <p key={n} className="mb-2 whitespace-pre-line"><b>{b.title}</b>{'\n'}{b.content}</p>)}
                   </div>
                   <div className={kutu}>
@@ -268,7 +268,7 @@ export const ClaudeDerlemeKarti: React.FC<{ items: Item[]; onUpdateItem: (item: 
           );
         })}
         {ekler.map((e, idx) => (
-          <li key={`ek-${e.item.id}-${idx}`} className="py-2 text-[12px] text-[#0E1C4F] dark:text-[#F3EFE8]">✎ {e.item.title} <span className="text-[#6A5E4C] dark:text-[#A6B0C9]">· {e.ne}</span></li>
+          <li key={`ek-${e.item.id}-${idx}`} className="py-2 text-[12px] text-[#0E1C4F] dark:text-[#ECECEA]">✎ {e.item.title} <span className="text-[#6A5E4C] dark:text-[#B8B6B2]">· {e.ne}</span></li>
         ))}
       </KisaListe>
     </div>

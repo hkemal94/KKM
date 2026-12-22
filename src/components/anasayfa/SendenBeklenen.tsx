@@ -88,7 +88,7 @@ export const SendenBeklenen: React.FC<{
         {isler === 'anahtarsiz' && <p className={`text-[13px] ${IKINCIL}`}>Bu tarayıcıda ajans anahtarı yok; ajansın iş listesi okunamıyor (anahtar aşağıda girilir).</p>}
         {typeof isler === 'object' && !Array.isArray(isler) && <p className={`text-[13px] ${YAZI}`}>İş listesi okunamadı ({isler.hata}).</p>}
         {Array.isArray(isler) && (kemalde.length ? (
-          <KisaListe className="divide-y divide-[#CFC5B4]/60 dark:divide-[#2C3C72]" sinir={5}>
+          <KisaListe className="divide-y divide-[#CFC5B4]/60 dark:divide-[#3A3A3A]" sinir={5}>
             {kemalde.map(i => (
               <li key={i.id} className="py-1.5">
                 <p className={`text-[13px] ${YAZI} break-words`}>{i.metin}</p>
@@ -109,12 +109,12 @@ export const SendenBeklenen: React.FC<{
         {kunye.length ? (
           <KisaListe as="div" className="grid gap-1.5 items-start sm:grid-cols-2 xl:grid-cols-3" sinir={12}>
             {kunye.map(g => (
-              <details key={g.maddeId} className="group rounded-lg border border-[#CFC5B4]/70 dark:border-[#2C3C72] min-w-0">
+              <details key={g.maddeId} className="group rounded-lg border border-[#CFC5B4]/70 dark:border-[#3A3A3A] min-w-0">
                 <summary className={`list-none flex items-center gap-2 px-2.5 py-1.5 cursor-pointer ${YAZI}`}>
-                  <ChevronRight className="w-3.5 h-3.5 shrink-0 transition-transform group-open:rotate-90 text-[#6A5E4C] dark:text-[#A6B0C9]" />
+                  <ChevronRight className="w-3.5 h-3.5 shrink-0 transition-transform group-open:rotate-90 text-[#6A5E4C] dark:text-[#B8B6B2]" />
                   <span className="text-[13px] font-semibold truncate min-w-0">{g.baslik}</span>
                   <span className={`text-[11px] ${IKINCIL} shrink-0`}>{TYPE_LABELS[g.tur] || g.tur}</span>
-                  <span className="ml-auto shrink-0 text-[11px] font-semibold rounded-full px-1.5 bg-[#F3EFE8] dark:bg-[#0B132B]">{g.alanlar.length}</span>
+                  <span className="ml-auto shrink-0 text-[11px] font-semibold rounded-full px-1.5 bg-[#F3EFE8] dark:bg-[#1C1C1C]">{g.alanlar.length}</span>
                 </summary>
                 <div className="px-2.5 pb-2 space-y-1">
                   <ul className="space-y-0.5">

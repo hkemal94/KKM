@@ -197,7 +197,7 @@ export const IsAkisi: React.FC<Props> = ({ onGit, onAjan, odak }) => {
       <div className="flex flex-wrap items-center gap-2">
         {CIZIMLER.map(c => (
           <button key={c.id} type="button" onClick={() => { setCizimId(c.id); setSecili(null); }} aria-pressed={cizimId === c.id}
-            className={`min-h-9 px-3 rounded-full text-[12px] font-semibold border cursor-pointer ${cizimId === c.id ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] border-transparent text-[#F3EFE8]' : `border-[#CFC5B4] dark:border-[#2C3C72] ${YAZI}`}`}>
+            className={`min-h-9 px-3 rounded-full text-[12px] font-semibold border cursor-pointer ${cizimId === c.id ? 'bg-[#0E1C4F] dark:bg-[#525252] border-transparent text-[#F3EFE8]' : `border-[#CFC5B4] dark:border-[#3A3A3A] ${YAZI}`}`}>
             {c.ad}
           </button>
         ))}
@@ -208,15 +208,15 @@ export const IsAkisi: React.FC<Props> = ({ onGit, onAjan, odak }) => {
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <div className="inline-flex rounded-lg border border-[#CFC5B4] dark:border-[#2C3C72] p-0.5">
+        <div className="inline-flex rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] p-0.5">
           {([['cizim', 'Çizim'], ['liste', 'Liste'], ['eslesme', 'Eşleşme']] as const).map(([id, ad]) => (
             <button key={id} type="button" onClick={() => setGorunum(id)} aria-pressed={gorunum === id}
-              className={`min-h-8 px-2.5 rounded-md text-[11px] font-semibold cursor-pointer ${gorunum === id ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8]' : YAZI}`}>{ad}</button>
+              className={`min-h-8 px-2.5 rounded-md text-[11px] font-semibold cursor-pointer ${gorunum === id ? 'bg-[#0E1C4F] dark:bg-[#525252] text-[#F3EFE8]' : YAZI}`}>{ad}</button>
           ))}
         </div>
         {gorunum !== 'eslesme' && cizimId === 'resmi' && (
           <select value={odakAjan} onChange={e => { setOdakAjan(e.target.value); setSecili(null); }} aria-label="Ajan seç"
-            className={`min-h-9 max-w-[180px] px-2 rounded-lg text-[12px] bg-[#FAF8F5] dark:bg-[#13204A] ${YAZI} border border-[#CFC5B4] dark:border-[#2C3C72]`}>
+            className={`min-h-9 max-w-[180px] px-2 rounded-lg text-[12px] bg-[#FAF8F5] dark:bg-[#262626] ${YAZI} border border-[#CFC5B4] dark:border-[#3A3A3A]`}>
             <option value="">Bütün ajanlar</option>
             {akistakiAjanlar.map(a => <option key={a} value={a}>{ajanAdi(a)}{elindeki(a).length ? ` · ${elindeki(a).length} iş` : ''}</option>)}
           </select>
@@ -242,7 +242,7 @@ export const IsAkisi: React.FC<Props> = ({ onGit, onAjan, odak }) => {
           <div className="absolute left-0 top-0 origin-top-left" style={{ transform: `translate(${gorus.x}px,${gorus.y}px) scale(${gorus.s})` }}>
             {basliklar.map(b => (
               <div key={b.id} className={`absolute flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.09em] whitespace-nowrap ${IKINCIL}`} style={{ left: b.x, top: b.y, width: b.w }}>
-                {b.ad}<span className="flex-1 h-px bg-[#CFC5B4] dark:bg-[#2C3C72]" />
+                {b.ad}<span className="flex-1 h-px bg-[#CFC5B4] dark:bg-[#3A3A3A]" />
               </div>
             ))}
             {sirali.map((g, i) => {
@@ -285,9 +285,9 @@ export const IsAkisi: React.FC<Props> = ({ onGit, onAjan, odak }) => {
               const isSayisi = elindeki(n.ajan).length;
               return (
                 <div key={n.id} data-dugum={n.id} className="absolute flex flex-col items-center gap-1.5 cursor-pointer" style={{ left: n.x, top: n.y, width: NW, opacity: vurgu && !vurgu.hepsi.has(n.id) ? 0.18 : 1 }}>
-                  <div className={`relative grid place-items-center rounded-xl border-[1.5px] bg-[#FAF8F5] dark:bg-[#0F1A40] ${n.durum === 'istenen' ? 'border-dashed bg-transparent' : ''} ${bu ? 'border-[#F26B6F] ring-4 ring-[#F26B6F]/20' : 'border-[#CFC5B4] dark:border-[#2C3C72]'}`} style={{ width: TAS, height: TAS }}>
+                  <div className={`relative grid place-items-center rounded-xl border-[1.5px] bg-[#FAF8F5] dark:bg-[#202020] ${n.durum === 'istenen' ? 'border-dashed bg-transparent' : ''} ${bu ? 'border-[#F26B6F] ring-4 ring-[#F26B6F]/20' : 'border-[#CFC5B4] dark:border-[#3A3A3A]'}`} style={{ width: TAS, height: TAS }}>
                     <div className="grid place-items-center rounded-lg font-mono text-[12px] font-medium text-[#15171c]" style={{ width: 36, height: 36, background: t.renk, opacity: n.durum === 'istenen' ? 0.6 : 1 }}>{n.kisa || kisalt(n.ad)}</div>
-                    {isSayisi > 0 && <span className="absolute -bottom-2 -right-3 px-1.5 h-5 rounded-full bg-[#0E1C4F] dark:bg-[#F3EFE8] text-[#F3EFE8] dark:text-[#0E1C4F] text-[10px] font-semibold grid place-items-center whitespace-nowrap">{isSayisi} iş</span>}
+                    {isSayisi > 0 && <span className="absolute -bottom-2 -right-3 px-1.5 h-5 rounded-full bg-[#0E1C4F] dark:bg-[#ECECEA] text-[#F3EFE8] dark:text-[#1C1C1C] text-[10px] font-semibold grid place-items-center whitespace-nowrap">{isSayisi} iş</span>}
                     {bagli && <span className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-[#F26B6F] text-white grid place-items-center"><ArrowRight className="w-3 h-3" /></span>}
                   </div>
                   <div className={`text-[12px] font-semibold leading-tight text-center break-words max-w-[130px] ${YAZI}`}>{n.ad}</div>
@@ -300,9 +300,9 @@ export const IsAkisi: React.FC<Props> = ({ onGit, onAjan, odak }) => {
         )}
 
         <div data-arac className="absolute left-2 bottom-2 flex gap-1.5">
-          <button type="button" onClick={sigdir} className={`${DUGME_BOS} bg-[#FAF8F5] dark:bg-[#13204A]`} aria-label="Hepsini göster"><Maximize2 className="w-3.5 h-3.5" /></button>
-          <button type="button" onClick={() => ortadanZumla(1.25)} className={`${DUGME_BOS} bg-[#FAF8F5] dark:bg-[#13204A]`} aria-label="Yakınlaş"><Plus className="w-3.5 h-3.5" /></button>
-          <button type="button" onClick={() => ortadanZumla(0.8)} className={`${DUGME_BOS} bg-[#FAF8F5] dark:bg-[#13204A]`} aria-label="Uzaklaş"><Minus className="w-3.5 h-3.5" /></button>
+          <button type="button" onClick={sigdir} className={`${DUGME_BOS} bg-[#FAF8F5] dark:bg-[#262626]`} aria-label="Hepsini göster"><Maximize2 className="w-3.5 h-3.5" /></button>
+          <button type="button" onClick={() => ortadanZumla(1.25)} className={`${DUGME_BOS} bg-[#FAF8F5] dark:bg-[#262626]`} aria-label="Yakınlaş"><Plus className="w-3.5 h-3.5" /></button>
+          <button type="button" onClick={() => ortadanZumla(0.8)} className={`${DUGME_BOS} bg-[#FAF8F5] dark:bg-[#262626]`} aria-label="Uzaklaş"><Minus className="w-3.5 h-3.5" /></button>
         </div>
 
         {sec && (
@@ -335,7 +335,7 @@ export const IsAkisi: React.FC<Props> = ({ onGit, onAjan, odak }) => {
                 {([['Önce', komsu.once], ['Sonra', komsu.sonra]] as const).map(([ad, l]) => l.length > 0 && (
                   <div key={ad} className="flex flex-wrap items-center gap-1">
                     <span className={`w-12 ${IKINCIL}`}>{ad}</span>
-                    {l.map(n => <button key={n.id} type="button" onClick={() => kutuyaGit(n.id)} className={`px-2 py-0.5 rounded-full border border-[#CFC5B4] dark:border-[#2C3C72] ${YAZI} hover:border-[#F26B6F] cursor-pointer`}>{n.ad}</button>)}
+                    {l.map(n => <button key={n.id} type="button" onClick={() => kutuyaGit(n.id)} className={`px-2 py-0.5 rounded-full border border-[#CFC5B4] dark:border-[#3A3A3A] ${YAZI} hover:border-[#F26B6F] cursor-pointer`}>{n.ad}</button>)}
                   </div>
                 ))}
               </div>
@@ -364,7 +364,7 @@ const AkisListesi: React.FC<{ cizim: Cizim; odakAjan: string; istenenGizle: bool
         if (!gorunen.length) return null;
         return (
           <section key={a.id ?? 'yok'} className="space-y-2">
-            <h3 className={`${ETIKET} flex items-center gap-2`}>{a.id ? `${ai + 1}. ` : ''}{a.ad}<span className="flex-1 h-px bg-[#CFC5B4] dark:bg-[#2C3C72]" /></h3>
+            <h3 className={`${ETIKET} flex items-center gap-2`}>{a.id ? `${ai + 1}. ` : ''}{a.ad}<span className="flex-1 h-px bg-[#CFC5B4] dark:bg-[#3A3A3A]" /></h3>
             {gorunen.map(({ g, ns }) => {
               no += 1;
               const r = RENKLER[g.renk || 'gri'] || RENKLER.gri;

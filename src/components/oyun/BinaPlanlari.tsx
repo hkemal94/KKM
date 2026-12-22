@@ -76,7 +76,7 @@ const TamEkran: React.FC<{ acik: Acik; onKapat: () => void }> = ({ acik, onKapat
   }, [onKapat]);
   const dugme = 'w-11 h-11 rounded-full flex items-center justify-center bg-[#FAF8F5]/95 text-[#0E1C4F] disabled:opacity-40 cursor-pointer';
   return (
-    <div className="fixed inset-0 z-50 bg-[#0B132B] flex flex-col" role="dialog" aria-modal="true" aria-label={acik.baslik}>
+    <div className="fixed inset-0 z-50 bg-[#0B132B] dark:bg-[#161616] flex flex-col" role="dialog" aria-modal="true" aria-label={acik.baslik}>
       <div className="flex items-center gap-2 px-3 py-2 text-[#F3EFE8]">
         <span className="flex-1 min-w-0 truncate text-[14px] font-semibold">{acik.baslik}</span>
         <Rozet renk="dikkat">taslak</Rozet>
@@ -134,7 +134,7 @@ export const BinaPlanlari: React.FC = () => {
               className="block w-full bg-white cursor-zoom-in" aria-label={`${p.baslik} planını tam ekran aç`}>
               <img src={`${KOK}${p.dosya}`} alt={`${p.baslik} planı`} loading="lazy" className="w-full h-auto" />
             </button>
-            <ul className={`px-4 py-3 space-y-1 text-[13px] leading-relaxed list-disc pl-8 border-t border-[#E4DCCD] dark:border-[#2C3C72] ${IKINCIL}`}>
+            <ul className={`px-4 py-3 space-y-1 text-[13px] leading-relaxed list-disc pl-8 border-t border-[#E4DCCD] dark:border-[#3A3A3A] ${IKINCIL}`}>
               {p.aciklama.map(s => <li key={s}>{s}</li>)}
             </ul>
           </div>

@@ -60,10 +60,10 @@ export function useHaritaMaddesi({ items, onAddItem, onMaddeAc }: Secenekler) {
 
   const kutu = eksikMadde && (
     <div className="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs font-sans" onClick={() => setEksikMadde(null)}>
-      <div className="bg-white dark:bg-[#12224A] border-2 border-[#CFC5B4] dark:border-[#2C3C72] max-w-md w-full rounded-2xl p-6 space-y-4 shadow-xl" onClick={e => e.stopPropagation()}>
+      <div className="bg-white dark:bg-[#262626] border-2 border-[#CFC5B4] dark:border-[#3A3A3A] max-w-md w-full rounded-2xl p-6 space-y-4 shadow-xl" onClick={e => e.stopPropagation()}>
         <div>
-          <h3 className="font-sans font-bold text-lg text-stone-800 dark:text-[#F3EFE8] tracking-tight">{eksikMadde.ad}</h3>
-          <p className="mt-1 font-mono text-[11px] text-stone-500 dark:text-[#95A1C2]">{kunyeSatiri(eksikMadde)}</p>
+          <h3 className="font-sans font-bold text-lg text-stone-800 dark:text-[#ECECEA] tracking-tight">{eksikMadde.ad}</h3>
+          <p className="mt-1 font-mono text-[11px] text-stone-500 dark:text-[#9E9C98]">{kunyeSatiri(eksikMadde)}</p>
         </div>
         <p className="text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
           Bu yapının henüz wiki maddesi yok. Haritadaki bilgilerle boş bir
@@ -72,11 +72,11 @@ export function useHaritaMaddesi({ items, onAddItem, onMaddeAc }: Secenekler) {
         </p>
         <div className="flex justify-end gap-2.5 pt-1">
           <button onClick={() => setEksikMadde(null)}
-            className="px-4 py-2 bg-stone-100 hover:bg-stone-200 dark:bg-[#17345A] dark:hover:bg-[#17345A]/80 text-stone-700 dark:text-[#A6B0C9] rounded-lg text-xs font-semibold font-mono cursor-pointer transition-colors">
+            className="px-4 py-2 bg-stone-100 hover:bg-stone-200 dark:bg-[#2F2F2F] dark:hover:bg-[#2F2F2F]/80 text-stone-700 dark:text-[#B8B6B2] rounded-lg text-xs font-semibold font-mono cursor-pointer transition-colors">
             Şimdi değil
           </button>
           <button onClick={kur} disabled={maddeKuruluyor}
-            className="px-4 py-2 bg-[#0E1C4F] dark:bg-[#2C3C72] hover:opacity-90 disabled:opacity-40 text-[#F3EFE8] rounded-lg text-xs font-semibold font-mono cursor-pointer transition-opacity">
+            className="px-4 py-2 bg-[#0E1C4F] dark:bg-[#525252] hover:opacity-90 disabled:opacity-40 text-[#F3EFE8] rounded-lg text-xs font-semibold font-mono cursor-pointer transition-opacity">
             {maddeKuruluyor ? 'Kuruluyor…' : 'Maddeyi aç'}
           </button>
         </div>

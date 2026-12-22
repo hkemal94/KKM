@@ -20,7 +20,7 @@ export const CanvaAynasi: React.FC = () => {
 
   const cip = (aktif: boolean) => `px-3 py-1 rounded-full text-[11px] border cursor-pointer ${aktif
     ? 'border-[#F26B6F] text-[#D6484C] dark:text-[#F26B6F]'
-    : 'border-[#CFC5B4] dark:border-[#2C3C72] text-[#6A5E4C] dark:text-[#A6B0C9]'}`;
+    : 'border-[#CFC5B4] dark:border-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2]'}`;
 
   return (
     <div>
@@ -39,11 +39,11 @@ export const CanvaAynasi: React.FC = () => {
             href={t.adres}
             target="_blank"
             rel="noopener noreferrer"
-            className="group rounded-2xl border border-[#CFC5B4] dark:border-[#2C3C72] bg-[#FAF8F5] dark:bg-[#13204A] overflow-hidden hover:border-[#F26B6F]"
+            className="group rounded-2xl border border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#FAF8F5] dark:bg-[#262626] overflow-hidden hover:border-[#F26B6F]"
           >
-            <div className="aspect-[4/3] bg-[#F3EFE8] dark:bg-[#17345A] flex items-center justify-center overflow-hidden">
+            <div className="aspect-[4/3] bg-[#F3EFE8] dark:bg-[#2F2F2F] flex items-center justify-center overflow-hidden">
               {bozuk.has(t.id) ? (
-                <span className="px-3 text-center text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9]">Küçük resim yok · Canva'da aç</span>
+                <span className="px-3 text-center text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">Küçük resim yok · Canva'da aç</span>
               ) : (
                 <img
                   src={t.kucukResim}
@@ -56,8 +56,8 @@ export const CanvaAynasi: React.FC = () => {
               )}
             </div>
             <div className="px-3 py-2">
-              <p className="text-[12px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8] truncate">{t.baslik}</p>
-              <p className="flex items-center gap-1 text-[10px] font-mono text-[#6A5E4C] dark:text-[#A6B0C9]">
+              <p className="text-[12px] font-semibold text-[#0E1C4F] dark:text-[#ECECEA] truncate">{t.baslik}</p>
+              <p className="flex items-center gap-1 text-[10px] font-mono text-[#6A5E4C] dark:text-[#B8B6B2]">
                 {TUR_ADI[t.tur]} · {new Date(t.guncelleme * 1000).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })}
                 <ExternalLink className="w-3 h-3 ml-auto text-[#D6484C] dark:text-[#F26B6F]" />
               </p>

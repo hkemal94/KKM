@@ -44,18 +44,18 @@ export default function HizliNotModal({ isOpen, onClose, onSave }: HizliNotModal
   };
 
   return (
-    <div className="fixed inset-0 bg-[#0E1C4F] dark:bg-[#2C3C72]/40 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-      <div className="bg-[#F3EFE8] dark:bg-[#13204A] border-2 border-[#CFC5B4] dark:border-[#2C3C72] rounded-xl max-w-lg w-full overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-200 paper-grain">
+    <div className="fixed inset-0 bg-[#0E1C4F] dark:bg-[#161616]/75 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+      <div className="bg-[#F3EFE8] dark:bg-[#262626] border-2 border-[#CFC5B4] dark:border-[#3A3A3A] rounded-xl max-w-lg w-full overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-200 paper-grain">
         
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#CFC5B4] dark:border-[#2C3C72]">
-          <div className="flex items-center gap-2 text-[#0E1C4F] dark:text-[#F3EFE8]">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#CFC5B4] dark:border-[#3A3A3A]">
+          <div className="flex items-center gap-2 text-[#0E1C4F] dark:text-[#ECECEA]">
             <Lightbulb className="w-5 h-5 text-[#F26B6F]" />
             <h3 className="font-sans font-bold text-lg tracking-tight">Hızlı Not Al</h3>
           </div>
           <button 
             onClick={onClose}
-            className="text-[#6A5E4C] dark:text-[#A6B0C9] hover:text-[#F26B6F] transition-colors p-1 rounded-lg hover:bg-[#CFC5B4]/20"
+            className="text-[#6A5E4C] dark:text-[#B8B6B2] hover:text-[#F26B6F] transition-colors p-1 rounded-lg hover:bg-[#CFC5B4]/20"
           >
             <X className="w-5 h-5" />
           </button>
@@ -64,7 +64,7 @@ export default function HizliNotModal({ isOpen, onClose, onSave }: HizliNotModal
         {/* Form */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           <div>
-            <label className="block text-xs font-mono uppercase tracking-wider text-[#6A5E4C] dark:text-[#A6B0C9] mb-1.5">
+            <label className="block text-xs font-mono uppercase tracking-wider text-[#6A5E4C] dark:text-[#B8B6B2] mb-1.5">
               Başlık / Fikir *
             </label>
             <input
@@ -73,19 +73,19 @@ export default function HizliNotModal({ isOpen, onClose, onSave }: HizliNotModal
               placeholder="Notunuza kısa ve açıklayıcı bir başlık verin..."
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full bg-[#F6F1E7] dark:bg-[#17345A] text-[#0E1C4F] dark:text-[#F3EFE8] border border-[#CFC5B4] dark:border-[#2C3C72] rounded-lg px-4 py-2 text-sm focus:outline-hidden focus:border-[#F26B6F] dark:focus:border-[#F26B6F]"
+              className="w-full bg-[#F6F1E7] dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-lg px-4 py-2 text-sm focus:outline-hidden focus:border-[#F26B6F] dark:focus:border-[#F26B6F]"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-mono uppercase tracking-wider text-[#6A5E4C] dark:text-[#A6B0C9] mb-1.5">
+              <label className="block text-xs font-mono uppercase tracking-wider text-[#6A5E4C] dark:text-[#B8B6B2] mb-1.5">
                 Çalışma Alanı
               </label>
               <select
                 value={area}
                 onChange={(e) => handleAreaChange(e.target.value as AreaType)}
-                className="w-full bg-[#F6F1E7] dark:bg-[#17345A] text-[#0E1C4F] dark:text-[#F3EFE8] border border-[#CFC5B4] dark:border-[#2C3C72] rounded-lg px-3 py-2 text-sm focus:outline-hidden focus:border-[#F26B6F]"
+                className="w-full bg-[#F6F1E7] dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-lg px-3 py-2 text-sm focus:outline-hidden focus:border-[#F26B6F]"
               >
                 <option value="duzada">Düzada & Lore</option>
                 <option value="merch">Merch / Drop</option>
@@ -96,13 +96,13 @@ export default function HizliNotModal({ isOpen, onClose, onSave }: HizliNotModal
             </div>
 
             <div>
-              <label className="block text-xs font-mono uppercase tracking-wider text-[#6A5E4C] dark:text-[#A6B0C9] mb-1.5">
+              <label className="block text-xs font-mono uppercase tracking-wider text-[#6A5E4C] dark:text-[#B8B6B2] mb-1.5">
                 Varlık Türü
               </label>
               <select
                 value={type}
                 onChange={(e) => setType(e.target.value as ItemType)}
-                className="w-full bg-[#F6F1E7] dark:bg-[#17345A] text-[#0E1C4F] dark:text-[#F3EFE8] border border-[#CFC5B4] dark:border-[#2C3C72] rounded-lg px-3 py-2 text-sm focus:outline-hidden focus:border-[#F26B6F]"
+                className="w-full bg-[#F6F1E7] dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-lg px-3 py-2 text-sm focus:outline-hidden focus:border-[#F26B6F]"
               >
                 {area === 'duzada' && (
                   <>
@@ -134,7 +134,7 @@ export default function HizliNotModal({ isOpen, onClose, onSave }: HizliNotModal
           </div>
 
           <div>
-            <label className="block text-xs font-mono uppercase tracking-wider text-[#6A5E4C] dark:text-[#A6B0C9] mb-1.5">
+            <label className="block text-xs font-mono uppercase tracking-wider text-[#6A5E4C] dark:text-[#B8B6B2] mb-1.5">
               Notlar / Açıklama
             </label>
             <textarea
@@ -142,7 +142,7 @@ export default function HizliNotModal({ isOpen, onClose, onSave }: HizliNotModal
               placeholder="Akla gelen ilk kıvılcımları buraya karala..."
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full bg-[#F6F1E7] dark:bg-[#17345A] text-[#0E1C4F] dark:text-[#F3EFE8] border border-[#CFC5B4] dark:border-[#2C3C72] rounded-lg px-4 py-2 text-sm focus:outline-hidden focus:border-[#F26B6F] font-sans"
+              className="w-full bg-[#F6F1E7] dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-lg px-4 py-2 text-sm focus:outline-hidden focus:border-[#F26B6F] font-sans"
             />
           </div>
 
@@ -150,7 +150,7 @@ export default function HizliNotModal({ isOpen, onClose, onSave }: HizliNotModal
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border border-[#CFC5B4] dark:border-[#2C3C72] text-[#6A5E4C] dark:text-[#A6B0C9] rounded-lg text-xs font-mono hover:bg-[#CFC5B4]/10 transition-colors"
+              className="px-4 py-2 border border-[#CFC5B4] dark:border-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2] rounded-lg text-xs font-mono hover:bg-[#CFC5B4]/10 transition-colors"
             >
               Vazgeç
             </button>

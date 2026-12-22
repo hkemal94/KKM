@@ -58,7 +58,7 @@ const Uyari: React.FC<{ p: SosyalPlatform; d: SosyalCevap }> = ({ p, d }) => {
   if (!u) return null;
   const bitis = bitisYazisi(d.anahtar.bitis);
   return (
-    <p className="rounded-md bg-[#F26B6F]/15 px-2 py-1 text-[11px] leading-snug text-[#0E1C4F] dark:text-[#F3EFE8]">
+    <p className="rounded-md bg-[#F26B6F]/15 px-2 py-1 text-[11px] leading-snug text-[#0E1C4F] dark:text-[#ECECEA]">
       {u}{bitis && d.anahtar.kalanGun !== undefined && d.anahtar.kalanGun > 0 ? ` (${bitis})` : ''}
     </p>
   );
@@ -112,7 +112,7 @@ const HesapSutunu: React.FC<{ p: SosyalPlatform; d: SosyalDurum }> = ({ p, d }) 
   const gonderiler = c?.gonderiler || [];
   const gorunen = hepsi ? gonderiler : gonderiler.slice(0, 3);
   return (
-    <div className="min-w-0 rounded-xl bg-[#F3EFE8] dark:bg-[#0B132B] p-2 space-y-1.5">
+    <div className="min-w-0 rounded-xl bg-[#F3EFE8] dark:bg-[#1C1C1C] p-2 space-y-1.5">
       <div className="min-w-0">
         <span className={`block text-[12px] font-bold ${YAZI}`}>{SOSYAL_ADI[p]}</span>
         {c?.hesap?.kullaniciAdi && <span className={`block text-[10.5px] truncate ${IKINCIL}`}>@{c.hesap.kullaniciAdi}</span>}
@@ -128,7 +128,7 @@ const HesapSutunu: React.FC<{ p: SosyalPlatform; d: SosyalDurum }> = ({ p, d }) 
           {gonderiler.length > 0 ? (
             <>
               <span className={`block pt-0.5 ${ETIKET}`}>Son {gonderiler.length} gönderi</span>
-              <ul className="divide-y divide-[#CFC5B4]/60 dark:divide-[#2C3C72]">
+              <ul className="divide-y divide-[#CFC5B4]/60 dark:divide-[#3A3A3A]">
                 {gorunen.map(g => <GonderiSatiri key={g.id} p={p} g={g} />)}
               </ul>
               {gonderiler.length > 3 && (
@@ -148,7 +148,7 @@ const HesapSutunu: React.FC<{ p: SosyalPlatform; d: SosyalDurum }> = ({ p, d }) 
 export const SosyalIstatistikKutusu: React.FC = () => {
   const durum = useSosyalIstatistik();
   return (
-    <div className="border-t border-[#CFC5B4]/60 dark:border-[#2C3C72] pt-2 space-y-1.5">
+    <div className="border-t border-[#CFC5B4]/60 dark:border-[#3A3A3A] pt-2 space-y-1.5">
       <span className={`block ${ETIKET}`}>Hesaptan canlı · yalnız okuma</span>
       <div className="grid grid-cols-2 gap-1.5 items-start">
         {SOSYAL_PLATFORMLAR.map(p => <HesapSutunu key={p} p={p} d={durum[p]} />)}

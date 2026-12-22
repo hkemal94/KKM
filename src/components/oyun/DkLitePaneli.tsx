@@ -17,10 +17,10 @@ import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/s
  * PR olur; birleştiren Kemal. KKM kayıtlarına hiçbir şey yazılmaz.
  */
 
-const kutu = 'w-full text-[14px] bg-[#F3EFE8] dark:bg-[#0B132B] text-[#0E1C4F] dark:text-[#F3EFE8] rounded-xl px-3 py-2 focus:outline-hidden focus:ring-2 focus:ring-[#F26B6F]/50';
+const kutu = 'w-full text-[14px] bg-[#F3EFE8] dark:bg-[#1C1C1C] text-[#0E1C4F] dark:text-[#ECECEA] rounded-xl px-3 py-2 focus:outline-hidden focus:ring-2 focus:ring-[#F26B6F]/50';
 // Sayı kutusu: genişliği kendisi verir (w-full yok)
-const sayiKutusu = 'shrink-0 text-[14px] bg-[#F3EFE8] dark:bg-[#0B132B] text-[#0E1C4F] dark:text-[#F3EFE8] rounded-xl px-2 py-2 focus:outline-hidden focus:ring-2 focus:ring-[#F26B6F]/50';
-const kucukDugme = 'w-9 h-9 inline-flex items-center justify-center rounded-lg border border-[#CFC5B4] dark:border-[#2C3C72] text-[#0E1C4F] dark:text-[#F3EFE8] hover:border-[#F26B6F] disabled:opacity-30 cursor-pointer';
+const sayiKutusu = 'shrink-0 text-[14px] bg-[#F3EFE8] dark:bg-[#1C1C1C] text-[#0E1C4F] dark:text-[#ECECEA] rounded-xl px-2 py-2 focus:outline-hidden focus:ring-2 focus:ring-[#F26B6F]/50';
+const kucukDugme = 'w-9 h-9 inline-flex items-center justify-center rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] text-[#0E1C4F] dark:text-[#ECECEA] hover:border-[#F26B6F] disabled:opacity-30 cursor-pointer';
 
 type Sekme = 'hediye' | 'lokasyon' | 'magaza' | 'bolum';
 const kopya = <T,>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
@@ -202,14 +202,14 @@ const Hediyeler: React.FC<{ a: DkAyar; depo: string; degis: Degis }> = ({ a, dep
       <Bolum baslik="Başlangıç ürünleri" aciklama="Oyunun başında açık olanlar (en az iki dondurma).">
         <div className="flex flex-wrap gap-2">
           {a.baslangicUrunleri.map(id => (
-            <span key={id} className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border border-[#CFC5B4] dark:border-[#2C3C72] text-[13px] ${YAZI}`}>
+            <span key={id} className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] text-[13px] ${YAZI}`}>
               <img src={urunResmi(depo, id)} alt="" className="w-6 h-6 object-contain" />{urun(id)?.ad || id}
             </span>
           ))}
         </div>
       </Bolum>
       <Bolum baslik="Hediyeler" aciklama="Soldaki sayı bölüm: o bölüm ilk kez kazanılınca ürün açılır, sonraki bölümde mutlaka gelir. Tutamaktan (⋮⋮) sürükle: ürünler yer değiştirir, bölümler yerinde kalır.">
-        <div className="divide-y divide-[#E4DCCD] dark:divide-[#2C3C72]">
+        <div className="divide-y divide-[#E4DCCD] dark:divide-[#3A3A3A]">
           {a.hediyeler.map((h, i) => {
             const u = urun(h.urun);
             const tasinan = surukle?.nereden === i;
@@ -273,13 +273,13 @@ const Lokasyonlar: React.FC<{ a: DkAyar; degis: Degis }> = ({ a, degis }) => {
         <Satir ad="Her lokasyon için gereken yıldız" not="Lokasyonlar toplam yıldızla açılır: 2. lokasyon 1 kat, 3. lokasyon 2 kat …"><Sayi deger={a.lokasyon.acmaYildizi} etiket="Açma yıldızı" onDegis={n => degis(x => { x.lokasyon.acmaYildizi = n; })} /></Satir>
       </Bolum>
       <Bolum baslik="Lokasyonlar" aciklama="Ad (adlar senin), bölümler ekranının zemin rengi ve istersen zemin resmi (DK Lite'ın public klasöründeki yol; resmi ekip koyar).">
-        <div className="divide-y divide-[#E4DCCD] dark:divide-[#2C3C72]">
+        <div className="divide-y divide-[#E4DCCD] dark:divide-[#3A3A3A]">
           {a.lokasyon.liste.map((l, i) => {
             const ilk = i * a.lokasyon.bolumSayisi + 1;
             return (
               <div key={i} className="py-2 flex flex-wrap items-center gap-2">
                 <span className={`text-[12px] ${IKINCIL} w-20`}>{ilk}–{ilk + a.lokasyon.bolumSayisi - 1}</span>
-                <input type="color" aria-label={`${l.ad} rengi`} value={l.renk} onChange={e => degis(x => { x.lokasyon.liste[i].renk = e.target.value; })} className="w-10 h-10 rounded-lg border border-[#CFC5B4] dark:border-[#2C3C72] cursor-pointer bg-transparent" />
+                <input type="color" aria-label={`${l.ad} rengi`} value={l.renk} onChange={e => degis(x => { x.lokasyon.liste[i].renk = e.target.value; })} className="w-10 h-10 rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] cursor-pointer bg-transparent" />
                 <input aria-label={`${i + 1}. lokasyonun adı`} value={l.ad} onChange={e => degis(x => { x.lokasyon.liste[i].ad = e.target.value; })} className={`${kutu} flex-1 min-w-[9rem]`} />
                 <input aria-label={`${l.ad} resmi`} value={l.resim || ''} placeholder="resim (isteğe bağlı)" onChange={e => degis(x => {
                   const v = e.target.value.trim();
@@ -324,7 +324,7 @@ const Magaza: React.FC<{ a: DkAyar; depo: string; degis: Degis }> = ({ a, depo, 
         <Satir ad="Lokasyon kartı açılınca"><Sayi deger={a.para.kart} etiket="Kart parası" onDegis={n => degis(x => { x.para.kart = n; })} /></Satir>
       </Bolum>
       <Bolum baslik="Temalar" aciklama="Ad ve sıra. İlki başta açık olan, yeri değişmez. Yeni temanın görünüşünü ekip yapar.">
-        <div className="divide-y divide-[#E4DCCD] dark:divide-[#2C3C72]">
+        <div className="divide-y divide-[#E4DCCD] dark:divide-[#3A3A3A]">
           {a.magaza.temalar.map((tm, i) => (
             <div key={tm.id} className="py-1.5 flex items-center gap-2">
               <input aria-label={`${tm.id} teması adı`} value={tm.ad} onChange={e => degis(x => { x.magaza.temalar[i].ad = e.target.value; })} className={`${kutu} flex-1`} />
@@ -335,7 +335,7 @@ const Magaza: React.FC<{ a: DkAyar; depo: string; degis: Degis }> = ({ a, depo, 
         </div>
       </Bolum>
       <Bolum baslik="Kostümler" aciklama="Ad ve sıra. İlki dükkân önlüğü, başta açık. Yeni kostümün çizimi Canva'da yapılır, ekip ekler.">
-        <div className="divide-y divide-[#E4DCCD] dark:divide-[#2C3C72]">
+        <div className="divide-y divide-[#E4DCCD] dark:divide-[#3A3A3A]">
           {a.magaza.kostumler.map((k, i) => (
             <div key={k.id} className="py-1.5 flex items-center gap-2">
               <img src={kostumResmi(depo, k.id, i)} alt="" className="w-10 h-12 object-contain" />

@@ -71,15 +71,15 @@ export const WikiPeople: React.FC<WikiPeopleProps> = ({
   if (people.length === 0) return null;
 
   return (
-    <section className="my-6 border border-bej/45 dark:border-lacivert-600/50 rounded-lg overflow-hidden bg-krem-acik/60 dark:bg-lacivert-800/30">
+    <section className="my-6 border border-bej/45 dark:border-[#3A3A3A] rounded-lg overflow-hidden bg-krem-acik/60 dark:bg-[#262626]">
       <button
         type="button"
         onClick={() => setOpen(o => !o)}
-        className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-bej/12 dark:hover:bg-lacivert-600/25 transition-colors"
+        className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-bej/12 dark:hover:bg-[#2F2F2F] transition-colors"
         aria-expanded={open}
       >
         <Users size={16} className="text-gri dark:text-bej shrink-0" />
-        <span className="font-serif text-base text-lacivert dark:text-krem">{title}</span>
+        <span className="font-serif text-base text-lacivert dark:text-[#ECECEA]">{title}</span>
         <span className="font-mono text-[11px] text-gri dark:text-bej/85">
           {people.length} kişi
         </span>
@@ -88,7 +88,7 @@ export const WikiPeople: React.FC<WikiPeopleProps> = ({
           {GRUP_SIRA.filter(g => counts.get(g)).map(g => (
             <span
               key={g}
-              className="px-1.5 py-0.5 rounded border border-bej/45 dark:border-lacivert-600/45"
+              className="px-1.5 py-0.5 rounded border border-bej/45 dark:border-[#3A3A3A]"
             >
               {counts.get(g)} {GRUP_BASLIK[g].toLocaleLowerCase('tr')}
             </span>
@@ -102,15 +102,15 @@ export const WikiPeople: React.FC<WikiPeopleProps> = ({
       </button>
 
       {open && (
-        <div className="border-t border-bej/40 dark:border-lacivert-600/40 p-4 space-y-5">
+        <div className="border-t border-bej/40 dark:border-[#3A3A3A] p-4 space-y-5">
           {people.length > 10 && (
-            <label className="flex items-center gap-2 px-3 py-2 rounded border border-bej/50 dark:border-lacivert-600/50 bg-white/70 dark:bg-lacivert/40">
+            <label className="flex items-center gap-2 px-3 py-2 rounded border border-bej/50 dark:border-[#3A3A3A] bg-white/70 dark:bg-[#1C1C1C]/40">
               <Search size={13} className="text-gri dark:text-bej/85 shrink-0" />
               <input
                 value={q}
                 onChange={e => setQ(e.target.value)}
                 placeholder="Ad, rol veya etiket"
-                className="w-full bg-transparent text-sm outline-none text-lacivert dark:text-krem placeholder:text-gri/60 dark:placeholder:text-bej/40"
+                className="w-full bg-transparent text-sm outline-none text-lacivert dark:text-[#ECECEA] placeholder:text-gri/60 dark:placeholder:text-bej/40"
               />
             </label>
           )}
@@ -140,11 +140,11 @@ export const WikiPeople: React.FC<WikiPeopleProps> = ({
                         className={`w-full h-full text-left px-3 py-2 rounded border transition-colors group ${
                           isProposal
                             ? 'border-dashed border-kiremit/40 hover:border-kiremit/70 bg-kiremit/[0.03]'
-                            : 'border-bej/40 dark:border-lacivert-600/40 bg-white/60 dark:bg-lacivert/30 hover:border-lacivert/40 dark:hover:border-bej/40'
+                            : 'border-bej/40 dark:border-[#3A3A3A] bg-white/60 dark:bg-[#1C1C1C]/30 hover:border-lacivert/40 dark:hover:border-bej/40'
                         }`}
                       >
                         <span className="flex items-baseline gap-1.5 flex-wrap">
-                          <span className="text-[13px] text-lacivert dark:text-krem group-hover:underline decoration-lacivert/30 dark:decoration-bej/40 underline-offset-2">
+                          <span className="text-[13px] text-lacivert dark:text-[#ECECEA] group-hover:underline decoration-lacivert/30 dark:decoration-bej/40 underline-offset-2">
                             {p.title}
                           </span>
                           {yas && (

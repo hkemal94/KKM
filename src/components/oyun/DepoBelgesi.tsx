@@ -14,7 +14,7 @@ const Satir: React.FC<{ metin: string }> = ({ metin }) => (
       if (p.tur === 'kalin') return <strong key={n} className="font-semibold">{p.metin}</strong>;
       if (p.tur === 'egik') return <em key={n}>{p.metin}</em>;
       if (p.tur === 'cizili') return <s key={n} className="opacity-60">{p.metin}</s>;
-      if (p.tur === 'kod') return <code key={n} className="px-1 rounded bg-[#E4DCCD] dark:bg-[#0B132B] text-[0.92em]">{p.metin}</code>;
+      if (p.tur === 'kod') return <code key={n} className="px-1 rounded bg-[#E4DCCD] dark:bg-[#1C1C1C] text-[0.92em]">{p.metin}</code>;
       if (p.tur === 'baglanti') {
         const dis = /^https?:\/\//.test(p.adres);
         return dis
@@ -83,7 +83,7 @@ export const DepoBelgesi: React.FC<{ depo: string; yollar?: string[]; bulunamazs
           {icindekiler.map(b => (
             <a key={b.kimlik} href={`#${b.kimlik}`}
               onClick={e => { e.preventDefault(); document.getElementById(b.kimlik)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}
-              className={`px-3 py-1.5 rounded-full border border-[#CFC5B4] dark:border-[#2C3C72] text-[12px] ${YAZI} hover:border-[#F26B6F]`}>
+              className={`px-3 py-1.5 rounded-full border border-[#CFC5B4] dark:border-[#3A3A3A] text-[12px] ${YAZI} hover:border-[#F26B6F]`}>
               {b.metin}
             </a>
           ))}
@@ -94,7 +94,7 @@ export const DepoBelgesi: React.FC<{ depo: string; yollar?: string[]; bulunamazs
           switch (b.tur) {
             case 'baslik': {
               const sinif = b.seviye === 1 ? 'text-[24px] font-bold leading-tight'
-                : b.seviye === 2 ? 'pt-4 text-[19px] font-bold border-t border-[#E4DCCD] dark:border-[#2C3C72]'
+                : b.seviye === 2 ? 'pt-4 text-[19px] font-bold border-t border-[#E4DCCD] dark:border-[#3A3A3A]'
                 : 'pt-2 text-[16px] font-semibold';
               return <div key={n} id={b.kimlik} className={`${sinif} scroll-mt-20`}><Satir metin={b.metin} /></div>;
             }
@@ -114,12 +114,12 @@ export const DepoBelgesi: React.FC<{ depo: string; yollar?: string[]; bulunamazs
                   <table className="w-full text-[14px] border-collapse">
                     {!basBos && (
                       <thead>
-                        <tr>{b.baslik.map((h, k) => <th key={k} className={`text-left align-bottom px-3 py-2 text-[12px] font-semibold uppercase tracking-wider ${IKINCIL} border-b border-[#CFC5B4] dark:border-[#2C3C72]`}><Satir metin={h} /></th>)}</tr>
+                        <tr>{b.baslik.map((h, k) => <th key={k} className={`text-left align-bottom px-3 py-2 text-[12px] font-semibold uppercase tracking-wider ${IKINCIL} border-b border-[#CFC5B4] dark:border-[#3A3A3A]`}><Satir metin={h} /></th>)}</tr>
                       </thead>
                     )}
                     <tbody>
                       {b.satirlar.map((s, k) => (
-                        <tr key={k} className="border-b border-[#E4DCCD] dark:border-[#2C3C72] last:border-0">
+                        <tr key={k} className="border-b border-[#E4DCCD] dark:border-[#3A3A3A] last:border-0">
                           {s.map((h, j) => <td key={j} className={`align-top px-3 py-2 ${j === 0 ? 'font-semibold whitespace-nowrap' : 'min-w-[16rem]'}`}><Satir metin={h} /></td>)}
                         </tr>
                       ))}
@@ -132,7 +132,7 @@ export const DepoBelgesi: React.FC<{ depo: string; yollar?: string[]; bulunamazs
               const adres = gorselAdresi(depo, yol || '', b.adres);
               return (
                 <button key={n} type="button" onClick={() => setBuyuk(adres)} className="block w-full cursor-zoom-in">
-                  <img src={adres} alt={b.alt} loading="lazy" className="w-full max-w-3xl rounded-xl border border-[#CFC5B4] dark:border-[#2C3C72]" />
+                  <img src={adres} alt={b.alt} loading="lazy" className="w-full max-w-3xl rounded-xl border border-[#CFC5B4] dark:border-[#3A3A3A]" />
                   {b.alt && <span className={`block mt-1 text-left text-[12px] ${IKINCIL}`}>{b.alt}</span>}
                 </button>
               );

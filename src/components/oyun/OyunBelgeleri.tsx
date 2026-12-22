@@ -63,10 +63,10 @@ const BelgeSatiri: React.FC<{ b: OyunBelgesi }> = ({ b }) => {
   }, [acik, md, b.yol]);
 
   return (
-    <li className="border-t first:border-t-0 border-[#E4DCCD] dark:border-[#2C3C72]">
+    <li className="border-t first:border-t-0 border-[#E4DCCD] dark:border-[#3A3A3A]">
       <button type="button" onClick={() => setAcik(a => !a)} aria-expanded={acik}
         className="w-full min-h-12 py-3 flex items-start gap-3 text-left cursor-pointer">
-        <span className="w-9 h-9 rounded-lg bg-[#0E1C4F] dark:bg-[#2C3C72] flex items-center justify-center shrink-0"><FileText className="w-4 h-4 text-[#F26B6F]" /></span>
+        <span className="w-9 h-9 rounded-lg bg-[#0E1C4F] dark:bg-[#3A3A3A] flex items-center justify-center shrink-0"><FileText className="w-4 h-4 text-[#F26B6F]" /></span>
         <span className="flex-1 min-w-0 break-words [overflow-wrap:anywhere]">
           <span className={`block text-[14px] font-semibold leading-snug ${YAZI}`}>{b.baslik}</span>
           {b.tarih && <span className={`block text-[11.5px] tabular-nums ${IKINCIL}`}>{tarihYazisi(b.tarih)}</span>}
@@ -75,7 +75,7 @@ const BelgeSatiri: React.FC<{ b: OyunBelgesi }> = ({ b }) => {
         {acik ? <ChevronUp className={`w-5 h-5 mt-2 shrink-0 ${IKINCIL}`} /> : <ChevronDown className={`w-5 h-5 mt-2 shrink-0 ${IKINCIL}`} />}
       </button>
       {acik && (
-        <div className="mb-3 rounded-xl bg-[#F3EFE8]/70 dark:bg-[#0B132B]/60 p-3">
+        <div className="mb-3 rounded-xl bg-[#F3EFE8]/70 dark:bg-[#1C1C1C]/60 p-3">
           {md !== null && <Metin md={md} />}
           {md === null && !hata && <p className={`text-[12px] ${IKINCIL}`}>Belge ajanstan okunuyor…</p>}
           {hata && <p className={`text-[12px] ${IKINCIL}`}>Belge açılamadı ({hata}).</p>}

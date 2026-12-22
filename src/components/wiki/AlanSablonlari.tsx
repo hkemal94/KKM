@@ -18,10 +18,10 @@ interface Props {
   onKapat: () => void;
 }
 
-const GIRDI = 'w-full text-[13px] bg-white dark:bg-lacivert-800/60 border border-bej/70 dark:border-lacivert-600/60 rounded px-2.5 py-1.5 focus:outline-hidden focus:border-kiremit';
+const GIRDI = 'w-full text-[13px] bg-white dark:bg-[#2E2E2E] border border-bej/70 dark:border-[#3A3A3A] rounded px-2.5 py-1.5 focus:outline-hidden focus:border-kiremit';
 const CIP = (secili: boolean) => `min-h-8 px-2 py-0.5 rounded-full text-[11px] border cursor-pointer ${secili
-  ? 'bg-lacivert text-krem border-transparent dark:bg-[#2C3C72]'
-  : 'border-bej/80 dark:border-lacivert-600 text-gri dark:text-bej/85 hover:border-kiremit'}`;
+  ? 'bg-lacivert text-krem border-transparent dark:bg-[#525252]'
+  : 'border-bej/80 dark:border-[#525252] text-gri dark:text-bej/85 hover:border-kiremit'}`;
 
 export const AlanSablonlari: React.FC<Props> = ({ sablon, onKaydet, onKapat }) => {
   const [taslak, setTaslak] = useState<VikiSablonu>(() => structuredClone(sablon));
@@ -77,7 +77,7 @@ export const AlanSablonlari: React.FC<Props> = ({ sablon, onKaydet, onKapat }) =
             <b> Bağ alanına</b> bir maddenin adını yazınca o ad maddeye bağlantı olur; bağlanan madde de seni görür.
           </p>
         </div>
-        <button type="button" onClick={onKapat} aria-label="Kapat" className="p-2 text-gri hover:text-lacivert dark:text-bej/85"><X size={18} /></button>
+        <button type="button" onClick={onKapat} aria-label="Kapat" className="p-2 text-gri hover:text-lacivert dark:text-bej/85 dark:hover:text-[#ECECEA]"><X size={18} /></button>
       </div>
 
       <div className="flex flex-wrap gap-1.5">
@@ -88,18 +88,18 @@ export const AlanSablonlari: React.FC<Props> = ({ sablon, onKaydet, onKapat }) =
 
       <ul className="space-y-2">
         {liste.map((a, n) => (
-          <li key={a.id} className={`rounded-lg border p-3 space-y-2 ${a.gizli ? 'border-dashed border-bej/70 opacity-60' : 'border-bej/70 dark:border-lacivert-600/60 bg-white/60 dark:bg-lacivert-800/40'}`}>
+          <li key={a.id} className={`rounded-lg border p-3 space-y-2 ${a.gizli ? 'border-dashed border-bej/70 opacity-60' : 'border-bej/70 dark:border-[#3A3A3A] bg-white/60 dark:bg-[#262626]'}`}>
             <div className="flex items-center gap-1.5">
               <input value={a.label} onChange={e => alanYaz(n, { label: e.target.value })} aria-label="Alanın adı" className={`${GIRDI} font-semibold`} />
-              <span className="shrink-0 text-[11px] text-gri dark:text-bej/70 w-12 text-center">{a.ozel ? 'senin' : 'hazır'}</span>
-              <button type="button" aria-label="Yukarı" onClick={() => tasi(n, -1)} disabled={n === 0} className="p-2 text-gri hover:text-kiremit disabled:opacity-30"><ArrowUp size={14} /></button>
-              <button type="button" aria-label="Aşağı" onClick={() => tasi(n, 1)} disabled={n === liste.length - 1} className="p-2 text-gri hover:text-kiremit disabled:opacity-30"><ArrowDown size={14} /></button>
+              <span className="shrink-0 text-[11px] text-gri dark:text-bej/85 w-12 text-center">{a.ozel ? 'senin' : 'hazır'}</span>
+              <button type="button" aria-label="Yukarı" onClick={() => tasi(n, -1)} disabled={n === 0} className="p-2 text-gri dark:text-bej/85 hover:text-kiremit disabled:opacity-30"><ArrowUp size={14} /></button>
+              <button type="button" aria-label="Aşağı" onClick={() => tasi(n, 1)} disabled={n === liste.length - 1} className="p-2 text-gri dark:text-bej/85 hover:text-kiremit disabled:opacity-30"><ArrowDown size={14} /></button>
               {a.ozel && (
-                <button type="button" aria-label="Alanı sil" onClick={() => yaz(liste.filter((_, k) => k !== n))} className="p-2 text-gri hover:text-kiremit"><Trash2 size={14} /></button>
+                <button type="button" aria-label="Alanı sil" onClick={() => yaz(liste.filter((_, k) => k !== n))} className="p-2 text-gri dark:text-bej/85 hover:text-kiremit"><Trash2 size={14} /></button>
               )}
             </div>
             <div className="flex flex-wrap items-center gap-1.5 text-[12px]">
-              <span className="text-gri dark:text-bej/80 mr-1">Bağ alanı:</span>
+              <span className="text-gri dark:text-bej/85 mr-1">Bağ alanı:</span>
               {BAG_GRUP_SIRASI.map(g => (
                 <button key={g} type="button" onClick={() => bagDegistir(n, g)} className={CIP(!!a.bag?.includes(g))}>{BAG_GRUPLARI[g].ad}</button>
               ))}
@@ -127,7 +127,7 @@ export const AlanSablonlari: React.FC<Props> = ({ sablon, onKaydet, onKapat }) =
         </button>
       </form>
 
-      <p className="text-[12px] text-gri dark:text-bej/75 leading-relaxed">
+      <p className="text-[12px] text-gri dark:text-bej/85 leading-relaxed">
         Gizlenen alan künyede, düzenleyicide ve Boşluklar'da görünmez; maddelere yazılmış değeri silinmez. Kendi eklediğin bir alanı silersen
         maddelerdeki değeri de görünmez olur ama kayıtta kalır; alanı aynı adla yeniden eklersen geri gelir.
       </p>
@@ -138,7 +138,7 @@ export const AlanSablonlari: React.FC<Props> = ({ sablon, onKaydet, onKapat }) =
           <RotateCcw size={13} /> Bu türü başlangıç şablonuna döndür
         </button>
         <button type="button" onClick={onKapat} className="text-[12px] font-mono px-3 py-1.5 rounded border border-bej/70">Vazgeç</button>
-        <button type="button" disabled={!degisti || yaziliyor} onClick={() => void kaydet()} className="inline-flex items-center gap-1 text-[12px] font-mono px-3 py-1.5 rounded bg-lacivert text-krem dark:bg-[#2C3C72] disabled:opacity-40">
+        <button type="button" disabled={!degisti || yaziliyor} onClick={() => void kaydet()} className="inline-flex items-center gap-1 text-[12px] font-mono px-3 py-1.5 rounded bg-lacivert text-krem dark:bg-[#525252] disabled:opacity-40">
           <Save size={13} /> {yaziliyor ? 'Kaydediliyor…' : 'Kaydet'}
         </button>
       </div>

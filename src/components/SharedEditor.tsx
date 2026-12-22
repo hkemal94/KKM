@@ -315,7 +315,7 @@ export default function SharedEditor({
   };
 
   return (
-    <div className={`flex flex-col flex-1 transition-all duration-300 ${focusMode ? 'fixed inset-0 z-50 bg-[#FAF7F2] dark:bg-[#0E1726] p-4 md:p-12 paper-grain overflow-y-auto' : 'space-y-4'}`}>
+    <div className={`flex flex-col flex-1 transition-all duration-300 ${focusMode ? 'fixed inset-0 z-50 bg-[#FAF7F2] dark:bg-[#1C1C1C] p-4 md:p-12 paper-grain overflow-y-auto' : 'space-y-4'}`}>
       
       {/* Editor Control Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#CFC5B4]/50 dark:border-stone-800">
@@ -361,7 +361,7 @@ export default function SharedEditor({
           <button
             type="button"
             onClick={() => setFocusMode(!focusMode)}
-            className={`p-1.5 rounded transition-all flex items-center gap-1.5 text-xs font-mono font-bold ${focusMode ? 'bg-[#F26B6F] text-white' : 'bg-[#0E1C4F]/5 hover:bg-[#0E1C4F]/10 text-[#0E1C4F] dark:text-[#A6B0C9]'}`}
+            className={`p-1.5 rounded transition-all flex items-center gap-1.5 text-xs font-mono font-bold ${focusMode ? 'bg-[#F26B6F] text-white' : 'bg-[#0E1C4F]/5 hover:bg-[#0E1C4F]/10 text-[#0E1C4F] dark:text-[#B8B6B2]'}`}
             title="Odak / Dikkat Dağıtmayan Mod"
           >
             {focusMode ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
@@ -411,7 +411,7 @@ export default function SharedEditor({
                 {s.type === 'link' ? (
                   <>
                     <span className="text-stone-700 dark:text-stone-300">
-                      Metindeki <strong className="text-[#0E1C4F] dark:text-[#F3EFE8]">{s.name}</strong> ismini <strong className="text-[#F26B6F]">{s.entity?.title} ({(s.entity && (TYPE_LABELS[s.entity.type as ItemType] || s.entity.type))})</strong> ile bağla?
+                      Metindeki <strong className="text-[#0E1C4F] dark:text-[#ECECEA]">{s.name}</strong> ismini <strong className="text-[#F26B6F]">{s.entity?.title} ({(s.entity && (TYPE_LABELS[s.entity.type as ItemType] || s.entity.type))})</strong> ile bağla?
                     </span>
                     <button
                       type="button"
@@ -438,7 +438,7 @@ export default function SharedEditor({
                       <button
                         type="button"
                         onClick={() => handleConnectProposal(s.name, 'kisi')}
-                        className="px-2 py-1 bg-[#0E1C4F] dark:bg-[#1E293B] hover:opacity-90 text-white text-[10px] font-bold rounded-md flex items-center gap-1 cursor-pointer transition-all"
+                        className="px-2 py-1 bg-[#0E1C4F] dark:bg-[#525252] hover:opacity-90 text-white text-[10px] font-bold rounded-md flex items-center gap-1 cursor-pointer transition-all"
                         title="Kişi/Karakter olarak kurgu evrenine ekle"
                       >
                         👤 Kişi
@@ -492,7 +492,7 @@ export default function SharedEditor({
               applyFormat('italic');
             }
           }}
-          className={`w-full flex-1 bg-transparent text-[#0E1C4F] dark:text-[#F3EFE8] font-serif leading-relaxed whitespace-pre-wrap focus:outline-hidden p-2 resize-none ${focusMode ? 'text-lg md:text-xl min-h-[500px]' : 'text-sm min-h-[300px]'}`}
+          className={`w-full flex-1 bg-transparent text-[#0E1C4F] dark:text-[#ECECEA] font-serif leading-relaxed whitespace-pre-wrap focus:outline-hidden p-2 resize-none ${focusMode ? 'text-lg md:text-xl min-h-[500px]' : 'text-sm min-h-[300px]'}`}
           placeholder={placeholder}
           id="rich_text_shared_editor"
         />

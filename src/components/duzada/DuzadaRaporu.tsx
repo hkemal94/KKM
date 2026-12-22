@@ -20,7 +20,7 @@ interface DuzadaRaporuProps {
 }
 
 const BOS = <span className="italic text-[#8A7F6E]">boş</span>;
-const DUGME = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#17345A] border border-[#CFC5B4] dark:border-[#2C3C72] text-[11px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8] hover:bg-stone-100 dark:hover:bg-[#2C3C72] cursor-pointer transition-colors';
+const DUGME = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#2F2F2F] border border-[#CFC5B4] dark:border-[#3A3A3A] text-[11px] font-semibold text-[#0E1C4F] dark:text-[#ECECEA] hover:bg-stone-100 dark:hover:bg-[#3A3A3A] cursor-pointer transition-colors';
 
 const Baslik: React.FC<{ simge: React.ReactNode; children: React.ReactNode }> = ({ simge, children }) => (
   <div className="flex items-center gap-2 text-[#0E1C4F]">
@@ -93,22 +93,22 @@ export const DuzadaRaporu: React.FC<DuzadaRaporuProps> = ({ items, onMaddeSec })
   return (
     <div className="space-y-4">
       {/* Üst çubuk (yazdırmada gizli) */}
-      <div className="print:hidden flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#FAF8F5] dark:bg-[#13204A] border border-[#CFC5B4] dark:border-[#2C3C72] shadow-xs">
+      <div className="print:hidden flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#FAF8F5] dark:bg-[#262626] border border-[#CFC5B4] dark:border-[#3A3A3A] shadow-xs">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8] flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-[#0E1C4F] dark:bg-[#525252] text-[#F3EFE8] flex items-center justify-center shrink-0">
             <FileText className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-[15px] font-bold text-[#0E1C4F] dark:text-[#F3EFE8] leading-tight">Düzada Evren Raporu</h2>
-            <p className="text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9]">Vikideki {r.sayilar.toplam} maddeden; ekran, .md ve PDF aynı</p>
+            <h2 className="text-[15px] font-bold text-[#0E1C4F] dark:text-[#ECECEA] leading-tight">Düzada Evren Raporu</h2>
+            <p className="text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">Vikideki {r.sayilar.toplam} maddeden; ekran, .md ve PDF aynı</p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center rounded-lg border border-[#CFC5B4] dark:border-[#2C3C72] p-0.5 bg-white/70 dark:bg-[#0B132B]">
+          <div className="flex items-center rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] p-0.5 bg-white/70 dark:bg-[#1C1C1C]">
             {(['belge', 'markdown'] as const).map(g => (
               <button key={g} type="button" onClick={() => setGorunum(g)}
-                className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer ${gorunum === g ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] text-white' : 'text-[#6A5E4C] dark:text-[#A6B0C9] hover:text-[#0E1C4F]'}`}>
+                className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer ${gorunum === g ? 'bg-[#0E1C4F] dark:bg-[#525252] text-white' : 'text-[#6A5E4C] dark:text-[#B8B6B2] hover:text-[#0E1C4F]'}`}>
                 {g === 'belge' ? 'Belge' : 'Ham metin'}
               </button>
             ))}
@@ -121,7 +121,7 @@ export const DuzadaRaporu: React.FC<DuzadaRaporuProps> = ({ items, onMaddeSec })
             <Download className="w-3.5 h-3.5" /> .md
           </button>
           <button type="button" onClick={() => void indirPdf()} disabled={pdfDurumu === 'hazirlaniyor'}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0E1C4F] dark:bg-[#2C3C72] hover:opacity-90 text-[#F3EFE8] text-[11px] font-semibold cursor-pointer shadow-xs">
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0E1C4F] dark:bg-[#525252] hover:opacity-90 text-[#F3EFE8] text-[11px] font-semibold cursor-pointer shadow-xs">
             <Download className="w-3.5 h-3.5 text-[#F26B6F]" />
             {pdfDurumu === 'hazirlaniyor' ? 'Hazırlanıyor…' : 'PDF indir'}
           </button>
@@ -143,8 +143,8 @@ export const DuzadaRaporu: React.FC<DuzadaRaporuProps> = ({ items, onMaddeSec })
           ] as const).map(([id, ad]) => (
             <button key={id} type="button" onClick={() => setAktifBolum(id)}
               className={`px-2.5 py-1 rounded-lg cursor-pointer whitespace-nowrap ${aktifBolum === id
-                ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] text-white font-bold'
-                : 'bg-white/80 dark:bg-[#13204A]/60 text-[#6A5E4C] dark:text-[#A6B0C9] border border-[#CFC5B4]/50 hover:bg-stone-100'}`}>
+                ? 'bg-[#0E1C4F] dark:bg-[#525252] text-white font-bold'
+                : 'bg-white/80 dark:bg-[#262626]/60 text-[#6A5E4C] dark:text-[#B8B6B2] border border-[#CFC5B4]/50 hover:bg-stone-100'}`}>
               {ad}
             </button>
           ))}
@@ -153,7 +153,7 @@ export const DuzadaRaporu: React.FC<DuzadaRaporuProps> = ({ items, onMaddeSec })
 
       {gorunum === 'markdown' && (
         <textarea readOnly value={md} rows={24}
-          className="w-full font-mono text-[11px] leading-relaxed p-3.5 rounded-2xl bg-white dark:bg-[#081029] border border-[#CFC5B4] dark:border-[#2C3C72] text-[#0E1C4F] dark:text-[#F3EFE8] resize-y focus:outline-hidden" />
+          className="w-full font-mono text-[11px] leading-relaxed p-3.5 rounded-2xl bg-white dark:bg-[#161616] border border-[#CFC5B4] dark:border-[#3A3A3A] text-[#0E1C4F] dark:text-[#ECECEA] resize-y focus:outline-hidden" />
       )}
 
       {gorunum === 'belge' && (

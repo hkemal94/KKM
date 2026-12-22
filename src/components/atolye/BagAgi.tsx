@@ -37,11 +37,11 @@ const CIZGI: Record<BagObegi, string> = {
 };
 
 const CIP = (secili: boolean) => `inline-flex items-center gap-1.5 min-h-8 px-2.5 py-0.5 rounded-full text-[11px] border cursor-pointer ${secili
-  ? 'border-[#0E1C4F] dark:border-[#A6B0C9] text-[#0E1C4F] dark:text-[#F3EFE8] bg-white dark:bg-[#13204A]'
-  : 'border-[#CFC5B4]/70 dark:border-[#2C3C72] text-[#6A5E4C]/70 dark:text-[#A6B0C9]/60 line-through decoration-1'}`;
-const DUGME = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-semibold cursor-pointer border border-[#CFC5B4] dark:border-[#2C3C72] bg-[#FAF8F5] dark:bg-[#13204A] text-[#0E1C4F] dark:text-[#F3EFE8] hover:border-[#F26B6F] disabled:opacity-40';
-const DOLU = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-semibold cursor-pointer bg-[#0E1C4F] dark:bg-[#2C3C72] text-white disabled:opacity-40';
-const KART = 'absolute left-2 right-2 bottom-14 max-h-[45%] sm:left-3 sm:right-auto sm:bottom-auto sm:top-3 sm:w-[20rem] sm:max-h-[calc(100%-5rem)] overflow-y-auto rounded-xl bg-[#FAF8F5]/97 dark:bg-[#13204A]/97 border border-[#CFC5B4] dark:border-[#2C3C72] shadow-[0_8px_24px_-12px_rgba(14,28,79,0.5)] p-3 space-y-2.5';
+  ? 'border-[#0E1C4F] dark:border-[#B8B6B2] text-[#0E1C4F] dark:text-[#ECECEA] bg-white dark:bg-[#262626]'
+  : 'border-[#CFC5B4]/70 dark:border-[#3A3A3A] text-[#6A5E4C]/70 dark:text-[#9E9C98] line-through decoration-1'}`;
+const DUGME = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-semibold cursor-pointer border border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#FAF8F5] dark:bg-[#262626] text-[#0E1C4F] dark:text-[#ECECEA] hover:border-[#F26B6F] disabled:opacity-40';
+const DOLU = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-semibold cursor-pointer bg-[#0E1C4F] dark:bg-[#525252] text-white disabled:opacity-40';
+const KART = 'absolute left-2 right-2 bottom-14 max-h-[45%] sm:left-3 sm:right-auto sm:bottom-auto sm:top-3 sm:w-[20rem] sm:max-h-[calc(100%-5rem)] overflow-y-auto rounded-xl bg-[#FAF8F5]/97 dark:bg-[#262626]/97 border border-[#CFC5B4] dark:border-[#3A3A3A] shadow-[0_8px_24px_-12px_rgba(14,28,79,0.5)] p-3 space-y-2.5';
 
 export const BagAgi: React.FC<Props> = ({ items, onUpdateItem, onMaddeAc }) => {
   const ag = useMemo(() => agKur(items, i => schemaKeyFor(i.type),
@@ -335,28 +335,28 @@ export const BagAgi: React.FC<Props> = ({ items, onUpdateItem, onMaddeAc }) => {
       {/* Arama ve bağ öbekleri */}
       <div className="flex flex-wrap items-center gap-1.5">
         <div className="relative w-full sm:w-64 sm:order-last sm:ml-auto">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#6A5E4C] dark:text-[#A6B0C9]" aria-hidden="true" />
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#6A5E4C] dark:text-[#B8B6B2]" aria-hidden="true" />
           <input value={ara} onChange={e => { setAra(e.target.value); setAramaAcik(true); }} onFocus={() => setAramaAcik(true)}
             onBlur={() => setTimeout(() => setAramaAcik(false), 150)}
             onKeyDown={e => { if (e.key === 'Enter' && bulunanlar[0]) aramadanSec(bulunanlar[0].id); if (e.key === 'Escape') setAra(''); }}
             placeholder="Madde ara, odakla…" aria-label="Madde ara ve odakla"
-            className="w-full text-[13px] bg-white dark:bg-[#13204A] border border-[#CFC5B4] dark:border-[#2C3C72] rounded-lg pl-8 pr-2.5 py-2 focus:outline-hidden focus:border-[#F26B6F]" />
+            className="w-full text-[13px] bg-white dark:bg-[#262626] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-lg pl-8 pr-2.5 py-2 focus:outline-hidden focus:border-[#F26B6F]" />
           {aramaAcik && ara.trim() && (
-            <ul className="absolute z-10 left-0 right-0 mt-1 max-h-64 overflow-y-auto rounded-lg border border-[#CFC5B4] dark:border-[#2C3C72] bg-[#FAF8F5] dark:bg-[#13204A] shadow-[0_8px_24px_-12px_rgba(14,28,79,0.5)] py-1">
+            <ul className="absolute z-10 left-0 right-0 mt-1 max-h-64 overflow-y-auto rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#FAF8F5] dark:bg-[#262626] shadow-[0_8px_24px_-12px_rgba(14,28,79,0.5)] py-1">
               {bulunanlar.length ? bulunanlar.map(d => (
                 <li key={d.id}>
                   <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => aramadanSec(d.id)}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-[13px] hover:bg-[#F3EFE8] dark:hover:bg-[#0E1733]">
+                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-[13px] hover:bg-[#F3EFE8] dark:hover:bg-[#161616]">
                     <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${TUR_NOKTASI[turAnahtari(d.tur)]}`} />
                     <span className="flex-1 min-w-0 truncate">{d.ad}</span>
-                    <span className="text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9]">{TYPE_LABELS[d.tur] || d.tur}</span>
+                    <span className="text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">{TYPE_LABELS[d.tur] || d.tur}</span>
                   </button>
                 </li>
-              )) : <li className="px-3 py-2 text-[12px] text-[#6A5E4C] dark:text-[#A6B0C9]">Uyan madde yok.</li>}
+              )) : <li className="px-3 py-2 text-[12px] text-[#6A5E4C] dark:text-[#B8B6B2]">Uyan madde yok.</li>}
             </ul>
           )}
         </div>
-        <span className="text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9] mr-0.5">Bağlar:</span>
+        <span className="text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2] mr-0.5">Bağlar:</span>
         {BAG_OBEKLERI.filter(o => ciftler.some(c => c.obekler.includes(o.id))).map(o => (
           <button key={o.id} type="button" aria-pressed={obekler.has(o.id)} className={CIP(obekler.has(o.id))}
             onClick={() => setObekler(s => { const y = new Set(s); if (y.has(o.id)) y.delete(o.id); else y.add(o.id); return y; })}>
@@ -366,7 +366,7 @@ export const BagAgi: React.FC<Props> = ({ items, onUpdateItem, onMaddeAc }) => {
         ))}
       </div>
       <details className="group">
-        <summary className="cursor-pointer select-none text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9] w-fit">Madde türleri ({turler.size} açık)</summary>
+        <summary className="cursor-pointer select-none text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2] w-fit">Madde türleri ({turler.size} açık)</summary>
         <div className="flex flex-wrap items-center gap-1.5 pt-1.5">
           {CIP_TURLERI.filter(t => ag.dugumler.some(d => turAnahtari(d.tur) === t)).map(t => (
             <button key={t} type="button" aria-pressed={turler.has(t)} className={CIP(turler.has(t))}
@@ -377,7 +377,7 @@ export const BagAgi: React.FC<Props> = ({ items, onUpdateItem, onMaddeAc }) => {
         </div>
       </details>
 
-      <div className="relative rounded-2xl overflow-hidden border border-[#CFC5B4] dark:border-[#2C3C72] bg-[#FAF8F5] dark:bg-[#0E1733]">
+      <div className="relative rounded-2xl overflow-hidden border border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#FAF8F5] dark:bg-[#161616]">
         <svg ref={svgRef} role="img" aria-label={`Bağ ağı: ${ekrandakiDugumler.length} madde, ${ekrandakiCiftler.length} çizgi`}
           className={`block w-full h-[calc(100dvh-17rem)] min-h-[440px] touch-none select-none ${bagModu || topluKip ? 'cursor-crosshair' : 'cursor-grab'}`}
           onPointerDown={e => basla(e)} onPointerMove={hareket} onPointerUp={birak} onPointerCancel={birakIptal}>
@@ -385,19 +385,19 @@ export const BagAgi: React.FC<Props> = ({ items, onUpdateItem, onMaddeAc }) => {
             {/* Mahalle kümeleri: hafif zemin ve ad */}
             {kumeCemberleri.map(k => (
               <g key={k.id}>
-                <circle cx={k.x} cy={k.y} r={k.r} className="fill-[#F3EFE8] dark:fill-[#13204A] stroke-[#CFC5B4] dark:stroke-[#2C3C72]" strokeWidth={1.2 / bakis.olcek} />
+                <circle cx={k.x} cy={k.y} r={k.r} className="fill-[#F3EFE8] dark:fill-[#262626] stroke-[#CFC5B4] dark:stroke-[#3A3A3A]" strokeWidth={1.2 / bakis.olcek} />
                 <text x={k.x} y={k.y - k.r - 10 / Math.sqrt(bakis.olcek)} textAnchor="middle" fontSize={15 / Math.sqrt(bakis.olcek)}
-                  className="fill-[#0E1C4F] dark:fill-[#F3EFE8] font-semibold cursor-pointer"
+                  className="fill-[#0E1C4F] dark:fill-[#ECECEA] font-semibold cursor-pointer"
                   onPointerDown={e => e.stopPropagation()}
                   onClick={() => sigdir(ekrandakiDugumler.filter(d => kume.kumesi.get(d.id) === k.id).map(d => konumlar.get(d.id)).filter(Boolean) as Konum[])}>
-                  {k.ad} <tspan className="fill-[#6A5E4C] dark:fill-[#A6B0C9] font-normal">· {k.sayi}</tspan>
+                  {k.ad} <tspan className="fill-[#6A5E4C] dark:fill-[#B8B6B2] font-normal">· {k.sayi}</tspan>
                   <title>{`${k.ad}: ${k.sayi} madde. Basınca bu kümeye yaklaşır.`}</title>
                 </text>
               </g>
             ))}
             {odakta && derinlik === 2 && odakKonum && (() => {
               const r1 = Math.max(...[...(adimlar || [])].filter(([, d]) => d === 1).map(([id]) => { const k = odakKonum.get(id); return k ? Math.hypot(k.x, k.y) : 0; }), 0);
-              return r1 ? <circle r={r1} className="fill-none stroke-[#CFC5B4] dark:stroke-[#2C3C72]" strokeWidth={1 / bakis.olcek} strokeDasharray="4 6" /> : null;
+              return r1 ? <circle r={r1} className="fill-none stroke-[#CFC5B4] dark:stroke-[#3A3A3A]" strokeWidth={1 / bakis.olcek} strokeDasharray="4 6" /> : null;
             })()}
             {ekrandakiCiftler.map(c => {
               const a = konumlar.get(c.a), b = konumlar.get(c.b);
@@ -408,7 +408,7 @@ export const BagAgi: React.FC<Props> = ({ items, onUpdateItem, onMaddeAc }) => {
               const opak = vurgu ? 0.85 : o === 'yer' ? 0.2 : 0.45;
               return (
                 <line key={c.id} x1={a.x} y1={a.y} x2={b.x} y2={b.y}
-                  className={vurgu ? 'stroke-[#F26B6F]' : 'stroke-[#6A5E4C] dark:stroke-[#A6B0C9]'}
+                  className={vurgu ? 'stroke-[#F26B6F]' : 'stroke-[#6A5E4C] dark:stroke-[#B8B6B2]'}
                   strokeOpacity={opak} strokeWidth={(vurgu ? 1.8 : o === 'yer' ? 0.9 : 1.3) / Math.sqrt(bakis.olcek)}
                   strokeDasharray={oneri ? '3 3' : CIZGI[o]}>
                   <title>{`${adi(c.a)} — ${adi(c.b)} · ${kenarAdlari(c)}`}</title>
@@ -433,12 +433,12 @@ export const BagAgi: React.FC<Props> = ({ items, onUpdateItem, onMaddeAc }) => {
                 <g key={d.id} transform={`translate(${p.x} ${p.y})`} opacity={uzak ? 0.75 : 1}
                   onPointerDown={e => basla(e, d.id)} className="cursor-pointer">
                   {isaretli && <circle r={r + 5} className={`stroke-[#F26B6F] ${coklu.has(d.id) ? 'fill-[#F26B6F]/15' : 'fill-none'}`} strokeWidth={2} strokeDasharray={d.id === topluHedef ? '3 2' : undefined} />}
-                  <circle r={r} className={`${TUR_RENGI[d.tur] || 'fill-[#6A5E4C]'} stroke-[#FAF8F5] dark:stroke-[#0E1733]`} strokeWidth={1.5} />
+                  <circle r={r} className={`${TUR_RENGI[d.tur] || 'fill-[#6A5E4C]'} stroke-[#FAF8F5] dark:stroke-[#161616]`} strokeWidth={1.5} />
                   {/* Dokunma payı: telefonda küçük noktaya da basılsın */}
                   <circle r={Math.max(r, 16 / bakis.olcek)} className="fill-transparent" />
                   {adYaz && (
                     <text y={r + 12 / Math.sqrt(bakis.olcek)} textAnchor="middle" fontSize={(d.id === secili ? 13 : 11) / Math.sqrt(bakis.olcek)}
-                      className={`fill-[#0E1C4F] dark:fill-[#F3EFE8] stroke-[#FAF8F5] dark:stroke-[#0E1733] ${isaretli || mahalle ? 'font-bold' : ''}`}
+                      className={`fill-[#0E1C4F] dark:fill-[#ECECEA] stroke-[#FAF8F5] dark:stroke-[#161616] ${isaretli || mahalle ? 'font-bold' : ''}`}
                       style={{ paintOrder: 'stroke', strokeWidth: 3, strokeLinejoin: 'round' }}>
                       {d.ad}
                     </text>
@@ -468,7 +468,7 @@ export const BagAgi: React.FC<Props> = ({ items, onUpdateItem, onMaddeAc }) => {
 
         {/* Alt şerit: sayı, sıfırlama */}
         <div className="absolute left-2 bottom-2 right-2 sm:left-3 sm:bottom-3 sm:right-3 flex flex-wrap items-center gap-2 pointer-events-none">
-          <span className="pointer-events-auto text-[11px] font-mono px-2 py-1 rounded-md bg-[#FAF8F5]/90 dark:bg-[#13204A]/90 text-[#6A5E4C] dark:text-[#A6B0C9]">
+          <span className="pointer-events-auto text-[11px] font-mono px-2 py-1 rounded-md bg-[#FAF8F5]/90 dark:bg-[#262626]/90 text-[#6A5E4C] dark:text-[#B8B6B2]">
             {odakta ? 'Odak · ' : `${kumeCemberleri.length} küme · `}{ekrandakiDugumler.length} madde · {ekrandakiCiftler.length} çizgi
           </span>
           <span className="flex-1" />
@@ -485,16 +485,16 @@ export const BagAgi: React.FC<Props> = ({ items, onUpdateItem, onMaddeAc }) => {
             <div className="flex items-start gap-2">
               <div className="flex-1 min-w-0">
                 <div className="text-[15px] font-semibold leading-snug">{coklu.size ? `${coklu.size} madde seçili` : 'Toplu seç'}</div>
-                <div className="text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9]">Boşlukta kutu çiz ya da maddelere tek tek bas. Seçili grubu sürükleyince hepsi birlikte kayar.</div>
+                <div className="text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">Boşlukta kutu çiz ya da maddelere tek tek bas. Seçili grubu sürükleyince hepsi birlikte kayar.</div>
               </div>
-              <button type="button" onClick={() => { setTopluKip(false); setCoklu(new Set()); setTopluHedef(''); }} aria-label="Toplu seçimi kapat" className="p-1 text-[#6A5E4C] dark:text-[#A6B0C9]"><X className="w-4 h-4" /></button>
+              <button type="button" onClick={() => { setTopluKip(false); setCoklu(new Set()); setTopluHedef(''); }} aria-label="Toplu seçimi kapat" className="p-1 text-[#6A5E4C] dark:text-[#B8B6B2]"><X className="w-4 h-4" /></button>
             </div>
             {coklu.size > 0 && (
               <>
                 <div className="flex flex-wrap gap-1">
                   {[...coklu].map(id => (
                     <button key={id} type="button" onClick={() => setCoklu(c => { const y = new Set(c); y.delete(id); return y; })} title="Seçimden çıkar"
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] bg-white dark:bg-[#0E1733] border border-[#CFC5B4] dark:border-[#2C3C72] hover:border-[#F26B6F]">
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] bg-white dark:bg-[#161616] border border-[#CFC5B4] dark:border-[#3A3A3A] hover:border-[#F26B6F]">
                       {adi(id)}<X className="w-3 h-3 opacity-60" />
                     </button>
                   ))}
@@ -502,21 +502,21 @@ export const BagAgi: React.FC<Props> = ({ items, onUpdateItem, onMaddeAc }) => {
                 <div className="space-y-2 rounded-lg border border-dashed border-[#F26B6F]/60 p-2">
                   <p className="text-[12px]">Hepsini şuna bağla:</p>
                   <select value={topluHedef} onChange={e => setTopluHedef(e.target.value)} aria-label="Hepsinin bağlanacağı madde"
-                    className="w-full text-[12px] bg-white dark:bg-[#0E1733] border border-[#CFC5B4] dark:border-[#2C3C72] rounded px-2 py-1.5">
+                    className="w-full text-[12px] bg-white dark:bg-[#161616] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded px-2 py-1.5">
                     <option value="">Madde seç…</option>
                     {[...ag.dugumler].filter(d => !coklu.has(d.id))
                       .sort((a, b) => Number(b.tur === 'yer') - Number(a.tur === 'yer') || a.ad.localeCompare(b.ad, 'tr'))
                       .map(d => <option key={d.id} value={d.id}>{d.ad}{d.tur === 'yer' ? ' (mahalle)' : ''}</option>)}
                   </select>
                   <select value={etkinTopluTur} onChange={e => setTopluTur(e.target.value as BagTuru)} aria-label="Bağ türü"
-                    className="w-full text-[12px] bg-white dark:bg-[#0E1733] border border-[#CFC5B4] dark:border-[#2C3C72] rounded px-2 py-1.5">
+                    className="w-full text-[12px] bg-white dark:bg-[#161616] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded px-2 py-1.5">
                     {BAG_TURLERI.filter(b => topluTurler.includes(b.id)).map(b => <option key={b.id} value={b.id}>{b.ad}</option>)}
                   </select>
                   <div className="flex gap-1.5">
                     <button type="button" onClick={() => void topluBagla()} disabled={!topluHedef || yaziliyor} className={DOLU}>{yaziliyor ? 'Yazılıyor…' : `${coklu.size} maddeyi bağla`}</button>
                     <button type="button" onClick={() => setCoklu(new Set())} className={DUGME}>Seçimi temizle</button>
                   </div>
-                  <p className="text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9]">Bağ her maddenin kendi kaydına yazılır; düzenleyicide de görünür. Listede yalnız seçilen bütün maddelere uyan bağ türleri çıkar.</p>
+                  <p className="text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">Bağ her maddenin kendi kaydına yazılır; düzenleyicide de görünür. Listede yalnız seçilen bütün maddelere uyan bağ türleri çıkar.</p>
                 </div>
               </>
             )}
@@ -530,15 +530,15 @@ export const BagAgi: React.FC<Props> = ({ items, onUpdateItem, onMaddeAc }) => {
               <span className={`mt-1.5 w-2.5 h-2.5 rounded-full shrink-0 ${TUR_NOKTASI[turAnahtari(seciliMadde.tur)]}`} />
               <div className="flex-1 min-w-0">
                 <div className="text-[15px] font-semibold leading-snug">{seciliMadde.ad}</div>
-                <div className="text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9]">{TYPE_LABELS[seciliMadde.tur] || seciliMadde.tur} · {seciliCiftler.length} madde ile bağlı</div>
+                <div className="text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">{TYPE_LABELS[seciliMadde.tur] || seciliMadde.tur} · {seciliCiftler.length} madde ile bağlı</div>
               </div>
-              <button type="button" onClick={odaktanCik} aria-label="Odaktan çık" title="Odaktan çık" className="p-1 text-[#6A5E4C] dark:text-[#A6B0C9]"><X className="w-4 h-4" /></button>
+              <button type="button" onClick={odaktanCik} aria-label="Odaktan çık" title="Odaktan çık" className="p-1 text-[#6A5E4C] dark:text-[#B8B6B2]"><X className="w-4 h-4" /></button>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
-              <div className="inline-flex rounded-lg border border-[#CFC5B4] dark:border-[#2C3C72] overflow-hidden" role="group" aria-label="Kaç adım komşu">
+              <div className="inline-flex rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] overflow-hidden" role="group" aria-label="Kaç adım komşu">
                 {([1, 2] as const).map(n => (
                   <button key={n} type="button" aria-pressed={derinlik === n} onClick={() => setDerinlik(n)}
-                    className={`px-3 py-1.5 text-[12px] font-semibold ${derinlik === n ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] text-white' : 'bg-[#FAF8F5] dark:bg-[#13204A] text-[#0E1C4F] dark:text-[#F3EFE8]'}`}>
+                    className={`px-3 py-1.5 text-[12px] font-semibold ${derinlik === n ? 'bg-[#0E1C4F] dark:bg-[#525252] text-white' : 'bg-[#FAF8F5] dark:bg-[#262626] text-[#0E1C4F] dark:text-[#ECECEA]'}`}>
                     {n} adım
                   </button>
                 ))}
@@ -546,7 +546,7 @@ export const BagAgi: React.FC<Props> = ({ items, onUpdateItem, onMaddeAc }) => {
               <button type="button" onClick={odaktanCik} className={DUGME}>Odaktan çık</button>
             </div>
             {gizliBag > 0 && (
-              <p className="text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9]">
+              <p className="text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">
                 {gizliBag} bağ kapalı öbekte, ağda görünmüyor.{' '}
                 <button type="button" className="underline underline-offset-2 hover:text-[#F26B6F]"
                   onClick={() => { setObekler(new Set(BAG_OBEKLERI.map(o => o.id))); setTurler(new Set(CIP_TURLERI)); }}>Bütün bağları aç</button>
@@ -559,8 +559,8 @@ export const BagAgi: React.FC<Props> = ({ items, onUpdateItem, onMaddeAc }) => {
                   const acik = acikCiftler.includes(c);
                   return (
                     <li key={c.id} className={`flex items-baseline gap-1.5 ${acik ? '' : 'opacity-55'}`}>
-                      <button type="button" onClick={() => dugumeBas(o)} className="text-left underline decoration-[#0E1C4F]/30 dark:decoration-[#A6B0C9]/40 underline-offset-2 hover:decoration-[#F26B6F]">{adi(o)}</button>
-                      <span className="text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9]">· {kenarAdlari(c)}</span>
+                      <button type="button" onClick={() => dugumeBas(o)} className="text-left underline decoration-[#0E1C4F]/30 dark:decoration-[#B8B6B2]/40 underline-offset-2 hover:decoration-[#F26B6F]">{adi(o)}</button>
+                      <span className="text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">· {kenarAdlari(c)}</span>
                     </li>
                   );
                 })}
@@ -575,29 +575,29 @@ export const BagAgi: React.FC<Props> = ({ items, onUpdateItem, onMaddeAc }) => {
               <div className="space-y-2 rounded-lg border border-dashed border-[#F26B6F]/60 p-2">
                 <p className="text-[12px]">{hedef ? <>Bağ: <b>{seciliMadde.ad}</b> → <b>{adi(hedef)}</b></> : 'Ağda bağlanacak maddeye bas ya da listeden seç.'}</p>
                 <select value={hedef || ''} onChange={e => setHedef(e.target.value || null)} aria-label="Bağlanacak madde"
-                  className="w-full text-[12px] bg-white dark:bg-[#0E1733] border border-[#CFC5B4] dark:border-[#2C3C72] rounded px-2 py-1.5">
+                  className="w-full text-[12px] bg-white dark:bg-[#161616] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded px-2 py-1.5">
                   <option value="">Madde seç…</option>
                   {ag.dugumler.filter(d => d.id !== secili).map(d => <option key={d.id} value={d.id}>{d.ad}</option>)}
                 </select>
                 <select value={etkinTur} onChange={e => setYeniTur(e.target.value as BagTuru)} aria-label="Bağ türü"
-                  className="w-full text-[12px] bg-white dark:bg-[#0E1733] border border-[#CFC5B4] dark:border-[#2C3C72] rounded px-2 py-1.5">
+                  className="w-full text-[12px] bg-white dark:bg-[#161616] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded px-2 py-1.5">
                   {BAG_TURLERI.filter(b => tekTurler.includes(b.id)).map(b => <option key={b.id} value={b.id}>{b.ad}</option>)}
                 </select>
                 <div className="flex gap-1.5">
                   <button type="button" onClick={() => void bagla()} disabled={!hedef || yaziliyor} className={DOLU}>Bağla</button>
                   <button type="button" onClick={() => { setBagModu(false); setHedef(null); }} className={DUGME}>Vazgeç</button>
                 </div>
-                <p className="text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9]">Bağ "{seciliMadde.ad}" maddesine yazılır; düzenleyicide de görünür.</p>
+                <p className="text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">Bağ "{seciliMadde.ad}" maddesine yazılır; düzenleyicide de görünür.</p>
               </div>
             )}
             {mesaj && <p className="text-[12px] text-[#F26B6F]" role="status">{mesaj}</p>}
           </div>
         )}
         {!seciliMadde && !topluKip && !coklu.size && mesaj && (
-          <p role="status" className="absolute left-3 top-3 text-[12px] px-2 py-1 rounded-md bg-[#FAF8F5]/95 dark:bg-[#13204A]/95 text-[#F26B6F]">{mesaj}</p>
+          <p role="status" className="absolute left-3 top-3 text-[12px] px-2 py-1 rounded-md bg-[#FAF8F5]/95 dark:bg-[#262626]/95 text-[#F26B6F]">{mesaj}</p>
         )}
       </div>
-      <p className="text-[12px] text-[#6A5E4C] dark:text-[#A6B0C9] leading-relaxed">
+      <p className="text-[12px] text-[#6A5E4C] dark:text-[#B8B6B2] leading-relaxed">
         Maddeler mahallelerine göre kümelenir (künyedeki Mahalle alanı); kümenin adına basınca o kümeye yaklaşır.
         Bir maddeye bas ya da ara: yalnız o ve komşuları kalır, "2 adım" bir halka daha açar. Boşluğu sürükleyerek gez,
         tekerlekle ya da iki parmakla yakınlaştır. Aynı iki madde arasındaki bağlar tek çizgidir; nokta büyüdükçe bağı çoğalır.

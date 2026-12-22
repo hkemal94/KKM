@@ -141,7 +141,7 @@ const HaritadaGoster: React.FC<{ yerler: KisiYeri[]; onGit?: (yapi: string) => v
       {yerler.map(y => (
         <button key={`${y.alan}-${y.yapi}-${y.maddeId ?? ''}`} type="button" onClick={() => onGit(y.yapi)} data-haritada-goster={y.yapi}
           title={y.dolayli ? 'Aynı evde oturanların haritadaki evi' : undefined}
-          className="inline-flex items-center gap-1 text-[11px] font-mono text-gri dark:text-bej/85 hover:text-lacivert dark:hover:text-krem cursor-pointer">
+          className="inline-flex items-center gap-1 text-[11px] font-mono text-gri dark:text-bej/85 hover:text-lacivert dark:hover:text-[#ECECEA] cursor-pointer">
           <Compass size={11} /> {yerler.length > 1 ? `${y.baslik}: haritada göster` : 'Haritada göster'} →
         </button>
       ))}
@@ -476,7 +476,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
    * kutusunun boşalttığı sağ sütunda, kompakt; dar ekranda yazının altında.
    */
   const baglantilarBolumu = (kompakt: boolean) => grouped.length > 0 && (
-    <section className={kompakt ? '' : 'mt-8 pt-6 border-t border-bej/40 dark:border-lacivert-600/40'}>
+    <section className={kompakt ? '' : 'mt-8 pt-6 border-t border-bej/40 dark:border-[#3A3A3A]'}>
       <h2 className={`font-mono text-[10px] uppercase tracking-[0.14em] text-gri dark:text-bej/85 ${kompakt ? 'mb-2.5' : 'mb-4'} flex items-center gap-1.5`}>
         <Link2 size={12} /> Evrendeki bağlantıları
       </h2>
@@ -499,7 +499,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
                     className={`${kompakt ? 'text-[12px] px-2 py-0.5' : 'text-[13px] px-2.5 py-1'} rounded border transition-colors ${
                       r.isProposal
                         ? 'border-dashed border-kiremit/50 text-kiremit hover:bg-kiremit/8'
-                        : 'border-bej/50 dark:border-lacivert-600/50 text-lacivert dark:text-krem hover:border-lacivert/50 dark:hover:border-bej/50 hover:bg-lacivert/5 dark:hover:bg-bej/10'
+                        : 'border-bej/50 dark:border-[#3A3A3A] text-lacivert dark:text-[#ECECEA] hover:border-lacivert/50 dark:hover:border-bej/50 hover:bg-lacivert/5 dark:hover:bg-bej/10'
                     }`}
                     title={r.reason}
                   >
@@ -531,7 +531,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
       {/* --- Aile fotoğrafı (1 Aralık): varsa şeridin altında; yoksa hiçbir şey çıkmaz.
            Zemin aile çizimlerinin kâğıt rengi: masaüstünde resmin yanları boş görünmez --- */}
       {aileFoto && (
-        <figure className="m-0 mb-3 rounded-3xl border border-[#E2D9CA] dark:border-[#2C3C72] bg-[#F7E8D1] overflow-hidden">
+        <figure className="m-0 mb-3 rounded-3xl border border-[#E2D9CA] dark:border-[#3A3A3A] bg-[#F7E8D1] overflow-hidden">
           <img src={aileFoto} alt={`${item.title}, aile fotoğrafı`}
             className="block mx-auto w-full max-h-[240px] sm:max-h-[300px] object-contain" />
           <figcaption className="sr-only">{item.title}: aile fotoğrafı</figcaption>
@@ -561,17 +561,17 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
           {/* Gerçek yer (24 Kasım, Kemal; eski "Wikipedia'dan" işaretinin yerinde): gerçek dünyadan gelen madde; kaynak yeni sekmede */}
           {gercekYerMi(item) && (kaynakAdresi(item) ? (
             <a href={kaynakAdresi(item)} target="_blank" rel="noopener noreferrer" title={`Kaynak: ${kaynakAdi(item) || decodeURI(kaynakAdresi(item)).replace(/^https?:\/\//, '')} · yeni sekmede açılır`}
-              className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-full border border-[#0E1C4F]/25 text-[#0E1C4F] dark:border-[#F3EFE8]/30 dark:text-[#F3EFE8] hover:border-[#F26B6F] hover:text-[#F26B6F] transition-colors">
+              className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-full border border-[#0E1C4F]/25 text-[#0E1C4F] dark:border-[#ECECEA]/30 dark:text-[#ECECEA] hover:border-[#F26B6F] hover:text-[#F26B6F] transition-colors">
               Gerçek yer <ExternalLink size={10} aria-hidden />
             </a>
           ) : (
-            <span title="Kaynak bağlantısı yazılmamış" className="text-[10px] font-mono px-2 py-0.5 rounded-full border border-[#0E1C4F]/25 text-[#0E1C4F] dark:border-[#F3EFE8]/30 dark:text-[#F3EFE8]">
+            <span title="Kaynak bağlantısı yazılmamış" className="text-[10px] font-mono px-2 py-0.5 rounded-full border border-[#0E1C4F]/25 text-[#0E1C4F] dark:border-[#ECECEA]/30 dark:text-[#ECECEA]">
               Gerçek yer
             </span>
           ))}
           {item.type === 'aile' && onSoyAgaci && (
             <button type="button" onClick={() => onSoyAgaci(item.id)} title="Bu ailenin soy ağacı (Görünümler)"
-              className="flex items-center gap-1.5 text-[11px] font-mono transition-colors cursor-pointer text-gri hover:text-lacivert dark:text-bej/85 dark:hover:text-krem">
+              className="flex items-center gap-1.5 text-[11px] font-mono transition-colors cursor-pointer text-gri hover:text-lacivert dark:text-bej/85 dark:hover:text-[#ECECEA]">
               <GitFork size={12} /> soy ağacında aç
             </button>
           )}
@@ -580,7 +580,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
               type="button"
               onClick={() => void onUpdateItem({ ...item, metadata: { ...(item.metadata || {}), sabit: item.metadata?.sabit !== true } as Item['metadata'], updatedAt: Date.now() })}
               title={item.metadata?.sabit === true ? 'Viki listesinde en üstte · basınca kalkar' : 'Viki listesinde en üste sabitle'}
-              className={`flex items-center gap-1.5 text-[11px] font-mono transition-colors cursor-pointer ${item.metadata?.sabit === true ? 'text-kiremit' : 'text-gri hover:text-lacivert dark:text-bej/85 dark:hover:text-krem'}`}
+              className={`flex items-center gap-1.5 text-[11px] font-mono transition-colors cursor-pointer ${item.metadata?.sabit === true ? 'text-kiremit' : 'text-gri hover:text-lacivert dark:text-bej/85 dark:hover:text-[#ECECEA]'}`}
             >
               <Pin size={12} /> {item.metadata?.sabit === true ? 'sabit ✓' : 'sabitle'}
             </button>
@@ -589,7 +589,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
             <button
               type="button"
               onClick={() => (onUpdateItem ? setDuzenle(d => !d) : onEdit?.(item.id))}
-              className="flex items-center gap-1.5 text-[11px] font-mono text-gri hover:text-lacivert dark:text-bej/85 dark:hover:text-krem transition-colors"
+              className="flex items-center gap-1.5 text-[11px] font-mono text-gri hover:text-lacivert dark:text-bej/85 dark:hover:text-[#ECECEA] transition-colors"
             >
               <PencilLine size={12} /> düzenle
             </button>
@@ -600,7 +600,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
           <nav aria-label="Üst maddeler" className="mb-1 flex flex-wrap items-center gap-1 text-[12px] text-gri dark:text-bej/85">
             {ustZincir.map(u => (
               <React.Fragment key={u.id}>
-                <button type="button" onClick={() => onNavigate(u.id)} className="hover:text-lacivert dark:hover:text-krem hover:underline underline-offset-2">{u.title}</button>
+                <button type="button" onClick={() => onNavigate(u.id)} className="hover:text-lacivert dark:hover:text-[#ECECEA] hover:underline underline-offset-2">{u.title}</button>
                 <ChevronRight size={12} className="shrink-0" />
               </React.Fragment>
             ))}
@@ -610,7 +610,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
           /* Portre yoksa (2 Aralık) büyük boş kutu yerine küçük yer tutucu, telefonda da adın yanında: boş delik kalmaz */
           <div className={`mt-2 flex items-start ${portre ? 'flex-col sm:flex-row gap-4 sm:gap-6' : 'flex-row gap-4 sm:gap-5'}`}>
             <div className="shrink-0">
-              <div className={`${portre ? 'w-40 h-52 sm:w-48 sm:h-64 rounded-2xl' : 'w-14 h-[72px] sm:w-20 sm:h-24 rounded-xl'} overflow-hidden border border-[#E2D9CA] dark:border-[#2C3C72] bg-[#F3EFE8]`}>
+              <div className={`${portre ? 'w-40 h-52 sm:w-48 sm:h-64 rounded-2xl' : 'w-14 h-[72px] sm:w-20 sm:h-24 rounded-xl'} overflow-hidden border border-[#E2D9CA] dark:border-[#3A3A3A] bg-[#F3EFE8]`}>
                 {portre ? (
                   <img src={portre} alt={item.title}
                     className={`block w-full h-full object-cover object-top ${olmusKisi ? SEPYA : ''}`} />
@@ -629,7 +629,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
               )}
             </div>
             <div className="min-w-0">
-              <h1 className="font-sans text-4xl sm:text-5xl text-lacivert dark:text-krem leading-tight tracking-tight">
+              <h1 className="font-sans text-4xl sm:text-5xl text-lacivert dark:text-[#ECECEA] leading-tight tracking-tight">
                 <KisiAdi ad={item.title} className="min-w-0" />
               </h1>
               {profilBilgileri.length > 0 && (
@@ -637,7 +637,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
                   {profilBilgileri.map((f, idx) => (
                     <div key={`${f.id}-${idx}`} className="flex gap-3 min-w-0">
                       <dt className="w-28 shrink-0 text-[10px] font-mono uppercase tracking-wide text-gri dark:text-bej/85 pt-1">{f.label}</dt>
-                      <dd className="min-w-0 text-lacivert dark:text-krem/90 leading-snug">
+                      <dd className="min-w-0 text-lacivert dark:text-[#ECECEA]/90 leading-snug">
                         <KunyeAlani value={f.value} alan={semaAlani.get(f.id) ?? hesapAlani(f.id)} allItems={allItems} selfId={item.id} admin={admin} onNavigate={onNavigate} linkIndex={linkIndex} />
                         <HaritadaGoster yerler={satirinYerleri(f.id)} onGit={onHaritayaGit} />
                       </dd>
@@ -652,7 +652,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
                     <span>künye doluluğu</span>
                     <span>%{completeness.pct}</span>
                   </div>
-                  <div className="h-1 rounded-full bg-bej/35 dark:bg-lacivert-600/40 overflow-hidden">
+                  <div className="h-1 rounded-full bg-bej/35 dark:bg-[#3A3A3A] overflow-hidden">
                     <div className="h-full rounded-full bg-cam transition-all" style={{ width: `${completeness.pct}%` }} />
                   </div>
                 </div>
@@ -660,7 +660,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
             </div>
           </div>
         ) : (
-        <h1 className="font-sans text-3xl sm:text-4xl text-lacivert dark:text-krem leading-tight tracking-tight flex items-center gap-2.5">
+        <h1 className="font-sans text-3xl sm:text-4xl text-lacivert dark:text-[#ECECEA] leading-tight tracking-tight flex items-center gap-2.5">
           {/* 2 Aralık, Kemal 12. not: aile başlığındaki ikon kalktı */}
           {/* Adı konmamış kişi: "[ad: Kemal]" görünmez, soluk "—" ve soyadı (24 Kasım) */}
           <KisiAdi ad={item.title} className="min-w-0" />
@@ -670,7 +670,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
         {aileAgacVerisi && aileAgacVerisi.kisiler.length > 0 && (
           <ul className="flex flex-wrap gap-1.5 mt-3">
             {[String(item.metadata?.region || '').trim(), `${kusakSayisi(aileAgacVerisi)} kuşak`, `${aileAgacVerisi.kisiler.length} kişi`].filter(Boolean).map(t => (
-              <li key={t} className="text-[13px] px-3 py-1 rounded-full border border-[#E2D9CA] dark:border-[#2C3C72] bg-white/70 dark:bg-[#13204A] text-[#0E1C4F] dark:text-[#F3EFE8]">{t}</li>
+              <li key={t} className="text-[13px] px-3 py-1 rounded-full border border-[#E2D9CA] dark:border-[#3A3A3A] bg-white/70 dark:bg-[#262626] text-[#0E1C4F] dark:text-[#ECECEA]">{t}</li>
             ))}
           </ul>
         )}
@@ -684,7 +684,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
             {item.tags.slice(0, 10).map(t => (
               <li
                 key={t}
-                className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-bej/25 dark:bg-lacivert-600/40 text-gri dark:text-bej/80"
+                className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-bej/25 dark:bg-[#3A3A3A] text-gri dark:text-bej/85"
               >
                 {t}
               </li>
@@ -728,7 +728,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
             </p>
           )}
           {stub && (
-            <p className="flex items-start gap-2 text-[13px] px-3 py-2 rounded border border-bej/60 bg-bej/15 text-[#6b5b46] dark:text-[#A6B0C9]">
+            <p className="flex items-start gap-2 text-[13px] px-3 py-2 rounded border border-bej/60 bg-bej/15 text-[#6b5b46] dark:text-[#B8B6B2]">
               <AlertCircle size={14} className="mt-0.5 shrink-0" />
               <span>
                 Taslak. Künyenin %{completeness.pct}'i dolu ({completeness.filled}/
@@ -738,7 +738,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
                     type="button"
                     disabled={taslakMesaji === 'Gönderiliyor…'}
                     onClick={() => void taslakOneriIste()}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8] hover:opacity-90 disabled:opacity-40 cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-[#0E1C4F] dark:bg-[#525252] text-[#F3EFE8] hover:opacity-90 disabled:opacity-40 cursor-pointer"
                   >
                     <Bot size={12} /> Bu taslak için öneri iste
                   </button>
@@ -766,14 +766,14 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
         <div className="min-w-0 order-1">
           {ekBilgiler.length > 0 && (
             <section className="mb-7">
-              <h2 className="font-sans text-xl text-lacivert dark:text-krem mb-3 tracking-tight">Bilgiler</h2>
+              <h2 className="font-sans text-xl text-lacivert dark:text-[#ECECEA] mb-3 tracking-tight">Bilgiler</h2>
               <dl className="grid sm:grid-cols-2 gap-x-6 gap-y-3">
                 {ekBilgiler.map((f, idx) => (
                   <div key={`${f.id}-${idx}`} className="min-w-0">
                     <dt className="text-[10px] font-mono uppercase tracking-wide text-gri dark:text-bej/85 mb-0.5">
                       {f.label}
                     </dt>
-                    <dd className="text-[14px] text-[#2a2a2a] dark:text-krem/90 leading-snug">
+                    <dd className="text-[14px] text-[#2a2a2a] dark:text-[#ECECEA]/90 leading-snug">
                       <KunyeDegeri value={f.value} />
                     </dd>
                   </div>
@@ -793,7 +793,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
             body.map((block, i) => (
               <section key={i} className="mb-7">
                 {block.heading && (
-                  <h2 className="font-sans text-xl text-lacivert dark:text-krem mb-2 flex items-center gap-2 tracking-tight">
+                  <h2 className="font-sans text-xl text-lacivert dark:text-[#ECECEA] mb-2 flex items-center gap-2 tracking-tight">
                     {block.heading}
                     {admin && block.status === 'öneri' && (
                       <span className="text-[9px] font-mono px-1.5 py-0.5 rounded border border-dashed border-kiremit/50 text-kiremit">
@@ -802,7 +802,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
                     )}
                   </h2>
                 )}
-                <div className="text-[15px] text-[#2a2a2a] dark:text-krem/85">
+                <div className="text-[15px] text-[#2a2a2a] dark:text-[#ECECEA]/85">
                   <AutoLinkedText
                     text={block.text}
                     index={linkIndex}
@@ -813,13 +813,13 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
                   />
                 </div>
                 {admin && onUpdateItem && block.anahtar && bekleyenler.get(block.anahtar) && (
-                  <div className="mt-3 rounded-lg border border-dashed border-kiremit/60 bg-krem-acik/60 dark:bg-lacivert-800/35 p-3 space-y-2">
+                  <div className="mt-3 rounded-lg border border-dashed border-kiremit/60 bg-krem-acik/60 dark:bg-[#262626] p-3 space-y-2">
                     <div className="text-[10px] font-mono uppercase tracking-[0.12em] text-kiremit">Bu bölüm için yeni öneri bekliyor</div>
-                    <p className="text-[13px] whitespace-pre-line text-lacivert dark:text-krem/85">{bekleyenler.get(block.anahtar)}</p>
+                    <p className="text-[13px] whitespace-pre-line text-lacivert dark:text-[#ECECEA]/85">{bekleyenler.get(block.anahtar)}</p>
                     <div className="flex flex-wrap gap-2">
                       {([['yerine', 'Yerine koy'], ['alta', 'Altına ekle'], ['at', 'At']] as const).map(([is, ad]) => (
                         <button key={is} type="button" onClick={() => bekleyeniIsle(block.anahtar!, is)}
-                          className={is === 'at' ? 'min-h-9 px-3 rounded-lg border border-bej dark:border-lacivert-600 text-[12px] cursor-pointer' : 'min-h-9 px-3 rounded-lg bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8] text-[12px] font-bold cursor-pointer'}>
+                          className={is === 'at' ? 'min-h-9 px-3 rounded-lg border border-bej dark:border-[#525252] text-[12px] cursor-pointer' : 'min-h-9 px-3 rounded-lg bg-[#0E1C4F] dark:bg-[#525252] text-[#F3EFE8] text-[12px] font-bold cursor-pointer'}>
                           {ad}
                         </button>
                       ))}
@@ -839,7 +839,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
           {/* --- Ada maddesi: anakara bağlantıları (2 Aralık); vikinin girişindeki ağaçla aynı, yalnız okunur --- */}
           {anakara && (
             <section className="mt-8">
-              <h2 className="font-sans text-xl text-lacivert dark:text-krem mb-3 tracking-tight">Anakara bağlantıları</h2>
+              <h2 className="font-sans text-xl text-lacivert dark:text-[#ECECEA] mb-3 tracking-tight">Anakara bağlantıları</h2>
               <AnakaraAgaci agac={anakara} onNavigate={onNavigate} />
             </section>
           )}
@@ -857,12 +857,12 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
           {/* --- Alt maddeler (4. gece, üst–alt madde) --- */}
           {altMaddeler.length > 0 && (
             <section className="mt-8">
-              <h2 className="font-sans text-xl text-lacivert dark:text-krem mb-3 tracking-tight">Alt maddeler</h2>
+              <h2 className="font-sans text-xl text-lacivert dark:text-[#ECECEA] mb-3 tracking-tight">Alt maddeler</h2>
               <KisaListe className="flex flex-wrap gap-1.5" dugmeClassName="mt-1">
                 {altMaddeler.map(a => (
                   <li key={a.id}>
                     <button type="button" onClick={() => onNavigate(a.id)}
-                      className="text-[13px] px-2.5 py-1 rounded border border-bej/50 dark:border-lacivert-600/50 text-lacivert dark:text-krem hover:border-lacivert/50 dark:hover:border-bej/50">
+                      className="text-[13px] px-2.5 py-1 rounded border border-bej/50 dark:border-[#3A3A3A] text-lacivert dark:text-[#ECECEA] hover:border-lacivert/50 dark:hover:border-bej/50">
                       {a.title}<span className="ml-1.5 text-[9px] font-mono text-gri dark:text-bej/85">{TYPE_LABELS[a.type] || a.type}</span>
                     </button>
                   </li>
@@ -876,7 +876,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
 
           {/* --- Künyelerde anılıyor (3. gece, bağ alanları) --- */}
           {ananlar.length > 0 && (
-            <section className="mt-8 pt-6 border-t border-bej/40 dark:border-lacivert-600/40">
+            <section className="mt-8 pt-6 border-t border-bej/40 dark:border-[#3A3A3A]">
               <h2 className="font-mono text-[10px] uppercase tracking-[0.14em] text-gri dark:text-bej/85 mb-4 flex items-center gap-1.5">
                 <Link2 size={12} /> Künyelerde anılıyor
               </h2>
@@ -888,7 +888,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
                       {g.l.map(k => (
                         <li key={k.id}>
                           <button type="button" onClick={() => onNavigate(k.id)}
-                            className="text-[13px] px-2.5 py-1 rounded border border-bej/50 dark:border-lacivert-600/50 text-lacivert dark:text-krem hover:border-lacivert/50 dark:hover:border-bej/50 hover:bg-lacivert/5 dark:hover:bg-bej/10">
+                            className="text-[13px] px-2.5 py-1 rounded border border-bej/50 dark:border-[#3A3A3A] text-lacivert dark:text-[#ECECEA] hover:border-lacivert/50 dark:hover:border-bej/50 hover:bg-lacivert/5 dark:hover:bg-bej/10">
                             <KisiAdi ad={k.title} />
                             <span className="ml-1.5 text-[9px] font-mono text-gri dark:text-bej/85">{TYPE_LABELS[k.type] || k.type}</span>
                           </button>
@@ -910,7 +910,7 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
           <aside
             className={
               profilYanBaglar
-                ? 'order-2 mt-8 pt-6 border-t border-bej/40 dark:border-lacivert-600/40 lg:mt-0 lg:pt-0 lg:border-t-0 space-y-6'
+                ? 'order-2 mt-8 pt-6 border-t border-bej/40 dark:border-[#3A3A3A] lg:mt-0 lg:pt-0 lg:border-t-0 space-y-6'
                 : ikiSutun
                 ? 'order-2 mt-8 lg:mt-0 lg:sticky lg:top-6'
                 : 'order-2 mt-2'
@@ -920,23 +920,23 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
             {profilYanBaglar && baglantilarBolumu(true)}
 
             {(gosterilenKunye.length > 0 || kunyeGorseli || model) && (
-            <div className="border border-bej/50 dark:border-lacivert-600/50 rounded-lg overflow-hidden bg-krem-acik/70 dark:bg-lacivert-800/40 archive-shadow">
-              <h2 className="px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-gri dark:text-bej/85 border-b border-bej/40 dark:border-lacivert-600/40 bg-bej/12 dark:bg-lacivert-600/25">
+            <div className="border border-bej/50 dark:border-[#3A3A3A] rounded-lg overflow-hidden bg-krem-acik/70 dark:bg-[#262626] archive-shadow">
+              <h2 className="px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-gri dark:text-bej/85 border-b border-bej/40 dark:border-[#3A3A3A] bg-bej/12 dark:bg-[#2E2E2E]">
                 Künye
               </h2>
               {model ? (
                 <Madde3B dosya={model} baslik={item.title} maddeId={item.id}
                   gorselAlani={gorsel ? gorselAlani : undefined} />
               ) : kunyeGorseli && (
-                <div className="border-b border-bej/40 dark:border-lacivert-600/40 bg-[#F3EFE8] p-3">
+                <div className="border-b border-bej/40 dark:border-[#3A3A3A] bg-[#F3EFE8] p-3">
                   {gorselAlani}
                 </div>
               )}
               <dl
                 className={
                   govdeVar
-                    ? 'divide-y divide-bej/30 dark:divide-lacivert-600/30'
-                    : 'grid sm:grid-cols-2 lg:grid-cols-3 gap-px bg-bej/30 dark:bg-lacivert-600/30'
+                    ? 'divide-y divide-bej/30 dark:divide-[#3A3A3A]'
+                    : 'grid sm:grid-cols-2 lg:grid-cols-3 gap-px bg-bej/30 dark:bg-[#3A3A3A]'
                 }
               >
                 {gosterilenKunye.map((f, idx) => (
@@ -945,13 +945,13 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
                     className={
                       govdeVar
                         ? 'px-4 py-2.5'
-                        : 'px-4 py-3 bg-krem-acik/90 dark:bg-lacivert-800/60'
+                        : 'px-4 py-3 bg-krem-acik/90 dark:bg-[#262626]'
                     }
                   >
                     <dt className="text-[10px] font-mono uppercase tracking-wide text-gri dark:text-bej/85 mb-0.5">
                       {f.label}
                     </dt>
-                    <dd className="text-[13px] text-lacivert dark:text-krem/90 leading-snug">
+                    <dd className="text-[13px] text-lacivert dark:text-[#ECECEA]/90 leading-snug">
                       <KunyeAlani value={f.value} alan={semaAlani.get(f.id) ?? hesapAlani(f.id)} allItems={allItems} selfId={item.id} admin={admin} onNavigate={onNavigate} linkIndex={linkIndex} />
                     </dd>
                   </div>
@@ -959,12 +959,12 @@ export const WikiArticle: React.FC<WikiArticleProps> = ({
               </dl>
 
               {admin && completeness.total > 0 && (
-                <div className="px-4 py-2 border-t border-bej/40 dark:border-lacivert-600/40">
+                <div className="px-4 py-2 border-t border-bej/40 dark:border-[#3A3A3A]">
                   <div className="flex items-center justify-between text-[10px] font-mono text-gri dark:text-bej/85 mb-1">
                     <span>künye doluluğu</span>
                     <span>%{completeness.pct}</span>
                   </div>
-                  <div className="h-1 rounded-full bg-bej/35 dark:bg-lacivert-600/40 overflow-hidden">
+                  <div className="h-1 rounded-full bg-bej/35 dark:bg-[#3A3A3A] overflow-hidden">
                     <div
                       className="h-full rounded-full bg-cam transition-all"
                       style={{ width: `${completeness.pct}%` }}

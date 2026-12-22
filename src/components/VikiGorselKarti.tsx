@@ -27,10 +27,10 @@ import { useIslemOncesiYedek, yedekNotu } from './IslemOncesiYedek';
  * İkisi aynı durumu paylaşır: `useSilinmisGaleri` Eksikler'de bir kez çağrılır.
  */
 
-const KART = 'mb-2.5 px-4 py-3 rounded-xl border border-[#F26B6F]/40 bg-[#FAF8F5] dark:bg-[#13204A]';
-const BASLIK = 'text-[13px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8]';
-const ACIKLAMA = 'mt-0.5 text-[12px] text-[#6A5E4C] dark:text-[#A6B0C9]';
-const DOLU = 'shrink-0 min-h-9 px-3 rounded-lg bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8] text-[12px] font-semibold disabled:opacity-40 cursor-pointer';
+const KART = 'mb-2.5 px-4 py-3 rounded-xl border border-[#F26B6F]/40 bg-[#FAF8F5] dark:bg-[#262626]';
+const BASLIK = 'text-[13px] font-semibold text-[#0E1C4F] dark:text-[#ECECEA]';
+const ACIKLAMA = 'mt-0.5 text-[12px] text-[#6A5E4C] dark:text-[#B8B6B2]';
+const DOLU = 'shrink-0 min-h-9 px-3 rounded-lg bg-[#0E1C4F] dark:bg-[#525252] text-[#F3EFE8] text-[12px] font-semibold disabled:opacity-40 cursor-pointer';
 
 /** Silinmiş galeri görsellerinin ortak durumu (kart ve alttaki "Denetle" satırı) */
 export function useSilinmisGaleri(items: Item[], onUpdateItem?: (item: Item) => Promise<void>) {
@@ -122,16 +122,16 @@ export const SilinmisGaleriKarti: React.FC<{ sg: SilinmisGaleri; onMaddeAc?: (id
   if (!kartGorunur) return null;
 
   const satir = (a: Aday) => (
-    <label key={a.anahtar} className="flex items-center gap-2.5 py-1.5 border-t border-[#CFC5B4]/50 dark:border-[#2C3C72]/60 cursor-pointer">
+    <label key={a.anahtar} className="flex items-center gap-2.5 py-1.5 border-t border-[#CFC5B4]/50 dark:border-[#3A3A3A] cursor-pointer">
       <input type="checkbox" checked={seciliMi(a)} disabled={calisiyor}
         onChange={e => setSecim(s => ({ ...s, [a.anahtar]: e.target.checked }))}
         className="accent-[#F26B6F] shrink-0" />
       <GorselImg src={a.gorsel} alt="" className="w-10 h-10 rounded-md object-cover shrink-0 bg-[#F3EFE8]" />
-      <span className="flex-1 min-w-0 text-[12px] text-[#0E1C4F] dark:text-[#F3EFE8] truncate">
+      <span className="flex-1 min-w-0 text-[12px] text-[#0E1C4F] dark:text-[#ECECEA] truncate">
         {onMaddeAc
           ? <button type="button" onClick={e => { e.preventDefault(); onMaddeAc(a.item.id); }} className="underline decoration-[#CFC5B4] hover:text-[#F26B6F] cursor-pointer">{a.item.title}</button>
           : a.item.title}
-        <span className="ml-1.5 text-[#6A5E4C] dark:text-[#A6B0C9]">· {turAdi(a.item)}</span>
+        <span className="ml-1.5 text-[#6A5E4C] dark:text-[#B8B6B2]">· {turAdi(a.item)}</span>
       </span>
     </label>
   );
@@ -155,14 +155,14 @@ export const SilinmisGaleriKarti: React.FC<{ sg: SilinmisGaleri; onMaddeAc?: (id
 
       {kesin.length > 0 && (
         <div className="mt-2.5">
-          <p className="text-[11px] font-mono uppercase tracking-widest text-[#6A5E4C] dark:text-[#A6B0C9]">Kesin galeriden gelmiş · {kesin.length}</p>
+          <p className="text-[11px] font-mono uppercase tracking-widest text-[#6A5E4C] dark:text-[#B8B6B2]">Kesin galeriden gelmiş · {kesin.length}</p>
           {kesin.map(satir)}
         </div>
       )}
 
       {galeriKimlikleri && belirsiz.length > 0 && (
         <div className="mt-2.5">
-          <p className="text-[11px] font-mono uppercase tracking-widest text-[#6A5E4C] dark:text-[#A6B0C9]">Emin değil · {belirsiz.length}</p>
+          <p className="text-[11px] font-mono uppercase tracking-widest text-[#6A5E4C] dark:text-[#B8B6B2]">Emin değil · {belirsiz.length}</p>
           <p className={ACIKLAMA}>
             Bu görsellerin nereden geldiği kayıtlı değil (eski bağlamalar iz bırakmıyordu); galeride aynısı yok. Galeriden silinmiş de olabilir,
             maddeye doğrudan yüklenmiş de. Seçili gelmez; tanıdıklarını kendin işaretle.
@@ -178,7 +178,7 @@ export const SilinmisGaleriKarti: React.FC<{ sg: SilinmisGaleri; onMaddeAc?: (id
             className="flex items-center gap-1.5 min-h-9 px-3 rounded-lg bg-[#F26B6F] text-white text-[12px] font-semibold disabled:opacity-40 cursor-pointer">
             <Trash2 className="w-3.5 h-3.5" /> {calisiyor ? 'Kaldırılıyor…' : `Seçilenleri vikiden kaldır (${secilen.length})`}
           </button>
-          <span className="text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9]">Önce seçilenlerin yedeği Drive'a kaydedilir.</span>
+          <span className="text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">Önce seçilenlerin yedeği Drive'a kaydedilir.</span>
         </div>
       )}
       {yedekUyarisi}
@@ -193,7 +193,7 @@ export const SilinmisGaleriDenetle: React.FC<{ sg: SilinmisGaleri }> = ({ sg }) 
     ? `Denetlendi: vikide galeriden kalmış görsel bulunmadı.${sg.okunamayan > 0 ? ` ${sg.okunamayan} galeri görseli okunamadı.` : ''}`
     : null;
   return (
-    <div className="mt-4 flex flex-wrap items-center gap-2 text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9]">
+    <div className="mt-4 flex flex-wrap items-center gap-2 text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">
       <ImageOff className="w-3.5 h-3.5 shrink-0" />
       <span className="min-w-0">{sonuc ?? 'Vikide galeriden silinmiş görsel kaldı mı?'}</span>
       <button type="button" disabled={sg.denetleniyor || sg.calisiyor} onClick={() => void sg.denetle()}
@@ -227,7 +227,7 @@ export const GorselIsteyenSatiri: React.FC<{ items: Item[]; onMaddeAc?: (id: str
   if (!liste.length) return null;
 
   return (
-    <div className="mb-2.5 px-4 py-2 rounded-xl border border-[#CFC5B4] dark:border-[#2C3C72] bg-[#FAF8F5] dark:bg-[#13204A]">
+    <div className="mb-2.5 px-4 py-2 rounded-xl border border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#FAF8F5] dark:bg-[#262626]">
       <div className="flex items-center gap-3">
         <ImagePlus className="w-4 h-4 shrink-0 text-[#D6484C] dark:text-[#F26B6F]" />
         <button type="button" onClick={() => setAcik(a => !a)} aria-expanded={acik}
@@ -235,19 +235,19 @@ export const GorselIsteyenSatiri: React.FC<{ items: Item[]; onMaddeAc?: (id: str
           {liste.length} madde görsel istiyor
         </button>
         <button type="button" disabled={durum === 'Gönderiliyor…'} onClick={() => void iste()}
-          className="shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8] text-[11px] font-semibold disabled:opacity-40 cursor-pointer">
+          className="shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0E1C4F] dark:bg-[#525252] text-[#F3EFE8] text-[11px] font-semibold disabled:opacity-40 cursor-pointer">
           <Bot className="w-3.5 h-3.5" /> Ajana öneri hazırlat
         </button>
       </div>
       {durum && <p className="mt-1 text-[12px] text-[#336659] dark:text-[#8FC4A8]">{durum}</p>}
       {acik && (
-        <ul className="mt-1.5 max-h-64 overflow-y-auto text-[12px] text-[#0E1C4F] dark:text-[#F3EFE8]">
+        <ul className="mt-1.5 max-h-64 overflow-y-auto text-[12px] text-[#0E1C4F] dark:text-[#ECECEA]">
           {liste.map(i => (
             <li key={i.id} className="py-0.5">
               {onMaddeAc
                 ? <button type="button" onClick={() => onMaddeAc(i.id)} className="hover:text-[#F26B6F] cursor-pointer text-left">{i.title}</button>
                 : i.title}
-              <span className="ml-1.5 text-[#6A5E4C] dark:text-[#A6B0C9]">· {turAdi(i)}</span>
+              <span className="ml-1.5 text-[#6A5E4C] dark:text-[#B8B6B2]">· {turAdi(i)}</span>
             </li>
           ))}
         </ul>

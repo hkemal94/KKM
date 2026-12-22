@@ -30,7 +30,7 @@ export const EksikOzeti: React.FC<Props> = ({ eksikler, dugmeler, onAc }) => {
       )}
       <ul className="mt-2">
         {dugmeler.length > 0 && (
-          <li className="border-t border-[#CFC5B4]/70 dark:border-[#2C3C72]">
+          <li className="border-t border-[#CFC5B4]/70 dark:border-[#3A3A3A]">
             <button type="button" onClick={() => onAc(null)} className="w-full flex items-start gap-3 py-2.5 text-left cursor-pointer">
               <b className="w-9 shrink-0 font-mono text-[16px] text-[#D6484C] dark:text-[#F26B6F] tabular-nums">{dugmeler.length}</b>
               <span className="flex-1 min-w-0">
@@ -42,7 +42,7 @@ export const EksikOzeti: React.FC<Props> = ({ eksikler, dugmeler, onAc }) => {
           </li>
         )}
         {satirlar.map(e => (
-          <li key={e.anahtar} className="border-t border-[#CFC5B4]/70 dark:border-[#2C3C72]">
+          <li key={e.anahtar} className="border-t border-[#CFC5B4]/70 dark:border-[#3A3A3A]">
             <button type="button" onClick={() => onAc(e.anahtar)} className="w-full flex items-start gap-3 py-2.5 text-left cursor-pointer">
               <b className="w-9 shrink-0 font-mono text-[16px] text-[#D6484C] dark:text-[#F26B6F] tabular-nums">{e.sayi}</b>
               <span className="flex-1 min-w-0">

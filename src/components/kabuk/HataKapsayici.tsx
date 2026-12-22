@@ -54,10 +54,10 @@ export class HataKapsayici extends (Component as {
           <div className="w-14 h-14 rounded-2xl bg-[#F26B6F]/10 text-[#F26B6F] flex items-center justify-center mb-4">
             <AlertTriangle className="w-7 h-7" />
           </div>
-          <h2 className="text-lg font-bold text-[#0E1C4F] dark:text-[#F3EFE8] mb-1">
+          <h2 className="text-lg font-bold text-[#0E1C4F] dark:text-[#ECECEA] mb-1">
             {this.props.fallbackTitle || 'Bu sayfa yüklenirken bir sorun oluştu'}
           </h2>
-          <p className="text-xs text-[#6A5E4C] dark:text-[#A6B0C9] max-w-md mb-6 leading-relaxed">
+          <p className="text-xs text-[#6A5E4C] dark:text-[#B8B6B2] max-w-md mb-6 leading-relaxed">
             {isChunkError
               ? 'Uygulama güncellendiği veya bağlantı tazelendiği için sayfa modülü yüklenemedi. Yeniden dene butonuna basarak sayfayı tazeleyebilirsiniz.'
               : (errMsg || 'Bilinmeyen bir hata oluştu.')}
@@ -66,7 +66,7 @@ export class HataKapsayici extends (Component as {
             <button
               type="button"
               onClick={this.handleRetry}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8] text-xs font-semibold hover:opacity-90 cursor-pointer shadow-xs transition-opacity"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0E1C4F] dark:bg-[#525252] text-[#F3EFE8] text-xs font-semibold hover:opacity-90 cursor-pointer shadow-xs transition-opacity"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               Yeniden Dene
@@ -79,7 +79,7 @@ export class HataKapsayici extends (Component as {
                 this.props.onReset?.();
                 window.location.reload();
               }}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#CFC5B4] dark:border-[#2C3C72] text-[#6A5E4C] dark:text-[#A6B0C9] text-xs font-semibold hover:bg-black/5 cursor-pointer transition-colors"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#CFC5B4] dark:border-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2] text-xs font-semibold hover:bg-black/5 cursor-pointer transition-colors"
             >
               <Home className="w-3.5 h-3.5" />
               Ana Sayfa

@@ -21,12 +21,12 @@ const SIMGE: Partial<Record<Platform, React.FC<{ className?: string }>>> = { ins
 const Satir: React.FC<{ k: Kanal }> = ({ k }) => {
   const Simge = SIMGE[k.platform] || Globe;
   return (
-    <li className={`flex items-center gap-2 min-h-9 px-2.5 py-1.5 rounded-lg border ${k.acik ? 'border-[#CFC5B4] dark:border-[#2C3C72] bg-[#FAF8F5] dark:bg-[#13204A]' : 'border-dashed border-[#CFC5B4] dark:border-[#2C3C72] opacity-70'}`}>
+    <li className={`flex items-center gap-2 min-h-9 px-2.5 py-1.5 rounded-lg border ${k.acik ? 'border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#FAF8F5] dark:bg-[#262626]' : 'border-dashed border-[#CFC5B4] dark:border-[#3A3A3A] opacity-70'}`}>
       <Simge className={`w-4 h-4 shrink-0 ${k.acik ? 'text-[#F26B6F]' : IKINCIL}`} />
       <span className={`text-xs font-semibold shrink-0 ${YAZI}`}>{PLATFORM_ADI[k.platform] || k.platform}</span>
       <span className={`text-xs truncate ${IKINCIL}`}>{k.hesap}</span>
       <span className="ml-auto flex items-center gap-1.5 shrink-0">
-        {!k.acik && <span className={`text-[10px] px-1.5 py-0.5 rounded-full border border-[#CFC5B4] dark:border-[#2C3C72] ${IKINCIL}`}>açılmadı</span>}
+        {!k.acik && <span className={`text-[10px] px-1.5 py-0.5 rounded-full border border-[#CFC5B4] dark:border-[#3A3A3A] ${IKINCIL}`}>açılmadı</span>}
         {k.adres && (
           <a href={k.adres} target="_blank" rel="noopener noreferrer" title={k.adres} aria-label={`${PLATFORM_ADI[k.platform] || k.platform} bağlantısını aç`}
             className={`inline-flex items-center gap-1 text-[11px] font-semibold underline underline-offset-2 hover:text-[#F26B6F] ${YAZI}`}>
@@ -74,15 +74,15 @@ export const AjansKanalListesi: React.FC<{
   }
 
   const liste = (
-    <div className="rounded-xl border border-[#CFC5B4] dark:border-[#2C3C72] bg-white/50 dark:bg-[#0E1C4F]/40 p-3 space-y-2">
+    <div className="rounded-xl border border-[#CFC5B4] dark:border-[#3A3A3A] bg-white/50 dark:bg-[#1C1C1C]/40 p-3 space-y-2">
       <div className={ETIKET}>Ajansın kanal listesi (İçerik → Profiller)</div>
       {govde}
     </div>
   );
   if (!tekBasina) return liste;
   return (
-    <div className="border-2 border-dashed border-[#CFC5B4] dark:border-[#2C3C72] bg-[#FAF8F5]/80 dark:bg-[#13204A]/30 rounded-xl p-4 sm:p-6 space-y-3 paper-grain archive-shadow">
-      <h4 className="text-xs font-mono uppercase tracking-widest text-[#0E1C4F] dark:text-[#F3EFE8] font-bold">Kanallar</h4>
+    <div className="border-2 border-dashed border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#FAF8F5]/80 dark:bg-[#262626]/30 rounded-xl p-4 sm:p-6 space-y-3 paper-grain archive-shadow">
+      <h4 className="text-xs font-mono uppercase tracking-widest text-[#0E1C4F] dark:text-[#ECECEA] font-bold">Kanallar</h4>
       {liste}
     </div>
   );

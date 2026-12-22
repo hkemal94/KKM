@@ -23,8 +23,8 @@ interface Props {
   onKapat: () => void;
 }
 
-const KUTU = `w-full text-[13px] bg-white dark:bg-[#17345A] ${YAZI} border border-[#CFC5B4] dark:border-[#2C3C72] rounded-lg px-2.5 py-2 focus:outline-hidden focus:border-[#F26B6F]`;
-const cip = (on: boolean) => `px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer ${on ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] text-white border-transparent' : `border-[#CFC5B4] dark:border-[#2C3C72] ${YAZI}`}`;
+const KUTU = `w-full text-[13px] bg-white dark:bg-[#2F2F2F] ${YAZI} border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-lg px-2.5 py-2 focus:outline-hidden focus:border-[#F26B6F]`;
+const cip = (on: boolean) => `px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer ${on ? 'bg-[#0E1C4F] dark:bg-[#525252] text-white border-transparent' : `border-[#CFC5B4] dark:border-[#3A3A3A] ${YAZI}`}`;
 
 export const GonderiKarti: React.FC<Props> = ({ item, items, onUpdateItem, onDeleteItem, onKapat }) => {
   const [taslak, setTaslak] = useState<Item>(item);
@@ -66,13 +66,13 @@ export const GonderiKarti: React.FC<Props> = ({ item, items, onUpdateItem, onDel
 
   return (
     <div className="fixed inset-0 z-[55] flex justify-end bg-black/30" onClick={onKapat}>
-      <aside onClick={e => e.stopPropagation()} className="w-full lg:max-w-[500px] h-full overflow-y-auto bg-[#FAF8F5] dark:bg-[#13204A] lg:border-l border-[#CFC5B4] dark:border-[#2C3C72] shadow-2xl p-4 lg:p-5 space-y-4">
+      <aside onClick={e => e.stopPropagation()} className="w-full lg:max-w-[500px] h-full overflow-y-auto bg-[#FAF8F5] dark:bg-[#262626] lg:border-l border-[#CFC5B4] dark:border-[#3A3A3A] shadow-2xl p-4 lg:p-5 space-y-4">
         <div className="flex items-start gap-2">
           <div className="flex-1 min-w-0">
             <div className={ETIKET}>{b.tarih ? `Gönderi · ${new Date(b.tarih + 'T12:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' })}` : 'Fikir · tarihsiz'}</div>
             <input value={taslak.title} onChange={e => setTaslak(t => ({ ...t, title: e.target.value, updatedAt: Date.now() }))} className={`mt-1 w-full bg-transparent text-[18px] font-bold ${YAZI} focus:outline-hidden`} />
           </div>
-          <button type="button" onClick={onKapat} title="Kapat" className={`w-9 h-9 rounded-full flex items-center justify-center ${IKINCIL} hover:bg-[#F3EFE8] dark:hover:bg-[#17345A] cursor-pointer`}><X className="w-5 h-5" /></button>
+          <button type="button" onClick={onKapat} title="Kapat" className={`w-9 h-9 rounded-full flex items-center justify-center ${IKINCIL} hover:bg-[#F3EFE8] dark:hover:bg-[#2F2F2F] cursor-pointer`}><X className="w-5 h-5" /></button>
         </div>
 
         <div className="flex flex-wrap gap-1.5">
@@ -106,11 +106,11 @@ export const GonderiKarti: React.FC<Props> = ({ item, items, onUpdateItem, onDel
               const secili = b.kanallar.includes(k.id);
               const hesap = kanalHesabi(k, items);
               return (
-                <div key={k.id} className="flex items-center gap-2 px-2.5 py-2 rounded-lg border border-[#CFC5B4] dark:border-[#2C3C72] bg-white dark:bg-[#17345A]">
+                <div key={k.id} className="flex items-center gap-2 px-2.5 py-2 rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] bg-white dark:bg-[#2F2F2F]">
                   <input type="checkbox" checked={secili} onChange={() => kanalAc(k.id)} className="w-4 h-4 accent-[#0E1C4F] cursor-pointer" />
                   <span className={`flex-1 min-w-0 text-[12.5px] ${YAZI}`}>{k.ad}{hesap && <span className={`ml-1 text-[11px] ${IKINCIL}`}>· {hesap}</span>}</span>
                   {secili && (
-                    <button type="button" onClick={() => paylasildi(k.id)} className={`text-[10.5px] font-semibold px-2 py-0.5 rounded-md cursor-pointer ${b.paylasilan.includes(k.id) ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] text-white' : `border border-[#CFC5B4] dark:border-[#2C3C72] ${IKINCIL}`}`}>
+                    <button type="button" onClick={() => paylasildi(k.id)} className={`text-[10.5px] font-semibold px-2 py-0.5 rounded-md cursor-pointer ${b.paylasilan.includes(k.id) ? 'bg-[#0E1C4F] dark:bg-[#525252] text-white' : `border border-[#CFC5B4] dark:border-[#3A3A3A] ${IKINCIL}`}`}>
                       {b.paylasilan.includes(k.id) ? 'Paylaşıldı ✓' : 'Paylaşıldı mı?'}
                     </button>
                   )}
@@ -123,7 +123,7 @@ export const GonderiKarti: React.FC<Props> = ({ item, items, onUpdateItem, onDel
         <div>
           <div className={`mb-1 ${ETIKET}`}>Görsel</div>
           <div className="flex gap-2 items-start">
-            <div className="w-28 h-28 shrink-0 rounded-lg border border-[#CFC5B4] dark:border-[#2C3C72] overflow-hidden bg-[repeating-linear-gradient(45deg,#e9e2d5,#e9e2d5_10px,#f1ece3_10px,#f1ece3_20px)] flex items-center justify-center">
+            <div className="w-28 h-28 shrink-0 rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] overflow-hidden bg-[repeating-linear-gradient(45deg,#e9e2d5,#e9e2d5_10px,#f1ece3_10px,#f1ece3_20px)] flex items-center justify-center">
               {gorsel ? <img src={gorsel} alt="" className="w-full h-full object-cover" referrerPolicy="no-referrer" /> : <ImageIcon className="w-6 h-6 text-[#CFC5B4]" />}
             </div>
             <div className="flex-1 min-w-0 space-y-1.5">
@@ -187,7 +187,7 @@ export const GonderiKarti: React.FC<Props> = ({ item, items, onUpdateItem, onDel
           <span title="İkinci adımda: Buffer hesabı ve anahtarı gerekiyor" className={`${DUGME_BOS} opacity-40 cursor-not-allowed`}>Buffer'a gönder · 2. adım</span>
         </div>
 
-        <div className="pt-3 border-t border-[#CFC5B4] dark:border-[#2C3C72]">
+        <div className="pt-3 border-t border-[#CFC5B4] dark:border-[#3A3A3A]">
           {silOnay ? (
             <div className="flex items-center gap-2">
               <span className="text-[12px] text-[#B23A40] dark:text-[#F26B6F]">Gönderi silinsin mi? Geri gelmez.</span>

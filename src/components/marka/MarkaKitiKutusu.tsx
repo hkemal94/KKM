@@ -15,10 +15,10 @@ import { KisaListe } from '../kabuk/KisaListe';
  * okunur (`lib/markaKiti.ts`); ikisi de salt okunur, KKM kayıtlarına hiçbir şey yazmaz.
  */
 
-const KART = 'rounded-xl border border-[#CFC5B4] dark:border-[#2C3C72] bg-[#FAF8F5] dark:bg-[#13204A]';
-const ETIKET = 'text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-[#6A5E4C] dark:text-[#A6B0C9]';
-const YAZI = 'text-[#0E1C4F] dark:text-[#F3EFE8]';
-const IKINCIL = 'text-[#6A5E4C] dark:text-[#A6B0C9]';
+const KART = 'rounded-xl border border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#FAF8F5] dark:bg-[#262626]';
+const ETIKET = 'text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-[#6A5E4C] dark:text-[#B8B6B2]';
+const YAZI = 'text-[#0E1C4F] dark:text-[#ECECEA]';
+const IKINCIL = 'text-[#6A5E4C] dark:text-[#B8B6B2]';
 
 type KitDurumu =
   | { durum: 'anahtarYok' }
@@ -63,12 +63,12 @@ const GorselKutusu: React.FC<{ grup: GorselGrubu; adresAl: (yol: string) => Prom
   return (
     <div className="min-w-0">
       <a href={githubAdresi(g.yol)} target="_blank" rel="noopener noreferrer" title={`${g.yol}${olcu}`}
-        className={`group relative aspect-square rounded-lg border border-[#E6DFD3] dark:border-[#2C3C72] flex items-center justify-center overflow-hidden hover:border-[#F26B6F] cursor-pointer ${koyuZeminMi(g) ? 'bg-[#0E1C4F]' : 'bg-[#F3EFE8]'}`}>
+        className={`group relative aspect-square rounded-lg border border-[#E6DFD3] dark:border-[#3A3A3A] flex items-center justify-center overflow-hidden hover:border-[#F26B6F] cursor-pointer ${koyuZeminMi(g) ? 'bg-[#0E1C4F]' : 'bg-[#F3EFE8]'}`}>
         {src
           ? <img src={src} alt={`${g.ad} ${varyantAdi(g.varyant)}`} className="max-w-[86%] max-h-[86%] object-contain" />
           : <span className="text-[9px] text-[#6A5E4C]">{hata ? 'açılamadı' : '…'}</span>}
         {g.durum === 'oneri' && (
-          <span className="absolute top-1 left-1 px-1 rounded bg-[#F26B6F] text-[#0E1C4F] text-[8px] font-bold uppercase tracking-wide">Öneri</span>
+          <span className="absolute top-1 left-1 px-1 rounded bg-[#F26B6F] text-[#0E1C4F] dark:text-[#1C1C1C] text-[8px] font-bold uppercase tracking-wide">Öneri</span>
         )}
       </a>
       <p className={`mt-0.5 text-[10px] leading-tight break-words line-clamp-2 ${YAZI}`}>{g.ad}</p>
@@ -120,7 +120,7 @@ export const MarkaKitiGorunumu: React.FC<{ m: KitMarkasi; adresAl: (yol: string)
         {renkler.length ? (
           <div className="flex flex-wrap gap-1.5">
             {renkler.map(r => (
-              <span key={r.hex} title={r.grup || ''} className={`inline-flex items-center gap-1.5 pl-1 pr-2 py-1 rounded-lg border border-[#E6DFD3] dark:border-[#2C3C72] text-[11px] ${YAZI}`}>
+              <span key={r.hex} title={r.grup || ''} className={`inline-flex items-center gap-1.5 pl-1 pr-2 py-1 rounded-lg border border-[#E6DFD3] dark:border-[#3A3A3A] text-[11px] ${YAZI}`}>
                 <span className="w-4 h-4 rounded border border-black/10" style={{ backgroundColor: r.hex }} />
                 <span className="font-mono">{r.hex}</span>
                 {r.ad && <span className={IKINCIL}>{r.ad}</span>}
@@ -133,7 +133,7 @@ export const MarkaKitiGorunumu: React.FC<{ m: KitMarkasi; adresAl: (yol: string)
         <p className={`text-[12px] ${YAZI}`}><span className={ETIKET}>Yazı tipi</span> <span className="ml-1">{m.yaziTipi || 'kayıt yok'}</span></p>
         {m.brandBoard && (
           <a href={githubAdresi(m.brandBoard)} target="_blank" rel="noopener noreferrer"
-            className={`ml-auto inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-[#CFC5B4] dark:border-[#2C3C72] text-[11px] font-semibold hover:border-[#F26B6F] ${YAZI}`}>
+            className={`ml-auto inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] text-[11px] font-semibold hover:border-[#F26B6F] ${YAZI}`}>
             <FileText className="w-3.5 h-3.5" /> Brand board <ExternalLink className="w-3 h-3" />
           </a>
         )}
@@ -175,7 +175,7 @@ export const MarkaKitiFarklariKarti: React.FC<{ items: Item[] }> = ({ items }) =
 };
 
 export const MarkaKitiFarklariGorunumu: React.FC<{ f: ReturnType<typeof markaKitiFarklari> }> = ({ f }) => (
-  <div className="mb-2.5 px-4 py-3 rounded-xl border border-[#F26B6F]/40 bg-[#FAF8F5] dark:bg-[#13204A] font-sans">
+  <div className="mb-2.5 px-4 py-3 rounded-xl border border-[#F26B6F]/40 bg-[#FAF8F5] dark:bg-[#262626] font-sans">
     <div className="flex items-start gap-3">
       <Palette className="w-4 h-4 mt-0.5 shrink-0 text-[#D6484C] dark:text-[#F26B6F]" />
       <div className="flex-1 min-w-0 space-y-2">

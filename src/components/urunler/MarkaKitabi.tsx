@@ -64,12 +64,12 @@ export const MarkaKitabi: React.FC = () => {
         <p className={`mt-2 text-[12px] ${IKINCIL}`}>Bu tarayıcıda GitHub anahtarı yok; istek ajansa gidemez. Anahtar Ajanlar ve otomasyonlar → Ajans bağlantısı'nda bir kez girilir.</p>
       )}
       {durum === 'gitti' && (
-        <p className={`mt-2.5 px-3 py-2 rounded-lg bg-[#F3EFE8] dark:bg-[#17345A] text-[12px] flex gap-2 items-start ${YAZI}`}>
+        <p className={`mt-2.5 px-3 py-2 rounded-lg bg-[#F3EFE8] dark:bg-[#2F2F2F] text-[12px] flex gap-2 items-start ${YAZI}`}>
           <Send className="w-3.5 h-3.5 mt-0.5 shrink-0" />
           <span><b className="font-semibold">İstek ajansa gitti;</b> kitap güncellenince Onay bekleyenler'e düşer.</span>
         </p>
       )}
-      {hata && <p className={`mt-2.5 px-3 py-2 rounded-lg bg-[#F3EFE8] dark:bg-[#17345A] text-[12px] ${YAZI}`}>{hata}</p>}
+      {hata && <p className={`mt-2.5 px-3 py-2 rounded-lg bg-[#F3EFE8] dark:bg-[#2F2F2F] text-[12px] ${YAZI}`}>{hata}</p>}
     </section>
   );
 };

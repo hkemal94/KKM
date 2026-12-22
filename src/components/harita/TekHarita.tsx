@@ -743,7 +743,7 @@ export const TekHarita: React.FC<Props> = ({ className, items, onMaddeAc, taslak
 
   const dugme = 'pointer-events-auto inline-flex items-center gap-1.5 min-h-10 lg:min-h-0 px-2.5 py-1.5 rounded-lg text-[12px] font-semibold border cursor-pointer';
   const bos = `${dugme} bg-[#FAF8F5]/95 text-[#0E1C4F] border-[#CFC5B4] hover:border-[#F26B6F]`;
-  const dolu = `${dugme} bg-[#0E1C4F] dark:bg-[#2C3C72] text-white border-transparent`;
+  const dolu = `${dugme} bg-[#0E1C4F] dark:bg-[#525252] text-white border-transparent`;
   return (
     <div className={tamEkran ? 'fixed inset-0 z-[95] font-sans' : `relative font-sans ${className || ''}`} style={{ background: GOK.pus }}>
       <div ref={kap} className="absolute inset-0 touch-none" />
@@ -820,19 +820,19 @@ export const TekHarita: React.FC<Props> = ({ className, items, onMaddeAc, taslak
       )}
       {duzenle ? null : kart ? (
         <div role="dialog" aria-label={kart.ad}
-          className="absolute left-3 bottom-3 w-[min(19rem,calc(100%-1.5rem))] p-2.5 rounded-xl bg-[#FAF8F5]/95 dark:bg-[#13204A]/95 border border-[#CFC5B4] dark:border-[#2C3C72] shadow-[0_8px_24px_-12px_rgba(14,28,79,0.5)] text-[#0E1C4F] dark:text-[#F3EFE8]">
+          className="absolute left-3 bottom-3 w-[min(19rem,calc(100%-1.5rem))] p-2.5 rounded-xl bg-[#FAF8F5]/95 dark:bg-[#262626]/95 border border-[#CFC5B4] dark:border-[#3A3A3A] shadow-[0_8px_24px_-12px_rgba(14,28,79,0.5)] text-[#0E1C4F] dark:text-[#ECECEA]">
           {/* Telefonda görsel kapalı başlar (küçük kart); masaüstünde hep görünür */}
           {/* Evin kartında görsel alanı yok (ev maddesi olmaz) */}
           <div className={kart.ev ? 'hidden' : gorselAcik ? 'relative' : 'relative hidden sm:block'}>
             {kartGorseli ? (
-              <GorselImg src={kartGorseli} alt={kart.ad} className={`w-full aspect-[16/9] ${kart.madde && ['kulüp', 'marka'].includes(kart.madde.type) ? 'object-contain p-2' : 'object-cover'} rounded-lg bg-[#F3EFE8] dark:bg-[#17345A]`} />
+              <GorselImg src={kartGorseli} alt={kart.ad} className={`w-full aspect-[16/9] ${kart.madde && ['kulüp', 'marka'].includes(kart.madde.type) ? 'object-contain p-2' : 'object-cover'} rounded-lg bg-[#F3EFE8] dark:bg-[#2F2F2F]`} />
             ) : (
-              <div className="w-full aspect-[16/9] rounded-lg border border-dashed border-[#CFC5B4] dark:border-[#2C3C72] bg-[#F3EFE8] dark:bg-[#17345A] flex flex-col items-center justify-center gap-1 text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9]">
+              <div className="w-full aspect-[16/9] rounded-lg border border-dashed border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#F3EFE8] dark:bg-[#2F2F2F] flex flex-col items-center justify-center gap-1 text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">
                 <ImageOff className="w-4 h-4" /> Görsel yok
               </div>
             )}
             <button type="button" onClick={() => setSecili(null)} aria-label="Kartı kapat" title="Kapat"
-              className="absolute right-1.5 top-1.5 w-8 h-8 flex items-center justify-center rounded-full bg-[#FAF8F5]/90 dark:bg-[#13204A]/90 border border-[#CFC5B4] dark:border-[#2C3C72] cursor-pointer hover:border-[#F26B6F]">
+              className="absolute right-1.5 top-1.5 w-8 h-8 flex items-center justify-center rounded-full bg-[#FAF8F5]/90 dark:bg-[#262626]/90 border border-[#CFC5B4] dark:border-[#3A3A3A] cursor-pointer hover:border-[#F26B6F]">
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -840,45 +840,45 @@ export const TekHarita: React.FC<Props> = ({ className, items, onMaddeAc, taslak
             <div className="min-w-0 flex-1 text-[14px] font-semibold leading-snug">{kart.ad}</div>
             {!gorselAcik && (
               <button type="button" onClick={() => setSecili(null)} aria-label="Kartı kapat" title="Kapat"
-                className={`${kart.ev ? '' : 'sm:hidden '}-mr-1 -mt-1 w-8 h-8 shrink-0 flex items-center justify-center rounded-full border border-[#CFC5B4] dark:border-[#2C3C72] cursor-pointer`}>
+                className={`${kart.ev ? '' : 'sm:hidden '}-mr-1 -mt-1 w-8 h-8 shrink-0 flex items-center justify-center rounded-full border border-[#CFC5B4] dark:border-[#3A3A3A] cursor-pointer`}>
                 <X className="w-3.5 h-3.5" />
               </button>
             )}
           </div>
-          {kart.altSatir && <div className="text-[11px] font-medium text-[#8A7C66] dark:text-[#A6B0C9]">{kart.altSatir}</div>}
+          {kart.altSatir && <div className="text-[11px] font-medium text-[#8A7C66] dark:text-[#B8B6B2]">{kart.altSatir}</div>}
           {kart.satirlar.length > 0 && (
-            <ul className="mt-0.5 space-y-px text-[12px] leading-[1.4] text-[#6A5E4C] dark:text-[#A6B0C9]">
+            <ul className="mt-0.5 space-y-px text-[12px] leading-[1.4] text-[#6A5E4C] dark:text-[#B8B6B2]">
               {kart.satirlar.map(s => <li key={s} className="truncate" title={s}>{s}</li>)}
             </ul>
           )}
-          {kart.giris && <p className="mt-0.5 text-[12px] leading-[1.45] text-[#6A5E4C] dark:text-[#A6B0C9] line-clamp-2 sm:line-clamp-3">{kart.giris}</p>}
+          {kart.giris && <p className="mt-0.5 text-[12px] leading-[1.45] text-[#6A5E4C] dark:text-[#B8B6B2] line-clamp-2 sm:line-clamp-3">{kart.giris}</p>}
           {/* Telefonda görsel alanı kapalı: görsel yoksa boş olduğu yine görünsün (5 Aralık, Kemal) */}
           {!kart.ev && !kartGorseli && (
-            <div className="sm:hidden mt-1.5 inline-flex items-center gap-1.5 px-2 py-1 rounded-md border border-dashed border-[#CFC5B4] dark:border-[#2C3C72] bg-[#F3EFE8] dark:bg-[#17345A] text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9]">
+            <div className="sm:hidden mt-1.5 inline-flex items-center gap-1.5 px-2 py-1 rounded-md border border-dashed border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#F3EFE8] dark:bg-[#2F2F2F] text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">
               <ImageOff className="w-3.5 h-3.5" /> Görsel yok
             </div>
           )}
           {((kart.madde && onMaddeAc) || kart.oyun || (!gorselAcik && kartGorseli)) && (
             <div className={`${(kart.madde && onMaddeAc) || kart.oyun ? '' : 'sm:hidden '}mt-2 flex flex-wrap gap-1.5`}>
               {kart.madde && onMaddeAc && <button type="button" onClick={() => onMaddeAc(kart.madde!.id)}
-                className="inline-flex items-center gap-1.5 min-h-9 px-3 py-1.5 rounded-lg text-[12px] font-semibold bg-[#0E1C4F] dark:bg-[#2C3C72] text-white cursor-pointer">
+                className="inline-flex items-center gap-1.5 min-h-9 px-3 py-1.5 rounded-lg text-[12px] font-semibold bg-[#0E1C4F] dark:bg-[#525252] text-white cursor-pointer">
                 <BookOpen className="w-3.5 h-3.5" /> Vikide aç
               </button>}
               {kart.oyun && (
                 <a href={kart.oyun.adres} target="_blank" rel="noreferrer" title={`${kart.oyun.ad || 'Oyun'} yeni sekmede açılır`}
-                  className="inline-flex items-center gap-1.5 min-h-9 px-3 py-1.5 rounded-lg text-[12px] font-semibold bg-[#0E1C4F] dark:bg-[#2C3C72] text-white cursor-pointer">
+                  className="inline-flex items-center gap-1.5 min-h-9 px-3 py-1.5 rounded-lg text-[12px] font-semibold bg-[#0E1C4F] dark:bg-[#525252] text-white cursor-pointer">
                   <Gamepad2 className="w-3.5 h-3.5" /> Oyunu aç
                 </a>
               )}
               {!gorselAcik && kartGorseli && (
                 <button type="button" onClick={() => setGorselAcik(true)}
-                  className="sm:hidden inline-flex items-center gap-1.5 min-h-9 px-3 py-1.5 rounded-lg text-[12px] font-semibold border border-[#CFC5B4] dark:border-[#2C3C72] cursor-pointer">
+                  className="sm:hidden inline-flex items-center gap-1.5 min-h-9 px-3 py-1.5 rounded-lg text-[12px] font-semibold border border-[#CFC5B4] dark:border-[#3A3A3A] cursor-pointer">
                   <GorselSimgesi className="w-3.5 h-3.5" /> Görsel
                 </button>
               )}
               {onMaddeAc && kart.ikinci.map(m => (
                 <button key={m.id} type="button" onClick={() => onMaddeAc(m.id)} title={`${m.title}: vikide aç`}
-                  className="inline-flex items-center min-h-9 px-3 py-1.5 rounded-lg text-[12px] font-semibold border border-[#CFC5B4] dark:border-[#2C3C72] cursor-pointer hover:border-[#F26B6F]">
+                  className="inline-flex items-center min-h-9 px-3 py-1.5 rounded-lg text-[12px] font-semibold border border-[#CFC5B4] dark:border-[#3A3A3A] cursor-pointer hover:border-[#F26B6F]">
                   {m.title}
                 </button>
               ))}
@@ -886,20 +886,20 @@ export const TekHarita: React.FC<Props> = ({ className, items, onMaddeAc, taslak
           )}
           {kart.oturanlar.length > 0 && (
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] font-medium text-[#8A7C66] dark:text-[#A6B0C9]">Oturanlar</span>
+              <span className="text-[11px] font-medium text-[#8A7C66] dark:text-[#B8B6B2]">Oturanlar</span>
               {kart.oturanlar.map(k => onMaddeAc ? (
                 <button key={k.id} type="button" onClick={() => onMaddeAc(k.id)} title={`${k.title}: vikide aç`}
-                  className="inline-flex items-center min-h-8 px-2.5 py-1 rounded-lg text-[12px] font-semibold border border-[#CFC5B4] dark:border-[#2C3C72] cursor-pointer hover:border-[#F26B6F]">
+                  className="inline-flex items-center min-h-8 px-2.5 py-1 rounded-lg text-[12px] font-semibold border border-[#CFC5B4] dark:border-[#3A3A3A] cursor-pointer hover:border-[#F26B6F]">
                   {k.title}
                 </button>
               ) : <span key={k.id} className="text-[12px] font-semibold">{k.title}</span>)}
             </div>
           )}
-          {!kart.madde && !kart.ev && <p className="mt-0.5 text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9]">Vikide maddesi bulunamadı.</p>}
-          {kart.ev && !kart.oturanlar.length && <p className="mt-0.5 text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9]">Oturanlar henüz tek haritaya taşınmadı (Durum → Eksikler).</p>}
+          {!kart.madde && !kart.ev && <p className="mt-0.5 text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">Vikide maddesi bulunamadı.</p>}
+          {kart.ev && !kart.oturanlar.length && <p className="mt-0.5 text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">Oturanlar henüz tek haritaya taşınmadı (Durum → Eksikler).</p>}
         </div>
       ) : hazir && (
-        <div className="absolute left-3 bottom-3 pointer-events-none px-2.5 py-1.5 rounded-lg bg-[#FAF8F5]/90 dark:bg-[#13204A]/90 border border-[#CFC5B4] dark:border-[#2C3C72] text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9]">
+        <div className="absolute left-3 bottom-3 pointer-events-none px-2.5 py-1.5 rounded-lg bg-[#FAF8F5]/90 dark:bg-[#262626]/90 border border-[#CFC5B4] dark:border-[#3A3A3A] text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">
           Adı yazan bir yapıya, zirveye, plaja, meydana ya da mahalleye dokun: kartı açılır
         </div>
       )}

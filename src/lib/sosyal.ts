@@ -27,11 +27,11 @@ export type Asama = typeof ASAMALAR[number];
 
 /** Aşama rozetinin rengi (Sosyal, gönderi kartı, Takvim) */
 export const ASAMA_RENGI: Record<Asama, string> = {
-  Fikir: 'bg-[#F3EFE8] text-[#6A5E4C] dark:bg-[#17345A] dark:text-[#A6B0C9]',
-  Taslak: 'bg-[#F3EFE8] text-[#6A5E4C] dark:bg-[#17345A] dark:text-[#A6B0C9]',
+  Fikir: 'bg-[#F3EFE8] text-[#6A5E4C] dark:bg-[#2F2F2F] dark:text-[#B8B6B2]',
+  Taslak: 'bg-[#F3EFE8] text-[#6A5E4C] dark:bg-[#2F2F2F] dark:text-[#B8B6B2]',
   Onayda: 'bg-[#FCE7E2] text-[#B23A40] dark:bg-[#4A2430] dark:text-[#F5B3B5]',
   Onaylandı: 'bg-[#E5EFE3] text-[#3F6B45] dark:bg-[#23452B] dark:text-[#B9D8BC]',
-  Paylaşıldı: 'bg-[#0E1C4F] text-white dark:bg-[#2C3C72]'
+  Paylaşıldı: 'bg-[#0E1C4F] text-white dark:bg-[#525252]'
 };
 
 export interface Kanal { id: string; ad: string; kisa: string; platform: string[] }
@@ -60,7 +60,7 @@ export const TURLER = [
 /** Tür rengi için stil: sınıfta `bg-[var(--tur)] dark:bg-[var(--tur-koyu)]` */
 export const turStili = (id: string): React.CSSProperties => {
   const t = TURLER.find(x => x.id === id);
-  return { ['--tur' as string]: t?.renk || '#CFC5B4', ['--tur-koyu' as string]: t?.koyu || '#2C3C72' } as React.CSSProperties;
+  return { ['--tur' as string]: t?.renk || '#CFC5B4', ['--tur-koyu' as string]: t?.koyu || '#525252' } as React.CSSProperties;
 };
 export const TUR_SINIFI = 'bg-[var(--tur)] dark:bg-[var(--tur-koyu)]';
 

@@ -18,7 +18,7 @@ export function SekmeCipleri<T extends string>({ sekmeler, aktif, onSec, etiket 
         return (
           <button
             key={s.id} type="button" role="tab" aria-selected={on} onClick={() => onSec(s.id)}
-            className={`shrink-0 min-h-9 px-3 rounded-full text-[12px] font-semibold cursor-pointer border ${on ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] border-transparent text-[#F3EFE8]' : 'border-[#CFC5B4] dark:border-[#2C3C72] text-[#0E1C4F] dark:text-[#F3EFE8] hover:border-[#F26B6F]'}`}
+            className={`shrink-0 min-h-9 px-3 rounded-full text-[12px] font-semibold cursor-pointer border ${on ? 'bg-[#0E1C4F] dark:bg-[#525252] border-transparent text-[#F3EFE8]' : 'border-[#CFC5B4] dark:border-[#3A3A3A] text-[#0E1C4F] dark:text-[#ECECEA] hover:border-[#F26B6F]'}`}
           >
             {s.ad}
           </button>

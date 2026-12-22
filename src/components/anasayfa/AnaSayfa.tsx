@@ -88,8 +88,8 @@ const DepoGorseli: React.FC<{ anahtar: string; dal: string; g: TurGorseli; class
     return () => { iptal = true; };
   }, [anahtar, dal, yol]);
   return src
-    ? <img src={src} alt={g.baslik || ''} className={`${className} object-contain bg-[#F3EFE8] dark:bg-[#0B132B]`} />
-    : <span className={`${className} aspect-[5/6] bg-[#F3EFE8] dark:bg-[#0B132B] animate-pulse`} />;
+    ? <img src={src} alt={g.baslik || ''} className={`${className} object-contain bg-[#F3EFE8] dark:bg-[#1C1C1C]`} />
+    : <span className={`${className} aspect-[5/6] bg-[#F3EFE8] dark:bg-[#1C1C1C] animate-pulse`} />;
 };
 
 /** Ajansın görselleri, gün gün (tıklanan gün en üstte) */
@@ -106,12 +106,12 @@ const Galeri: React.FC<{ anahtar: string; veri: GeceTuruDosyasi; gun: string; on
     return () => window.removeEventListener('keydown', tus);
   }, [buyuk, onKapat]);
   return (
-    <div className="fixed inset-0 z-[90] bg-[#F3EFE8] dark:bg-[#0B132B] overflow-y-auto">
+    <div className="fixed inset-0 z-[90] bg-[#F3EFE8] dark:bg-[#1C1C1C] overflow-y-auto">
       {buyuk && (
-        <div className="fixed inset-0 z-20 flex flex-col bg-[#F3EFE8] dark:bg-[#0B132B]" role="dialog" aria-label={buyuk.baslik || 'Görsel'}>
-          <div className="flex items-center gap-2 px-4 py-3 border-b border-[#CFC5B4] dark:border-[#2C3C72]">
+        <div className="fixed inset-0 z-20 flex flex-col bg-[#F3EFE8] dark:bg-[#1C1C1C]" role="dialog" aria-label={buyuk.baslik || 'Görsel'}>
+          <div className="flex items-center gap-2 px-4 py-3 border-b border-[#CFC5B4] dark:border-[#3A3A3A]">
             <span className={`flex-1 min-w-0 truncate text-[13px] font-semibold ${YAZI}`}>{buyuk.baslik || 'Günün görseli'}</span>
-            <button type="button" onClick={() => setBuyuk(null)} className={`inline-flex items-center gap-1 min-h-11 px-3 rounded-lg border border-[#CFC5B4] dark:border-[#2C3C72] text-[12px] font-semibold ${YAZI} cursor-pointer`}>
+            <button type="button" onClick={() => setBuyuk(null)} className={`inline-flex items-center gap-1 min-h-11 px-3 rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] text-[12px] font-semibold ${YAZI} cursor-pointer`}>
               <X className="w-3.5 h-3.5" /> Kapat
             </button>
           </div>
@@ -120,10 +120,10 @@ const Galeri: React.FC<{ anahtar: string; veri: GeceTuruDosyasi; gun: string; on
           </div>
         </div>
       )}
-      <div className="sticky top-0 z-10 flex items-center gap-2 px-4 py-3 bg-[#F3EFE8]/95 dark:bg-[#0B132B]/95 border-b border-[#CFC5B4] dark:border-[#2C3C72]">
+      <div className="sticky top-0 z-10 flex items-center gap-2 px-4 py-3 bg-[#F3EFE8]/95 dark:bg-[#1C1C1C]/95 border-b border-[#CFC5B4] dark:border-[#3A3A3A]">
         <GorselSimgesi className="w-4 h-4 text-[#F26B6F]" />
         <span className={`flex-1 text-[14px] font-bold ${YAZI}`}>Gece turunun görselleri</span>
-        <button type="button" onClick={onKapat} className={`inline-flex items-center gap-1 min-h-11 px-3 rounded-lg border border-[#CFC5B4] dark:border-[#2C3C72] text-[12px] font-semibold ${YAZI} cursor-pointer`}>
+        <button type="button" onClick={onKapat} className={`inline-flex items-center gap-1 min-h-11 px-3 rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] text-[12px] font-semibold ${YAZI} cursor-pointer`}>
           <X className="w-3.5 h-3.5" /> Kapat
         </button>
       </div>
@@ -136,7 +136,7 @@ const Galeri: React.FC<{ anahtar: string; veri: GeceTuruDosyasi; gun: string; on
               {t.gorseller.map(g => (
                 <figure key={g.yol} className="min-w-0">
                   <button type="button" onClick={() => setBuyuk(g)} title="Büyük aç" className="block w-full cursor-zoom-in">
-                    <DepoGorseli anahtar={anahtar} dal={veri.gorselDali} g={g} className="w-full h-48 lg:h-60 rounded-xl block border border-[#CFC5B4]/70 dark:border-[#2C3C72]" />
+                    <DepoGorseli anahtar={anahtar} dal={veri.gorselDali} g={g} className="w-full h-48 lg:h-60 rounded-xl block border border-[#CFC5B4]/70 dark:border-[#3A3A3A]" />
                   </button>
                   {g.baslik && <figcaption className={`mt-1 text-[12px] ${IKINCIL}`}>{g.baslik}</figcaption>}
                 </figure>
@@ -278,7 +278,7 @@ export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onIsAc, o
               ) : <p className={`text-[13px] ${IKINCIL}`}>{isler ? 'Senden beklenen bir şey yok.' : '—'}</p>}
             </div>
             {/* Gece turunun en önemli 3 sonucu */}
-            <div className="pt-1 border-t border-[#CFC5B4]/60 dark:border-[#2C3C72]">
+            <div className="pt-1 border-t border-[#CFC5B4]/60 dark:border-[#3A3A3A]">
               {tur === undefined && anahtar ? <p className={`py-2 text-[13px] ${IKINCIL}`}>Gece turu okunuyor…</p>
                 : !sonTur ? <p className={`py-2 text-[13px] ${IKINCIL}`}>Gece turu henüz çalışmadı. İlk tur gece {turSaati}'de; sabah burada olur.</p>
                 : one.length ? (
@@ -291,7 +291,7 @@ export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onIsAc, o
             {sonTur && ayrintiSayisi > 0 && (
               <div>
                 <button type="button" aria-expanded={ayrintiAcik} onClick={() => setAyrintiAcik(a => !a)}
-                  className={`w-full min-h-11 flex items-center gap-2 px-3 rounded-lg border border-[#CFC5B4] dark:border-[#2C3C72] text-[13px] font-semibold ${YAZI} hover:border-[#F26B6F] cursor-pointer`}>
+                  className={`w-full min-h-11 flex items-center gap-2 px-3 rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] text-[13px] font-semibold ${YAZI} hover:border-[#F26B6F] cursor-pointer`}>
                   <ChevronDown className={`w-4 h-4 shrink-0 transition-transform ${ayrintiAcik ? 'rotate-180' : ''}`} />
                   <span className="flex-1 text-left">Ayrıntılar</span>
                   <span className={`text-[12px] font-normal ${IKINCIL}`}>{ayrintiOzeti}</span>
@@ -311,7 +311,7 @@ export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onIsAc, o
                             <DepoGorseli anahtar={anahtar} dal={tur!.gorselDali} g={g} className="h-20 w-auto max-w-40 rounded-lg block" />
                           </button>
                         ))}
-                        <button type="button" onClick={() => setGaleriGunu(sonTur.tarih)} className={`shrink-0 w-20 h-20 rounded-lg border border-dashed border-[#CFC5B4] dark:border-[#2C3C72] text-[12px] font-semibold ${YAZI} cursor-pointer`}>Galeri</button>
+                        <button type="button" onClick={() => setGaleriGunu(sonTur.tarih)} className={`shrink-0 w-20 h-20 rounded-lg border border-dashed border-[#CFC5B4] dark:border-[#3A3A3A] text-[12px] font-semibold ${YAZI} cursor-pointer`}>Galeri</button>
                       </div>
                     )}
                   </div>
@@ -362,7 +362,7 @@ export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onIsAc, o
               : (
                 <ul className="flex flex-wrap gap-1.5">
                   {buGece.map(([ad, z]) => (
-                    <li key={ad} className={`px-2 py-1 rounded-full text-[11px] font-semibold ${z.tur === 'kosul' ? `border border-[#CFC5B4] dark:border-[#2C3C72] ${IKINCIL}` : 'bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8]'}`}>
+                    <li key={ad} className={`px-2 py-1 rounded-full text-[11px] font-semibold ${z.tur === 'kosul' ? `border border-[#CFC5B4] dark:border-[#3A3A3A] ${IKINCIL}` : 'bg-[#0E1C4F] dark:bg-[#525252] text-[#F3EFE8]'}`}>
                       {ajanAdi(ad)}{z.tur === 'kosul' ? ' (iş varsa)' : ''}
                     </li>
                   ))}

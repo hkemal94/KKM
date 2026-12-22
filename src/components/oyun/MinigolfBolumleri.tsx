@@ -28,15 +28,15 @@ const GorselKutusu: React.FC<{ g?: { yol: string; adres: string }; etiket: strin
   );
   const kutu = 'aspect-[3/4] w-full flex items-center justify-center overflow-hidden bg-white';
   return (
-    <div className="min-w-0 rounded-xl overflow-hidden border border-[#E4DCCF] dark:border-[#2C3C72] bg-white dark:bg-[#0B132B]">
+    <div className="min-w-0 rounded-xl overflow-hidden border border-[#E4DCCF] dark:border-[#3A3A3A] bg-white dark:bg-[#1C1C1C]">
       {g ? (
         <button type="button" title={g.yol} onClick={() => onAc({ adres: g.adres, baslik: `${baslik} · ${etiket}`, svg: g.yol.endsWith('.svg'), satir: ek || '' })}
           className={`${kutu} cursor-zoom-in hover:opacity-90`}>{icerik}</button>
       ) : (
-        <div className={`${kutu} dark:bg-[#0B132B]`}>{icerik}</div>
+        <div className={`${kutu} dark:bg-[#1C1C1C]`}>{icerik}</div>
       )}
-      <div className="flex items-center justify-between gap-1 px-2 py-1 bg-[#F3EFE8] dark:bg-[#1A2A5E] border-t border-[#E4DCCF] dark:border-[#2C3C72]">
-        <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#0E1C4F] dark:text-[#F3EFE8]">{etiket}</span>
+      <div className="flex items-center justify-between gap-1 px-2 py-1 bg-[#F3EFE8] dark:bg-[#2E2E2E] border-t border-[#E4DCCF] dark:border-[#3A3A3A]">
+        <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#0E1C4F] dark:text-[#ECECEA]">{etiket}</span>
         {ek && <span className={`text-[10px] truncate ${IKINCIL}`}>{ek}</span>}
       </div>
     </div>
@@ -47,7 +47,7 @@ const GorselKutusu: React.FC<{ g?: { yol: string; adres: string }; etiket: strin
 const Cip: React.FC<{ children: React.ReactNode; vurgu?: boolean }> = ({ children, vurgu }) => (
   <span className={`inline-flex items-center px-1.5 py-0.5 rounded-md text-[11px] font-semibold whitespace-nowrap ${vurgu
     ? 'bg-[#F26B6F]/15 text-[#B8434A] dark:text-[#F26B6F]'
-    : 'bg-[#F3EFE8] dark:bg-[#1A2A5E] text-[#0E1C4F] dark:text-[#F3EFE8]'}`}>{children}</span>
+    : 'bg-[#F3EFE8] dark:bg-[#2E2E2E] text-[#0E1C4F] dark:text-[#ECECEA]'}`}>{children}</span>
 );
 
 const DelikKarti: React.FC<{ tur: BolumTuru; d: BolumDeligi; onAc: (a: Acik) => void }> = ({ tur, d, onAc }) => {
@@ -73,10 +73,10 @@ const DelikKarti: React.FC<{ tur: BolumTuru; d: BolumDeligi; onAc: (a: Acik) => 
   };
 
   return (
-    <article className="rounded-2xl border border-[#E4DCCF] dark:border-[#2C3C72] bg-white dark:bg-[#13204A] p-2.5 space-y-2 min-w-0">
+    <article className="rounded-2xl border border-[#E4DCCF] dark:border-[#3A3A3A] bg-white dark:bg-[#262626] p-2.5 space-y-2 min-w-0">
       <header className="space-y-1">
         <div className="flex items-baseline gap-2 min-w-0">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#6A5E4C] dark:text-[#A6B0C9] shrink-0">{tur.ad}</span>
+          <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#6A5E4C] dark:text-[#B8B6B2] shrink-0">{tur.ad}</span>
           <span className={`text-[15px] font-semibold ${YAZI} shrink-0`}>Delik {d.no}</span>
           {d.yer && <span className={`text-[13px] truncate ${IKINCIL}`}>{d.yer}</span>}
         </div>
@@ -94,7 +94,7 @@ const DelikKarti: React.FC<{ tur: BolumTuru; d: BolumDeligi; onAc: (a: Acik) => 
       <form onSubmit={e => void gonder(e)} className="flex items-center gap-1.5">
         <input value={not} onChange={e => { setNot(e.target.value); if (durum === 'gitti') setDurum(''); }}
           placeholder="Bu deliğe not yaz…" aria-label={`${baslik} için not`}
-          className={`flex-1 min-w-0 min-h-11 lg:min-h-0 px-2.5 py-1.5 rounded-lg text-[13px] border border-[#CFC5B4] dark:border-[#2C3C72] bg-[#FAF8F5] dark:bg-[#0B132B] ${YAZI} placeholder:text-[#9A8E7C] dark:placeholder:text-[#6B7699] focus:outline-none focus:border-[#F26B6F]`} />
+          className={`flex-1 min-w-0 min-h-11 lg:min-h-0 px-2.5 py-1.5 rounded-lg text-[13px] border border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#FAF8F5] dark:bg-[#1C1C1C] ${YAZI} placeholder:text-[#9A8E7C] dark:placeholder:text-[#908E8A] focus:outline-none focus:border-[#F26B6F]`} />
         <button type="submit" disabled={!not.trim() || durum === 'gidiyor'} className={DUGME_LAC}>
           <Send className="w-3.5 h-3.5" /> {durum === 'gidiyor' ? 'Gidiyor…' : 'Gönder'}
         </button>
@@ -130,7 +130,7 @@ export const MinigolfBolumleri: React.FC<{ depo: string }> = ({ depo }) => {
 
       {turlar === undefined && <p className={`text-[14px] ${IKINCIL}`}>Okunuyor…</p>}
       {(turlar === null || (turlar && turlar.length === 0)) && (
-        <p className={`rounded-2xl border border-[#CFC5B4] dark:border-[#2C3C72] bg-[#FAF8F5] dark:bg-[#13204A] px-4 py-3 text-[14px] ${IKINCIL}`}>Bölümler henüz hazır değil.</p>
+        <p className={`rounded-2xl border border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#FAF8F5] dark:bg-[#262626] px-4 py-3 text-[14px] ${IKINCIL}`}>Bölümler henüz hazır değil.</p>
       )}
 
       {(turlar || []).map(t => (

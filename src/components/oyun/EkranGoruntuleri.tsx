@@ -73,7 +73,7 @@ export const EkranGoruntuleri: React.FC<{ depo: string }> = ({ depo }) => {
               <button key={g.dosya} type="button" title={g.dosya}
                 onClick={() => setBuyuk({ adres: g.adres, baslik: g.baslik || g.dosya, alt: [tarihYazisi(g.tarih), g.cihaz].filter(Boolean).join(' · ') })}
                 className={`${KART} p-2 flex flex-col gap-1.5 text-left cursor-zoom-in hover:ring-2 hover:ring-[#F26B6F]/40`}>
-                <span className={`${g.tur === 'telefon' ? 'aspect-[3/4]' : 'aspect-video'} w-full flex items-center justify-center overflow-hidden rounded-lg bg-[#F3EFE8] dark:bg-[#0B132B]`}>
+                <span className={`${g.tur === 'telefon' ? 'aspect-[3/4]' : 'aspect-video'} w-full flex items-center justify-center overflow-hidden rounded-lg bg-[#F3EFE8] dark:bg-[#1C1C1C]`}>
                   <img src={g.adres} alt={g.baslik} loading="lazy" className="w-full h-full object-contain" />
                 </span>
                 <span className={`text-[13px] font-semibold leading-snug ${YAZI}`}>{g.baslik || g.dosya}</span>
@@ -98,7 +98,7 @@ export const EkranGoruntuleri: React.FC<{ depo: string }> = ({ depo }) => {
                 {g.assetler.map(a => (
                   <button key={a.yol} type="button" title={a.yol} onClick={() => setBuyuk({ adres: a.adres, baslik: a.ad, alt: `İlham / taslak · ${a.yol}` })}
                     className={`${KART} p-2 flex flex-col gap-1 text-left cursor-zoom-in hover:ring-2 hover:ring-[#F26B6F]/40`}>
-                    <span className="aspect-square w-full flex items-center justify-center overflow-hidden rounded-lg bg-[#F3EFE8] dark:bg-[#0B132B]">
+                    <span className="aspect-square w-full flex items-center justify-center overflow-hidden rounded-lg bg-[#F3EFE8] dark:bg-[#1C1C1C]">
                       <img src={a.adres} alt={a.ad} loading="lazy" className="w-full h-full object-contain" />
                     </span>
                     <span className={`text-[11px] truncate ${IKINCIL}`}>{a.ad}</span>
@@ -116,7 +116,7 @@ export const EkranGoruntuleri: React.FC<{ depo: string }> = ({ depo }) => {
           <img src={buyuk.adres} alt={buyuk.baslik} className="max-w-full max-h-[80vh] rounded-xl object-contain" />
           <div className="text-center text-[#F3EFE8]">
             <div className="text-[14px] font-semibold">{buyuk.baslik}</div>
-            {buyuk.alt && <div className="text-[12px] text-[#C9D0E3] break-all">{buyuk.alt}</div>}
+            {buyuk.alt && <div className="text-[12px] text-[#C9D0E3] dark:text-[#D0CEC9] break-all">{buyuk.alt}</div>}
           </div>
         </div>
       )}

@@ -15,7 +15,7 @@ import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/s
  * KKM kayıtlarına hiçbir şey yazılmaz.
  */
 
-const kutu = 'w-full text-[14px] bg-[#F3EFE8] dark:bg-[#0B132B] text-[#0E1C4F] dark:text-[#F3EFE8] rounded-xl px-3 py-2 focus:outline-hidden focus:ring-2 focus:ring-[#F26B6F]/50';
+const kutu = 'w-full text-[14px] bg-[#F3EFE8] dark:bg-[#1C1C1C] text-[#0E1C4F] dark:text-[#ECECEA] rounded-xl px-3 py-2 focus:outline-hidden focus:ring-2 focus:ring-[#F26B6F]/50';
 
 /** GitHub anahtarı: yoksa nasıl alınacağı ve kutu; varsa kaldırma düğmesi */
 export const AnahtarKarti: React.FC<{ anahtar: string; onDegis: (a: string) => void; baslik?: string; depoNotu?: string }> = ({ anahtar, onDegis, baslik = 'Oyuna göndermek için GitHub anahtarı', depoNotu = 'yalnız oyunun deposu' }) => {
@@ -137,7 +137,7 @@ export const OyunAyarlari: React.FC<{ depo: string }> = ({ depo }) => {
               <h3 className={`text-[15px] font-bold ${YAZI}`}>{b.ad}</h3>
               {b.aciklama && <p className={`text-[12px] ${IKINCIL}`}>{b.aciklama}</p>}
             </div>
-            <div className="divide-y divide-[#E4DCCD] dark:divide-[#2C3C72]">
+            <div className="divide-y divide-[#E4DCCD] dark:divide-[#3A3A3A]">
               {ayarlar.map(([anahtarAdi, a]) => {
                 const k = `${bolumId}.${anahtarAdi}`;
                 const yazi = yazilar[k] ?? (a.deger !== undefined ? String(a.deger).replace('.', ',') : '');

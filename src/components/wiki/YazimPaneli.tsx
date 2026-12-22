@@ -37,8 +37,8 @@ interface Props {
 
 const trKucuk = (s: string) => s.replace(/I/g, 'ı').replace(/İ/g, 'i').toLocaleLowerCase('tr');
 const ACILABILIR: OneriTuru[] = ['mekân', 'yer', 'cadde', 'meydan', 'yer_adi', 'kulüp', 'aile'];
-const CIP = 'text-[12px] px-2.5 py-1 rounded-full border border-[#CFC5B4] dark:border-[#2C3C72] text-[#0E1C4F] dark:text-[#F3EFE8] hover:border-[#F26B6F] cursor-pointer';
-const ALT_BASLIK = 'text-[10px] font-mono font-bold uppercase tracking-[0.14em] text-[#6A5E4C] dark:text-[#A6B0C9]';
+const CIP = 'text-[12px] px-2.5 py-1 rounded-full border border-[#CFC5B4] dark:border-[#3A3A3A] text-[#0E1C4F] dark:text-[#ECECEA] hover:border-[#F26B6F] cursor-pointer';
+const ALT_BASLIK = 'text-[10px] font-mono font-bold uppercase tracking-[0.14em] text-[#6A5E4C] dark:text-[#B8B6B2]';
 
 export const YazimPaneli: React.FC<Props> = ({ metin, items, onMaddeAc, onAddItem, kaynakId, kapaliBaslar = false, className }) => {
   const [acik, setAcik] = useState(!kapaliBaslar);
@@ -79,21 +79,21 @@ export const YazimPaneli: React.FC<Props> = ({ metin, items, onMaddeAc, onAddIte
   ].filter(Boolean).join(' · ');
 
   return (
-    <div className={`rounded-xl border border-[#CFC5B4] dark:border-[#2C3C72] bg-[#FAF8F5] dark:bg-[#13204A] ${className || ''}`}>
+    <div className={`rounded-xl border border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#FAF8F5] dark:bg-[#262626] ${className || ''}`}>
       <button type="button" onClick={() => setAcik(a => !a)} aria-expanded={acik} className="w-full flex items-center gap-2 px-4 py-2.5 text-left cursor-pointer">
         <BookOpen className="w-3.5 h-3.5 text-[#F26B6F]" />
-        <span className="shrink-0 whitespace-nowrap text-[10px] font-mono uppercase tracking-wider font-bold text-[#0E1C4F] dark:text-[#F3EFE8]">Yazım paneli</span>
-        {ozet && <span className="text-[10px] text-[#6A5E4C] dark:text-[#A6B0C9] truncate">{ozet}</span>}
-        <ChevronDown className={`w-3.5 h-3.5 ml-auto shrink-0 text-[#6A5E4C] dark:text-[#A6B0C9] transition-transform ${acik ? 'rotate-180' : ''}`} />
+        <span className="shrink-0 whitespace-nowrap text-[10px] font-mono uppercase tracking-wider font-bold text-[#0E1C4F] dark:text-[#ECECEA]">Yazım paneli</span>
+        {ozet && <span className="text-[10px] text-[#6A5E4C] dark:text-[#B8B6B2] truncate">{ozet}</span>}
+        <ChevronDown className={`w-3.5 h-3.5 ml-auto shrink-0 text-[#6A5E4C] dark:text-[#B8B6B2] transition-transform ${acik ? 'rotate-180' : ''}`} />
       </button>
 
       {acik && (
         <div className="px-4 pb-4 space-y-3">
           {/* Arama */}
-          <label className="flex items-center gap-2 px-2.5 rounded-lg border border-[#CFC5B4] dark:border-[#2C3C72] bg-white dark:bg-[#17345A]">
-            <Search className="w-3.5 h-3.5 text-[#6A5E4C] dark:text-[#A6B0C9] shrink-0" />
+          <label className="flex items-center gap-2 px-2.5 rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] bg-white dark:bg-[#2F2F2F]">
+            <Search className="w-3.5 h-3.5 text-[#6A5E4C] dark:text-[#B8B6B2] shrink-0" />
             <input value={aranan} onChange={e => setAranan(e.target.value)} placeholder="Vikide ara"
-              className="flex-1 min-w-0 min-h-9 bg-transparent text-[12px] text-[#0E1C4F] dark:text-[#F3EFE8] focus:outline-hidden" />
+              className="flex-1 min-w-0 min-h-9 bg-transparent text-[12px] text-[#0E1C4F] dark:text-[#ECECEA] focus:outline-hidden" />
             {aranan && <button type="button" aria-label="Aramayı temizle" onClick={() => setAranan('')} className="cursor-pointer"><X className="w-3.5 h-3.5 text-[#6A5E4C]" /></button>}
           </label>
           {sonuclar.length > 0 && (
@@ -103,15 +103,15 @@ export const YazimPaneli: React.FC<Props> = ({ metin, items, onMaddeAc, onAddIte
               ))}
             </ul>
           )}
-          {aranan.trim().length >= 2 && !sonuclar.length && <p className="text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9]">Bu adla madde yok.</p>}
+          {aranan.trim().length >= 2 && !sonuclar.length && <p className="text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">Bu adla madde yok.</p>}
 
           {/* Seçili maddenin künyesi */}
           {madde && (
-            <div className="rounded-lg border border-[#F26B6F]/50 bg-white dark:bg-[#17345A] p-3 space-y-2">
+            <div className="rounded-lg border border-[#F26B6F]/50 bg-white dark:bg-[#2F2F2F] p-3 space-y-2">
               <div className="flex items-start gap-2">
                 <div className="flex-1 min-w-0">
-                  <div className="text-[13px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8]">{madde.title}</div>
-                  <div className="text-[9px] font-mono uppercase text-[#6A5E4C] dark:text-[#A6B0C9]">{TYPE_LABELS[madde.type as ItemType] || madde.type}</div>
+                  <div className="text-[13px] font-semibold text-[#0E1C4F] dark:text-[#ECECEA]">{madde.title}</div>
+                  <div className="text-[9px] font-mono uppercase text-[#6A5E4C] dark:text-[#B8B6B2]">{TYPE_LABELS[madde.type as ItemType] || madde.type}</div>
                 </div>
                 <button type="button" aria-label="Künyeyi kapat" onClick={() => setSecili(null)} className="cursor-pointer"><X className="w-3.5 h-3.5 text-[#6A5E4C]" /></button>
               </div>
@@ -121,12 +121,12 @@ export const YazimPaneli: React.FC<Props> = ({ metin, items, onMaddeAc, onAddIte
                   <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[11px]">
                     {kunye.map((f, idx) => (
                       <React.Fragment key={`${f.id}-${idx}`}>
-                        <dt className="font-mono text-[9px] uppercase pt-0.5 text-[#6A5E4C] dark:text-[#A6B0C9]">{f.label}</dt>
-                        <dd className="text-[#0E1C4F] dark:text-[#F3EFE8] leading-snug min-w-0"><KunyeDegeri value={f.value} /></dd>
+                        <dt className="font-mono text-[9px] uppercase pt-0.5 text-[#6A5E4C] dark:text-[#B8B6B2]">{f.label}</dt>
+                        <dd className="text-[#0E1C4F] dark:text-[#ECECEA] leading-snug min-w-0"><KunyeDegeri value={f.value} /></dd>
                       </React.Fragment>
                     ))}
                   </dl>
-                ) : <p className="text-[11px] italic text-[#6A5E4C] dark:text-[#A6B0C9]">Künyesi boş.</p>;
+                ) : <p className="text-[11px] italic text-[#6A5E4C] dark:text-[#B8B6B2]">Künyesi boş.</p>;
               })()}
               {onMaddeAc && (
                 <button type="button" onClick={() => onMaddeAc(madde.id)} className="text-[11px] font-semibold text-[#D6484C] dark:text-[#F26B6F] hover:underline cursor-pointer">
@@ -140,9 +140,9 @@ export const YazimPaneli: React.FC<Props> = ({ metin, items, onMaddeAc, onAddIte
           {uyarilar.map((u, i) => (
             <div key={i} className="flex gap-2 px-3 py-2 rounded-lg border border-[#F26B6F]/40 bg-[#F26B6F]/8 text-[11px]">
               <AlertTriangle className="w-3.5 h-3.5 text-[#F26B6F] shrink-0 mt-0.5" />
-              <span className="min-w-0 text-[#0E1C4F] dark:text-[#F3EFE8] leading-snug">
+              <span className="min-w-0 text-[#0E1C4F] dark:text-[#ECECEA] leading-snug">
                 <strong>{u.yil}</strong> geçen bir paragrafta <strong>{u.kural.ad}</strong> var. {u.kural.not}
-                <span className="block mt-0.5 text-[#6A5E4C] dark:text-[#A6B0C9] italic truncate">“{u.alinti}…”</span>
+                <span className="block mt-0.5 text-[#6A5E4C] dark:text-[#B8B6B2] italic truncate">“{u.alinti}…”</span>
               </span>
             </div>
           ))}
@@ -156,12 +156,12 @@ export const YazimPaneli: React.FC<Props> = ({ metin, items, onMaddeAc, onAddIte
                   <li key={i.id}>
                     <button type="button" onClick={() => setSecili(s => (s === i.id ? null : i.id))}
                       className={`${CIP} ${secili === i.id ? 'border-[#F26B6F] dark:border-[#F26B6F]' : ''}`}>
-                      {i.title}<span className="ml-1.5 text-[10px] text-[#6A5E4C] dark:text-[#A6B0C9]">{TYPE_LABELS[i.type as ItemType] || i.type}</span>
+                      {i.title}<span className="ml-1.5 text-[10px] text-[#6A5E4C] dark:text-[#B8B6B2]">{TYPE_LABELS[i.type as ItemType] || i.type}</span>
                     </button>
                   </li>
                 ))}
               </ul>
-            ) : <p className="text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9]">Metinde henüz vikideki bir ad geçmiyor.</p>}
+            ) : <p className="text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">Metinde henüz vikideki bir ad geçmiyor.</p>}
           </div>
 
           {/* Maddesi olmayan adlar */}
@@ -173,15 +173,15 @@ export const YazimPaneli: React.FC<Props> = ({ metin, items, onMaddeAc, onAddIte
                   const tur = turler[a.ad] || a.tur;
                   return (
                     <li key={a.ad} className="flex flex-wrap items-center gap-1.5">
-                      <span className="flex-1 min-w-[110px] text-[12px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8]">{a.ad}</span>
+                      <span className="flex-1 min-w-[110px] text-[12px] font-semibold text-[#0E1C4F] dark:text-[#ECECEA]">{a.ad}</span>
                       {onAddItem && (
                         <>
                           <select aria-label={`${a.ad} türü`} value={tur} onChange={e => setTurler(t => ({ ...t, [a.ad]: e.target.value as OneriTuru }))}
-                            className="min-h-8 text-[11px] bg-white dark:bg-[#17345A] text-[#0E1C4F] dark:text-[#F3EFE8] border border-[#CFC5B4] dark:border-[#2C3C72] rounded-lg px-1.5">
+                            className="min-h-8 text-[11px] bg-white dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-lg px-1.5">
                             {ACILABILIR.map(t => <option key={t} value={t}>{ONERI_TURU_ADI[t]}</option>)}
                           </select>
                           <button type="button" disabled={!!acilan} onClick={() => void maddeAc(a.ad, tur)}
-                            className="min-h-8 px-2.5 rounded-lg bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8] text-[11px] font-semibold inline-flex items-center gap-1 disabled:opacity-40 cursor-pointer">
+                            className="min-h-8 px-2.5 rounded-lg bg-[#0E1C4F] dark:bg-[#525252] text-[#F3EFE8] text-[11px] font-semibold inline-flex items-center gap-1 disabled:opacity-40 cursor-pointer">
                             <Plus className="w-3 h-3" />{acilan === a.ad ? '…' : 'Madde aç'}
                           </button>
                         </>
@@ -190,7 +190,7 @@ export const YazimPaneli: React.FC<Props> = ({ metin, items, onMaddeAc, onAddIte
                   );
                 })}
               </ul>
-              <p className="text-[10px] text-[#6A5E4C] dark:text-[#A6B0C9]">Madde boş açılır; adı metinden, metnini sen yazarsın.</p>
+              <p className="text-[10px] text-[#6A5E4C] dark:text-[#B8B6B2]">Madde boş açılır; adı metinden, metnini sen yazarsın.</p>
             </div>
           )}
         </div>

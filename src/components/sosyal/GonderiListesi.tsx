@@ -25,11 +25,11 @@ type YeniKayit = Omit<Item, 'id' | 'createdAt' | 'updatedAt' | 'userId'>;
 const kanalKisa = (id: string) => KANALLAR.find(k => k.id === id)?.kisa || id;
 const kanalAdi = (id: string) => KANALLAR.find(k => k.id === id)?.ad || id;
 const tarihYazisi = (t: string) => new Date(`${t}T12:00`).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
-const CIP = 'font-bold px-1.5 rounded border border-[#CFC5B4] dark:border-[#2C3C72] bg-white dark:bg-[#17345A]';
+const CIP = 'font-bold px-1.5 rounded border border-[#CFC5B4] dark:border-[#3A3A3A] bg-white dark:bg-[#2F2F2F]';
 
 function Onizleme({ gorsel }: { gorsel?: string }) {
   return (
-    <div className="w-14 h-14 shrink-0 rounded-lg border border-[#CFC5B4] dark:border-[#2C3C72] overflow-hidden bg-[#F3EFE8] dark:bg-[#17345A] flex items-center justify-center">
+    <div className="w-14 h-14 shrink-0 rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] overflow-hidden bg-[#F3EFE8] dark:bg-[#2F2F2F] flex items-center justify-center">
       {gorsel ? <GorselImg src={gorsel} alt="" className="w-full h-full object-cover" referrerPolicy="no-referrer" /> : <ImageIcon className="w-4 h-4 text-[#CFC5B4]" />}
     </div>
   );
@@ -93,7 +93,7 @@ export function GonderiListesi({ items, onAddItem, onAc, onYeni }: {
               const alinmis = alinmisMi(items, g);
               const asama = durumEsi(g.durum);
               return (
-                <li key={g.id} className="rounded-lg border border-[#CFC5B4] dark:border-[#2C3C72] bg-white/60 dark:bg-[#17345A]/60 px-2.5 py-2">
+                <li key={g.id} className="rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] bg-white/60 dark:bg-[#2F2F2F]/60 px-2.5 py-2">
                   <div className={`flex flex-wrap items-center gap-1 text-[10.5px] ${IKINCIL}`}>
                     <span className={CIP} title={kanal ? kanalAdi(kanal) : g.kanal}>{kanal ? kanalKisa(kanal) : (g.kanal || 'kanal yok')}</span>
                     <span className={`font-bold uppercase tracking-wide px-1 rounded ${ASAMA_RENGI[asama]}`}>{asama}</span>
@@ -133,13 +133,13 @@ export function GonderiListesi({ items, onAddItem, onAc, onYeni }: {
             return (
               <li key={g.id}>
                 <div role="button" tabIndex={0} onClick={() => onAc(g.id)} onKeyDown={e => { if (e.key === 'Enter') onAc(g.id); }}
-                  className="w-full text-left flex gap-2.5 rounded-lg border border-[#CFC5B4] dark:border-[#2C3C72] bg-[#FAF8F5] dark:bg-[#13204A] hover:border-[#F26B6F] px-2.5 py-2 cursor-pointer">
+                  className="w-full text-left flex gap-2.5 rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#FAF8F5] dark:bg-[#262626] hover:border-[#F26B6F] px-2.5 py-2 cursor-pointer">
                   <Onizleme gorsel={g.images?.[0]} />
                   <span className="flex-1 min-w-0">
                     <span className={`block truncate text-[13px] font-semibold ${YAZI}`}>{g.title}</span>
                     <span className={`flex flex-wrap items-center gap-1 mt-0.5 text-[10.5px] ${IKINCIL}`}>
                       {b.kanallar.map(k => (
-                        <span key={k} title={kanalAdi(k)} className={b.paylasilan.includes(k) ? 'font-bold px-1.5 rounded border border-transparent bg-[#0E1C4F] text-white dark:bg-[#2C3C72]' : CIP}>{kanalKisa(k)}</span>
+                        <span key={k} title={kanalAdi(k)} className={b.paylasilan.includes(k) ? 'font-bold px-1.5 rounded border border-transparent bg-[#0E1C4F] text-white dark:bg-[#525252]' : CIP}>{kanalKisa(k)}</span>
                       ))}
                       <span className={`font-bold uppercase tracking-wide px-1 rounded ${ASAMA_RENGI[asama]}`}>{asama}</span>
                       <span>· {b.tarih ? tarihYazisi(b.tarih) : 'tarihsiz'}</span>

@@ -63,8 +63,8 @@ const BOLUMLER = [
 ];
 
 const hataYazi = (e: unknown) => (e instanceof Error ? e.message : String(e));
-const GIRDI = `min-h-9 px-2 rounded-lg text-[12px] bg-[#FAF8F5] dark:bg-[#13204A] ${YAZI} border border-[#CFC5B4] dark:border-[#2C3C72]`;
-const cip = (on: boolean) => `min-h-9 px-2.5 rounded-full text-[11px] font-semibold border cursor-pointer ${on ? 'bg-[#F26B6F] border-transparent text-white' : 'border-[#CFC5B4] dark:border-[#2C3C72] hover:border-[#F26B6F]'}`;
+const GIRDI = `min-h-9 px-2 rounded-lg text-[12px] bg-[#FAF8F5] dark:bg-[#262626] ${YAZI} border border-[#CFC5B4] dark:border-[#3A3A3A]`;
+const cip = (on: boolean) => `min-h-9 px-2.5 rounded-full text-[11px] font-semibold border cursor-pointer ${on ? 'bg-[#F26B6F] border-transparent text-white' : 'border-[#CFC5B4] dark:border-[#3A3A3A] hover:border-[#F26B6F]'}`;
 
 export const AjanlarVeOtomasyonlar: React.FC<Props> = ({ items, sekme, onSekme, onUpdateItem, onDeleteItem, onAddItem, onGit, onaySayisi, onMaddeAc, bildirimler }) => {
   const anahtar = anahtariOku();
@@ -180,7 +180,7 @@ export const AjanlarVeOtomasyonlar: React.FC<Props> = ({ items, sekme, onSekme, 
       </li>
     );
     return (
-      <div className="mt-1 pt-3 border-t border-[#CFC5B4]/70 dark:border-[#2C3C72] space-y-3">
+      <div className="mt-1 pt-3 border-t border-[#CFC5B4]/70 dark:border-[#3A3A3A] space-y-3">
         <div>
           <div className={ETIKET}>Künye</div>
           <p className={`mt-1 text-[12px] leading-relaxed ${YAZI}`}>{a.aciklama}</p>
@@ -188,7 +188,7 @@ export const AjanlarVeOtomasyonlar: React.FC<Props> = ({ items, sekme, onSekme, 
           {a.govde && (
             <details className="mt-1">
               <summary className={`text-[11px] cursor-pointer ${IKINCIL}`}>Görev ve kuralları (ajan dosyası)</summary>
-              <pre className={`mt-1 max-h-72 overflow-y-auto whitespace-pre-wrap font-sans text-[11px] leading-relaxed p-2 rounded-lg bg-[#F3EFE8] dark:bg-[#0B132B] ${YAZI}`}>{a.govde}</pre>
+              <pre className={`mt-1 max-h-72 overflow-y-auto whitespace-pre-wrap font-sans text-[11px] leading-relaxed p-2 rounded-lg bg-[#F3EFE8] dark:bg-[#1C1C1C] ${YAZI}`}>{a.govde}</pre>
             </details>
           )}
         </div>
@@ -266,7 +266,7 @@ export const AjanlarVeOtomasyonlar: React.FC<Props> = ({ items, sekme, onSekme, 
           {!kems && (
             <button type="button" onClick={() => degistir(a.ad, { acik: !z.acik })} aria-pressed={z.acik}
               title={z.acik ? 'Zamanlayıcıda açık · basınca kapanır' : 'Zamanlayıcıda kapalı · basınca açılır'}
-              className={`shrink-0 min-h-9 px-2.5 rounded-full text-[11px] font-semibold inline-flex items-center gap-1 border cursor-pointer ${z.acik ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] border-transparent text-[#F3EFE8]' : 'border-[#CFC5B4] dark:border-[#2C3C72] text-[#6A5E4C] dark:text-[#A6B0C9]'}`}>
+              className={`shrink-0 min-h-9 px-2.5 rounded-full text-[11px] font-semibold inline-flex items-center gap-1 border cursor-pointer ${z.acik ? 'bg-[#0E1C4F] dark:bg-[#525252] border-transparent text-[#F3EFE8]' : 'border-[#CFC5B4] dark:border-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2]'}`}>
               <Power className="w-3 h-3" /> {z.acik ? 'Açık' : 'Kapalı'}
             </button>
           )}
@@ -321,7 +321,7 @@ export const AjanlarVeOtomasyonlar: React.FC<Props> = ({ items, sekme, onSekme, 
         {isler?.limit && limitGoster && (
           <LimitUyarisiKutusu uyari={isler.limit.uyari} zaman={isler.limit.tarih ? neZaman(Date.parse(isler.limit.tarih)) : undefined} />
         )}
-        {mesaj && <p className={`px-3 py-2 rounded-lg bg-[#F3EFE8] dark:bg-[#17345A] text-[12px] ${YAZI}`}>{mesaj} <button type="button" onClick={() => setMesaj(null)} className="underline cursor-pointer">tamam</button></p>}
+        {mesaj && <p className={`px-3 py-2 rounded-lg bg-[#F3EFE8] dark:bg-[#2F2F2F] text-[12px] ${YAZI}`}>{mesaj} <button type="button" onClick={() => setMesaj(null)} className="underline cursor-pointer">tamam</button></p>}
         {kaydetCubugu}
         {ajanlar === 'yukleniyor' && <p className={`${KART} p-4 text-[12px] ${IKINCIL}`}>Ajanlar okunuyor…</p>}
         {typeof ajanlar === 'object' && !Array.isArray(ajanlar) && <p className={`${KART} p-4 text-[12px] ${YAZI}`}>Okunamadı ({ajanlar.hata}).</p>}
@@ -371,24 +371,24 @@ export const AjanlarVeOtomasyonlar: React.FC<Props> = ({ items, sekme, onSekme, 
             {!turAcik ? 'tur durduruldu' : atlanacak ? 'bu gece atlanıyor' : [...(buGece || []).map(a => a.baslik), ...kosullular.map(a => `${a.baslik} (iş varsa)`)].join(' · ') || 'kimse yok'}
           </div>
           {/* Haftalık takvim (12 Kasım, Kemal): önümüzdeki 7 gece */}
-          <div className="mt-3 rounded-xl border border-[#CFC5B4]/70 dark:border-[#2C3C72] overflow-hidden">
+          <div className="mt-3 rounded-xl border border-[#CFC5B4]/70 dark:border-[#3A3A3A] overflow-hidden">
             {yediGece.map(g => {
               const l = geceAjanlari(g);
               return (
-                <div key={gunYaz(g)} className="flex gap-2 px-2.5 py-1.5 text-[12px] border-t first:border-t-0 border-[#CFC5B4]/50 dark:border-[#2C3C72]">
+                <div key={gunYaz(g)} className="flex gap-2 px-2.5 py-1.5 text-[12px] border-t first:border-t-0 border-[#CFC5B4]/50 dark:border-[#3A3A3A]">
                   <span className={`w-24 shrink-0 font-semibold ${YAZI}`}>{g.toLocaleDateString('tr-TR', { weekday: 'short', day: 'numeric', month: 'short' })}</span>
                   <span className={`min-w-0 ${l && l.length ? YAZI : IKINCIL}`}>{l === null ? 'atlanıyor' : l.length ? l.map(a => a.baslik).join(' · ') : '—'}</span>
                 </div>
               );
             })}
-            {kosullular.length > 0 && <div className={`px-2.5 py-1.5 text-[11px] border-t border-[#CFC5B4]/50 dark:border-[#2C3C72] ${IKINCIL}`}>Her gece iş varsa: {kosullular.map(a => a.baslik).join(' · ')}</div>}
+            {kosullular.length > 0 && <div className={`px-2.5 py-1.5 text-[11px] border-t border-[#CFC5B4]/50 dark:border-[#3A3A3A] ${IKINCIL}`}>Her gece iş varsa: {kosullular.map(a => a.baslik).join(' · ')}</div>}
           </div>
           <ul className="mt-2">
             {ajanlar.map(a => {
               const z = zaman(a.ad);
               const kosul = KOSULLAR[a.ad];
               return (
-                <li key={a.ad} className="border-t border-[#CFC5B4]/70 dark:border-[#2C3C72] py-1.5 space-y-2">
+                <li key={a.ad} className="border-t border-[#CFC5B4]/70 dark:border-[#3A3A3A] py-1.5 space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <Clock className={`w-4 h-4 shrink-0 ${z.acik ? 'text-[#F26B6F]' : 'text-[#CFC5B4]'}`} />
                     <span className={`flex-1 min-w-0 text-[13px] font-semibold ${YAZI}`}>{a.baslik} <span className={`font-normal text-[11px] ${IKINCIL}`}>· {zamanOzeti(z)}</span></span>
@@ -399,7 +399,7 @@ export const AjanlarVeOtomasyonlar: React.FC<Props> = ({ items, sekme, onSekme, 
                     {ekstra.includes(a.ad) && <button type="button" onClick={() => ekstraDegistir(a.ad)} className={cip(true)}>Bu gece ✓</button>}
                     {z.acik && (
                       <button type="button" onClick={() => setDuzenlenen(d => (d === a.ad ? null : a.ad))} aria-expanded={duzenlenen === a.ad}
-                        className={`min-h-9 px-2.5 rounded-full text-[11px] font-semibold border border-[#CFC5B4] dark:border-[#2C3C72] cursor-pointer ${YAZI}`}>
+                        className={`min-h-9 px-2.5 rounded-full text-[11px] font-semibold border border-[#CFC5B4] dark:border-[#3A3A3A] cursor-pointer ${YAZI}`}>
                         {duzenlenen === a.ad ? 'Tamam' : 'Değiştir'}
                       </button>
                     )}

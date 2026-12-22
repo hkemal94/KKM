@@ -32,7 +32,7 @@ export const KatlanirBolum: React.FC<{
 }> = ({ baslik, ek, bos, duzenleniyor, onEkle, children }) => {
   const masa = useMasaustu();
   const [acik, setAcik] = useState<boolean | null>(null);
-  const BASLIK = 'text-[11px] font-mono uppercase text-[#6A5E4C] dark:text-[#A6B0C9] tracking-wider font-bold';
+  const BASLIK = 'text-[11px] font-mono uppercase text-[#6A5E4C] dark:text-[#B8B6B2] tracking-wider font-bold';
 
   if (duzenleniyor) {
     return (
@@ -44,12 +44,12 @@ export const KatlanirBolum: React.FC<{
   }
   if (bos) {
     return (
-      <div className="flex items-center justify-between gap-2 py-2 border-b border-dashed border-[#CFC5B4] dark:border-[#2C3C72]">
+      <div className="flex items-center justify-between gap-2 py-2 border-b border-dashed border-[#CFC5B4] dark:border-[#3A3A3A]">
         <h4 className={BASLIK}>{baslik}</h4>
         <span className="flex items-center gap-3">
           {ek}
           {onEkle && (
-            <button type="button" onClick={onEkle} className="whitespace-nowrap text-[12px] font-mono text-[#6A5E4C] dark:text-[#A6B0C9] hover:text-[#F26B6F] cursor-pointer">boş · ekle</button>
+            <button type="button" onClick={onEkle} className="whitespace-nowrap text-[12px] font-mono text-[#6A5E4C] dark:text-[#B8B6B2] hover:text-[#F26B6F] cursor-pointer">boş · ekle</button>
           )}
         </span>
       </div>

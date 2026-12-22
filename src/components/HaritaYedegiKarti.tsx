@@ -65,11 +65,11 @@ const hataYaz = (e: unknown) => kuralHatasiMi(e)
 
 
 const dugme = 'shrink-0 min-h-9 px-3 rounded-lg text-[12px] font-semibold disabled:opacity-40 cursor-pointer';
-const koyu = `${dugme} bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8]`;
-const bos = `${dugme} border border-[#CFC5B4] dark:border-[#2C3C72] text-[#0E1C4F] dark:text-[#F3EFE8]`;
-const altBaslik = 'flex-1 min-w-0 text-[12px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8]';
-const ayrac = 'border-t border-[#CFC5B4]/50 dark:border-[#2C3C72]/60';
-const not = 'text-[12px] leading-snug text-[#6A5E4C] dark:text-[#A6B0C9]';
+const koyu = `${dugme} bg-[#0E1C4F] dark:bg-[#525252] text-[#F3EFE8]`;
+const bos = `${dugme} border border-[#CFC5B4] dark:border-[#3A3A3A] text-[#0E1C4F] dark:text-[#ECECEA]`;
+const altBaslik = 'flex-1 min-w-0 text-[12px] font-semibold text-[#0E1C4F] dark:text-[#ECECEA]';
+const ayrac = 'border-t border-[#CFC5B4]/50 dark:border-[#3A3A3A]';
+const not = 'text-[12px] leading-snug text-[#6A5E4C] dark:text-[#B8B6B2]';
 
 export const HaritaYedegiKarti: React.FC<Props> = ({ items, settings }) => {
   const [liste, setListe] = useState<YedekBasi[] | null>(null);
@@ -282,8 +282,8 @@ export const HaritaYedegiKarti: React.FC<Props> = ({ items, settings }) => {
   /** Buluttaki bir yedeğin satırı: tarih, özet; İndir · Drive'a yükle */
   const bulutSatiri = (b: YedekBasi) => (
     <li key={b.id} className="py-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-      <span className="text-[12px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8]">{tarihYaz(b.olusturma)}</span>
-      <span className="text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9] flex-1 min-w-0">
+      <span className="text-[12px] font-semibold text-[#0E1C4F] dark:text-[#ECECEA]">{tarihYaz(b.olusturma)}</span>
+      <span className="text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2] flex-1 min-w-0">
         {b.ozet.yapi} yapı · {b.ozet.yol} yol · {b.ozet.bag} bağ · {b.ozet.oturanEv} evde oturan · {b.ozet.vikiMadde} viki maddesi
       </span>
       <button type="button" disabled={!!calisiyor} onClick={() => void buluttanIndir(b)} className={bos}>
@@ -298,10 +298,10 @@ export const HaritaYedegiKarti: React.FC<Props> = ({ items, settings }) => {
   const driveSatiri = (d: DriveYedegi) => (
     <li key={d.id} className="py-2 flex flex-wrap items-center gap-x-3 gap-y-1">
       <span className="flex-1 min-w-0">
-        <span className="block text-[12px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8]">{tarihYaz(d.olusturma)}</span>
-        <span className="block truncate text-[11px] text-[#6A5E4C] dark:text-[#A6B0C9]">{YEDEK_TURU_ADI[d.tur]}{d.boyut !== undefined ? ` · ${boyutYaz(d.boyut)}` : ''} · {d.ad}</span>
+        <span className="block text-[12px] font-semibold text-[#0E1C4F] dark:text-[#ECECEA]">{tarihYaz(d.olusturma)}</span>
+        <span className="block truncate text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">{YEDEK_TURU_ADI[d.tur]}{d.boyut !== undefined ? ` · ${boyutYaz(d.boyut)}` : ''} · {d.ad}</span>
       </span>
-      <a href={d.adres} target="_blank" rel="noreferrer" className="text-[12px] underline text-[#0E1C4F] dark:text-[#F3EFE8]">Drive'da aç</a>
+      <a href={d.adres} target="_blank" rel="noreferrer" className="text-[12px] underline text-[#0E1C4F] dark:text-[#ECECEA]">Drive'da aç</a>
       <button type="button" disabled={!!calisiyor} onClick={() => void drivedanIndir(d)} className={bos}>
         {calisiyor === `drive-${d.id}` ? 'İniyor…' : 'İndir'}
       </button>
@@ -311,12 +311,12 @@ export const HaritaYedegiKarti: React.FC<Props> = ({ items, settings }) => {
   const [driveEnSon, ...driveOnceki] = driveListe ?? [];
 
   return (
-    <div className="mb-2.5 px-4 py-3 rounded-xl border border-[#CFC5B4] dark:border-[#2C3C72] bg-[#FAF8F5] dark:bg-[#13204A]">
+    <div className="mb-2.5 px-4 py-3 rounded-xl border border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#FAF8F5] dark:bg-[#262626]">
       <div className="flex items-start gap-3">
-        <DatabaseBackup className="w-4 h-4 mt-0.5 shrink-0 text-[#0E1C4F] dark:text-[#F3EFE8]" />
+        <DatabaseBackup className="w-4 h-4 mt-0.5 shrink-0 text-[#0E1C4F] dark:text-[#ECECEA]" />
         <div className="flex-1 min-w-0">
-          <p className="text-[13px] font-semibold text-[#0E1C4F] dark:text-[#F3EFE8]">Yedek</p>
-          <p className="mt-0.5 text-[12px] text-[#6A5E4C] dark:text-[#A6B0C9]">
+          <p className="text-[13px] font-semibold text-[#0E1C4F] dark:text-[#ECECEA]">Yedek</p>
+          <p className="mt-0.5 text-[12px] text-[#6A5E4C] dark:text-[#B8B6B2]">
             KKM'deki bütün kayıtlar (maddeler, ayarlar, galeri görselleri); "Yedeği al" Drive'a yazar.
           </p>
         </div>
@@ -326,7 +326,7 @@ export const HaritaYedegiKarti: React.FC<Props> = ({ items, settings }) => {
       </div>
 
       {silOnayi && (
-        <div className="mt-2.5 ml-7 flex flex-wrap items-center gap-2 text-[12px] text-[#0E1C4F] dark:text-[#F3EFE8]">
+        <div className="mt-2.5 ml-7 flex flex-wrap items-center gap-2 text-[12px] text-[#0E1C4F] dark:text-[#ECECEA]">
           <span className="min-w-0 flex-1">
             {EN_COK_YEDEK} yedek var. Yenisi için buluttaki en eskisi ({tarihYaz(silOnayi.olusturma)}) silinsin mi? Drive'daki yedeklere dokunulmaz.
           </span>
@@ -336,7 +336,7 @@ export const HaritaYedegiKarti: React.FC<Props> = ({ items, settings }) => {
       )}
 
       {kuralYok && (
-        <p className="mt-2 ml-7 text-[12px] text-[#6A5E4C] dark:text-[#A6B0C9]">
+        <p className="mt-2 ml-7 text-[12px] text-[#6A5E4C] dark:text-[#B8B6B2]">
           Harita yedeğinin bulut kopyası veritabanı kuralı yayımlanınca açılır. O zamana kadar "Yedeği al" yalnız Drive'a yazar;
           buluta hiçbir şey (yarım bile) yazılmaz.
         </p>
@@ -350,11 +350,11 @@ export const HaritaYedegiKarti: React.FC<Props> = ({ items, settings }) => {
       {liste && (
         <div className={`mt-2.5 ml-7 ${ayrac} pt-2`}>
           <p className={altBaslik}>Buluttaki harita yedekleri</p>
-          {liste.length === 0 && <p className="mt-1 text-[12px] text-[#6A5E4C] dark:text-[#A6B0C9]">Bulutta henüz harita yedeği yok.</p>}
+          {liste.length === 0 && <p className="mt-1 text-[12px] text-[#6A5E4C] dark:text-[#B8B6B2]">Bulutta henüz harita yedeği yok.</p>}
           {bulutEnSon && <ul>{bulutSatiri(bulutEnSon)}</ul>}
           {bulutOnceki.length > 0 && (
             <AcilirBolum baslik={`Tüm yedekler (${liste.length})`} className={`${ayrac} pt-1`}>
-              <ul className="divide-y divide-[#CFC5B4]/50 dark:divide-[#2C3C72]/60">{bulutOnceki.map(bulutSatiri)}</ul>
+              <ul className="divide-y divide-[#CFC5B4]/50 dark:divide-[#3A3A3A]">{bulutOnceki.map(bulutSatiri)}</ul>
             </AcilirBolum>
           )}
         </div>
@@ -364,7 +364,7 @@ export const HaritaYedegiKarti: React.FC<Props> = ({ items, settings }) => {
         <div className="flex flex-wrap items-center gap-2">
           <span className={altBaslik}>Drive'daki yedekler</span>
           {driveKlasor && (
-            <a href={klasorAdresi(driveKlasor)} target="_blank" rel="noreferrer" className="text-[12px] underline text-[#0E1C4F] dark:text-[#F3EFE8]">Klasörü aç</a>
+            <a href={klasorAdresi(driveKlasor)} target="_blank" rel="noreferrer" className="text-[12px] underline text-[#0E1C4F] dark:text-[#ECECEA]">Klasörü aç</a>
           )}
           {!driveListe && (
             <button type="button" disabled={!!calisiyor} onClick={() => void driveGoster()} className={bos}>
@@ -373,11 +373,11 @@ export const HaritaYedegiKarti: React.FC<Props> = ({ items, settings }) => {
           )}
         </div>
         {driveListeHatasi && <p className="mt-1 text-[12px] text-[#D6484C] dark:text-[#F26B6F]">{driveListeHatasi}</p>}
-        {driveListe && driveListe.length === 0 && <p className="mt-1 text-[12px] text-[#6A5E4C] dark:text-[#A6B0C9]">Drive'da henüz yedek yok.</p>}
+        {driveListe && driveListe.length === 0 && <p className="mt-1 text-[12px] text-[#6A5E4C] dark:text-[#B8B6B2]">Drive'da henüz yedek yok.</p>}
         {driveEnSon && <ul>{driveSatiri(driveEnSon)}</ul>}
         {driveOnceki.length > 0 && (
           <AcilirBolum baslik={`Tüm yedekler (${driveListe!.length})`} className={`${ayrac} pt-1`}>
-            <ul className="divide-y divide-[#CFC5B4]/50 dark:divide-[#2C3C72]/60">{driveOnceki.map(driveSatiri)}</ul>
+            <ul className="divide-y divide-[#CFC5B4]/50 dark:divide-[#3A3A3A]">{driveOnceki.map(driveSatiri)}</ul>
           </AcilirBolum>
         )}
       </div>

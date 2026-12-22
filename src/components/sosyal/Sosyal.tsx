@@ -82,7 +82,7 @@ export const Sosyal: React.FC<Props> = ({ items, onAddItem, onUpdateItem, onDele
         key={g.id}
         onClick={() => setAcikId(g.id)}
         title={g.title}
-        className={`rounded-lg border border-[#CFC5B4] dark:border-[#2C3C72] border-l-4 bg-[#FAF8F5] dark:bg-[#13204A] cursor-pointer hover:border-[#F26B6F] ${ince ? 'px-1.5 py-1' : 'px-2.5 py-2'}`}
+        className={`rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] border-l-4 bg-[#FAF8F5] dark:bg-[#262626] cursor-pointer hover:border-[#F26B6F] ${ince ? 'px-1.5 py-1' : 'px-2.5 py-2'}`}
         style={{ borderLeftColor: seri ? seriBilgisi(seri).renk : undefined }}
       >
         <div className={`flex items-center gap-1.5 min-w-0 font-semibold ${YAZI} ${ince ? 'text-[11px]' : 'text-[13px]'}`}>
@@ -92,7 +92,7 @@ export const Sosyal: React.FC<Props> = ({ items, onAddItem, onUpdateItem, onDele
         <div className={`flex flex-wrap items-center gap-1 mt-0.5 ${IKINCIL} ${ince ? 'text-[9px]' : 'text-[10.5px]'}`}>
           {b.kanallar.map(k => {
             const kanal = KANALLAR.find(x => x.id === k);
-            return kanal && <span key={k} className={`font-bold px-1 rounded border border-[#CFC5B4] dark:border-[#2C3C72] ${b.paylasilan.includes(k) ? 'bg-[#0E1C4F] text-white dark:bg-[#2C3C72] border-transparent' : 'bg-white dark:bg-[#17345A]'}`}>{kanal.kisa}</span>;
+            return kanal && <span key={k} className={`font-bold px-1 rounded border border-[#CFC5B4] dark:border-[#3A3A3A] ${b.paylasilan.includes(k) ? 'bg-[#0E1C4F] text-white dark:bg-[#525252] border-transparent' : 'bg-white dark:bg-[#2F2F2F]'}`}>{kanal.kisa}</span>;
           })}
           <span className={`font-bold uppercase tracking-wide px-1 rounded ${ASAMA_RENGI[asama]}`}>{asama}</span>
           {seri && !ince && <span className="truncate">· {seri.title}</span>}
@@ -124,7 +124,7 @@ export const Sosyal: React.FC<Props> = ({ items, onAddItem, onUpdateItem, onDele
     <section className={`${KART} p-3 space-y-2`}>
       <div className="flex items-center gap-2">
         <div className={`flex-1 ${ETIKET}`}>Izgara · Instagram</div>
-        <button type="button" onClick={() => { setIzgaraAcik(a => { izgaraYaz(!a); return !a; }); }} title={izgaraAcik ? 'Gizle' : 'Göster'} className={`hidden lg:flex w-7 h-7 rounded-full items-center justify-center ${IKINCIL} hover:bg-[#F3EFE8] dark:hover:bg-[#17345A] cursor-pointer`}>
+        <button type="button" onClick={() => { setIzgaraAcik(a => { izgaraYaz(!a); return !a; }); }} title={izgaraAcik ? 'Gizle' : 'Göster'} className={`hidden lg:flex w-7 h-7 rounded-full items-center justify-center ${IKINCIL} hover:bg-[#F3EFE8] dark:hover:bg-[#2F2F2F] cursor-pointer`}>
           {izgaraAcik ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
         </button>
       </div>
@@ -164,11 +164,11 @@ export const Sosyal: React.FC<Props> = ({ items, onAddItem, onUpdateItem, onDele
     { id: 'izgara', ad: 'Izgara', telefon: true }
   ];
   // Masaüstünde fikir ve ızgara yan yana; tek sekme "Fikir ve ızgara"
-  const AKTIF = 'bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8] border-transparent';
-  const PASIF = `bg-[#FAF8F5] dark:bg-[#13204A] ${IKINCIL} border-[#CFC5B4] dark:border-[#2C3C72]`;
+  const AKTIF = 'bg-[#0E1C4F] dark:bg-[#525252] text-[#F3EFE8] border-transparent';
+  const PASIF = `bg-[#FAF8F5] dark:bg-[#262626] ${IKINCIL} border-[#CFC5B4] dark:border-[#3A3A3A]`;
   const sekmeSinifi = (id: Gorunum) => {
     if (id === gorunum) return AKTIF;
-    if (id === 'fikir' && gorunum === 'izgara') return `${PASIF} lg:bg-[#0E1C4F] lg:dark:bg-[#2C3C72] lg:text-[#F3EFE8] lg:border-transparent`;
+    if (id === 'fikir' && gorunum === 'izgara') return `${PASIF} lg:bg-[#0E1C4F] lg:dark:bg-[#525252] lg:text-[#F3EFE8] lg:border-transparent`;
     return PASIF;
   };
   const masaSeri = gorunum === 'seri';

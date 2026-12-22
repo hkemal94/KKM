@@ -243,21 +243,21 @@ export const MaddeDuzenleyici: React.FC<Props> = ({ item, allItems, onKaydet, on
     }
   };
 
-  const secim = 'text-[13px] bg-white dark:bg-lacivert-800/60 border border-bej/70 dark:border-lacivert-600/60 rounded px-2 py-1.5 focus:outline-hidden focus:border-kiremit';
-  const girdi = 'w-full text-[13px] bg-white dark:bg-lacivert-800/60 border border-bej/70 dark:border-lacivert-600/60 rounded px-2.5 py-1.5 focus:outline-hidden focus:border-kiremit';
+  const secim = 'text-[13px] bg-white dark:bg-[#2E2E2E] border border-bej/70 dark:border-[#3A3A3A] rounded px-2 py-1.5 focus:outline-hidden focus:border-kiremit';
+  const girdi = 'w-full text-[13px] bg-white dark:bg-[#2E2E2E] border border-bej/70 dark:border-[#3A3A3A] rounded px-2.5 py-1.5 focus:outline-hidden focus:border-kiremit';
 
   const sekmeler: Array<[typeof sekme, string]> = [['kunye', 'Künye'], ['metin', 'Metin'], ['baglar', 'Bağlar'], ['ayar', 'Ayarlar']];
 
   return (
-    <div className="fixed inset-0 z-[55] flex flex-col bg-[#FAF8F5] dark:bg-[#13204A] sm:left-auto sm:w-[480px] sm:border-l sm:border-bej/70 dark:sm:border-lacivert-600 sm:shadow-2xl">
-      <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-bej/70 dark:border-lacivert-600/60">
+    <div className="fixed inset-0 z-[55] flex flex-col bg-[#FAF8F5] dark:bg-[#262626] sm:left-auto sm:w-[480px] sm:border-l sm:border-bej/70 dark:sm:border-[#525252] sm:shadow-2xl">
+      <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-bej/70 dark:border-[#3A3A3A]">
         <h2 className="font-sans text-[15px] font-bold">Düzenle · {TYPE_LABELS[item.type] || item.type}</h2>
-        <button type="button" onClick={onKapat} aria-label="Kapat" className="p-1 text-gri hover:text-lacivert dark:text-bej/85"><X size={16} /></button>
+        <button type="button" onClick={onKapat} aria-label="Kapat" className="p-1 text-gri hover:text-lacivert dark:text-bej/85 dark:hover:text-[#ECECEA]"><X size={16} /></button>
       </div>
-      <div className="flex overflow-x-auto border-b border-bej/70 dark:border-lacivert-600/60 px-2" role="tablist">
+      <div className="flex overflow-x-auto border-b border-bej/70 dark:border-[#3A3A3A] px-2" role="tablist">
         {sekmeler.map(([k, ad_]) => (
           <button key={k} type="button" role="tab" aria-selected={sekme === k} onClick={() => setSekme(k)}
-            className={`shrink-0 px-3 py-2.5 text-[13px] font-semibold border-b-2 -mb-px ${sekme === k ? 'border-kiremit text-lacivert dark:text-krem' : 'border-transparent text-gri dark:text-bej/80 hover:text-lacivert dark:hover:text-krem'}`}>
+            className={`shrink-0 px-3 py-2.5 text-[13px] font-semibold border-b-2 -mb-px ${sekme === k ? 'border-kiremit text-lacivert dark:text-[#ECECEA]' : 'border-transparent text-gri dark:text-bej/85 hover:text-lacivert dark:hover:text-[#ECECEA]'}`}>
             {ad_}
           </button>
         ))}
@@ -284,13 +284,13 @@ export const MaddeDuzenleyici: React.FC<Props> = ({ item, allItems, onKaydet, on
                       <button key={c} type="button" role="radio" aria-checked={secili}
                         // Seçiliye yeniden basınca seçim kalkar (boş = seçilmemiş)
                         onClick={() => setAlanlar(a => ({ ...a, [f.fieldPath]: secili ? '' : c }))}
-                        className={`flex-1 text-[13px] px-2.5 py-1.5 rounded border ${secili ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] text-krem border-[#0E1C4F] dark:border-[#2C3C72] font-semibold' : 'bg-white dark:bg-lacivert-800/60 border-bej/70 dark:border-lacivert-600/60 hover:border-kiremit'}`}>
+                        className={`flex-1 text-[13px] px-2.5 py-1.5 rounded border ${secili ? 'bg-[#0E1C4F] dark:bg-[#525252] text-krem border-[#0E1C4F] dark:border-[#3A3A3A] font-semibold' : 'bg-white dark:bg-[#2E2E2E] border-bej/70 dark:border-[#3A3A3A] hover:border-kiremit'}`}>
                         {c}
                       </button>
                     );
                   })}
                 </div>
-                {!cinsiyet && <span className="block mt-0.5 text-[10px] text-gri dark:text-bej/70">seçilmedi</span>}
+                {!cinsiyet && <span className="block mt-0.5 text-[10px] text-gri dark:text-bej/85">seçilmedi</span>}
               </div>
             ) : (
               <label key={f.id} className="block">
@@ -299,7 +299,7 @@ export const MaddeDuzenleyici: React.FC<Props> = ({ item, allItems, onKaydet, on
                   <>
                     <input list={`bag-${f.id}`} value={alanlar[f.fieldPath] || ''} onChange={e => setAlanlar(a => ({ ...a, [f.fieldPath]: e.target.value }))} placeholder={ipucu(f.id, f.coklu ? `${f.question} (virgülle birden çok)` : f.question)} className={girdi} />
                     <datalist id={`bag-${f.id}`}>{bagAdaylari(allItems, f.bag, item.id).map(a => <option key={a.id} value={a.title} />)}</datalist>
-                    <span className="block mt-0.5 text-[10px] text-gri dark:text-bej/70">bağ alanı · {f.bag.map(g => BAG_GRUPLARI[g].ad).join(', ')}</span>
+                    <span className="block mt-0.5 text-[10px] text-gri dark:text-bej/85">bağ alanı · {f.bag.map(g => BAG_GRUPLARI[g].ad).join(', ')}</span>
                   </>
                 ) : f.id === 'region' ? (
                   <>
@@ -312,7 +312,7 @@ export const MaddeDuzenleyici: React.FC<Props> = ({ item, allItems, onKaydet, on
               </label>
             ))}
           </div>
-          <p className="mt-1.5 text-[11px] text-gri dark:text-bej/70">Boş bırakılan alan, metindeki künye satırında yazıyorsa oradan okunur.</p>
+          <p className="mt-1.5 text-[11px] text-gri dark:text-bej/85">Boş bırakılan alan, metindeki künye satırında yazıyorsa oradan okunur.</p>
           {onSablonYaz && sablonAnahtari && (
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <input value={alanAdi} onChange={e => setAlanAdi(e.target.value)} placeholder="Bu türe yeni alan (ör. Lakabı)" className={`${girdi} flex-1 min-w-[160px]`} />
@@ -335,15 +335,15 @@ export const MaddeDuzenleyici: React.FC<Props> = ({ item, allItems, onKaydet, on
 
       <div>
         <div className="postmark-label text-gri dark:text-bej/85 mb-1">Diğer bilgiler</div>
-        <p className="mb-2 text-[11px] text-gri dark:text-bej/70">Künyeye girmeyen eski satırlar. Vikide sayfanın "Bilgiler" bölümünde görünür.</p>
-        {ekler.length === 0 && <p className="text-[12px] text-gri dark:text-bej/70 mb-2">Henüz yok.</p>}
+        <p className="mb-2 text-[11px] text-gri dark:text-bej/85">Künyeye girmeyen eski satırlar. Vikide sayfanın "Bilgiler" bölümünde görünür.</p>
+        {ekler.length === 0 && <p className="text-[12px] text-gri dark:text-bej/85 mb-2">Henüz yok.</p>}
         <ul className="space-y-1.5 mb-2">
           {ekler.map((e, n) => (
             <li key={n} className="flex items-center gap-1.5">
               <input value={e.label} onChange={ev => setEkler(es => es.map((x, k) => (k === n ? { ...x, label: ev.target.value } : x)))} placeholder="Adı" aria-label="Bilginin adı"
                 className={`${girdi} !w-40 shrink-0 ${e.value.trim() && !ekAdiGecerli(e.label) ? 'border-kiremit' : ''}`} />
               <input value={e.value} onChange={ev => setEkler(es => es.map((x, k) => (k === n ? { ...x, value: ev.target.value } : x)))} placeholder="Değeri" aria-label="Bilginin değeri" className={`${girdi} flex-1 min-w-0`} />
-              <button type="button" aria-label="Satırı sil" onClick={() => setEkler(es => es.filter((_, k) => k !== n))} className="p-2 text-gri hover:text-kiremit"><Trash2 size={14} /></button>
+              <button type="button" aria-label="Satırı sil" onClick={() => setEkler(es => es.filter((_, k) => k !== n))} className="p-2 text-gri dark:text-bej/85 hover:text-kiremit"><Trash2 size={14} /></button>
             </li>
           ))}
         </ul>
@@ -361,13 +361,13 @@ export const MaddeDuzenleyici: React.FC<Props> = ({ item, allItems, onKaydet, on
         <textarea value={giris} onChange={e => setGiris(e.target.value)} rows={6} placeholder="Maddenin giriş metni — sen yazıyorsun." className={`${girdi} leading-relaxed`} />
         <div className="mt-3 space-y-3">
           {bolumler.map((b, n) => (
-            <div key={b.id} className="rounded border border-bej/60 dark:border-lacivert-600/60 p-2.5 space-y-1.5">
+            <div key={b.id} className="rounded border border-bej/60 dark:border-[#3A3A3A] p-2.5 space-y-1.5">
               <div className="flex items-center gap-1.5">
                 <input value={b.title} onChange={e => bolumYaz(n, { title: e.target.value })} placeholder="Bölüm başlığı (ör. Tarihçe)" className={`${girdi} font-semibold`} />
                 {b.status === 'öneri' && <span className="shrink-0 text-[11px] px-1.5 py-0.5 rounded bg-kiremit/15 text-kiremit">öneri</span>}
-                <button type="button" aria-label="Yukarı" onClick={() => bolumTasi(n, -1)} disabled={n === 0} className="p-2 text-gri hover:text-kiremit disabled:opacity-30"><ArrowUp size={14} /></button>
-                <button type="button" aria-label="Aşağı" onClick={() => bolumTasi(n, 1)} disabled={n === bolumler.length - 1} className="p-2 text-gri hover:text-kiremit disabled:opacity-30"><ArrowDown size={14} /></button>
-                <button type="button" aria-label="Bölümü sil" onClick={() => setBolumler(bs => bs.filter((_, k) => k !== n))} className="p-2 text-gri hover:text-kiremit"><Trash2 size={14} /></button>
+                <button type="button" aria-label="Yukarı" onClick={() => bolumTasi(n, -1)} disabled={n === 0} className="p-2 text-gri dark:text-bej/85 hover:text-kiremit disabled:opacity-30"><ArrowUp size={14} /></button>
+                <button type="button" aria-label="Aşağı" onClick={() => bolumTasi(n, 1)} disabled={n === bolumler.length - 1} className="p-2 text-gri dark:text-bej/85 hover:text-kiremit disabled:opacity-30"><ArrowDown size={14} /></button>
+                <button type="button" aria-label="Bölümü sil" onClick={() => setBolumler(bs => bs.filter((_, k) => k !== n))} className="p-2 text-gri dark:text-bej/85 hover:text-kiremit"><Trash2 size={14} /></button>
               </div>
               <textarea value={b.content} onChange={e => bolumYaz(n, { content: e.target.value })} rows={4} placeholder="Bölümün metni…" className={`${girdi} leading-relaxed`} />
             </div>
@@ -384,7 +384,7 @@ export const MaddeDuzenleyici: React.FC<Props> = ({ item, allItems, onKaydet, on
        <div className="space-y-5">
       <div>
         <div className="postmark-label text-gri dark:text-bej/85 mb-2">Bağlar</div>
-        {baglar.length === 0 && <p className="text-[12px] text-gri dark:text-bej/70 mb-2">Henüz bağ yok.</p>}
+        {baglar.length === 0 && <p className="text-[12px] text-gri dark:text-bej/85 mb-2">Henüz bağ yok.</p>}
         <ul className="space-y-1.5 mb-2">
           {baglar.map((b, n) => {
             const h = allItems.find(i => i.id === b.targetId);
@@ -406,20 +406,20 @@ export const MaddeDuzenleyici: React.FC<Props> = ({ item, allItems, onKaydet, on
                     onClick={() => setBaglar(bs => bs.map((x, k) => { if (k !== n) return x; const { isProposal: _o, ...kalan } = x; return kalan; }))}
                     className="px-2 py-0.5 rounded border border-dashed border-kiremit/60 text-[11px] text-kiremit hover:bg-kiremit/10">Öneriyi onayla</button>
                 )}
-                <button type="button" aria-label="Bağı kaldır" onClick={() => setBaglar(bs => bs.filter((_, k) => k !== n))} className="p-1 text-gri hover:text-kiremit"><Trash2 size={14} /></button>
+                <button type="button" aria-label="Bağı kaldır" onClick={() => setBaglar(bs => bs.filter((_, k) => k !== n))} className="p-1 text-gri dark:text-bej/85 hover:text-kiremit"><Trash2 size={14} /></button>
               </li>
             );
           })}
         </ul>
         {gelenBaglar.length > 0 && (
-          <div className="mb-2 rounded border border-dashed border-bej/70 dark:border-lacivert-600 px-3 py-2">
-            <p className="text-[11px] font-mono text-gri dark:text-bej/80 mb-1">Öbür maddelerin kaydından gelen bağlar (burada değişmez; orada değişir)</p>
+          <div className="mb-2 rounded border border-dashed border-bej/70 dark:border-[#525252] px-3 py-2">
+            <p className="text-[11px] font-mono text-gri dark:text-bej/85 mb-1">Öbür maddelerin kaydından gelen bağlar (burada değişmez; orada değişir)</p>
             <ul className="space-y-0.5 text-[13px]">
               {gelenBaglar.map(r => (
                 <li key={r.id}>
-                  <span className="text-gri dark:text-bej/80">{getRelationLabels(r.type, r.sourceType, r.targetType).inverse}: </span>
+                  <span className="text-gri dark:text-bej/85">{getRelationLabels(r.type, r.sourceType, r.targetType).inverse}: </span>
                   {r.sourceTitle}
-                  <span className="text-[11px] text-gri dark:text-bej/70"> · {r.sourceTitle} kaydında yazılı</span>
+                  <span className="text-[11px] text-gri dark:text-bej/85"> · {r.sourceTitle} kaydında yazılı</span>
                 </li>
               ))}
             </ul>
@@ -466,7 +466,7 @@ export const MaddeDuzenleyici: React.FC<Props> = ({ item, allItems, onKaydet, on
           <input type="checkbox" checked={wikipedia} onChange={e => setWikipedia(e.target.checked)} className="mt-1 w-5 h-5 accent-[#0E1C4F] dark:accent-[#F26B6F] shrink-0" />
           <span>
             <span className="block text-[14px] font-semibold">Gerçek yer</span>
-            <span className="block text-[12px] text-gri dark:text-bej/70">Tiklersen maddenin başında ve viki listesinde "Gerçek yer" işareti görünür; tıklanınca kaynak açılır. Gerçek dünyadan gelen bilgi kurgudan ayırt edilir, Mahalle alanı boş kalsa da eksik sayılmaz. Madde yerinde kalır.</span>
+            <span className="block text-[12px] text-gri dark:text-bej/85">Tiklersen maddenin başında ve viki listesinde "Gerçek yer" işareti görünür; tıklanınca kaynak açılır. Gerçek dünyadan gelen bilgi kurgudan ayırt edilir, Mahalle alanı boş kalsa da eksik sayılmaz. Madde yerinde kalır.</span>
           </span>
         </label>
         {wikipedia && (
@@ -481,7 +481,7 @@ export const MaddeDuzenleyici: React.FC<Props> = ({ item, allItems, onKaydet, on
             </div>
             {vikiDurum === 'hata' && <span className="block mt-1 text-[12px] text-kiremit">Vikipedi'ye ulaşılamadı; biraz sonra yeniden dene. Hiçbir şey yazılmadı.</span>}
             {vikiSonuc && (
-              <div className="mt-2 rounded-lg border border-dashed border-[#0E1C4F]/40 dark:border-[#F3EFE8]/40 p-2.5">
+              <div className="mt-2 rounded-lg border border-dashed border-[#0E1C4F]/40 dark:border-[#ECECEA]/40 p-2.5">
                 {vikiSonuc.durum === 'yok' && (
                   <>
                     <span className="block text-[13px] font-semibold text-kiremit">Bu adla Vikipedi sayfası yok.</span>
@@ -503,11 +503,11 @@ export const MaddeDuzenleyici: React.FC<Props> = ({ item, allItems, onKaydet, on
                       <button type="button" disabled={vikiEklendi} onClick={() => { const o = vikiSonuc.ozet; setGiris(g => (g.trim() ? `${g.trim()}\n\n${o}` : o)); setKaynakUrl(vikiSonuc.adres); setVikiEklendi(true); }}
                         className="min-h-11 px-3 rounded text-[12.5px] font-semibold bg-[#0E1C4F] text-white dark:bg-[#F26B6F] disabled:opacity-50">{vikiEklendi ? 'Metne eklendi' : 'Metne ekle'}</button>
                       <button type="button" onClick={() => setKaynakUrl(vikiSonuc.adres)}
-                        className="min-h-11 px-3 rounded text-[12.5px] font-semibold border border-[#0E1C4F] dark:border-[#F3EFE8]">Yalnız bağlantıyı al</button>
+                        className="min-h-11 px-3 rounded text-[12.5px] font-semibold border border-[#0E1C4F] dark:border-[#ECECEA]">Yalnız bağlantıyı al</button>
                       <button type="button" onClick={() => { setVikiSonuc(null); setVikiEklendi(false); }}
-                        className="min-h-11 px-3 rounded text-[12.5px] font-semibold border border-[#0E1C4F] dark:border-[#F3EFE8]">Vazgeç</button>
+                        className="min-h-11 px-3 rounded text-[12.5px] font-semibold border border-[#0E1C4F] dark:border-[#ECECEA]">Vazgeç</button>
                     </div>
-                    <span className="block mt-2 text-[11px] text-gri dark:text-bej/70">{vikiEklendi ? 'Özet Metin sekmesine kondu, bağlantı aşağıya yazıldı. "Kaydet"e basmadan vikiye girmez.' : 'Hiçbir şey kendiliğinden yazılmaz. "Metne ekle" özeti Metin sekmesine koyar; sen "Kaydet"e basmadan vikiye girmez.'}</span>
+                    <span className="block mt-2 text-[11px] text-gri dark:text-bej/85">{vikiEklendi ? 'Özet Metin sekmesine kondu, bağlantı aşağıya yazıldı. "Kaydet"e basmadan vikiye girmez.' : 'Hiçbir şey kendiliğinden yazılmaz. "Metne ekle" özeti Metin sekmesine koyar; sen "Kaydet"e basmadan vikiye girmez.'}</span>
                   </>
                 )}
               </div>
@@ -530,14 +530,14 @@ export const MaddeDuzenleyici: React.FC<Props> = ({ item, allItems, onKaydet, on
           <input type="checkbox" checked={kurum} onChange={e => setKurum(e.target.checked)} className="mt-1 w-5 h-5 accent-[#0E1C4F] dark:accent-[#F26B6F] shrink-0" />
           <span>
             <span className="block text-[14px] font-semibold">Markalar'da kurum olarak göster</span>
-            <span className="block text-[12px] text-gri dark:text-bej/70">Tiklersen bu madde Markalar sayfasında kurgu içi kurumlar arasına gelir; madde vikide olduğu gibi kalır. Tiki kaldırınca oradan çıkar.</span>
+            <span className="block text-[12px] text-gri dark:text-bej/85">Tiklersen bu madde Markalar sayfasında kurgu içi kurumlar arasına gelir; madde vikide olduğu gibi kalır. Tiki kaldırınca oradan çıkar.</span>
           </span>
         </label>
       )}
         </div>
         )}
       </div>
-      <div className="border-t border-bej/70 dark:border-lacivert-600/60 px-4 py-3 bg-[#FAF8F5] dark:bg-[#13204A]">
+      <div className="border-t border-bej/70 dark:border-[#3A3A3A] px-4 py-3 bg-[#FAF8F5] dark:bg-[#262626]">
         {ekHatali && <p className="mb-2 text-[11px] text-kiremit">Diğer bilgilerde adı eksik ya da ':' içeren satır var.</p>}
         {silOnay ? (
           <div className="flex flex-wrap items-center gap-2">
@@ -549,14 +549,14 @@ export const MaddeDuzenleyici: React.FC<Props> = ({ item, allItems, onKaydet, on
           <div className="flex items-center justify-between gap-2">
             <div>
               {onSil && (
-                <button type="button" onClick={() => setSilOnay(true)} className="inline-flex items-center gap-1 text-[12px] font-mono px-2 py-1.5 text-gri hover:text-kiremit">
+                <button type="button" onClick={() => setSilOnay(true)} className="inline-flex items-center gap-1 text-[12px] font-mono px-2 py-1.5 text-gri dark:text-bej/85 hover:text-kiremit">
                   <Trash2 size={13} /> Maddeyi sil
                 </button>
               )}
             </div>
             <div className="flex gap-2">
               <button type="button" onClick={onKapat} className="text-[12px] font-mono px-3 py-1.5 rounded border border-bej/70">Vazgeç</button>
-              <button type="button" disabled={yaziliyor || ekHatali} onClick={() => void kaydet()} className="inline-flex items-center gap-1 text-[12px] font-mono px-3 py-1.5 rounded bg-lacivert text-krem dark:bg-[#2C3C72] disabled:opacity-40">
+              <button type="button" disabled={yaziliyor || ekHatali} onClick={() => void kaydet()} className="inline-flex items-center gap-1 text-[12px] font-mono px-3 py-1.5 rounded bg-lacivert text-krem dark:bg-[#525252] disabled:opacity-40">
                 <Save size={13} /> {yaziliyor ? 'Kaydediliyor…' : 'Kaydet'}
               </button>
             </div>

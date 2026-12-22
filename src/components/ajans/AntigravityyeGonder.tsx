@@ -22,7 +22,7 @@ interface Props {
   gorunum?: 'ana' | 'kart';
 }
 
-const ALAN = `w-full min-h-11 lg:min-h-9 px-3 rounded-lg text-[13px] bg-[#FAF8F5] dark:bg-[#13204A] ${YAZI} border border-[#CFC5B4] dark:border-[#2C3C72] focus:outline-hidden focus:border-[#F26B6F]`;
+const ALAN = `w-full min-h-11 lg:min-h-9 px-3 rounded-lg text-[13px] bg-[#FAF8F5] dark:bg-[#262626] ${YAZI} border border-[#CFC5B4] dark:border-[#3A3A3A] focus:outline-hidden focus:border-[#F26B6F]`;
 const saatListesi = CALISMA_SAATLERI.map(h => `${String(h).padStart(2, '0')}:00`).join(' · ');
 
 export const AntigravityyeGonder: React.FC<Props> = ({ baslik: ilkBaslik = '', gorunum = 'ana' }) => {
@@ -71,14 +71,14 @@ export const AntigravityyeGonder: React.FC<Props> = ({ baslik: ilkBaslik = '', g
         <Send className="w-3.5 h-3.5" /> Antigravity'ye gönder
       </button>
       {acik && createPortal(
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0E1C4F]/40 backdrop-blur-xs p-3"
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0E1C4F]/40 dark:bg-black/60 backdrop-blur-xs p-3"
           onClick={() => { if (!calisiyor) setAcik(false); }}>
           <div role="dialog" aria-modal="true" aria-label="Antigravity'ye gönder" onClick={e => e.stopPropagation()}
-            className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-[#CFC5B4] dark:border-[#2C3C72] bg-[#F3EFE8] dark:bg-[#13204A] shadow-2xl p-4 space-y-3">
+            className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#F3EFE8] dark:bg-[#262626] shadow-2xl p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <p className={`text-[15px] font-semibold ${YAZI}`}>Antigravity'ye gönder</p>
               <button type="button" onClick={() => setAcik(false)} disabled={calisiyor} aria-label="Kapat"
-                className="w-11 h-11 lg:w-8 lg:h-8 inline-flex items-center justify-center rounded-lg text-[#6A5E4C] dark:text-[#A6B0C9] hover:text-[#F26B6F] cursor-pointer">
+                className="w-11 h-11 lg:w-8 lg:h-8 inline-flex items-center justify-center rounded-lg text-[#6A5E4C] dark:text-[#B8B6B2] hover:text-[#F26B6F] cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -111,7 +111,7 @@ export const AntigravityyeGonder: React.FC<Props> = ({ baslik: ilkBaslik = '', g
                   <div className="grid grid-cols-2 gap-1.5">
                     {(Object.keys(TUR_ADLARI) as AntigravityTuru[]).map(t => (
                       <button key={t} type="button" onClick={() => setTur(t)} aria-pressed={tur === t}
-                        className={`min-h-11 lg:min-h-9 px-2 rounded-lg text-[12px] font-semibold border cursor-pointer ${tur === t ? 'bg-[#0E1C4F] dark:bg-[#2C3C72] text-[#F3EFE8] border-[#0E1C4F] dark:border-[#2C3C72]' : `border-[#CFC5B4] dark:border-[#2C3C72] ${YAZI} hover:border-[#F26B6F]`}`}>
+                        className={`min-h-11 lg:min-h-9 px-2 rounded-lg text-[12px] font-semibold border cursor-pointer ${tur === t ? 'bg-[#0E1C4F] dark:bg-[#525252] text-[#F3EFE8] border-[#0E1C4F] dark:border-[#3A3A3A]' : `border-[#CFC5B4] dark:border-[#3A3A3A] ${YAZI} hover:border-[#F26B6F]`}`}>
                         {TUR_ADLARI[t]}
                       </button>
                     ))}

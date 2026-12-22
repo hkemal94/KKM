@@ -10,7 +10,7 @@ export const LogoKutusu: React.FC<{
   /** Logo renkliyse kullanılacak zemin */
   zemin?: string;
   imgClassName?: string;
-}> = ({ src, alt, className, zemin = 'bg-white dark:bg-[#0B132B]', imgClassName = 'max-w-full max-h-full object-contain' }) => {
+}> = ({ src, alt, className, zemin = 'bg-white dark:bg-[#1C1C1C]', imgClassName = 'max-w-full max-h-full object-contain' }) => {
   const z = useLogoZemini(src);
   return (
     <span className={`${className} ${zeminSinifi(z, zemin)}`}>

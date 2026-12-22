@@ -52,10 +52,10 @@ export const ProfilSayilariKutusu: React.FC<{
     if (hata) setMesaj(`Yazılamadı: ${hata}`); else { setForm(null); setMesaj('Kaydedildi.'); }
   };
 
-  const kutu = `min-w-0 w-full min-h-11 lg:min-h-9 px-2.5 rounded-lg text-[13px] tabular-nums bg-[#F3EFE8] dark:bg-[#0B132B] ${YAZI} focus:outline-hidden`;
+  const kutu = `min-w-0 w-full min-h-11 lg:min-h-9 px-2.5 rounded-lg text-[13px] tabular-nums bg-[#F3EFE8] dark:bg-[#1C1C1C] ${YAZI} focus:outline-hidden`;
 
   return (
-    <div className="border-t border-[#CFC5B4]/60 dark:border-[#2C3C72] pt-2 space-y-1.5">
+    <div className="border-t border-[#CFC5B4]/60 dark:border-[#3A3A3A] pt-2 space-y-1.5">
       <div className="flex items-center gap-2">
         <span className={`flex-1 ${ETIKET}`}>Takipçi ve erişim</span>
         {durum === 'hazir' && onKaydet && !form && (
@@ -67,7 +67,7 @@ export const ProfilSayilariKutusu: React.FC<{
       {durum === 'okunuyor' && <p className={`text-[12px] ${IKINCIL}`}>Sayılar okunuyor…</p>}
       {durum === 'hata' && <p className={`text-[12px] ${IKINCIL}`}>Sayılar okunamadı; bir şey yazılmaz. Sayfayı yenileyip yeniden dene.</p>}
       {durum === 'hazir' && (
-        <ul className="divide-y divide-[#CFC5B4]/50 dark:divide-[#2C3C72]">
+        <ul className="divide-y divide-[#CFC5B4]/50 dark:divide-[#3A3A3A]">
           {kanallar.map(k => {
             const o = kanalOzeti(olcumler?.[k.platform]);
             return (
@@ -84,7 +84,7 @@ export const ProfilSayilariKutusu: React.FC<{
         </ul>
       )}
       {form && (
-        <form className="rounded-xl bg-[#F3EFE8]/60 dark:bg-[#0B132B]/60 p-2 space-y-1.5" onSubmit={e => { e.preventDefault(); void kaydet(); }}>
+        <form className="rounded-xl bg-[#F3EFE8]/60 dark:bg-[#1C1C1C]/60 p-2 space-y-1.5" onSubmit={e => { e.preventDefault(); void kaydet(); }}>
           <div className="flex items-center gap-1.5">
             <select value={form.kanal} onChange={e => setForm({ ...form, kanal: e.target.value as Platform })} aria-label="Kanal" className={`${kutu} flex-1`}>
               {kanallar.map(k => <option key={k.platform} value={k.platform}>{PLATFORM_ADI[k.platform]}</option>)}

@@ -34,7 +34,7 @@ export const KisaListe: React.FC<{
           type="button"
           onClick={() => setAcik(a => !a)}
           aria-expanded={acik}
-          className={`min-h-9 inline-flex items-center gap-1 text-[12px] font-semibold text-[#6A5E4C] dark:text-[#A6B0C9] hover:text-[#F26B6F] dark:hover:text-[#F26B6F] cursor-pointer ${dugmeClassName}`}
+          className={`min-h-9 inline-flex items-center gap-1 text-[12px] font-semibold text-[#6A5E4C] dark:text-[#B8B6B2] hover:text-[#F26B6F] dark:hover:text-[#F26B6F] cursor-pointer ${dugmeClassName}`}
         >
           <ChevronDown className={`w-3.5 h-3.5 transition-transform ${acik ? 'rotate-180' : ''}`} />
           {acik ? 'Daha az göster' : `Hepsini göster (${satirlar.length})`}
