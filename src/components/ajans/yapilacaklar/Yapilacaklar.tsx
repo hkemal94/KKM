@@ -11,6 +11,7 @@ import { yazilarHazir } from '../../../lib/geceTuru';
 import { DUGME_BOS, DUGME_LAC, IKINCIL, KART, YAZI } from '../../anasayfa/stil';
 import { BuyukGorsel } from '../../oyun/PlanGalerisi';
 import { tablo, useTablo } from './tablo';
+import { KolSeridi, useKolModu } from './KolAraclari';
 import { YapilacakKarti } from './YapilacakKarti';
 import { GenelNotlar, SonHareketler, YeniSatirFormu } from './YanKutular';
 import { ALAN, SECIM } from './stil';
@@ -19,7 +20,7 @@ import { ALAN, SECIM } from './stil';
  * İşler ve takvim → Yapılacaklar (22 Aralık, Kemal: "Bu tabloyu KKM'ye entegre edebilecek miyiz?
  * Edebilirsek yap."). Kemal'in işlerinin tek yeri. Veri ajansın gizli deposunda (`yapilacaklar` dalı);
  * kayda (Firestore) hiçbir şey yazılmaz. Kemal işaretler, not yazar, "Gönder"e basar; Kol ve Kems
- * üstlenip sonucu satırın altına yazar.
+ * üstlenip sonucu satırın altına yazar. Kol, Kemal'in tarayıcısından yazarken "Kol olarak yaz"ı açar.
  */
 const ESKI_TABLO = 'https://claude.ai/artifact/9oR8vLEh4N8Rd2gdWqCZq7';
 const saat = (ms: number) => new Date(ms).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
@@ -95,6 +96,7 @@ export const Yapilacaklar: React.FC<{ items: Item[]; onAjans: () => void }> = ({
   const anahtar = anahtariOku();
   const d = useTablo();
   useCanliOkuma(!!anahtar);
+  const [kol, setKol] = useKolModu();
   const [gorunum, setGorunum] = useState<Gorunum>('liste');
   const [ara, setAra] = useState('');
   const [durum, setDurum] = useState('');
@@ -155,6 +157,7 @@ export const Yapilacaklar: React.FC<{ items: Item[]; onAjans: () => void }> = ({
 
   return (
     <div className="space-y-3">
+      {kol && <KolSeridi uyari={d.uyari} onKapat={() => setKol(false)} />}
       <section className={`${KART} px-4 py-3 space-y-2.5`}>
         <dl className="grid grid-cols-4 sm:grid-cols-7 gap-x-3 gap-y-2">
           {([['Satır', sayi.satir], ['Açık', sayi.acik], ['Yapılacak', sayi.yap], ['Sürüyor', sayi.suruyor], ['Bitti', sayi.bitti], ['Silinsin', sayi.sil], ['Gönderildi', sayi.gonderildi]] as Array<[string, number]>).map(([ad, n]) => (
@@ -165,22 +168,23 @@ export const Yapilacaklar: React.FC<{ items: Item[]; onAjans: () => void }> = ({
           <button type="button" onClick={() => setFormAcik(a => !a)} aria-expanded={formAcik} className={`${DUGME_BOS} lg:min-h-9`}><Plus className="w-3.5 h-3.5" /> Yeni satır ekle</button>
           {yenile}
           <span className={`text-[12px] ${IKINCIL}`}>{d.okumaHatasi ? `Okunamadı: ${d.okumaHatasi}${d.okundu ? ` · ${saat(d.okundu)} hâli` : ' · son bilinen hâl'}` : d.okundu ? `Güncel · ${saat(d.okundu)}` : 'Güncelleniyor…'}</span>
+          {!kol && <button type="button" onClick={() => { setKol(true); setBilgi(null); }} className={`ml-auto min-h-11 lg:min-h-9 px-1 text-[12px] underline underline-offset-2 cursor-pointer ${IKINCIL}`}>Kol olarak yaz</button>}
         </div>
-        {eskiler.length > 0 && (
+        {!kol && eskiler.length > 0 && (
           <div className="flex flex-wrap items-center gap-2 pt-2.5 border-t border-[#CFC5B4]/70 dark:border-[#3A3A3A]">
             <button type="button" onClick={() => { const l = tablo.satirEkle(eskiler); setBilgi({ metin: `${l.length} iş tabloya alındı` }); }} className={`${DUGME_LAC} lg:min-h-9`}>Eski yol haritasından {eskiler.length} işi al</button>
             <span className={`text-[12px] ${IKINCIL}`}>Yol haritası'na senin eklediğin bitmemiş işler. Bir kez basılır; oradaki kayıt değişmez.</span>
           </div>
         )}
-        {d.uyari && <p className={`flex items-start gap-2 text-[12px] break-words ${YAZI}`}><span className="flex-1 min-w-0">{d.uyari}</span><button type="button" onClick={tablo.uyariyiKapat} aria-label="Uyarıyı kapat" className="w-11 h-11 lg:w-8 lg:h-8 -my-2 shrink-0 flex items-center justify-center cursor-pointer"><X className="w-4 h-4" /></button></p>}
+        {!kol && d.uyari && <p className={`flex items-start gap-2 text-[12px] break-words ${YAZI}`}><span className="flex-1 min-w-0">{d.uyari}</span><button type="button" onClick={tablo.uyariyiKapat} aria-label="Uyarıyı kapat" className="w-11 h-11 lg:w-8 lg:h-8 -my-2 shrink-0 flex items-center justify-center cursor-pointer"><X className="w-4 h-4" /></button></p>}
       </section>
 
-      {formAcik && <YeniSatirFormu bolum={bolum} onKapat={() => setFormAcik(false)} onEklendi={s => { setFormAcik(false); setBilgi({ metin: s ? `${s.code} eklendi` : 'Eklendi' }); }} />}
+      {formAcik && <YeniSatirFormu bolum={bolum} kol={kol} onKapat={() => setFormAcik(false)} onEklendi={s => { setFormAcik(false); setBilgi({ metin: s ? `${s.code} eklendi` : 'Eklendi' }); }} />}
 
       <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_270px] items-start">
         <aside className="grid gap-3 grid-cols-2 xl:grid-cols-1 items-start xl:order-2 min-w-0">
           <SonHareketler satirlar={satirlar} acik={genis} />
-          <GenelNotlar notlar={d.tablo.notlar} acik={genis} />
+          <GenelNotlar notlar={d.tablo.notlar} acik={genis} kol={kol} />
         </aside>
 
         <section className={`${KART} px-4 pt-1 pb-2 min-w-0`}>
@@ -216,7 +220,7 @@ export const Yapilacaklar: React.FC<{ items: Item[]; onAjans: () => void }> = ({
               <h2 className={`text-[15px] font-bold ${YAZI}`}>{k.baslik} <span className={`text-[12px] font-medium ${IKINCIL}`}>{k.satirlar.length} satır</span></h2>
               {k.aciklama && <p className={`text-[12px] ${IKINCIL}`}>{k.aciklama}</p>}
               <ul>
-                {k.satirlar.map(s => <YapilacakKarti key={satirKimligi(s)} satir={s} yuklenen={yuklenenler.get(satirKimligi(s))} onGonderildi={gonderildi} onBuyut={buyut} />)}
+                {k.satirlar.map(s => <YapilacakKarti key={satirKimligi(s)} satir={s} yuklenen={yuklenenler.get(satirKimligi(s))} kol={kol} onGonderildi={gonderildi} onBuyut={buyut} />)}
               </ul>
             </section>
           ))}

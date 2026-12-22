@@ -98,7 +98,7 @@ test('yazılan bekleyenden düşer, yazma sürerken yapılan değişiklik kalır
   const g: Bekleyen = { ...resimEkle(bekleyen(['A01', { status: 'yap', comment: 'bir' }]), 'A01', '1.jpg'), yeniler: [y], notlar: [{ id: 'n1', text: 'x' }] };
   let b = satirDegistir(g, 'A01', { comment: 'iki' });
   b = resimEkle({ ...b, notlar: [...b.notlar, { id: 'n2', text: 'y' }] }, 'A01', '2.jpg');
-  assert.deepEqual(yazilaniCikar(b, g), { alanlar: { A01: { comment: 'iki' } }, resimler: { A01: ['2.jpg'] }, yeniler: [], notlar: [{ id: 'n2', text: 'y' }] });
+  assert.deepEqual(yazilaniCikar(b, g), { ...bosBekleyen(), alanlar: { A01: { comment: 'iki' } }, resimler: { A01: ['2.jpg'] }, notlar: [{ id: 'n2', text: 'y' }] });
   assert.deepEqual(yazilaniCikar(g, g), bosBekleyen());
 });
 

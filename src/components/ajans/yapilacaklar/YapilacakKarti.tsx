@@ -11,6 +11,7 @@ import type { GorselIsi } from '../../../lib/yapilacaklarDurumu';
 import { compressImageBase64, compressPngKeepAlpha, dosyayiOku } from '../../../lib/imageCompressor';
 import { DUGME_BOS, DUGME_LAC, IKINCIL, YAZI } from '../../anasayfa/stil';
 import { useGorunur } from '../AjanIsiIcerigi';
+import { KolAraclari } from './KolAraclari';
 import { tablo } from './tablo';
 import { ALAN, DUGME_BASILI, DUGME_DURUM, DUGME_KAPALI, DUGME_SIL, ROZET, SECIM } from './stil';
 
@@ -65,12 +66,14 @@ interface Props {
   satir: YapilacakSatiri;
   /** Bu satıra yüklenen ya da yüklenemeyen resimler */
   yuklenen: GorselIsi[] | undefined;
+  /** "Kol olarak yaz" açık: Kol araçları görünür, Kemal'in notu salt okunur, Gönder / Geri al gizli */
+  kol: boolean;
   onGonderildi: (s: YapilacakSatiri) => void;
   onBuyut: (adres: string, baslik: string) => void;
 }
 
 /** Tablonun bir satırı (22 Aralık). Değişmeyen satır yeniden çizilmez; ekran dışındakini tarayıcı çizmez. */
-export const YapilacakKarti = React.memo<Props>(({ satir: s, yuklenen, onGonderildi, onBuyut }) => {
+export const YapilacakKarti = React.memo<Props>(({ satir: s, yuklenen, kol, onGonderildi, onBuyut }) => {
   const [resimHatasi, setResimHatasi] = useState<string | null>(null);
   const kimlik = satirKimligi(s);
   const durum = s.status || 'acik';
@@ -108,7 +111,8 @@ export const YapilacakKarti = React.memo<Props>(({ satir: s, yuklenen, onGonderi
         ))}
       </div>
 
-      <NotAlani deger={s.comment || ''} etiket={`${s.code} notu`} onDegis={v => tablo.satir(kimlik, { comment: v })} />
+      {!kol ? <NotAlani deger={s.comment || ''} etiket={`${s.code} notu`} onDegis={v => tablo.satir(kimlik, { comment: v })} />
+        : s.comment && <p className={`text-[13px] leading-snug whitespace-pre-wrap break-words ${YAZI}`}><b className="font-semibold">Kemal'in notu:</b> {s.comment}</p>}
 
       {(resimler.length > 0 || !!yuklenen?.length) && (
         <div className="flex flex-wrap gap-2">
@@ -141,7 +145,7 @@ export const YapilacakKarti = React.memo<Props>(({ satir: s, yuklenen, onGonderi
           <input type="file" accept="image/*" aria-label={`${s.code} için görsel ekle`} className="sr-only" onChange={e => { void resimSec(e.target.files?.[0]); e.target.value = ''; }} />
         </label>
         <span className="hidden lg:block flex-1" />
-        {s.sent
+        {kol ? null : s.sent
           ? <button type="button" onClick={() => tablo.satir(kimlik, geriAlDegisikligi(), true)} className={`${DUGME_BOS} shrink-0 lg:min-h-9`}><Undo2 className="w-3.5 h-3.5" /> Geri al</button>
           : <button type="button" onClick={() => { tablo.satir(kimlik, gonderDegisikligi(new Date()), true); onGonderildi(s); }} className={`${DUGME_LAC} shrink-0 lg:min-h-9 px-4`}><Send className="w-3.5 h-3.5" /> Gönder</button>}
       </div>
@@ -157,6 +161,7 @@ export const YapilacakKarti = React.memo<Props>(({ satir: s, yuklenen, onGonderi
           ))}
         </ul>
       )}
+      {kol && <KolAraclari satir={s} />}
     </li>
   );
 });
