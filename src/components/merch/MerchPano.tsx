@@ -91,7 +91,7 @@ export const MerchPano: React.FC<Props> = ({ urunler, items, kapak, onUpdateItem
                     <div key={u.id} className="rounded-xl bg-[#FAF8F5] dark:bg-[#262626] border border-[#CFC5B4] dark:border-[#3A3A3A] p-2.5">
                       <button type="button" onClick={() => onAc(u.id)} className="w-full flex items-start gap-2.5 text-left cursor-pointer">
                         <span className="w-11 h-11 rounded-lg bg-[#F3EFE8] dark:bg-[#2F2F2F] shrink-0 overflow-hidden flex items-center justify-center">
-                          {g ? <img src={g} alt="" className="w-full h-full object-contain p-0.5" /> : <span className="text-[9px] text-[#6A5E4C] dark:text-[#B8B6B2]">görsel yok</span>}
+                          {g ? <img src={g} alt="" className="w-full h-full object-contain p-0.5" /> : <span className="text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">görsel yok</span>}
                         </span>
                         <span className="min-w-0">
                           <span className="block text-[12px] font-semibold leading-snug text-[#0E1C4F] dark:text-[#ECECEA] line-clamp-2">{u.title}</span>

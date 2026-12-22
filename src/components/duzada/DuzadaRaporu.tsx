@@ -179,8 +179,8 @@ export const DuzadaRaporu: React.FC<DuzadaRaporuProps> = ({ items, onMaddeSec })
               </div>
               <Baslik simge={<Compass className="w-4 h-4 text-[#F26B6F]" />}>Ada</Baslik>
               <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-[11px]">
-                {[...ADA_OLCULERI, ...(r.ada?.kunye || []).map(f => [f.label, f.value] as [string, string])].map(([a, d]) => (
-                  <React.Fragment key={a}><dt className="font-semibold">{a}</dt><dd className="text-[#3B3A36]">{d}</dd></React.Fragment>
+                {[...ADA_OLCULERI, ...(r.ada?.kunye || []).map(f => [f.label, f.value] as [string, string])].map(([a, d], n) => (
+                  <React.Fragment key={`${a}-${n}`}><dt className="font-semibold">{a}</dt><dd className="text-[#3B3A36]">{d}</dd></React.Fragment>
                 ))}
               </dl>
               <p className="text-[12px] leading-relaxed text-[#3B3A36]">{r.ada?.ozet || BOS}</p>
@@ -223,7 +223,7 @@ export const DuzadaRaporu: React.FC<DuzadaRaporuProps> = ({ items, onMaddeSec })
                   <button key={m.id} type="button" onClick={() => onMaddeSec?.(m.id)}
                     className="text-left flex flex-col justify-start p-2.5 rounded-lg border border-[#E5DFD5] hover:border-[#0E1C4F] bg-white cursor-pointer">
                     <div className="flex items-center justify-between gap-2 text-[10px]">
-                      <span className="font-bold text-[#D6484C]">{m.tur}</span>
+                      <span className="shrink-0 font-bold text-[#D6484C]">{m.tur}</span>
                       <span className="text-[#6A5E4C] truncate">{m.mahalle}</span>
                     </div>
                     <div className="font-bold text-[12px] mt-1">{m.ad}</div>

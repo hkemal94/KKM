@@ -446,7 +446,7 @@ export default function Merch({
       <SayfaBasi baslik="Merch">
           {/* Brand select filter (Rule 4) */}
           <div className="flex items-center bg-[#F3EFE8] dark:bg-[#262626] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-lg p-1.5">
-            <span className="text-[9px] font-mono font-bold uppercase text-[#6A5E4C] dark:text-[#B8B6B2] px-2">Kurum:</span>
+            <span className="text-[11px] font-mono font-bold uppercase text-[#6A5E4C] dark:text-[#B8B6B2] px-2">Kurum:</span>
             <select
               value={seciliKurum}
               onChange={(e) => setSeciliKurum(e.target.value)}
@@ -550,13 +550,13 @@ export default function Merch({
                       <h4 className="font-sans font-bold text-base text-[#0E1C4F] dark:text-[#ECECEA] group-hover:text-[#F26B6F] transition-colors tracking-tight">
                         {drop.title}
                       </h4>
-                      <span className="text-[10px] font-mono bg-[#F26B6F]/10 text-[#F26B6F] px-2 py-0.5 rounded-sm font-bold">
+                      <span className="text-[10px] font-mono bg-[#F26B6F]/10 text-[#C23B40] dark:text-[#F26B6F] px-2 py-0.5 rounded-sm font-bold">
                         {dropProducts.length} Ürün
                       </span>
                     </div>
                     <button
                       onClick={() => { setShowCreateForm('merch_urun'); setSelectedParentId(drop.id); }}
-                      className="text-xs font-mono text-[#F26B6F] hover:underline cursor-pointer"
+                      className="text-xs font-mono text-[#C23B40] dark:text-[#F26B6F] hover:underline cursor-pointer"
                     >
                       + Bu drop'a ürün ekle
                     </button>
@@ -578,14 +578,14 @@ export default function Merch({
                                 <ShoppingBag className="w-8 h-8 text-stone-500 dark:text-stone-400" />
                               </div>
                             )}
-                            <span className="absolute top-2 right-2 text-[9px] font-mono bg-[#0E1C4F] dark:bg-[#525252] text-white px-1.5 py-0.5 rounded capitalize">
+                            <span className="absolute top-2 right-2 text-[11px] font-mono bg-[#0E1C4F] dark:bg-[#525252] text-white px-1.5 py-0.5 rounded capitalize">
                               {p.metadata?.category || 'Ürün'}
                             </span>
                           </div>
 
                           <div className="space-y-1">
                             <div className="flex justify-between items-center text-[10px] font-mono">
-                              <span className="uppercase text-[#F26B6F] font-bold">
+                              <span className="uppercase text-[#C23B40] dark:text-[#F26B6F] font-bold">
                                 {p.status}
                               </span>
                               {p.isProposal && (
@@ -664,14 +664,14 @@ export default function Merch({
                               <ShoppingBag className="w-8 h-8 text-stone-500 dark:text-stone-400" />
                             </div>
                           )}
-                          <span className="absolute top-2 right-2 text-[9px] font-mono bg-[#0E1C4F] dark:bg-[#525252] text-white px-1.5 py-0.5 rounded capitalize">
+                          <span className="absolute top-2 right-2 text-[11px] font-mono bg-[#0E1C4F] dark:bg-[#525252] text-white px-1.5 py-0.5 rounded capitalize">
                             {p.metadata?.category || 'Ürün'}
                           </span>
                         </div>
 
                         <div className="space-y-1">
                           <div className="flex justify-between items-center text-[10px] font-mono">
-                            <span className="uppercase text-[#F26B6F] font-bold">
+                            <span className="uppercase text-[#C23B40] dark:text-[#F26B6F] font-bold">
                               {p.status}
                             </span>
                           </div>
@@ -845,7 +845,7 @@ export default function Merch({
                       {activeItem.title}
                     </h1>
                     <p className="text-xs font-mono text-[#6A5E4C] dark:text-[#B8B6B2]">
-                      Marka: <span className="font-bold text-[#F26B6F]">{brandName}</span>
+                      Marka: <span className="font-bold text-[#C23B40] dark:text-[#F26B6F]">{brandName}</span>
                       {canvaBaglantisi(activeItem) && (
                         <> · <a href={canvaBaglantisi(activeItem)} target="_blank" rel="noopener noreferrer" className="font-bold text-[#0E1C4F] dark:text-[#ECECEA] underline decoration-[#F26B6F]">Canva tahtası</a></>
                       )}
@@ -855,7 +855,7 @@ export default function Merch({
                   {/* Editorial Story Blockquote */}
                   <div className="bg-[#FAF8F5]/80 dark:bg-[#2F2F2F]/10 border-l-4 border-[#F26B6F] p-5 rounded-r-xl relative shadow-xs overflow-hidden">
                     <div className="absolute top-1 right-3 text-7xl font-serif text-[#CFC5B4]/15 pointer-events-none select-none">“</div>
-                    <h4 className="font-mono text-[10px] uppercase text-[#F26B6F] font-bold tracking-widest mb-2">AÇIKLAMA</h4>
+                    <h4 className="font-mono text-[10px] uppercase text-[#C23B40] dark:text-[#F26B6F] font-bold tracking-widest mb-2">AÇIKLAMA</h4>
                     <p className="font-serif italic text-sm leading-relaxed text-[#0E1C4F] dark:text-[#ECECEA] relative z-10">
                       {localNotes || "Açıklama yazılmadı. Düzenle sekmesinden eklenir."}
                     </p>
@@ -885,7 +885,7 @@ export default function Merch({
                       </div>
                       <div className="space-y-0.5">
                         <span className="block text-[10px] font-mono uppercase text-[#6A5E4C] dark:text-[#B8B6B2]">Öncelik</span>
-                        <span className="font-bold text-[#F26B6F] uppercase">{activeItem.priority}</span>
+                        <span className="font-bold text-[#C23B40] dark:text-[#F26B6F] uppercase">{activeItem.priority}</span>
                       </div>
                       <div className="space-y-0.5">
                         <span className="block text-[10px] font-mono uppercase text-[#6A5E4C] dark:text-[#B8B6B2]">Durum</span>
@@ -954,14 +954,14 @@ export default function Merch({
                               <ShoppingBag className="w-10 h-10 text-stone-300 dark:text-[#908E8A]" />
                             </div>
                           )}
-                          <span className="absolute top-2 right-2 text-[9px] font-mono bg-[#0E1C4F] dark:bg-[#525252]/90 backdrop-blur-xs text-white px-2 py-0.5 rounded capitalize">
+                          <span className="absolute top-2 right-2 text-[11px] font-mono bg-[#0E1C4F] dark:bg-[#525252]/90 backdrop-blur-xs text-white px-2 py-0.5 rounded capitalize">
                             {p.metadata?.category || 'Ürün'}
                           </span>
                         </div>
 
                         <div className="space-y-1.5 flex-1 flex flex-col justify-between">
                           <div className="space-y-0.5">
-                            <span className="text-[9px] font-mono uppercase text-[#F26B6F] font-bold tracking-wider">
+                            <span className="text-[11px] font-mono uppercase text-[#C23B40] dark:text-[#F26B6F] font-bold tracking-wider">
                               {p.status}
                             </span>
                             <h4 className="font-sans font-bold text-sm text-[#0E1C4F] dark:text-[#ECECEA] group-hover:text-[#F26B6F] transition-colors line-clamp-1 tracking-tight">
@@ -973,7 +973,7 @@ export default function Merch({
                             <span className="text-[10px] font-mono text-[#6A5E4C] dark:text-[#B8B6B2]">
                               {p.metadata?.variantColor || 'Renk yazılmadı'}
                             </span>
-                            <span className="text-[10px] text-[#F26B6F] font-mono font-bold group-hover:underline flex items-center gap-0.5">
+                            <span className="text-[10px] text-[#C23B40] dark:text-[#F26B6F] font-mono font-bold group-hover:underline flex items-center gap-0.5">
                               Aç <ChevronRight className="w-3 h-3" />
                             </span>
                           </div>
@@ -1065,7 +1065,7 @@ export default function Merch({
                   onClick={() => setActiveDetailTab('vitrin')}
                   className={`px-4 py-2.5 text-xs font-mono font-bold flex items-center gap-2 border-b-2 -mb-px transition-all cursor-pointer ${
                     activeDetailTab === 'vitrin'
-                      ? 'border-[#F26B6F] text-[#F26B6F]'
+                      ? 'border-[#F26B6F] text-[#C23B40] dark:text-[#F26B6F]'
                       : 'border-transparent text-[#6A5E4C] dark:text-[#B8B6B2] hover:text-[#F26B6F]'
                   }`}
                 >
@@ -1077,7 +1077,7 @@ export default function Merch({
                   onClick={() => setActiveDetailTab('editor')}
                   className={`px-4 py-2.5 text-xs font-mono font-bold flex items-center gap-2 border-b-2 -mb-px transition-all cursor-pointer ${
                     activeDetailTab === 'editor'
-                      ? 'border-[#F26B6F] text-[#F26B6F]'
+                      ? 'border-[#F26B6F] text-[#C23B40] dark:text-[#F26B6F]'
                       : 'border-transparent text-[#6A5E4C] dark:text-[#B8B6B2] hover:text-[#F26B6F]'
                   }`}
                 >
@@ -1114,12 +1114,12 @@ export default function Merch({
                   <div className="flex items-center gap-2">
                     <Sparkles className="w-5 h-5 text-[#F26B6F] shrink-0" />
                     <div>
-                      <h4 className="font-sans font-bold text-sm text-[#F26B6F] uppercase tracking-tight">
+                      <h4 className="font-sans font-bold text-sm text-[#C23B40] dark:text-[#F26B6F] uppercase tracking-tight">
                         YAPAY ZEKÂ ÖNERİSİ
                       </h4>
                     </div>
                   </div>
-                  <span className="text-[10px] font-mono text-[#F26B6F] hover:underline bg-[#F26B6F]/10 px-2 py-0.5 rounded font-bold">
+                  <span className="text-[10px] font-mono text-[#C23B40] dark:text-[#F26B6F] hover:underline bg-[#F26B6F]/10 px-2 py-0.5 rounded font-bold">
                     {isAiOneriOpen ? 'Gizle' : 'Göster'}
                   </span>
                 </div>
@@ -1205,7 +1205,7 @@ export default function Merch({
                     onChange={e => void onUpdateItem({ ...activeItem, metadata: { ...activeItem.metadata, cikisTarihi: e.target.value || '' }, updatedAt: Date.now() })}
                     className="dark:[color-scheme:dark] bg-white dark:bg-[#2F2F2F] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded px-2 py-1 text-[#0E1C4F] dark:text-[#ECECEA]"
                   />
-                  {!dropTarihi(activeItem) && <span className="text-[#A99C87] dark:text-[#9E9C98]">boş · takvimde görünmez</span>}
+                  {!dropTarihi(activeItem) && <span className="text-[#6A5E4C] dark:text-[#9E9C98]">boş · takvimde görünmez</span>}
                 </label>
               )}
               {activeItem.type === 'merch_urun' && <AsamaYapilacaklari urun={activeItem} onUpdateItem={onUpdateItem} />}
@@ -1222,7 +1222,7 @@ export default function Merch({
                 {canvaBaglantisi(activeItem) ? (
                   <a href={canvaBaglantisi(activeItem)} target="_blank" rel="noopener noreferrer" className="font-bold text-[#0E1C4F] dark:text-[#ECECEA] underline decoration-[#F26B6F]">Canva tahtası</a>
                 ) : (
-                  <span className="text-[#A99C87] dark:text-[#9E9C98]">Canva bağlantısı yok</span>
+                  <span className="text-[#6A5E4C] dark:text-[#9E9C98]">Canva bağlantısı yok</span>
                 )}
               </div>
               <button
@@ -1661,7 +1661,7 @@ export default function Merch({
                   </h4>
                   <button
                     onClick={() => { setShowCreateForm('merch_urun'); setSelectedParentId(activeItem.id); }}
-                    className="text-xs font-mono text-[#F26B6F] hover:underline"
+                    className="text-xs font-mono text-[#C23B40] dark:text-[#F26B6F] hover:underline"
                   >
                     + Ürün ekle
                   </button>
@@ -1678,7 +1678,7 @@ export default function Merch({
                         <h5 className="font-bold text-[#0E1C4F] dark:text-[#ECECEA]">{p.title}</h5>
                         <span className="text-[10px] text-[#6A5E4C] dark:text-[#B8B6B2] font-mono">{p.metadata?.variantColor || 'Renk yazılmadı'}</span>
                       </div>
-                      <span className="text-[10px] font-mono font-bold uppercase text-[#F26B6F]">
+                      <span className="text-[10px] font-mono font-bold uppercase text-[#C23B40] dark:text-[#F26B6F]">
                         {p.status}
                       </span>
                     </div>
@@ -1823,7 +1823,7 @@ export default function Merch({
                     <div className="space-y-6 text-left">
                       {/* Brand and Series */}
                       <div className="border-b border-[#CFC5B4]/40 dark:border-[#3A3A3A] pb-4 space-y-2">
-                        <div className="flex items-center gap-2 text-[10px] font-mono tracking-wider text-[#F26B6F] font-bold uppercase">
+                        <div className="flex items-center gap-2 text-[10px] font-mono tracking-wider text-[#C23B40] dark:text-[#F26B6F] font-bold uppercase">
                           <span>Kems Company</span>
                           <span>•</span>
                           <span>{brands.find(b => b.id === activeItem.metadata?.brandId)?.title || "Genel Serisi"}</span>
@@ -1838,7 +1838,7 @@ export default function Merch({
 
                       {/* Editorial Vision Story */}
                       <div className="space-y-2">
-                        <h4 className="text-[10px] font-mono font-bold tracking-widest text-[#F26B6F] uppercase">AÇIKLAMA</h4>
+                        <h4 className="text-[10px] font-mono font-bold tracking-widest text-[#C23B40] dark:text-[#F26B6F] uppercase">AÇIKLAMA</h4>
                         <p className="font-serif italic text-base leading-relaxed text-[#0E1C4F]/90 dark:text-[#ECECEA] bg-[#FAF8F5]/80 dark:bg-[#262626]/80 p-5 border-l-2 border-[#F26B6F] rounded-r-lg relative">
                           {localNotes || "Açıklama yazılmadı."}
                         </p>
@@ -1875,7 +1875,7 @@ export default function Merch({
                                 </div>
                                 <div className="min-w-0 flex-1">
                                   <h5 className="font-serif font-bold text-xs text-[#0E1C4F] dark:text-[#ECECEA] truncate">{p.title}</h5>
-                                  <p className="text-[9px] font-mono text-[#6A5E4C] dark:text-[#B8B6B2] capitalize truncate">{p.metadata?.category || 'Ürün'} • {p.metadata?.variantColor || '—'}</p>
+                                  <p className="text-[11px] font-mono text-[#6A5E4C] dark:text-[#B8B6B2] capitalize truncate">{p.metadata?.category || 'Ürün'} • {p.metadata?.variantColor || '—'}</p>
                                 </div>
                               </div>
                             ))}
@@ -1885,7 +1885,7 @@ export default function Merch({
                     </div>
 
                     {/* Decorative footer stamp */}
-                    <div className="pt-8 border-t border-[#CFC5B4]/20 dark:border-[#3A3A3A] flex justify-between items-center text-[9px] font-mono text-[#6A5E4C] dark:text-[#B8B6B2]">
+                    <div className="pt-8 border-t border-[#CFC5B4]/20 dark:border-[#3A3A3A] flex justify-between items-center text-[11px] font-mono text-[#6A5E4C] dark:text-[#B8B6B2]">
                       <span>Kems Company</span>
                     </div>
                   </div>

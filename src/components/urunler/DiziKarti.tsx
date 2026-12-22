@@ -16,7 +16,7 @@ export const DiziKarti: React.FC<{ dizi: Dizi; dal: string }> = ({ dizi, dal }) 
         <div className="flex flex-wrap items-center gap-2">
           <p className={`text-[14px] font-semibold ${YAZI}`}>{dizi.ad}</p>
           {dizi.taslak && (
-            <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border border-[#F26B6F] text-[#F26B6F]">Taslak</span>
+            <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border border-[#F26B6F] text-[#C23B40] dark:text-[#F26B6F]">Taslak</span>
           )}
         </div>
         {dizi.bicim && <p className={`text-[11px] ${IKINCIL}`}>{dizi.bicim}</p>}

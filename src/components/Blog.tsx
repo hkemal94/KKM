@@ -320,7 +320,7 @@ export default function Blog({
             
             {/* Taslaklar */}
             <div className="bg-[#F3EFE8] dark:bg-[#262626] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-xl p-5 paper-grain space-y-3 archive-shadow">
-              <span className="text-[10px] font-mono text-[#F26B6F] font-bold block uppercase">
+              <span className="text-[10px] font-mono text-[#C23B40] dark:text-[#F26B6F] font-bold block uppercase">
                 Devam Eden Taslaklar ({drafts.length})
               </span>
               <div className="space-y-2.5 max-h-[220px] overflow-y-auto pr-1">
@@ -332,7 +332,7 @@ export default function Blog({
                   >
                     <div className="flex-1 min-w-0">
                       <h5 className="font-serif font-bold text-xs text-[#0E1C4F] dark:text-[#ECECEA] line-clamp-1">{p.title}</h5>
-                      <span className="text-[9px] font-mono text-[#6A5E4C] dark:text-[#B8B6B2] capitalize block mt-0.5">{p.metadata?.categoryType}</span>
+                      <span className="text-[11px] font-mono text-[#6A5E4C] dark:text-[#B8B6B2] capitalize block mt-0.5">{p.metadata?.categoryType}</span>
                     </div>
                     <button
                       onClick={(e) => {
@@ -364,7 +364,7 @@ export default function Blog({
                   >
                     <div className="flex-1 min-w-0">
                       <h5 className="font-serif font-bold text-xs text-[#0E1C4F] dark:text-[#ECECEA] line-clamp-1">{p.title}</h5>
-                      <span className="text-[9px] font-mono text-emerald-700 dark:text-emerald-400 block mt-0.5">Yayınlandı</span>
+                      <span className="text-[11px] font-mono text-emerald-700 dark:text-emerald-400 block mt-0.5">Yayınlandı</span>
                     </div>
                     <button
                       onClick={(e) => {
@@ -463,7 +463,7 @@ export default function Blog({
                   <span className="text-xs font-mono bg-[#0E1C4F] dark:bg-[#3A3A3A]/10 text-[#0E1C4F] dark:text-[#ECECEA] px-2 py-0.5 rounded capitalize">
                     {activePost.status}
                   </span>
-                  <span className="text-xs font-mono uppercase bg-[#F26B6F]/15 text-[#F26B6F] px-2.5 py-0.5 rounded">
+                  <span className="text-xs font-mono uppercase bg-[#F26B6F]/15 text-[#C23B40] dark:text-[#F26B6F] px-2.5 py-0.5 rounded">
                     {activePost.metadata?.categoryType}
                   </span>
                 </div>
@@ -685,7 +685,7 @@ export default function Blog({
               {/* Dismissed list for un-dismissing in Blog */}
               {activePost.metadata?.dismissedSuggestions?.length > 0 && (
                 <div className="pt-2.5 border-t border-[#CFC5B4]/40 dark:border-[#3A3A3A] space-y-1">
-                  <span className="text-[10px] font-mono text-[#F26B6F] uppercase font-bold tracking-wider block">Yoksayılan Öneriler:</span>
+                  <span className="text-[10px] font-mono text-[#C23B40] dark:text-[#F26B6F] uppercase font-bold tracking-wider block">Yoksayılan Öneriler:</span>
                   <div className="flex flex-wrap gap-1.5">
                     {activePost.metadata.dismissedSuggestions.map((name: string) => (
                       <span 
@@ -741,7 +741,7 @@ export default function Blog({
       {showSendToBookModal && activePost && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
           <div className="bg-[#F6F1E7] dark:bg-[#262626] border border-[#CFC5B4] dark:border-[#3A3A3A] p-6 rounded-2xl w-full max-w-md archive-shadow space-y-4 text-[#0E1C4F] dark:text-[#ECECEA] relative mx-4 paper-grain">
-            <h3 className="font-sans font-bold text-lg text-[#F26B6F] flex items-center gap-1.5 border-b border-[#CFC5B4]/50 dark:border-[#3A3A3A] pb-2.5 tracking-tight">
+            <h3 className="font-sans font-bold text-lg text-[#C23B40] dark:text-[#F26B6F] flex items-center gap-1.5 border-b border-[#CFC5B4]/50 dark:border-[#3A3A3A] pb-2.5 tracking-tight">
               <BookOpen className="w-5 h-5 text-[#F26B6F]" />
               <span>Yazıyı Kitaba Gönder</span>
             </h3>

@@ -314,7 +314,7 @@ export const WikiShell: React.FC<WikiShellProps> = ({
             <button
               type="button"
               onClick={onRaporAc}
-              className="flex items-center gap-1.5 text-[11px] font-mono px-2.5 py-1.5 rounded border border-bej/55 dark:border-[#3A3A3A] hover:bg-bej/15 dark:hover:bg-[#2F2F2F] transition-colors text-[#F26B6F] dark:text-[#F26B6F] font-semibold cursor-pointer"
+              className="flex items-center gap-1.5 text-[11px] font-mono px-2.5 py-1.5 rounded border border-bej/55 dark:border-[#3A3A3A] hover:bg-bej/15 dark:hover:bg-[#2F2F2F] transition-colors text-[#C23B40] dark:text-[#F26B6F] font-semibold cursor-pointer"
               title="Kapsamlı Düzada Evren Raporunu Aç"
             >
               <FileText size={12} />
@@ -566,7 +566,7 @@ export const WikiShell: React.FC<WikiShellProps> = ({
                     </h2>
                     <div className="flex flex-wrap gap-2">
                       {health.unlinked > 0 && (
-                        <span className="flex items-center gap-1.5 text-[11px] font-mono px-2 py-1 rounded border border-kiremit/30 bg-kiremit/8 text-kiremit">
+                        <span className="flex items-center gap-1.5 text-[11px] font-mono px-2 py-1 rounded border border-kiremit/30 bg-kiremit/8 text-[#C23B40] dark:text-kiremit">
                           <Unlink size={11} /> {health.unlinked} madde hiçbir şeye bağlı değil
                         </span>
                       )}
@@ -615,21 +615,21 @@ const MaddeButonu: React.FC<{
         {floating && <Unlink size={11} className="text-kiremit shrink-0 mt-1" />}
       </span>
       <span className="flex items-center gap-1.5 mt-1.5">
-        <span className="text-[9px] font-mono uppercase tracking-wide text-gri dark:text-bej/85">
+        <span className="text-[11px] font-mono uppercase tracking-wide text-gri dark:text-bej/85">
           {TYPE_LABELS[item.type] || item.type}
         </span>
         {item.metadata?.adiGecici && (
-          <span className="text-[9px] font-mono px-1 py-px rounded border border-dashed border-bej/70 text-[#6b5b46]">
+          <span className="text-[11px] font-mono px-1 py-px rounded border border-dashed border-bej/70 text-[#6b5b46]">
             adsız
           </span>
         )}
         {gercekYerMi(item) && (
-          <span title="Gerçek dünyadan bir yer" className="text-[9px] font-mono px-1 py-px rounded border border-[#0E1C4F]/25 text-[#0E1C4F] dark:border-[#ECECEA]/30 dark:text-[#ECECEA]">
+          <span title="Gerçek dünyadan bir yer" className="text-[11px] font-mono px-1 py-px rounded border border-[#0E1C4F]/25 text-[#0E1C4F] dark:border-[#ECECEA]/30 dark:text-[#ECECEA]">
             Gerçek yer
           </span>
         )}
         {stub && (
-          <span className="text-[9px] font-mono px-1 py-px rounded border border-bej/55 text-[#6b5b46]">
+          <span className="text-[11px] font-mono px-1 py-px rounded border border-bej/55 text-[#6b5b46]">
             taslak
           </span>
         )}

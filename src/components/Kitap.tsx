@@ -564,7 +564,7 @@ export default function Kitap({
             {/* Header edit info */}
             <div className="flex flex-col 2xl:flex-row 2xl:items-start justify-between gap-4 pb-4 border-b border-[#CFC5B4]/50 dark:border-[#3A3A3A]">
               <div className="space-y-1 flex-1 min-w-0">
-                <span className="text-xs font-mono uppercase text-[#F26B6F] font-bold">
+                <span className="text-xs font-mono uppercase text-[#C23B40] dark:text-[#F26B6F] font-bold">
                   BÖLÜM YAZIM MASASI
                 </span>
                 
@@ -852,7 +852,7 @@ export default function Kitap({
               {/* Dismissed list for un-dismissing */}
               {activeChapter.metadata?.dismissedSuggestions?.length > 0 && (
                 <div className="pt-2.5 border-t border-[#CFC5B4]/40 dark:border-[#3A3A3A] space-y-1">
-                  <span className="text-[10px] font-mono text-[#F26B6F] uppercase font-bold tracking-wider block">Yoksayılan Öneriler:</span>
+                  <span className="text-[10px] font-mono text-[#C23B40] dark:text-[#F26B6F] uppercase font-bold tracking-wider block">Yoksayılan Öneriler:</span>
                   <div className="flex flex-wrap gap-1.5">
                     {activeChapter.metadata.dismissedSuggestions.map((name: string) => (
                       <span 

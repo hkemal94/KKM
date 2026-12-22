@@ -133,7 +133,7 @@ export const AlanSablonlari: React.FC<Props> = ({ sablon, onKaydet, onKapat }) =
       </p>
 
       <div className="flex flex-wrap items-center justify-end gap-2">
-        {hata && <span className="mr-auto text-[12px] text-kiremit">{hata}</span>}
+        {hata && <span className="mr-auto text-[12px] text-[#C23B40] dark:text-kiremit">{hata}</span>}
         <button type="button" onClick={() => yaz(baslangicSablonu(tur))} className="mr-auto inline-flex items-center gap-1 text-[12px] font-mono px-3 py-1.5 rounded border border-bej/70 hover:border-kiremit">
           <RotateCcw size={13} /> Bu türü başlangıç şablonuna döndür
         </button>

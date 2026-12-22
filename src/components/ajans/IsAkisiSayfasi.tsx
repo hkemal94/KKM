@@ -29,7 +29,7 @@ interface Props {
 
 const hataYazi = (e: unknown) => (e instanceof Error ? e.message : String(e));
 const KISA = 5;
-const durumCipi = (i: AjansIsi) => `not-italic shrink-0 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold tracking-wider ${suAnMi(i) ? 'bg-[#F26B6F] text-white' : i.durum === 'bitti' ? 'bg-[#E4DCCD] dark:bg-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2]' : 'bg-[#F3EFE8] dark:bg-[#2F2F2F] text-[#6A5E4C] dark:text-[#B8B6B2]'}`;
+const durumCipi = (i: AjansIsi) => `not-italic shrink-0 px-1.5 py-0.5 rounded text-[11px] font-mono font-bold tracking-wider ${suAnMi(i) ? 'bg-[#F26B6F] text-[#1C1C1C]' : i.durum === 'bitti' ? 'bg-[#E4DCCD] dark:bg-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2]' : 'bg-[#F3EFE8] dark:bg-[#2F2F2F] text-[#6A5E4C] dark:text-[#B8B6B2]'}`;
 const kimAdi = (k: string) => (k === 'Kemal' ? 'Kemal' : kimdeAdi(k));
 
 export const IsAkisiSayfasi: React.FC<Props> = ({ bildirimler, onGit, onAjan, odak }) => {
@@ -187,7 +187,7 @@ export const IsAkisiSayfasi: React.FC<Props> = ({ bildirimler, onGit, onAjan, od
               return (
                 <div key={o.is.id} className="mt-2 rounded-xl border border-[#F26B6F]/60 bg-[#F3EFE8] dark:bg-[#2F2F2F] p-3">
                   <button type="button" onClick={() => ac(k)} aria-expanded={buAcik} className="w-full flex items-start gap-2 text-left cursor-pointer">
-                    <i className="not-italic shrink-0 mt-0.5 px-1.5 py-0.5 rounded bg-[#F26B6F] text-white text-[9px] font-mono font-bold tracking-wider">ÖNCELİK</i>
+                    <i className="not-italic shrink-0 mt-0.5 px-1.5 py-0.5 rounded bg-[#F26B6F] text-[#1C1C1C] text-[11px] font-mono font-bold tracking-wider">ÖNCELİK</i>
                     <span className={`flex-1 min-w-0 text-[12.5px] leading-snug ${buAcik ? '' : 'line-clamp-2'} ${YAZI}`}>{o.is.metin}</span>
                     {buAcik ? <ChevronDown className="w-4 h-4 text-[#F26B6F] shrink-0" /> : <ChevronRight className="w-4 h-4 text-[#CFC5B4] shrink-0" />}
                   </button>
