@@ -3,19 +3,16 @@ import { KisaListe } from './kabuk/KisaListe';
 import { LogoKutusu } from './LogoKutusu';
 import { aramaKatla } from '../lib/aramaKatla';
 import {
-  Shield,
+  ArrowLeft,
   Plus,
   Trash2,
   Edit3,
   PlusCircle,
-  Palette,
   Users,
   MapPin,
   ShoppingBag,
   X,
   Upload,
-  Layers,
-  Images,
   Search,
 } from 'lucide-react';
 import { Item, ItemType, AreaType } from '../types';
@@ -23,9 +20,6 @@ import { compressImageBase64 } from '../lib/imageCompressor';
 import { resolveAllRelations, cleanupRelationsOnDelete } from '../utils/relations';
 import { GomuluSayfa, SayfaBasi } from './kabuk/SayfaBasi';
 import { KatlanirBolum } from './kabuk/KatlanirBolum';
-import {
-  MARKA_KUNYELERI, markayiBul, kunyeyiBirlestir, kunyedenYeni
-} from '../data/markaKunyeleri';
 import { SayfaRayi } from './SayfaRayi';
 import { markaYapisi, kurumMu, dropBaglari } from '../lib/markaYapisi';
 import { KurumOzeti } from './marka/KurumOzeti';
@@ -36,7 +30,12 @@ import { maddeGorseli } from '../lib/maddeGorseli';
 import { useGorselSurumu } from '../lib/gorselOnbellek';
 import { BagliIlhamlar } from './urunler/BagliIlhamlar';
 import { GaleriGruplari } from './marka/GaleriGruplari';
-import { MarkaKitiKutusu } from './marka/MarkaKitiKutusu';
+import { MarkaKitiGorunumu, MarkaKitiKutusu, useMarkaKiti } from './marka/MarkaKitiKutusu';
+import { MarkaDuvari } from './marka/MarkaDuvari';
+import { BrandBoard } from './marka/BrandBoard';
+import { gorselAdresi } from '../lib/geceTuru';
+import { markaIcinKit } from '../lib/markaKiti';
+import { DUGME_BOS } from './anasayfa/stil';
 
 interface MarkalarProps {
   items: Item[];
@@ -118,6 +117,8 @@ const KahveHatti: React.FC<{ items: Item[]; marka: Item; onAc: (id: string) => v
 
 /** Raydaki Galeri satırının kimliği (marka kimlikleriyle karışmasın) */
 const GALERI_SEKMESI = '__galeri';
+/** Bütün markaların kartları */
+const DUVAR_SEKMESI = '__markalar';
 
 export default function Markalar({
   items,
@@ -133,44 +134,12 @@ export default function Markalar({
   const [selectedBrandId, setSelectedBrandId] = useState<string | null>(null);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
 
-  /**
-   * M1 · Canva künyelerini uygula.
-   *
-   * Dirlik ve Küçükçetmi'nin armaları, renkleri ve tipografisi Canva'da
-   * duruyordu; uygulamada boş kayıtlardı. Bu düğme ikisini birleştiriyor.
-   * Birleştirme eksiltmez: yüklenmiş logo, moodboard ve notlar korunur.
-   * Tek istisna renk paleti — Kemal'in kararı gereği Canva kazanır.
-   */
-  const [kunyeDurumu, setKunyeDurumu] =
-    useState<'bos' | 'calisiyor' | 'bitti'>('bos');
-  const [kunyeRaporu, setKunyeRaporu] = useState<string[]>([]);
+  /** Kitte olup KKM'de kaydı olmayan marka (22 Aralık): sayfası yalnız kitten gösterilir */
+  const [acikKlasor, setAcikKlasor] = useState<string | null>(null);
+  const kitDurumu = useMarkaKiti();
+  const kitAnahtari = kitDurumu.durum === 'hazir' ? kitDurumu.anahtar : '';
+  const kitGorseli = React.useCallback((yol: string) => gorselAdresi(kitAnahtari, 'main', yol), [kitAnahtari]);
 
-  const kunyeleriUygula = async () => {
-    if (kunyeDurumu === 'calisiyor') return;
-    setKunyeDurumu('calisiyor');
-    const rapor: string[] = [];
-    try {
-      for (const kunye of MARKA_KUNYELERI) {
-        const mevcut = markayiBul(items, kunye);
-        if (mevcut) {
-          await onUpdateItem(kunyeyiBirlestir(mevcut, kunye));
-          rapor.push(`${kunye.ad} · künye birleştirildi`);
-        } else {
-          await onAddItem(kunyedenYeni(kunye));
-          rapor.push(`${kunye.ad} · kuruldu`);
-        }
-      }
-      setKunyeRaporu(rapor);
-      setKunyeDurumu('bitti');
-    } catch (e) {
-      setKunyeRaporu([
-        `Hata: ${e instanceof Error ? e.message : 'bilinmeyen'}`,
-        ...rapor
-      ]);
-      setKunyeDurumu('bitti');
-    }
-  };
-  
   // Brand creation states
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [newBrandTitle, setNewBrandTitle] = useState('');
@@ -235,9 +204,10 @@ export default function Markalar({
   const [denemelerAcik, setDenemelerAcik] = useState(false);
   useEffect(() => { setBuyukLogo(null); setDenemelerAcik(false); }, [selectedBrandId]);
   const brands = yapi.hepsi;
+  const bagimsizSayisi = items.filter(i => !i.archived && ['kisi', 'karakter', 'mekân', 'dükkân', 'olay'].includes(i.type) && !i.metadata?.brandId).length;
 
-  // If no selectedBrandId, default to first brand, or null
-  const activeBrandId = selectedBrandId || (brands.length > 0 ? brands[0].id : null) || null;
+  // 22 Aralık: marka seçilmediyse bütün markaların kartları görünür
+  const activeBrandId = selectedBrandId;
 
   const isUnassignedSelected = activeBrandId === 'unassigned';
 
@@ -262,6 +232,17 @@ export default function Markalar({
     if (!activeBrandId) return null;
     return brands.find(b => b.id === activeBrandId) || null;
   }, [activeBrandId, brands]);
+
+  /** Bir markanın sayfasını açar; ikisi de null ise bütün markalara döner */
+  const markaAc = (kayitId: string | null, klasor: string | null) => {
+    setSelectedBrandId(kayitId);
+    setAcikKlasor(klasor);
+    setIsEditingBrand(false);
+    window.scrollTo({ top: 0 });
+  };
+  /** Açık markanın kit klasörü: karttan gelen klasör, yoksa kaydın adıyla */
+  const acikKit = kitDurumu.durum !== 'hazir' || isUnassignedSelected ? null
+    : (acikKlasor && kitDurumu.kit.markalar.find(m => m.klasor === acikKlasor)) || (activeBrand ? markaIcinKit(kitDurumu.kit, activeBrand.title) : null);
 
   /** Marka kılavuzunu düzenlemeye aç; alanlar kayıttan doldurulur */
   const kitiDuzenle = () => {
@@ -395,7 +376,6 @@ export default function Markalar({
     e.preventDefault();
     if (!newBrandTitle.trim()) return;
 
-    const id = `marka_${Date.now()}`;
     const newBrand: Omit<Item, 'id' | 'createdAt' | 'updatedAt' | 'userId'> = {
       title: newBrandTitle,
       area: 'duzada',
@@ -423,7 +403,7 @@ export default function Markalar({
     setNewBrandTitle('');
     setNewBrandNotes('');
     setShowCreateForm(false);
-    setSelectedBrandId(id);
+    markaAc(null, null);
     alert('Yeni Marka başarıyla oluşturuldu!');
   };
 
@@ -500,57 +480,12 @@ export default function Markalar({
   };
 
 
-  /**
-   * Yan listedeki tek satır. Marka ve kurum aynı satırı kullanıyor; ayrım
-   * listenin başlığında, satırın kendisinde değil. Kurumun logosu yoksa
-   * kalkan yerine rozet simgesi çıkıyor.
-   */
-  const markaSatiri = (b: Item) => {
-    const isActive = b.id === activeBrandId;
-    const logo = maddeGorseli(b, items);
-    const hasLogo = !!logo;
-    const kurum = kurumMu(b);
-    return (
-      <div
-        key={b.id}
-        onClick={() => setSelectedBrandId(b.id)}
-        className={`p-2.5 rounded-lg border cursor-pointer transition-all flex items-center justify-between ${isActive ? 'bg-[#E7EBE6] dark:bg-[#2F2F2F] border-[#9DB0A4] dark:border-[#3A3A3A] shadow-xs font-semibold' : 'bg-white dark:bg-[#2E2E2E] border-[#E3DCCF] dark:border-[#3A3A3A] hover:bg-stone-50 dark:hover:bg-[#3A3A3A]'}`}
-      >
-        <div className="flex items-center gap-2 overflow-hidden">
-          {hasLogo ? (
-            <img src={logo} alt="" className="w-5 h-5 rounded object-cover border border-stone-200 dark:border-[#3A3A3A] shrink-0" referrerPolicy="no-referrer" />
-          ) : kurum ? (
-            <Users className="w-3.5 h-3.5 text-[#6A5E4C] dark:text-[#B8B6B2] shrink-0" />
-          ) : (
-            <Shield className="w-3.5 h-3.5 text-[#F26B6F] shrink-0" />
-          )}
-          <span className="text-xs text-[#0E1C4F] dark:text-[#ECECEA] truncate">{b.title}</span>
-        </div>
-        {b.isProposal && (
-          <span className="text-[8px] bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 px-1 py-0.5 rounded font-mono shrink-0">Öneri</span>
-        )}
-      </div>
-    );
-  };
-
   return (
     <div className="space-y-6">
       
       {/* Sade başlık (1 Ekim, K-2); tutarlılık denetimi stüdyoda */}
       <SayfaBasi baslik="Markalar">
-          {!galeriAcik && (<>
-          {/* M1 · Canva'daki gerçek künyeleri uygulamaya birleştir */}
-          <button
-            onClick={kunyeleriUygula}
-            disabled={kunyeDurumu === 'calisiyor'}
-            title="Canva'daki arma, palet ve tipografi bilgilerini markalara işler. Yüklenmiş logolar korunur."
-            className="flex items-center gap-1.5 text-xs font-mono px-3.5 py-2 bg-[#FAF8F5] hover:bg-[#F3EFE8] dark:hover:bg-[#2F2F2F] dark:bg-[#262626] border border-[#CFC5B4] dark:border-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2] rounded-lg cursor-pointer transition-all disabled:opacity-40"
-          >
-            <Palette className="w-4 h-4" />
-            <span>
-              {kunyeDurumu === 'calisiyor' ? 'İşleniyor…' : 'Canva künyelerini uygula'}
-            </span>
-          </button>
+          {!galeriAcik && !activeBrand && !acikKit && (
           <button
             onClick={() => setShowCreateForm(true)}
             className="flex items-center gap-1.5 text-xs font-mono px-3.5 py-2 bg-[#F26B6F] text-white dark:text-[#1C1C1C] rounded-lg hover:bg-[#B23A40] dark:hover:bg-[#F58A8D] transition-colors cursor-pointer"
@@ -558,131 +493,31 @@ export default function Markalar({
             <Plus className="w-4 h-4" />
             <span>Yeni Marka Oluştur</span>
           </button>
-          </>)}
+          )}
       </SayfaBasi>
 
-      {/*
-        Sayfa rayı: burada "bölüm" markanın kendisi. Markalar ekranında
-        gezinilecek başka bir şey yok — hangi markadaysan ana rayın altında
-        görünür, oradan da geçilir.
-      */}
       <SayfaRayi
         baslik="Markalar"
-        bolumler={[...brands.map(b => ({ id: b.id, label: b.title })), ...(galeri ? [{ id: GALERI_SEKMESI, label: 'Galeri' }] : [])]}
-        aktifId={galeriAcik ? GALERI_SEKMESI : activeBrandId ?? undefined}
+        bolumler={[{ id: DUVAR_SEKMESI, label: 'Bütün markalar' }, ...(galeri ? [{ id: GALERI_SEKMESI, label: 'Galeri' }] : []), { id: 'unassigned', label: `Bağımsız varlıklar · ${bagimsizSayisi}` }]}
+        aktifId={galeriAcik ? GALERI_SEKMESI : isUnassignedSelected ? 'unassigned' : DUVAR_SEKMESI}
         onSec={id => {
           if (id === GALERI_SEKMESI) { onGaleri?.(true); return; }
           onGaleri?.(false);
-          setSelectedBrandId(id);
+          markaAc(id === 'unassigned' ? id : null, null);
         }}
       />
 
       {galeriAcik ? <GomuluSayfa.Provider value={true}>{galeri}</GomuluSayfa.Provider> : (<>
 
-      {kunyeDurumu === 'bitti' && kunyeRaporu.length > 0 && (
-        <div className="mb-5 flex items-start gap-3 px-4 py-3 rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#FAF8F5] dark:bg-[#262626]">
-          <Palette className="w-4 h-4 mt-0.5 shrink-0 text-[#6A5E4C] dark:text-[#B8B6B2]" />
-          <div className="min-w-0">
-            <p className="text-[11px] font-mono text-[#6A5E4C] dark:text-[#B8B6B2]">
-              {kunyeRaporu.join(' · ')}
-            </p>
-            <p className="mt-1 text-[11px] text-[#6A5E4C] dark:text-[#9E9C98]">
-              Renk paleti Canva'daki marka kitine göre güncellendi. Yüklediğin
-              logolar ve moodboard'lar olduğu gibi duruyor.
-            </p>
-          </div>
-          <button
-            onClick={() => { setKunyeDurumu('bos'); setKunyeRaporu([]); }}
-            className="ml-auto shrink-0 text-[#6A5E4C] dark:text-[#B8B6B2] hover:text-[#F26B6F] cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      )}
-
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-
-        {/* LEFT BAR: BRAND NAVIGATION */}
-        <div className="lg:col-span-1 space-y-4">
-          {/* Telefonda bu iki liste gizli: aynı seçim üstteki çiplerde (1 Ekim, K-4) */}
-          {/*
-            7. madde · adım 1: tek liste yerine iki liste.
-            Üstte marka (Kems Company), altta kurgu içi kurumlar. Kurum
-            drop serisi açabilir; satan yine de her zaman marka.
-          */}
-          <div className="hidden lg:block bg-[#FAF8F5] dark:bg-[#262626] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-xl p-4 archive-shadow paper-grain space-y-3">
-            <h3 className="text-[10px] font-mono uppercase text-[#6A5E4C] dark:text-[#B8B6B2] font-bold">
-              Marka
-            </h3>
-
-            <div className="space-y-1.5">
-              {yapi.anaMarka && markaSatiri(yapi.anaMarka)}
-              {yapi.digerMarkalar.map(markaSatiri)}
-
-              {!yapi.anaMarka && yapi.digerMarkalar.length === 0 && (
-                <div className="text-center py-6 text-[11px] text-stone-500 dark:text-stone-400 italic">
-                  Henüz marka bulunmuyor.
-                </div>
-              )}
-            </div>
-
-            {yapi.digerMarkalar.length > 0 && (
-              <p className="text-[10px] text-[#6A5E4C] dark:text-[#9E9C98] leading-snug">
-                Karar gereği tek marka var: Kems Company. Buradaki fazladan
-                kayıt ya yeni bir marka ya da kurum olması gereken bir kulüp.
-              </p>
-            )}
-          </div>
-
-          <div className="hidden lg:block bg-[#FAF8F5] dark:bg-[#262626] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-xl p-4 archive-shadow paper-grain space-y-3">
-            <h3 className="text-[10px] font-mono uppercase text-[#6A5E4C] dark:text-[#B8B6B2] font-bold">
-              Kurumlar · kurgu içi ({yapi.kurumlar.length})
-            </h3>
-
-            <div className="space-y-1.5 max-h-[280px] overflow-y-auto pr-1">
-              {yapi.kurumlar.map(markaSatiri)}
-
-              {yapi.kurumlar.length === 0 && (
-                <div className="text-center py-5 text-[11px] text-stone-500 dark:text-stone-400 italic leading-snug">
-                  Kurum kaydı yok.<br />Kulüpler henüz marka olarak duruyor.
-                </div>
-              )}
-            </div>
-
-            <p className="text-[10px] text-[#6A5E4C] dark:text-[#9E9C98] leading-snug">
-              Kulüpler adanın kurumları: kendi arması, rengi ve künyesi var,
-              altında drop serisi açılabilir. Ama gerçekte satan tek marka
-              Kems Company — kurumun serileri onun ürünü olarak kaydedilir.
-            </p>
-          </div>
-
-          {/* Bağımsız Varlıklar (Special Section) */}
-          <div className="bg-[#FAF8F5] dark:bg-[#262626]/60 border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-xl p-4 archive-shadow paper-grain">
-            <div
-              onClick={() => setSelectedBrandId('unassigned')}
-              className={`p-2.5 rounded-lg border cursor-pointer transition-all flex items-center justify-between ${activeBrandId === 'unassigned' ? 'bg-[#E7EBE6] dark:bg-[#2F2F2F] border-[#9DB0A4] dark:border-[#3A3A3A] shadow-xs font-semibold' : 'bg-white dark:bg-[#2E2E2E] border-transparent hover:bg-stone-50 dark:hover:bg-[#3A3A3A]'}`}
-            >
-              <div className="flex items-center gap-2">
-                <Layers className="w-4 h-4 text-stone-500 dark:text-stone-400" />
-                <span className="text-xs text-[#0E1C4F] dark:text-[#ECECEA]">Bağımsız Varlıklar</span>
-              </div>
-              <span className="text-[9px] font-mono text-stone-500 dark:text-stone-400 bg-stone-100 dark:bg-[#262626] px-1.5 py-0.5 rounded-full">
-                {items.filter(i => !i.archived && (i.type === 'kisi' || i.type === 'karakter' || i.type === 'mekân' || i.type === 'dükkân' || i.type === 'olay') && !i.metadata?.brandId).length}
-              </span>
-            </div>
-            {/* 7 Ekim: Galeri Markalar'ın içinde */}
-            {galeri && (
-              <button type="button" onClick={() => onGaleri?.(true)}
-                className="mt-1.5 w-full p-2.5 rounded-lg border border-transparent bg-white dark:bg-[#2E2E2E] hover:bg-stone-50 dark:hover:bg-[#2F2F2F] cursor-pointer flex items-center gap-2 text-left">
-                <Images className="w-4 h-4 text-stone-500 dark:text-stone-400" />
-                <span className="text-xs text-[#0E1C4F] dark:text-[#ECECEA]">Galeri</span>
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* RIGHT WORKSPACE: DETAILED ACTIVE BRAND CONTAINER */}
-        <div className="lg:col-span-3 space-y-6">
+      {!activeBrand && !acikKit ? (
+        <MarkaDuvari kit={kitDurumu} yapi={yapi} items={items} onAc={m => markaAc(m.kayitId, m.klasor)} />
+      ) : (
+        <div className="space-y-4">
+          {!isUnassignedSelected && <button type="button" onClick={() => markaAc(null, null)} className={DUGME_BOS}><ArrowLeft className="w-3.5 h-3.5" /> Bütün markalar</button>}
+          {!activeBrand && acikKit && <h2 className="text-[22px] font-bold leading-tight text-[#0E1C4F] dark:text-[#ECECEA]">{acikKit.ad || acikKit.klasor}</h2>}
+          {acikKit && !isEditingBrand && <BrandBoard key={acikKit.klasor} m={acikKit} anahtar={kitAnahtari} />}
+          {/* Kaydı olmayan marka: yalnız kit; kayıt açılmaz */}
+          {!activeBrand && acikKit && <MarkaKitiGorunumu m={acikKit} adresAl={kitGorseli} />}
           {activeBrand ? (
             <div className="bg-[#E7EBE6] dark:bg-[#262626] border-2 border-[#CFC5B4] dark:border-[#3A3A3A] rounded-xl p-6 archive-shadow paper-grain space-y-6">
               
@@ -1834,14 +1669,9 @@ export default function Markalar({
               </div>
 
             </div>
-          ) : (
-            <div className="bg-[#E7EBE6] dark:bg-[#2F2F2F] border-2 border-dashed border-[#CFC5B4] dark:border-[#3A3A3A] rounded-xl p-12 text-center text-[#6A5E4C] dark:text-[#B8B6B2]">
-              Sol menüden bir marka seçin veya çatı markayı aktifleştirin.
-            </div>
-          )}
+          ) : null}
         </div>
-
-      </div>
+      )}
 
       {/* MODAL / FORM OVERLAYS */}
       

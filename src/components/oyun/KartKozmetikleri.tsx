@@ -110,9 +110,6 @@ export const KartKozmetikleri: React.FC<{ depo: string }> = ({ depo }) => {
 
   const ust = (
     <div className="flex flex-wrap items-center gap-2">
-      <span className={`text-[13px] ${IKINCIL} min-w-0 break-all`}>
-        Depodan okunuyor: <span className={`font-semibold ${YAZI}`}>{depo}</span> · {KOZMETIK_YOLU}
-      </span>
       <span className="flex-1" />
       <button type="button" className={DUGME_BOS} onClick={() => {
         if (satirlar.length && !window.confirm('Değişiklikler silinsin, dosya yeniden okunsun mu?')) return;

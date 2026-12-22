@@ -48,7 +48,7 @@ async function depodanOku(anahtar: string, baglanti: string, gorsel: boolean, ti
 
 /** PDF'in tarayıcıda gösterilecek adresi: ajansınki anahtarla, öbürü (ham adres) doğrudan okunur; bir kez */
 const pdfler = new Map<string, Promise<string>>();
-function pdfAdresi(anahtar: string, adres: string): Promise<string> {
+export function pdfAdresi(anahtar: string, adres: string): Promise<string> {
   let istek = pdfler.get(adres);
   if (!istek) {
     istek = BLOB.test(adres)

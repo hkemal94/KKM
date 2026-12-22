@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Archive, Check, ChevronDown, ChevronRight, Clock, ExternalLink, MoreHorizontal, Pencil, RefreshCw, Send, Trash2, Undo2 } from 'lucide-react';
+import { Archive, ArrowRight, Check, ChevronDown, ChevronRight, Clock, ExternalLink, ListChecks, MoreHorizontal, Pencil, RefreshCw, Send, Trash2, Undo2 } from 'lucide-react';
 import type { Item } from '../../types';
 import { bekleyenAdaylar } from '../../lib/adaylar';
 import { eksikleriCikar } from '../../lib/eksikler';
@@ -12,7 +12,7 @@ import {
 import { disAracAdi, kimdeAdi } from '../../lib/isler';
 import { tepsiDosyasi, tepsiyiGonder } from '../../lib/tepsiAjansa';
 import {
-  AJANSA_YOLLA_NOTU, HAZIR_SECENEKLER, bugun, gorunum, gunEkle, onayKayitlari, onaylariYaz, oneriAnahtari, tarihYaz,
+  AJANSA_YOLLA_NOTU, HAZIR_SECENEKLER, ONAYLAR_TABLODA, bugun, gorunum, gunEkle, onayKayitlari, onaylariYaz, oneriAnahtari, tarihYaz,
   type Gorunum, type OnayKaydi
 } from '../../lib/onaylar';
 import { AjanIsiIcerigi, KucukResim } from './AjanIsiIcerigi';
@@ -130,9 +130,14 @@ interface Props {
   onEksikler: (anahtar: string | null) => void;
   /** Durum → Ajans (GitHub anahtarı orada girilir) */
   onAjans: () => void;
+  /** İşler ve takvim → Yapılacaklar (geçici yönlendirme, `ONAYLAR_TABLODA`) */
+  onYapilacaklar: () => void;
   /** Ana sayfadaki tepsiden gelinince açık gelecek iş (ör. "ajan:<id>") */
   ilkAcik?: string | null;
 }
+
+/** Yeni açılan pano ekranın altında (telefonda alt menünün arkasında) kalmasın: "… beklet" düğmesi görünsün */
+const gorunureKaydir = (e: HTMLElement | null) => e?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 
 /** Satır başlığındaki aşama adı (Ajanda'da ajanın adı) */
 const asamaAdi = (t: TakipSatiri) => (t.durum.asama === 'ajanda' && t.durum.kimde ? kimdeAdi(t.durum.kimde) : ASAMALAR.find(a => a.id === t.durum.asama)?.ad || '');
@@ -144,7 +149,7 @@ const CIP_KUCUK = (aktif: boolean) => `shrink-0 min-h-8 px-2.5 rounded-full text
 const CIP = (aktif: boolean) => `shrink-0 min-h-9 px-3 rounded-full text-[12px] font-semibold flex items-center gap-1.5 cursor-pointer border ${aktif ? 'bg-[#0E1C4F] dark:bg-[#525252] border-transparent text-[#F3EFE8]' : 'border-[#CFC5B4] dark:border-[#3A3A3A] text-[#0E1C4F] dark:text-[#ECECEA] hover:border-[#F26B6F]'}`;
 
 export const OnayBekleyenler: React.FC<Props> = ({
-  items, studyo, dugmeler, onUpdateItem, onAddItem, onDeleteItem, onAlanSil, onEksikler, onAjans, ilkAcik
+  items, studyo, dugmeler, onUpdateItem, onAddItem, onDeleteItem, onAlanSil, onEksikler, onAjans, onYapilacaklar, ilkAcik
 }) => {
   const [suzgec, setSuzgecDurumu] = useState<Suzgec>(() => (ilkAcik ? null : sekmeOku(TUM_SUZGECLER)) ?? 'hepsi');
   /** Sekme değişince tarayıcıda hatırlanır (yalnız bu tarayıcı; kayda yazılmaz) */
@@ -689,7 +694,7 @@ export const OnayBekleyenler: React.FC<Props> = ({
             )}
 
             {p === 'beklet' && (
-              <div className={`${KUTU} space-y-2`}>
+              <div ref={gorunureKaydir} className={`${KUTU} space-y-2 scroll-mb-24`}>
                 <p className={IKINCIL}>Seçtiğin güne kadar listeden kalkar, o gün kendiliğinden geri gelir. Hiçbir şey çalışmaz, limit harcanmaz.</p>
                 <div className="flex flex-wrap items-center gap-1.5">
                   {[{ ad: 'Yarın', n: 1 }, { ad: '1 hafta', n: 7 }, { ad: '1 ay', n: 30 }].map(x => {
@@ -707,7 +712,7 @@ export const OnayBekleyenler: React.FC<Props> = ({
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <button type="button" disabled={mesgul} onClick={() => void beklet(s)} className={DUGME_LAC}>
-                    {bekletGun > gun ? `${tarihYaz(bekletGun)} gününe kadar beklet` : 'Beklet'}
+                    {bu ? 'Bekletiliyor…' : bekletGun > gun ? `${tarihYaz(bekletGun)} gününe kadar beklet` : 'Beklet'}
                   </button>
                   <button type="button" onClick={() => setPanel(null)} className={DUGME_BOS}>Vazgeç</button>
                 </div>
@@ -778,6 +783,14 @@ export const OnayBekleyenler: React.FC<Props> = ({
         </button>
       </div>
 
+      {ONAYLAR_TABLODA && (
+        <section className={`${KART} px-4 py-2.5 flex items-center gap-3`}>
+          <ListChecks className="w-4 h-4 shrink-0 text-[#F26B6F]" />
+          <p className={`flex-1 min-w-0 text-[13px] font-semibold leading-snug ${YAZI}`}>Sorular şimdilik Yapılacaklar'da</p>
+          <button type="button" onClick={onYapilacaklar} className={`${DUGME_LAC} shrink-0`}>Yapılacaklar'a git <ArrowRight className="w-3.5 h-3.5" /></button>
+        </section>
+      )}
+
       {/* Konu sekmeleri: telefonda yana kayar; altında durum süzgeçleri (küçük) */}
       <div className="space-y-2">
         <div role="tablist" aria-label="Konuya göre" className="-mx-4 px-4 lg:mx-0 lg:px-0 flex gap-2 overflow-x-auto [scrollbar-width:none]">
@@ -788,8 +801,9 @@ export const OnayBekleyenler: React.FC<Props> = ({
         </div>
       </div>
 
+      {/* 22 Aralık: sonuç yazısı kaydırılmış sayfada da üst çubuğun altında durur; uzun satırda "olmadı" yazısı ekranın dışında kalıyordu */}
       {(mesaj || oneri.rapor) && (
-        <p className={`px-3 py-2 rounded-lg bg-[#F3EFE8] dark:bg-[#2F2F2F] text-[12px] ${YAZI}`}>
+        <p role="status" className={`sticky top-[calc(4rem+env(safe-area-inset-top))] z-20 shadow-md px-3 py-2 rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#F3EFE8] dark:bg-[#2F2F2F] text-[12px] ${YAZI}`}>
           {mesaj || oneri.rapor}{' '}
           <button type="button" onClick={() => { setMesaj(null); oneri.setRapor(null); }} className="underline cursor-pointer">tamam</button>
         </p>

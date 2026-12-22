@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ExternalLink, FileText, Palette } from 'lucide-react';
+import { Palette } from 'lucide-react';
 import type { Item } from '../../types';
 import { anahtariOku } from '../../lib/oyunAyarlari';
 import { gorselAdresi } from '../../lib/geceTuru';
 import {
-  duzYazi, farkVarMi, githubAdresi, gorselGruplari, type GorselGrubu, kkmMarkaGirdisi, markaIcinKit, markaKitiFarklari, markaKitiniOku,
+  duzYazi, farkVarMi, githubAdresi, gorselGruplari, type GorselGrubu, kkmMarkaGirdisi, markaIcinKit, markaKitiFarklari, markaKitiniOku, tekilRenkler,
   type KitGorseli, type KitMarkasi, type MarkaKiti,
 } from '../../lib/markaKiti';
 import { KisaListe } from '../kabuk/KisaListe';
@@ -20,7 +20,7 @@ const ETIKET = 'text-[10px] font-mono font-bold uppercase tracking-[0.18em] text
 const YAZI = 'text-[#0E1C4F] dark:text-[#ECECEA]';
 const IKINCIL = 'text-[#6A5E4C] dark:text-[#B8B6B2]';
 
-type KitDurumu =
+export type KitDurumu =
   | { durum: 'anahtarYok' }
   | { durum: 'yukleniyor' }
   | { durum: 'yok' }
@@ -44,7 +44,7 @@ export function useMarkaKiti(): KitDurumu {
 }
 
 /** Açık renkli (krem, beyaz, ters) çizim koyu zeminde görünür */
-const koyuZeminMi = (g: KitGorseli) => /(^|-)(ters|krem|beyaz)(-|$)/.test(g.varyant || '');
+export const koyuZeminMi = (g: KitGorseli) => /(^|-)(ters|krem|beyaz)(-|$)/.test(g.varyant || '');
 
 const varyantAdi = (v: string | null) => (v ? v.replace(/seffaf/g, 'şeffaf').replace(/murekkep/g, 'mürekkep').replace(/yesil/g, 'yeşil').replace(/-/g, ' ') : '');
 
@@ -99,10 +99,7 @@ const GorselIzgarasi: React.FC<{ baslik: string; liste: KitGorseli[]; adresAl: (
 
 /** Kitteki bir markanın görünümü (yalnız gösterir) */
 export const MarkaKitiGorunumu: React.FC<{ m: KitMarkasi; adresAl: (yol: string) => Promise<string> }> = ({ m, adresAl }) => {
-  const renkler = useMemo(() => {
-    const gorulen = new Set<string>();
-    return m.renkler.filter(r => (gorulen.has(r.hex) ? false : (gorulen.add(r.hex), true)));
-  }, [m.renkler]);
+  const renkler = useMemo(() => tekilRenkler(m.renkler), [m.renkler]);
   return (
     <section className={`${KART} p-3 space-y-3 font-sans`}>
       <div className="flex items-start gap-2">
@@ -131,12 +128,6 @@ export const MarkaKitiGorunumu: React.FC<{ m: KitMarkasi; adresAl: (yol: string)
       </div>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <p className={`text-[12px] ${YAZI}`}><span className={ETIKET}>Yazı tipi</span> <span className="ml-1">{m.yaziTipi || 'kayıt yok'}</span></p>
-        {m.brandBoard && (
-          <a href={githubAdresi(m.brandBoard)} target="_blank" rel="noopener noreferrer"
-            className={`ml-auto inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] text-[11px] font-semibold hover:border-[#F26B6F] ${YAZI}`}>
-            <FileText className="w-3.5 h-3.5" /> Brand board <ExternalLink className="w-3 h-3" />
-          </a>
-        )}
       </div>
     </section>
   );
