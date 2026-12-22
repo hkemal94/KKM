@@ -855,6 +855,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Yaşayan harita, Merkez çarşısı: kartlarda "Derya Bakkal", "Berber Sinan", "Terzi Nebahat"', not: 'Fırın ve Kasap cins adla durur. Yalnız haritadaki kartın adı; vikiye ve kayda bir şey yazılmaz, tek seferlik düğme yok.' },
   { id: 'carsi-kunye', paket: 'W', kimde: 'claude', nereden: '22 Aralık · Kemal (çarşının üç adı onaylı; Cards Club\'ın yeni ikonu)', bitti: true,
     ad: 'Künye: Merkez çarşısında Derya Bakkal, Terzi Nebahat, Berber Sinan. Oyunlar: Düzada Cards Club\'ın yeni ikonu (maça, ada ve deniz)', not: 'Künyede tarihsiz kalır. Yalnız belge ve iki resim dosyası; kayda yazan kod yok, tek seferlik düğme yok.' },
+  { id: 'oyun-deneme-alani', paket: 'K', kimde: 'claude', nereden: '22 Aralık · Kemal ("Oyunlar sayfasında sağdaki oyun denemesini Minigolf için de yapabilir mi?")', bitti: true,
+    ad: 'Oyunlar: oyun KKM\'nin içinde oynanır (Bugün → Dene). Bilgisayarda sağda telefon boyunda, telefonda tam ekran; Minigolf\'te Imperial 17 taslağı ve Stadyum turu', not: 'Basılmadan yüklenmez, kapanınca durur. Oyundaki ilerleme burada ayrı tutulur. Kayda yazan kod yok, tek seferlik düğme yok.' },
 ];
 
 /** Kemal'in ekrandan eklediği iş (kkm_ayar → isler) */
