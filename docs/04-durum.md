@@ -76,6 +76,12 @@ Hafif modda kaba zemin kumsalı örtüyordu; yalnız kumsalın olduğu kutu 10 m
 video, ses, görsel ve belge satırın "Çıktılar" şeridinde; dokununca iner ve orada açılır. Satırın `medya` alanını ajans
 yazar, dosya gizli deponun `yapilacaklar` dalında `medya/` altında; KKM yalnız okur (`lib/satirCiktilari.ts`).
 
+**Aynı gün, görseller gerçekten yakınlaşıyor** (K, `satir-gorsel-buyut`; Kemal: "kocaman bir ekranda ince uzun görünüyor
+anlamıyorum"): satırdaki görsel tam ekran açılır; ince uzun olan ekranın enine oturur ve aşağı kaydırılır, geniş olan sığar.
+Telefonda iki parmak ve çift dokunuş, masaüstünde tekerlek, tıklama ve + / −; satırın görselleri arasında önceki / sonraki.
+KKM'nin tek büyütme penceresi budur (`oyun/PlanGalerisi.tsx` → `BuyukGorsel`, içinde `urunler/YakinlasanGorsel.tsx`; ölçü
+`lib/gorselYakinlik.ts`); planlar, minigolf bölümleri, brand board ve Onay görselleri de onunla açılır.
+
 ## 22 Aralık: Yapılacaklar'da gönderdiklerinin durumu (K, `yapilacaklar-sayac`)
 
 Üstteki sayaca ikinci sıra geldi: Gönderdim, Sırada, Üstlenildi (Park dahil), Senden bekliyor, Kapandı. Okunan genel

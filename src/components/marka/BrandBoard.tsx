@@ -112,7 +112,7 @@ export const BrandBoard: React.FC<{ m: KitMarkasi; anahtar: string }> = ({ m, an
         : !pdf.hata && <p className={`text-[12px] ${IKINCIL}`}>Sayfa sayfa görünüm kitte henüz yok; board PDF düğmesiyle açılır.</p>)}
       {pdf.hata && <p className={`text-[12px] ${YAZI}`}>PDF okunamadı. Bağlantıyı denetleyip yeniden bas.</p>}
       {buyuk && src && createPortal(
-        <div className="fixed inset-0 z-[80]"><BuyukGorsel adres={src} baslik={`${ad} · ${sira + 1} / ${sayfalar.length}`} onKapat={() => setBuyuk(false)} /></div>,
+        <div className="fixed inset-0 z-[80]"><BuyukGorsel ogeler={[{ adres: src, baslik: `${ad} · ${sira + 1} / ${sayfalar.length}` }]} onKapat={() => setBuyuk(false)} /></div>,
         document.body,
       )}
     </section>

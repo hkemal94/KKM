@@ -268,7 +268,7 @@ export const MedyaSeridi: React.FC<{ medyalar: IsMedyasi[]; anahtar: string; bas
       </div>}
       {belgeler.map(m => <BelgeKarti key={m.adaylar[0]} m={m} anahtar={anahtar} />)}
       {buyuk && createPortal(
-        <div className="fixed inset-0 z-[80]"><BuyukGorsel adres={buyuk} baslik={baslik} onKapat={() => setBuyuk(null)} /></div>,
+        <div className="fixed inset-0 z-[80]"><BuyukGorsel ogeler={[{ adres: buyuk, baslik }]} onKapat={() => setBuyuk(null)} /></div>,
         document.body
       )}
     </div>

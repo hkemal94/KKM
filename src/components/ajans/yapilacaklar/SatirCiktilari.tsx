@@ -19,7 +19,7 @@ const basladi = (e: React.SyntheticEvent<HTMLMediaElement>) => {
 type Hal = { tur: 'iniyor'; yuzde: number | null } | { tur: 'hata'; metin: string } | { tur: 'hazir'; adres: string; yazi?: string };
 
 /** Açılan çıktı: iner, satırın içinde oynar ya da görünür. Kapanınca geçici adresi bırakılır. */
-const AcikCikti: React.FC<{ cikti: SatirCiktisi; onKapat: () => void; onBuyut: (adres: string) => void }> = ({ cikti, onKapat, onBuyut }) => {
+const AcikCikti: React.FC<{ cikti: SatirCiktisi; onKapat: () => void; onBuyut: () => void }> = ({ cikti, onKapat, onBuyut }) => {
   const [hal, setHal] = useState<Hal>({ tur: 'iniyor', yuzde: null });
   const [deneme, setDeneme] = useState(0);
   const guncel = useRef({ cikti, onBuyut });
@@ -39,7 +39,7 @@ const AcikCikti: React.FC<{ cikti: SatirCiktisi; onKapat: () => void; onBuyut: (
         if (kesici.signal.aborted) return;
         adres = URL.createObjectURL(b);
         setHal({ tur: 'hazir', adres, yazi });
-        if (c.tur === 'gorsel') guncel.current.onBuyut(adres);
+        if (c.tur === 'gorsel') guncel.current.onBuyut();
       } catch (e) {
         if (!kesici.signal.aborted) setHal({ tur: 'hata', metin: `İnmedi: ${e instanceof Error ? e.message : String(e)}` });
       }
@@ -57,7 +57,7 @@ const AcikCikti: React.FC<{ cikti: SatirCiktisi; onKapat: () => void; onBuyut: (
     // Dosya zaten inmiş: `metadata` ağdan bir şey indirmez, videonun boyu baştan bilinir
     if (cikti.tur === 'video') return <video src={hal.adres} controls playsInline preload="metadata" onPlay={basladi} onError={acilmadi} aria-label={ad} />;
     if (cikti.tur === 'ses') return <audio src={hal.adres} controls preload="metadata" onPlay={basladi} onError={acilmadi} aria-label={ad} />;
-    if (cikti.tur === 'gorsel') return <button type="button" onClick={() => onBuyut(hal.adres)} aria-label={`${ad}, büyüt`} className="yt-resim"><img src={hal.adres} alt={ad} onError={acilmadi} /></button>;
+    if (cikti.tur === 'gorsel') return <button type="button" onClick={onBuyut} aria-label={`${ad}, büyüt`} className="yt-resim"><img src={hal.adres} alt={ad} onError={acilmadi} /></button>;
     if (hal.yazi !== undefined) return <div className="yt-belge" tabIndex={0} role="region" aria-label={ad}><Metin md={hal.yazi} /></div>;
     const pdf = /\.pdf$/i.test(cikti.ad);
     return <a href={hal.adres} target="_blank" rel="noreferrer" download={pdf ? undefined : cikti.ad} className="yt-dugme yt-ac"><ExternalLink className="w-3.5 h-3.5" /> {pdf ? 'Aç' : 'İndir'}</a>;
@@ -71,7 +71,7 @@ const AcikCikti: React.FC<{ cikti: SatirCiktisi; onKapat: () => void; onBuyut: (
 };
 
 /** Satırın "Çıktılar" şeridi: dokunmadan hiçbir dosya inmez; satırda aynı anda bir çıktı açık durur */
-export const SatirCiktilari: React.FC<{ satir: YapilacakSatiri; onBuyut: (adres: string, baslik: string) => void }> = ({ satir, onBuyut }) => {
+export const SatirCiktilari: React.FC<{ satir: YapilacakSatiri; onBuyut: (dosya: string, baslik: string) => void }> = ({ satir, onBuyut }) => {
   const [acikAd, setAcikAd] = useState<string | null>(null);
   const ciktilar = satirCiktilari(satir);
   if (!ciktilar.length) return null;
@@ -89,7 +89,7 @@ export const SatirCiktilari: React.FC<{ satir: YapilacakSatiri; onBuyut: (adres:
           );
         })}
       </div>
-      {acik && <AcikCikti key={acik.ad} cikti={acik} onKapat={() => setAcikAd(null)} onBuyut={a => onBuyut(a, `${satir.code} · ${adi(acik)}`)} />}
+      {acik && <AcikCikti key={acik.ad} cikti={acik} onKapat={() => setAcikAd(null)} onBuyut={() => onBuyut(acik.ad, `${satir.code} · ${adi(acik)}`)} />}
     </div>
   );
 };

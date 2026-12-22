@@ -10,9 +10,9 @@ import { OKUMA_ARALIGI_MS } from '../../../lib/yapilacaklarDurumu';
 import { butunIsler, kkmAyari } from '../../../lib/yolHaritasi';
 import { yazilarHazir } from '../../../lib/geceTuru';
 import { DUGME_BOS, DUGME_LAC, IKINCIL, KART, YAZI } from '../../anasayfa/stil';
-import { BuyukGorsel } from '../../oyun/PlanGalerisi';
 import { tablo, useTablo } from './tablo';
 import { KolSeridi, useKolModu } from './KolAraclari';
+import { SatirBuyutme } from './SatirBuyutme';
 import { YapilacakKarti } from './YapilacakKarti';
 import { Bolumler, GenelNotlar, HareketKutusu, YeniSatirFormu } from './YanKutular';
 import './yapilacaklar.css';
@@ -302,7 +302,7 @@ export const Yapilacaklar: React.FC<{ items: Item[]; onAjans: () => void }> = ({
       </div>
 
       <KayitSeridi bilgi={bilgi} onBilgi={setBilgi} />
-      {buyuk && <BuyukGorsel adres={buyuk.adres} baslik={buyuk.baslik} onKapat={() => setBuyuk(null)} />}
+      {buyuk && <SatirBuyutme satirlar={satirlar} dosya={buyuk.adres} baslik={buyuk.baslik} onKapat={() => setBuyuk(null)} />}
     </div>
   );
 };

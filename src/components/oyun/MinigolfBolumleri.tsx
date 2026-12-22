@@ -139,7 +139,7 @@ export const MinigolfBolumleri: React.FC<{ depo: string }> = ({ depo }) => {
         </section>
       ))}
 
-      {acik && <BuyukGorsel adres={acik.adres} baslik={acik.baslik} beyazZemin={acik.svg} satirlar={[acik.satir]} onKapat={() => setAcik(null)} />}
+      {acik && <BuyukGorsel ogeler={[{ adres: acik.adres, baslik: acik.baslik, beyazZemin: acik.svg, satirlar: [acik.satir] }]} onKapat={() => setAcik(null)} />}
     </div>
   );
 };
