@@ -4,6 +4,7 @@ import dotenv from "dotenv";
 import { GoogleGenAI } from "@google/genai";
 import { anahtarDurumu, istanbulBugun, SOSYAL_ADI_DAN, SOSYAL_PLATFORMLAR, type SosyalCevap, type SosyalPlatform } from "./src/lib/sosyalIstatistik";
 import { OKUYUCULAR } from "./src/lib/sosyalCekici";
+import { youtubeOku, type YoutubeCevabi } from "./src/lib/youtubeSayilari";
 
 dotenv.config();
 
@@ -487,6 +488,25 @@ app.get("/api/sosyal/:platform", async (req, res) => {
     console.warn(`Sosyal istatistik okunamadı: ${platform}`);
     res.json({ bagli: true, gonderiler: [], anahtar: anahtarBilgisi, hata: `${SOSYAL_ADI_DAN[platform]} okunamadı` } satisfies SosyalCevap);
   }
+});
+
+/**
+ * YouTube'un bugünkü sayıları (22 Aralık, Kemal). Anahtar `YOUTUBE_API_KEY`, kanallar `YOUTUBE_KANALLAR` ortam
+ * değişkeninden; tarayıcıya gitmez, loglanmaz. Yalnız bu sürecin belleğinde 30 dk durur, hiçbir yere yazılmaz.
+ */
+const YOUTUBE_ONBELLEK_MS = 30 * 60_000;
+let youtubeSon: { zaman: number; cevap: YoutubeCevabi } | null = null;
+let youtubeSuren: Promise<YoutubeCevabi> | null = null;
+app.get("/api/youtube", async (_req, res) => {
+  res.set("Cache-Control", "no-store");
+  const anahtar = process.env.YOUTUBE_API_KEY;
+  if (!anahtar?.trim()) return res.json({ bagli: false, kanallar: [] } satisfies YoutubeCevabi);
+  const omur = youtubeSon?.cevap.kanallar.some(k => k.hata) ? SOSYAL_HATA_ONBELLEK_MS : YOUTUBE_ONBELLEK_MS;
+  if (youtubeSon && Date.now() - youtubeSon.zaman < omur) return res.json(youtubeSon.cevap);
+  youtubeSuren ??= youtubeOku({ anahtar, kanallar: process.env.YOUTUBE_KANALLAR }).finally(() => { youtubeSuren = null; });
+  const cevap = await youtubeSuren; // hata atmaz; hata kanalın yanında yazar
+  youtubeSon = { zaman: Date.now(), cevap };
+  res.json(cevap);
 });
 
 // Vite Middleware for Development / Static serving for Production
