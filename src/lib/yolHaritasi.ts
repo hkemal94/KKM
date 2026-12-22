@@ -879,6 +879,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Evren Raporu: bölümler kapalı başlar, madde tek satır, basınca kısa özeti; arama bütün bölümlerde; Yazdır kalktı; Tarihçe\'de yalnız tarihi olanlar', not: 'PDF ve .md çıktısı aynı ve tam. Kayıtlara bir şey yazılmaz.' },
   { id: 'youtube-sayilari', paket: 'K', kimde: 'claude', nereden: 'Kemal, 22 Aralık: YouTube\'da yalnız bugünkü sayılar', bitti: true,
     ad: 'İçerik → Profiller: kartta YouTube abone, izlenme ve video sayısı, bugünkü; anahtar yokken "YouTube bağlı değil"', not: 'Hiçbir kayda ve dosyaya yazılmaz. Anahtar yalnız sunucuda. Gerçek anahtarla denenmedi.' },
+  { id: 'cards-club-simge', paket: 'K', kimde: 'claude', nereden: 'Kemal, 22 Aralık: "açık ve kapalı kartlı simge olsun"', bitti: true,
+    ad: 'Oyunlar ve Ana sayfa: Düzada Cards Club\'ın yeni simgesi (yelpaze, açık ve kapalı kart). Kems Company\'nin YouTube kanalı profilinde açık; YouTube sayıları iki kanalı da okur', not: 'Yalnız görsel. Yazı logosu en az 100 piksel ister, KKM\'deki küçük kutulara konmadı.' },
   { id: 'hak-ve-limit', paket: 'K', kimde: 'claude', nereden: 'Kemal, 22 Aralık: bütün araçların hakkı tek yerde', bitti: true,
     ad: 'Ajanlar ve otomasyonlar: Hak ve limit; her araç tek satır (kalan hak, yenilenme, kim ne zaman yazdı), biten üstte, 8 günden eskisi soluk, bilinmeyen "veri yok"', not: 'Satıra dokunup Kaydet\'e basınca ajansın kkm/haklar.json dosyasına yazılır; KKM kayıtlarına yazılmaz.' },
 ];

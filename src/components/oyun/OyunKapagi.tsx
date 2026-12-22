@@ -35,6 +35,7 @@ export const OyunLogosu: React.FC<{ depo: string; className: string }> = ({ depo
   }, [depo]);
   if (logo === undefined) return <span className={`${className} bg-[#F3EFE8] dark:bg-[#1C1C1C] animate-pulse`} />;
   if (!logo || kirik) return <OyunKapagi depo={depo} className={className} />;
+  if (logo.endsWith('/ikon.svg')) return <img src={logo} alt="" className={`${className} object-cover`} onError={() => setKirik(true)} />;
   return (
     <span className={`${className} bg-[#FAF8F5] border border-[#CFC5B4] dark:border-[#3A3A3A] p-1 flex items-center justify-center`}>
       <img src={logo} alt="" className="max-w-full max-h-full object-contain" onError={() => setKirik(true)} />

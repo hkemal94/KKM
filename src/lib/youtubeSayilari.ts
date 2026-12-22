@@ -19,8 +19,8 @@ export interface YoutubeKanali {
 export interface YoutubeCevabi { bagli: boolean; kanallar: YoutubeKanali[]; /** Okunduğu an, ISO */ okundu?: string }
 
 export const YOUTUBE_ADRESI = 'https://www.googleapis.com/youtube/v3/channels';
-/** Ayar yoksa okunan kanal; başka kanal `YOUTUBE_KANALLAR` ortam değişkeniyle eklenir */
-export const VARSAYILAN_KANALLAR = 'eylul-altunkaya=@eylulaltunkaya';
+/** Ayar yoksa okunan kanallar (`icerikProfilleri.ts` profil kimlikleriyle); başka kanal `YOUTUBE_KANALLAR` ortam değişkeniyle eklenir */
+export const VARSAYILAN_KANALLAR = 'eylul-altunkaya=@eylulaltunkaya, kems-company=@kemscompany';
 
 /** "@ad", "UC…" ya da kanalın adresi → tek biçim; tanınmazsa null */
 export function kanalHesabi(yazi: string): string | null {

@@ -6,7 +6,7 @@ import { depoAdi } from '../../lib/depoBelgesi';
 
 /**
  * Oyunların uygulama ikonları (30 Kasım, Kemal: "Hepsi uygun"; Cards Club'ın yenisi
- * 22 Aralık'ta geldi: maça, ada ve deniz). Veri sabit: dosyalar `public/oyun/ikonlar/` altında,
+ * 22 Aralık'ta geldi: yelpaze, açık ve kapalı kart). Veri sabit: dosyalar `public/oyun/ikonlar/` altında,
  * her ikonun büyük (en çok 512) ve küçük (192) hâli. Kayda bir şey yazılmaz.
  * Cards Club ile Imperial'in ikonu 1024'lük tam boydan küçültüldü.
  */
