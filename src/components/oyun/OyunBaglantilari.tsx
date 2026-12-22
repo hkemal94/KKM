@@ -37,11 +37,8 @@ const KAYNAK_YAZISI: Record<BaglantiKaynagi, string> = { senin: 'senin', depodan
 /** Adresin kısa hâli: alan adı ve yolun başı */
 const kisaAdres = (a: string) => a.replace(/^https:\/\//i, '').replace(/\/$/, '');
 
-export const OyunBaglantilari: React.FC<{
-  depo: string;
-  oyunKaydi?: Item;
-  onUpdateItem: (item: Item) => Promise<void>;
-}> = ({ depo, oyunKaydi, onUpdateItem }) => {
+/** Oyunun dokuz bağlantısı: depodan gelenler ve Kemal'in yazdıkları. Dosyalar'daki "6/9" da bundan. */
+export function useBaglantilar(depo: string, oyunKaydi?: Item) {
   const [depodan, setDepodan] = useState<DepodanBaglantilar>({});
   useEffect(() => {
     let iptal = false;
@@ -58,7 +55,15 @@ export const OyunBaglantilari: React.FC<{
   const kemalin = useMemo(() => kayittakiBaglantilar(oyunKaydi?.metadata), [oyunKaydi?.metadata]);
   const acik = useMemo(() => acikBaglantilar(depo, depodan), [depo, depodan]);
   const satirlar = useMemo(() => baglantiSatirlari(acik, kemalin), [acik, kemalin]);
-  const dolu = satirlar.filter(s => s.adres).length;
+  return { kemalin, acik, satirlar, dolu: satirlar.filter(x => x.adres).length };
+}
+
+export const OyunBaglantilari: React.FC<{
+  depo: string;
+  oyunKaydi?: Item;
+  onUpdateItem: (item: Item) => Promise<void>;
+}> = ({ depo, oyunKaydi, onUpdateItem }) => {
+  const { kemalin, acik, satirlar, dolu } = useBaglantilar(depo, oyunKaydi);
 
   // Düzenleme kutusu: yalnız "Kaydet"le kayda yazar
   const [duzen, setDuzen] = useState<Partial<Record<BaglantiTuru, string>> | null>(null);

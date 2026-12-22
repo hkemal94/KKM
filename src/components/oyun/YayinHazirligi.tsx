@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Check, ChevronDown, ChevronRight, ExternalLink, Hand, RefreshCw } from 'lucide-react';
+import { Check, ExternalLink, Hand, RefreshCw } from 'lucide-react';
 import { BolumBasligi } from '../kabuk/Parcalar';
 import { DUGME_BOS, IKINCIL, KART, YAZI } from '../anasayfa/stil';
 import { depoSayfasi } from '../../lib/depoBelgesi';
 import { anahtariOku } from '../../lib/oyunAyarlari';
+import { Ayrintilar, CIZGI, KIREMIT, Katla, type Ayrinti } from './OyunParcalari';
 import { istekEkle } from '../../lib/kemalIstekleri';
 import { cikisSayimi, CIKIS_YOLU, type CikisDurumu } from '../../lib/cikisHazirlik';
 import {
@@ -15,6 +16,8 @@ import {
  * Yayın sekmesi (15 Aralık, Kemal; eski "Çıkışa hazırlık" bununla birleşti):
  * bütün oyunların ortak 25 maddesi (`lib/yayinHazirligi.ts`), durumu oyunun
  * deposundaki `docs/cikis-hazirlik.json`'dan. Her satırda durum, kim, kanıt.
+ * 22 Aralık (Kemal, Oyunlar planı 3. adım): üstte sayı ve yalnız Kemal'in bitmemiş payı; 25 maddenin tamamı,
+ * mağaza rehberi ve oyun belgeleri altta kapalı.
  * "Yaptım" ajansa istek düşer (`kkm/istekler.json`); kayda ve depoya bir şey
  * yazılmaz, madde ajans dosyayı güncelleyince değişir.
  */
@@ -45,15 +48,16 @@ const gonderilenler = new Set<string>();
 const UZUN_NOT = 90;
 /** "Yaptım" yalnız Kemal'in (ya da Kol'un) payı olan maddede: ajansın işini Kemal yapmaz */
 const kemalinIsi = (kim: string) => /Kemal|Kol/.test(kim);
-const MaddeSatiri: React.FC<{ m: YayinMaddesi; depo: string; oyun: string }> = ({ m, depo, oyun }) => {
-  const [acik, setAcik] = useState(false);
+/** Kemal'in bitmemiş payı: içinde adı geçen, yapılmamış maddeler (yalnız Kol'un işi olan girmez) */
+const kemalinPayi = (maddeler: YayinMaddesi[]) => maddeler.filter(m => m.durum !== 'yapildi' && /Kemal/.test(m.kim));
+
+/** "Yaptım" düğmesi ve hatası; aynı madde iki yerde görünür (Senin payın, Bütün liste), ikisi birlikte değişsin */
+function useYaptim(m: YayinMaddesi, depo: string, oyun: string, onGitti: () => void) {
   const anahtar = `${depo}:${m.id}`;
-  const [gitti, setGitti] = useState(gonderilenler.has(anahtar));
+  const gitti = gonderilenler.has(anahtar);
   const [gidiyor, setGidiyor] = useState(false);
   const [hata, setHata] = useState<string | null>(null);
   const ghAnahtari = anahtariOku();
-  const uzun = m.not.length > UZUN_NOT;
-  const baglanti = kanitBaglantisi(depo, m.kanit);
 
   const yaptim = async () => {
     if (!ghAnahtari || gitti || gidiyor) return;
@@ -62,11 +66,51 @@ const MaddeSatiri: React.FC<{ m: YayinMaddesi; depo: string; oyun: string }> = (
     try {
       await istekEkle(ghAnahtari, { tur: 'istek', metin: yaptimMetni(oyun, depo, m), ekran: 'Oyunlar', ajan: 'oyun-gelistiricisi' });
       gonderilenler.add(anahtar);
-      setGitti(true);
+      onGitti();
     } catch (e) {
       setHata(`Gönderilemedi: ${e instanceof Error ? e.message : String(e)}`);
     } finally { setGidiyor(false); }
   };
+  const dugme = gitti
+    ? <span className={`shrink-0 inline-flex items-center gap-1 text-[12px] font-semibold ${IKINCIL}`} title="Ajansa not düştü; madde ajans dosyayı güncelleyince değişir"><Check className="w-3 h-3" /> not düştü</span>
+    : <button type="button" onClick={() => void yaptim()} disabled={!ghAnahtari || gidiyor}
+        title={ghAnahtari ? 'Ajansa "bunu yaptım" notu düşer; kayda bir şey yazılmaz' : 'Bu tarayıcıda GitHub anahtarı yok (Ajanlar ve otomasyonlar → Ajans bağlantısı)'}
+        className="shrink-0 min-h-10 lg:min-h-8 inline-flex items-center gap-1 px-3 rounded-lg text-[12px] font-semibold border border-[#CFC5B4] dark:border-[#3A3A3A] text-[#0E1C4F] dark:text-[#ECECEA] hover:border-[#F26B6F] disabled:opacity-40 cursor-pointer">
+        <Hand className="w-3 h-3" /> {gidiyor ? '…' : 'Yaptım'}
+      </button>;
+  return { dugme, hata };
+}
+
+/** Senin payın: ad ve düğme; ada basınca kim, not ve kanıt */
+const PaySatiri: React.FC<{ m: YayinMaddesi; depo: string; oyun: string; onGitti: () => void }> = ({ m, depo, oyun, onGitti }) => {
+  const [acik, setAcik] = useState(false);
+  const { dugme, hata } = useYaptim(m, depo, oyun, onGitti);
+  const baglanti = kanitBaglantisi(depo, m.kanit);
+  return (
+    <li className={`px-4 py-1.5 border-b last:border-b-0 ${CIZGI}`}>
+      <div className="flex items-center gap-2 min-h-10">
+        <button type="button" onClick={() => setAcik(a => !a)} aria-expanded={acik} title="Ayrıntı"
+          className={`flex-1 min-w-0 min-h-10 text-left text-[14px] font-semibold leading-snug ${YAZI} hover:text-[#F26B6F] cursor-pointer`}>
+          {m.ad}{m.durum === 'taslak' && <span className={`font-normal text-[12px] ${IKINCIL}`}> · taslak hazır</span>}
+        </button>
+        {dugme}
+      </div>
+      {acik && (
+        <div className={`pb-1.5 text-[12px] leading-snug break-words [overflow-wrap:anywhere] ${IKINCIL}`}>
+          {m.no}. madde · {m.kim}{m.not && ` · ${m.not}`}
+          {baglanti && <> · <a href={baglanti} target="_blank" rel="noopener noreferrer" className={`font-semibold underline decoration-dotted ${YAZI}`}>kanıt</a></>}
+        </div>
+      )}
+      {hata && <div className="pb-1 text-[12px] text-[#B23A40] dark:text-[#F26B6F]">{hata}</div>}
+    </li>
+  );
+};
+
+const MaddeSatiri: React.FC<{ m: YayinMaddesi; depo: string; oyun: string; onGitti: () => void }> = ({ m, depo, oyun, onGitti }) => {
+  const [acik, setAcik] = useState(false);
+  const { dugme, hata } = useYaptim(m, depo, oyun, onGitti);
+  const uzun = m.not.length > UZUN_NOT;
+  const baglanti = kanitBaglantisi(depo, m.kanit);
 
   return (
     <li className="py-2 border-t first:border-t-0 border-[#E4DCCD] dark:border-[#3A3A3A]">
@@ -93,121 +137,116 @@ const MaddeSatiri: React.FC<{ m: YayinMaddesi; depo: string; oyun: string }> = (
         </div>
         <div className="flex flex-col items-end gap-1 shrink-0">
           <DurumRozeti durum={m.durum} />
-          {m.durum !== 'yapildi' && kemalinIsi(m.kim) && (gitti
-            ? <span className={`inline-flex items-center gap-1 text-[11px] font-semibold ${IKINCIL}`} title="Ajansa not düştü; madde ajans dosyayı güncelleyince değişir"><Check className="w-3 h-3" /> not düştü</span>
-            : <button type="button" onClick={() => void yaptim()} disabled={!ghAnahtari || gidiyor}
-                title={ghAnahtari ? 'Ajansa "bunu yaptım" notu düşer; kayda bir şey yazılmaz' : 'Bu tarayıcıda GitHub anahtarı yok (Ajanlar ve otomasyonlar → Ajans bağlantısı)'}
-                className="min-h-8 lg:min-h-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold border border-[#CFC5B4] dark:border-[#3A3A3A] text-[#0E1C4F] dark:text-[#ECECEA] hover:border-[#F26B6F] disabled:opacity-40 cursor-pointer">
-                <Hand className="w-3 h-3" /> {gidiyor ? '…' : 'Yaptım'}
-              </button>)}
+          {m.durum !== 'yapildi' && kemalinIsi(m.kim) && dugme}
         </div>
       </div>
     </li>
   );
 };
 
-/** Açılır kapanır alt bölüm (oyun içi ayrıntı, oyunun topladığı veri) */
-const Acilir: React.FC<{ baslik: string; sayi: React.ReactNode; children: React.ReactNode }> = ({ baslik, sayi, children }) => {
-  const [acik, setAcik] = useState(false);
+/** Kapalıyken görünen pay sayısı */
+const ILK_PAY = 4;
+const SeninPayin: React.FC<{ l: YayinMaddesi[]; depo: string; oyun: string; onGitti: () => void }> = ({ l, depo, oyun, onGitti }) => {
+  const [hepsi, setHepsi] = useState(false);
+  const gorunen = hepsi || l.length <= ILK_PAY + 1 ? l : l.slice(0, ILK_PAY);
   return (
-    <section className={`${KART} px-4 py-3`}>
-      <button type="button" onClick={() => setAcik(a => !a)} aria-expanded={acik} className="w-full flex items-center gap-1.5 text-left cursor-pointer">
-        {acik ? <ChevronDown className={`w-4 h-4 ${IKINCIL}`} /> : <ChevronRight className={`w-4 h-4 ${IKINCIL}`} />}
-        <BolumBasligi baslik={baslik} sayi={sayi} renk="lacivert" className="flex-1" />
-      </button>
-      {acik && <div className="mt-2">{children}</div>}
+    <section className={`${KART} pt-3 overflow-hidden`}>
+      <h2 className={`px-4 pb-1 text-[15px] font-bold ${YAZI}`}>Senin payın · <span className={`tabular-nums ${l.length ? KIREMIT : IKINCIL}`}>{l.length}</span></h2>
+      {l.length === 0 && <p className={`px-4 pb-4 text-[13px] ${IKINCIL}`}>Yayın için senden beklenen madde yok.</p>}
+      <ul>{gorunen.map(m => <PaySatiri key={m.id} m={m} depo={depo} oyun={oyun} onGitti={onGitti} />)}</ul>
+      {l.length > ILK_PAY + 1 && (
+        <button type="button" onClick={() => setHepsi(h => !h)} aria-expanded={hepsi}
+          className={`w-full min-h-11 px-4 text-left text-[13px] font-semibold border-t ${CIZGI} ${IKINCIL} hover:text-[#F26B6F] cursor-pointer`}>{hepsi ? 'Daha az' : `${l.length - ILK_PAY} madde daha`}</button>
+      )}
     </section>
   );
 };
 
-/** Hazır veriyle ekran (deneme ve oyun sayfası aynı parçayı kullanır) */
-export const YayinListesi: React.FC<{ veri: YayinHazirligi; depo: string; oyun: string }> = ({ veri, depo, oyun }) => {
-  const s = yayinSayimi(veri.maddeler);
-  return (
-    <>
-      <div className={`${KART} p-4 space-y-2.5`}>
-        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1.5">
-          <span className={`text-[22px] font-bold tabular-nums ${YAZI}`}>{s.yapildi}<span className={`text-[14px] font-semibold ${IKINCIL}`}>/{s.toplam} yapıldı</span></span>
-          <span className="flex flex-wrap gap-1.5">
-            {(['taslak', 'yapilmadi', 'bilinmiyor'] as const).filter(d => s[d] > 0).map(d => (
-              <DurumRozeti key={d} durum={d} yazi={`${s[d]} ${DURUM[d].yazi}`} />
-            ))}
-          </span>
-        </div>
-        <YayinCubugu yapildi={s.yapildi} taslak={s.taslak} toplam={s.toplam} />
-        {veri.bicim === 'eski' && (
-          <p className={`text-[12px] leading-snug ${IKINCIL}`}>Dosya eski biçimde: eşleşen maddeler eski listeden çevrildi, gerisi "bilinmiyor". Ajans dosyayı 25 maddeye göre güncelleyince dolar.</p>
-        )}
-        <p className={`text-[12px] leading-snug ${IKINCIL}`}>Taslak "yapıldı" sayılmaz. Senin payın olan maddede "Yaptım" ajansa not düşer; madde ajans dosyayı güncelleyince değişir.</p>
-      </div>
-
-      <div className="grid gap-3 grid-cols-1 lg:grid-cols-2 items-start">
-        {YAYIN_GRUPLARI.map(g => {
-          const maddeler = veri.maddeler.filter(m => m.grup === g.id);
-          const gs = yayinSayimi(maddeler);
-          return (
-            <section key={g.id} className={`${KART} px-3 sm:px-4 pt-3 pb-1`}>
-              <BolumBasligi baslik={g.ad} sayi={`${gs.yapildi}/${gs.toplam}`} renk={gs.yapildi === gs.toplam ? 'bitti' : gs.yapildi + gs.taslak ? 'dikkat' : 'bekliyor'} />
-              <ul className="mt-1">{maddeler.map(m => <MaddeSatiri key={m.id} m={m} depo={depo} oyun={oyun} />)}</ul>
-            </section>
-          );
-        })}
-      </div>
-
-      {veri.eski && veri.eski.gruplar.length > 0 && (() => {
-        const es = cikisSayimi(veri.eski.gruplar);
+/** 25 maddenin tamamı, grup grup; altında eski liste ve oyunun topladığı veri */
+const ButunListe: React.FC<{ veri: YayinHazirligi; depo: string; oyun: string; onGitti: () => void; onYenile: () => void }> = ({ veri, depo, oyun, onGitti, onYenile }) => (
+  <div className="space-y-3">
+    <div className="flex flex-wrap items-center gap-2">
+      <span className={`flex-1 min-w-0 text-[12px] leading-snug ${IKINCIL}`}>{veri.denetim ? `Denetim: ${veri.denetim}. ` : ''}Taslak "yapıldı" sayılmaz. "Yaptım" ajansa not düşer; madde ajans dosyayı güncelleyince değişir.</span>
+      <button type="button" onClick={onYenile} className={DUGME_BOS}><RefreshCw className="w-3.5 h-3.5" /> Yenile</button>
+      <a href={depoSayfasi(depo, CIKIS_YOLU)} target="_blank" rel="noreferrer" className={DUGME_BOS}><ExternalLink className="w-3.5 h-3.5" /> Depoda aç</a>
+    </div>
+    {veri.bicim === 'eski' && (
+      <p className={`text-[12px] leading-snug ${IKINCIL}`}>Dosya eski biçimde: eşleşen maddeler eski listeden çevrildi, gerisi "bilinmiyor". Ajans dosyayı 25 maddeye göre güncelleyince dolar.</p>
+    )}
+    <div className="grid gap-3 grid-cols-1 lg:grid-cols-2 items-start">
+      {YAYIN_GRUPLARI.map(g => {
+        const maddeler = veri.maddeler.filter(m => m.grup === g.id);
+        const gs = yayinSayimi(maddeler);
         return (
-          <Acilir baslik="Ayrıntı: oyun içi ve eski liste" sayi={`${es.var}/${es.toplam}`}>
-            <div className="grid gap-x-6 grid-cols-1 lg:grid-cols-2">
-              {veri.eski.gruplar.map(g => (
-                <div key={g.id} className="py-1.5">
-                  <p className={`text-[12px] font-bold ${YAZI}`}>{g.ad}</p>
-                  <ul>{g.maddeler.map(m => (
-                    <li key={m.id} className="flex items-center gap-2 py-0.5">
-                      <span className={`flex-1 min-w-0 text-[12px] ${IKINCIL}`}>{m.ad}</span>
-                      <DurumRozeti durum={ESKI_DURUM[m.durum]} />
-                    </li>
-                  ))}</ul>
-                </div>
-              ))}
-            </div>
-          </Acilir>
+          <section key={g.id} className={`${KART} px-3 sm:px-4 pt-3 pb-1`}>
+            <BolumBasligi baslik={g.ad} sayi={`${gs.yapildi}/${gs.toplam}`} renk={gs.yapildi === gs.toplam ? 'bitti' : gs.yapildi + gs.taslak ? 'dikkat' : 'bekliyor'} />
+            <ul className="mt-1">{maddeler.map(m => <MaddeSatiri key={m.id} m={m} depo={depo} oyun={oyun} onGitti={onGitti} />)}</ul>
+          </section>
         );
-      })()}
+      })}
+    </div>
 
-      <Acilir baslik="Oyunun topladığı veri" sayi={veri.veriler.length}>
-        {veri.veriler.length
-          ? <ul className="space-y-1.5 list-disc pl-5">{veri.veriler.map((v, i) => <li key={i} className={`text-[12px] leading-snug break-words [overflow-wrap:anywhere] ${IKINCIL}`}>{v}</li>)}</ul>
-          : <p className={`text-[12px] ${IKINCIL}`}>Liste boş.</p>}
-      </Acilir>
-    </>
-  );
-};
+    {veri.eski && veri.eski.gruplar.length > 0 && (() => {
+      const es = cikisSayimi(veri.eski.gruplar);
+      return (
+        <Katla baslik="Ayrıntı: oyun içi ve eski liste" sag={`${es.var}/${es.toplam}`}>
+          <div className="grid gap-x-6 grid-cols-1 lg:grid-cols-2">
+            {veri.eski.gruplar.map(g => (
+              <div key={g.id} className="py-1.5">
+                <p className={`text-[12px] font-bold ${YAZI}`}>{g.ad}</p>
+                <ul>{g.maddeler.map(m => (
+                  <li key={m.id} className="flex items-center gap-2 py-0.5">
+                    <span className={`flex-1 min-w-0 text-[12px] ${IKINCIL}`}>{m.ad}</span>
+                    <DurumRozeti durum={ESKI_DURUM[m.durum]} />
+                  </li>
+                ))}</ul>
+              </div>
+            ))}
+          </div>
+        </Katla>
+      );
+    })()}
 
-export const YayinHazirligiSekmesi: React.FC<{ depo: string; oyun: string }> = ({ depo, oyun }) => {
+    <Katla baslik="Oyunun topladığı veri" sag={veri.veriler.length}>
+      {veri.veriler.length
+        ? <ul className="space-y-1.5 list-disc pl-5">{veri.veriler.map((v, i) => <li key={i} className={`text-[12px] leading-snug break-words [overflow-wrap:anywhere] ${IKINCIL}`}>{v}</li>)}</ul>
+        : <p className={`text-[12px] ${IKINCIL}`}>Liste boş.</p>}
+    </Katla>
+  </div>
+);
+
+/** `ekler`: mağaza rehberi ve oyun belgeleri; "Bütün liste"nin yanında kapalı durur */
+export const YayinHazirligiSekmesi: React.FC<{ depo: string; oyun: string; ekler: Ayrinti[] }> = ({ depo, oyun, ekler }) => {
   const [veri, setVeri] = useState<YayinHazirligi | null | undefined>(undefined);
   const [tur, setTur] = useState(0);
+  const [, setGiden] = useState(0);
+  const onGitti = () => setGiden(n => n + 1);
 
   useEffect(() => {
     let iptal = false;
-    setVeri(undefined);
     void yayiniOkuOnbellekli(depo, tur > 0).then(d => { if (!iptal) setVeri(d); });
     return () => { iptal = true; };
   }, [depo, tur]);
 
+  const s = veri ? yayinSayimi(veri.maddeler) : null;
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className={`text-[12px] ${IKINCIL} min-w-0 break-all`}>
-          Depodan: <span className={`font-semibold ${YAZI}`}>{depo}</span> · {CIKIS_YOLU}{veri?.denetim ? ` · denetim ${veri.denetim}` : ''}
-        </span>
-        <span className="flex-1" />
-        <button type="button" onClick={() => setTur(t => t + 1)} className={DUGME_BOS}><RefreshCw className="w-3.5 h-3.5" /> Yenile</button>
-        <a href={depoSayfasi(depo, CIKIS_YOLU)} target="_blank" rel="noreferrer" className={DUGME_BOS}><ExternalLink className="w-3.5 h-3.5" /> Depoda aç</a>
-      </div>
       {veri === undefined && <p className={`text-[14px] ${IKINCIL}`}>Okunuyor…</p>}
       {veri === null && <p className={`${KART} px-4 py-3 text-[14px] ${IKINCIL}`}>Bu oyunda yayın hazırlığı dosyası henüz yok ({CIKIS_YOLU}). Oyun ajanının PR'ı birleşince burada {YAYIN_TOPLAM} madde görünür.</p>}
-      {veri && <YayinListesi veri={veri} depo={depo} oyun={oyun} />}
+      {veri && s && <>
+        <section className={`${KART} p-4 space-y-2.5`}>
+          <div className="flex flex-wrap items-baseline gap-x-2">
+            <span className={`text-[22px] font-bold tabular-nums ${YAZI}`}>{s.yapildi}<span className={`text-[14px] font-semibold ${IKINCIL}`}>/{s.toplam} yapıldı</span></span>
+            <span className={`text-[13px] ${IKINCIL}`}>{(['taslak', 'yapilmadi', 'bilinmiyor'] as const).filter(d => s[d] > 0).map(d => `${s[d]} ${DURUM[d].yazi}`).join(' · ')}</span>
+          </div>
+          <YayinCubugu yapildi={s.yapildi} taslak={s.taslak} toplam={s.toplam} />
+        </section>
+        <SeninPayin l={kemalinPayi(veri.maddeler)} depo={depo} oyun={oyun} onGitti={onGitti} />
+      </>}
+      <Ayrintilar liste={[
+        ...(veri && s ? [{ id: 'liste', ad: 'Bütün liste', sag: `${s.yapildi}/${s.toplam}`, icerik: <ButunListe veri={veri} depo={depo} oyun={oyun} onGitti={onGitti} onYenile={() => setTur(t => t + 1)} /> }] : []),
+        ...ekler
+      ]} />
     </div>
   );
 };

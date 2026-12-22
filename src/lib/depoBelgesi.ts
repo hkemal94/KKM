@@ -137,6 +137,23 @@ export function markdownuAyir(md: string): Blok[] {
   return bloklar;
 }
 
+export interface BelgeBolumu { kimlik: string; baslik: string; bloklar: Blok[]; altBaslik: number }
+/** Belgeyi `seviye` başlıklarından ("## ", alt bölümde "### ") böler; ilk başlıktan öncesi "Giriş" (yazısı yoksa çıkmaz). `altBaslik`: içindeki başlık sayısı. */
+export function bolumlereAyir(bloklar: Blok[], seviye = 2): BelgeBolumu[] {
+  const sonuc: BelgeBolumu[] = [{ kimlik: 'giris', baslik: 'Giriş', bloklar: [], altBaslik: 0 }];
+  for (const b of bloklar) {
+    if (b.tur === 'baslik' && b.seviye === seviye) { sonuc.push({ kimlik: b.kimlik, baslik: b.metin, bloklar: [], altBaslik: 0 }); continue; }
+    if (b.tur === 'baslik' && b.seviye === 1) continue; // belgenin adı; sayfanın başlığında var
+    const son = sonuc[sonuc.length - 1];
+    son.bloklar.push(b);
+    if (b.tur === 'baslik') son.altBaslik++;
+  }
+  return sonuc.filter(x => x.kimlik !== 'giris' || x.bloklar.some(b => b.tur !== 'cizgi'));
+}
+
+/** Kapalı satırda görünen başlık: parantezdeki iş notu ("; öneri, `ajans/…`") atılır. Yalnız görünüş, belge değişmez. */
+export const sadeBaslik = (baslik: string) => baslik.replace(/[;,]?\s*(?:öneri[;,]?\s*)?`ajans\/[^`]*`/g, '').replace(/\(\s*\)/g, '').trim();
+
 export type Parca = { tur: 'duz' | 'kalin' | 'egik' | 'cizili' | 'kod'; metin: string } | { tur: 'baglanti'; metin: string; adres: string };
 
 /** Satır içi: **kalın**, *eğik*, ~~çizili~~, `kod`, [bağlantı](adres) */

@@ -7,12 +7,14 @@ import {
 } from '../../lib/oyunAyarlari';
 import { useKaydedilmemis } from '../../lib/kaydedilmemis';
 import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/stil';
+import { Katla } from './OyunParcalari';
 
 /**
  * Oyun → Ayarlar (15 Ekim; `lib/oyunAyarlari.ts`). Oyunun deposundaki ayar
  * dosyası her açılışta canlı okunur. Kemal sayıları değiştirir, "Oyuna gönder"
  * deyince oyunun deposunda PR açılır; birleştirme GitHub'da Kemal'in.
  * KKM kayıtlarına hiçbir şey yazılmaz.
+ * 22 Aralık: gruplar kapalı gelir (Dondurmacı Kızlar'da telefonda 52 ekrandı); arama eşleşen grupları açar.
  */
 
 const kutu = 'w-full text-[14px] bg-[#F3EFE8] dark:bg-[#1C1C1C] text-[#0E1C4F] dark:text-[#ECECEA] rounded-xl px-3 py-2 focus:outline-hidden focus:ring-2 focus:ring-[#F26B6F]/50';
@@ -128,12 +130,11 @@ export const OyunAyarlari: React.FC<{ depo: string }> = ({ depo }) => {
       {(Object.entries(dosya.bolumler) as [string, AyarBolumu][]).map(([bolumId, b]) => {
         const ayarlar = (Object.entries(b.ayarlar || {}) as [string, Ayar][]).filter(([, a]) => !arama || a.ad.toLocaleLowerCase('tr').includes(arama) || b.ad.toLocaleLowerCase('tr').includes(arama));
         if (!ayarlar.length) return null;
+        const degisen = Object.keys(yazilar).filter(k => k.startsWith(`${bolumId}.`)).length;
         return (
-          <section key={bolumId} className={`${KART} p-4 space-y-2`}>
-            <div>
-              <h3 className={`text-[15px] font-bold ${YAZI}`}>{b.ad}</h3>
-              {b.aciklama && <p className={`text-[12px] ${IKINCIL}`}>{b.aciklama}</p>}
-            </div>
+          <Katla key={bolumId} baslik={b.ad} acik={arama ? true : undefined}
+            sag={degisen ? <span className="font-semibold text-[#C23B40] dark:text-[#F26B6F]">{degisen} değişiklik</span> : ayarlar.length}>
+            {b.aciklama && <p className={`mb-1 text-[12px] ${IKINCIL}`}>{b.aciklama}</p>}
             <div className="divide-y divide-[#E4DCCD] dark:divide-[#3A3A3A]">
               {ayarlar.map(([anahtarAdi, a]) => {
                 const k = `${bolumId}.${anahtarAdi}`;
@@ -173,7 +174,7 @@ export const OyunAyarlari: React.FC<{ depo: string }> = ({ depo }) => {
                 );
               })}
             </div>
-          </section>
+          </Katla>
         );
       })}
       {(satirlar.length > 0 || hatalilar.size > 0 || gonderim === 'gidiyor' || (typeof gonderim === 'object' && 'hata' in gonderim)) && (

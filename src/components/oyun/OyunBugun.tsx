@@ -1,10 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, ChevronDown, ChevronRight, ExternalLink, Play } from 'lucide-react';
+import { ArrowRight, ChevronRight, ExternalLink, Play } from 'lucide-react';
 import { anahtariOku } from '../../lib/oyunAyarlari';
 import { durumOzetiniOkuOnbellekli, kisaDurum, type DurumOzeti } from '../../lib/oyunKimligi';
 import { ekranGoruntuleriniOku, tarihYazisi, type EkranGoruntusu } from '../../lib/ekranGoruntuleri';
 import { denemeGirisleri, yatayOyunMu, type DenemeGirisi } from '../../lib/oyunDenemesi';
-import { ayrilmayaIzinVar } from '../../lib/kaydedilmemis';
 import { oyunBolumu, oyundaBekleyenler } from '../../lib/oyundaBekleyenler';
 import { pulDurumu, pullariOku, pulOyunuKimligi } from '../../lib/pullar';
 import { playDurumu, yayiniOkuOnbellekli, type YayinHazirligi } from '../../lib/yayinHazirligi';
@@ -12,11 +11,12 @@ import type { YapilacakSatiri } from '../../lib/yapilacaklar';
 import { tablo, useTablo } from '../ajans/yapilacaklar/tablo';
 import { DUGME_BOS, IKINCIL, KART, YAZI } from '../anasayfa/stil';
 import { OyunDenemesi } from './OyunDenemesi';
+import { Ayrintilar, CIZGI, KIREMIT, type Ayrinti } from './OyunParcalari';
 import { YayinIlerlemesi } from './YayinHazirligi';
 
 /**
  * Oyunu açınca gelen "Bugün" ekranı (22 Aralık, Kemal: "Öneriler cidden çok iyi bunlarla ilerleyebiliriz";
- * eski "Özet" sekmesinin yerine). Üç şey: neredeyiz, senden beklenen, dene; gerisi altta kapalı.
+ * eski "Özet" sekmesinin yerine). Üç şey: neredeyiz, senden beklenen, dene; altta kapalı Son değişenler, Sırada, Pullar. Künye, bağlantılar ve belgeler Dosyalar'da (`OyunDosyalari`).
  *
  * - Neredeyiz: oyunun deposundaki yol haritasının başındaki "Kısaca" ve "Sırada" satırları; yoksa eski özetin ilk maddesi.
  * - Senden beklenen: Yapılacaklar tablosunda bu oyunun Kemal'de duran satırları (`lib/oyundaBekleyenler.ts`).
@@ -24,8 +24,6 @@ import { YayinIlerlemesi } from './YayinHazirligi';
  * Yalnız okur; kayda, tabloya ve depoya bir şey yazılmaz.
  */
 
-const CIZGI = 'border-[#E4DCCD] dark:border-[#3A3A3A]';
-export const KIREMIT = 'text-[#C23B40] dark:text-[#F26B6F]';
 const BASLIK = `text-[15px] font-bold ${YAZI}`;
 /** Kapalıyken görünen iş sayısı */
 const ILK_IS = 3;
@@ -136,7 +134,7 @@ const Kareler: React.FC<{ depo: string; onGorseller: () => void }> = ({ depo, on
 
 const VURGULU = 'w-full min-h-11 inline-flex items-center justify-center gap-1.5 px-4 rounded-lg text-[14px] font-semibold bg-[#F26B6F] text-[#0E1C4F] dark:text-[#1C1C1C] hover:brightness-95 cursor-pointer';
 
-const Dene: React.FC<{ depo: string; ad: string; oynaAdresi: string | null; onGorseller: () => void; oynanan: DenemeGirisi | null; icinde: boolean; onOyna: (g: DenemeGirisi | null) => void }> = ({ depo, ad, oynaAdresi, onGorseller, oynanan, icinde, onOyna }) => {
+const Dene: React.FC<{ depo: string; ad: string; oynaAdresi: string | null; onGorseller: () => void; onKunye: () => void; oynanan: DenemeGirisi | null; icinde: boolean; onOyna: (g: DenemeGirisi | null) => void }> = ({ depo, ad, oynaAdresi, onGorseller, onKunye, oynanan, icinde, onOyna }) => {
   const [yayin, setYayin] = useState<YayinHazirligi | null>(null);
   useEffect(() => {
     let iptal = false;
@@ -172,35 +170,12 @@ const Dene: React.FC<{ depo: string; ad: string; oynaAdresi: string | null; onGo
         )}
         {oynaAdresi
           ? <a href={oynaAdresi} target="_blank" rel="noreferrer" className={`${DUGME_BOS} lg:min-h-9`}><ExternalLink className="w-3.5 h-3.5" /> Yeni sekmede aç</a>
-          : <p className={`text-[13px] ${IKINCIL}`}>{depo ? 'Oynanacak sürüm henüz yok.' : 'Oyunun deposu yazılınca Oyna düğmesi burada çıkar.'}</p>}
+          : <p className={`text-[13px] ${IKINCIL}`}>{depo ? 'Oynanacak sürüm henüz yok.' : 'Oyunun deposu yazılınca oyun buradan açılır.'}</p>}
+        {!depo && <button type="button" onClick={onKunye} className={DUGME_BOS}>Deposunu yaz</button>}
         {girisler.length > 0 && <p className={`text-[12px] leading-snug ${IKINCIL}`}>Burada oynanan oyunun ilerlemesi ayrı tutulur; yeni sekmedekiyle ortak değildir.</p>}
         {play && <p className={`text-[12.5px] ${IKINCIL}`}>{play}</p>}
         {depo && oynaAdresi && <Kareler depo={depo} onGorseller={onGorseller} />}
       </>}
-    </section>
-  );
-};
-
-interface Ayrinti { id: string; ad: string; sag?: string; icerik: React.ReactNode }
-/** Altta kapalı duran satırlar; aynı anda biri açık. Masaüstünde yan yana, açılan içerik sıranın altında tam ende. */
-const Ayrintilar: React.FC<{ liste: Ayrinti[]; ilk?: string }> = ({ liste, ilk }) => {
-  const [acik, setAcik] = useState<string | null>(ilk ?? null);
-  // İçindeki formda kaydedilmemiş yazı varsa kapanmadan sorulur
-  const degis = (id: string) => { if (!acik || ayrilmayaIzinVar()) setAcik(a => (a === id ? null : id)); };
-  const son = liste.length % 3;
-  return (
-    <section className={`${KART} overflow-hidden grid ${son === 1 ? 'lg:grid-cols-2' : 'lg:grid-cols-3'} lg:[grid-auto-flow:row_dense]`}>
-      {liste.map((a, i) => (
-        <React.Fragment key={a.id}>
-          <button type="button" onClick={() => degis(a.id)} aria-expanded={acik === a.id}
-            className={`min-h-[52px] px-4 py-2 flex items-center gap-3 text-left border-b ${CIZGI} ${son === 2 && i === liste.length - 1 ? 'lg:col-span-2' : ''} hover:bg-[#F3EFE8] dark:hover:bg-[#2F2F2F] cursor-pointer`}>
-            <span className={`flex-1 min-w-0 text-[14px] font-semibold leading-snug ${YAZI}`}>{a.ad}</span>
-            {a.sag && <span className={`shrink-0 text-[12px] tabular-nums ${IKINCIL}`}>{a.sag}</span>}
-            <ChevronDown className={`w-4 h-4 shrink-0 ${acik === a.id ? 'rotate-180' : ''} ${IKINCIL}`} />
-          </button>
-          {acik === a.id && <div className={`min-w-0 p-3 lg:p-4 border-b ${CIZGI} lg:col-span-full bg-[#F3EFE8]/60 dark:bg-[#1C1C1C]/60`}>{a.icerik}</div>}
-        </React.Fragment>
-      ))}
     </section>
   );
 };
@@ -211,11 +186,11 @@ const Maddeler: React.FC<{ l: string[] }> = ({ l }) => (
 
 export const OyunBugun: React.FC<{
   depo: string; ad: string; oynaAdresi: string | null; asama?: string;
-  /** Eski Özet'ten gelenler (künye, tanıtım, bağlantılar, yol haritası); kapalı gelir */
-  ekler: Ayrinti[];
+  /** Dosyalar → Künye ve tanıtım (deposu yazılmamış oyunda) */
+  onKunye: () => void;
   onGorseller: () => void;
   onGit: (hedef: string, ayrinti?: string) => void;
-}> = ({ depo, ad, oynaAdresi, asama, ekler, onGorseller, onGit }) => {
+}> = ({ depo, ad, oynaAdresi, asama, onKunye, onGorseller, onGit }) => {
   const [ozet, setOzet] = useState<DurumOzeti | null | undefined>(undefined);
   const [pullar, setPullar] = useState<string[]>([]);
   const [oynanan, setOynanan] = useState<DenemeGirisi | null>(null);
@@ -239,8 +214,7 @@ export const OyunBugun: React.FC<{
   const ayrintilar: Ayrinti[] = [
     ...sayili('degisen', 'Son değişenler', ozet?.neredeyiz || []),
     ...sayili('sirada', 'Sırada', ozet?.siradaki || []),
-    ...(pullar.length ? [{ id: 'pullar', ad: 'Pullar', sag: pullar[0].length <= 24 ? pullar[0] : undefined, icerik: <Maddeler l={pullar} /> }] : []),
-    ...ekler
+    ...(pullar.length ? [{ id: 'pullar', ad: 'Pullar', sag: pullar[0].length <= 24 ? pullar[0] : undefined, icerik: <Maddeler l={pullar} /> }] : [])
   ];
 
   return (
@@ -249,8 +223,8 @@ export const OyunBugun: React.FC<{
         <Neredeyiz depo={depo} ozet={ozet} asama={asama} />
         <SendenBeklenen isler={isler} onSatir={kod => onGit('isler', kod)} onTablo={() => onGit('isler')} onAjans={() => onGit('ajans')} />
       </div>
-      <Dene depo={depo} ad={ad} oynaAdresi={oynaAdresi} onGorseller={onGorseller} oynanan={oynanan} icinde={icinde} onOyna={setOynanan} />
-      <div className={`min-w-0 ${dikOyun ? '' : 'lg:col-span-2'}`}><Ayrintilar liste={ayrintilar} ilk={depo ? undefined : ekler[0]?.id} /></div>
+      <Dene depo={depo} ad={ad} oynaAdresi={oynaAdresi} onGorseller={onGorseller} onKunye={onKunye} oynanan={oynanan} icinde={icinde} onOyna={setOynanan} />
+      {ayrintilar.length > 0 && <div className={`min-w-0 ${dikOyun ? '' : 'lg:col-span-2'}`}><Ayrintilar liste={ayrintilar} /></div>}
     </div>
   );
 };

@@ -12,11 +12,11 @@ import { IKINCIL, KART, YAZI } from '../anasayfa/stil';
  * Oyunun tanıtım künyesi (Paket 5). Kemal (yapısal 1. set): oyun "bir künye
  * gibi kalsın — durum, ekran görüntüleri, açıklama ve özet". Özet, açıklama ve
  * görseller Kemal'in. Boş alan boş görünür.
- * Oyunun deposu (14 Ekim, Kemal: "canlı okusun"): yazılırsa Tasarım sekmesinde
+ * Oyunun deposu (14 Ekim, Kemal: "canlı okusun"): yazılırsa Dosyalar'da
  * depodaki belge açılır (`lib/depoBelgesi.ts`); depoya hiçbir şey yazılmaz.
  *
- * 15 Aralık (Kemal: oyun sayfası 5 sekme, kopyalar kalkar): yazılar Özet
- * sekmesinde (`OyunVitrini`), görseller Görseller sekmesinde (`OyunGorselVitrini`).
+ * 15 Aralık (Kemal: oyun sayfası 5 sekme, kopyalar kalkar): yazılar Dosyalar →
+ * Künye ve tanıtım'da (`OyunVitrini`), görseller Görseller sekmesinde (`OyunGorselVitrini`).
  * Durum ve tasarım belgesi rozetleri kalktı (künyede ve Tasarım'da var); depodaki
  * kapak burada tekrar edilmez, Ekran görüntüleri'nde durur.
  */
@@ -64,7 +64,7 @@ interface Props {
 const kutu = 'w-full text-[13px] bg-white dark:bg-[#2F2F2F] text-[#0E1C4F] dark:text-[#ECECEA] border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-lg p-2.5 focus:outline-hidden focus:border-[#F26B6F]';
 const etiket = 'text-[10px] font-mono uppercase tracking-wider text-[#A6B0C9] dark:text-[#B8B6B2] mb-1';
 
-/** Özet sekmesi: ad, tek cümle özet, açıklama, depo; yalnız "Kaydet" yazar */
+/** Dosyalar → Künye ve tanıtım: ad, tek cümle özet, açıklama, depo; yalnız "Kaydet" yazar */
 export const OyunVitrini: React.FC<Props> = ({ items, oyunId, onAddItem, onUpdateItem }) => {
   const kayit = items.find(i => i.id === oyunId && !i.archived);
   const meta = (kayit?.metadata || {}) as { ozet?: string; aciklama?: string; ad?: string; depo?: string };

@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { ChevronDown, ChevronRight, ChevronUp, FileText } from 'lucide-react';
-import { BolumBasligi } from '../kabuk/Parcalar';
-import { IKINCIL, KART, YAZI } from '../anasayfa/stil';
+import { ChevronDown, ChevronUp, FileText } from 'lucide-react';
+import { IKINCIL, YAZI } from '../anasayfa/stil';
 import { AJANS_DEPOSU } from '../../lib/ajansDeposu';
 import { belgeyiOku } from '../../lib/depoBelgesi';
 import { Metin } from '../ajans/AjanIsiIcerigi';
@@ -14,10 +13,10 @@ import { Metin } from '../ajans/AjanIsiIcerigi';
  * (`{ belgeler: [{ baslik, yol, tarih, ozet }] }`); her belge başlık, tarih ve
  * özetle görünür, dokununca belge burada okunur hâlde açılır. Ajans yeni belgeyi
  * (ödüllü reklam, kapalı test…) aynı listeye ekler. Liste yoksa ya da okunamazsa
- * (anahtar yok, dosya yok) kutu hiç görünmez. Yalnız okur; kayda yazmaz.
+ * (anahtar yok, dosya yok) satır hiç görünmez. Yalnız okur; kayda yazmaz.
  *
  * 15 Aralık (Kemal: Oyunlar ana sayfası sadeleşir): ana sayfadan kalktı, her oyunun
- * Yayın sekmesinde mağaza rehberinin altında kapalı kutu olarak durur.
+ * Yayın sekmesinde, "Oyun belgeleri" satırında kapalı durur.
  */
 
 export const BELGELER_YOLU = 'docs/oyunlar/belgeler.json';
@@ -90,25 +89,17 @@ const BelgeSatiri: React.FC<{ b: OyunBelgesi }> = ({ b }) => {
   );
 };
 
-export const OyunBelgeleri: React.FC = () => {
+/** Liste; okunana kadar ya da okunamazsa boş */
+export function useOyunBelgeleri(): OyunBelgesi[] {
   const [belgeler, setBelgeler] = useState<OyunBelgesi[]>([]);
-  const [acik, setAcik] = useState(false);
   useEffect(() => {
     let iptal = false;
     belgeyiOku(AJANS_DEPOSU, [BELGELER_YOLU])
       .then(r => { if (!iptal) setBelgeler(belgeleriAyikla(JSON.parse(r.metin))); })
-      .catch(() => { /* liste yok ya da okunamadı: kutu görünmez */ });
+      .catch(() => { /* liste yok ya da okunamadı: satır görünmez */ });
     return () => { iptal = true; };
   }, []);
+  return belgeler;
+}
 
-  if (!belgeler.length) return null;
-  return (
-    <section className={`${KART} px-4 py-2`}>
-      <button type="button" onClick={() => setAcik(a => !a)} aria-expanded={acik} className="w-full min-h-11 flex items-center gap-1.5 text-left cursor-pointer">
-        {acik ? <ChevronDown className={`w-4 h-4 shrink-0 ${IKINCIL}`} /> : <ChevronRight className={`w-4 h-4 shrink-0 ${IKINCIL}`} />}
-        <BolumBasligi baslik="Oyun belgeleri · ajanstan" sayi={belgeler.length} renk="lacivert" className="flex-1 min-w-0" />
-      </button>
-      {acik && <ul className="pb-1">{belgeler.map(b => <BelgeSatiri key={b.yol} b={b} />)}</ul>}
-    </section>
-  );
-};
+export const OyunBelgeleri: React.FC<{ belgeler: OyunBelgesi[] }> = ({ belgeler }) => <ul>{belgeler.map(b => <BelgeSatiri key={b.yol} b={b} />)}</ul>;

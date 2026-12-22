@@ -859,6 +859,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Oyunlar: oyun KKM\'nin içinde oynanır (Bugün → Dene). Bilgisayarda sağda telefon boyunda, telefonda tam ekran; Minigolf\'te Imperial 17 taslağı ve Stadyum turu', not: 'Basılmadan yüklenmez, kapanınca durur. Oyundaki ilerleme burada ayrı tutulur. Kayda yazan kod yok, tek seferlik düğme yok.' },
   { id: 'satir-konusma-sirasi', paket: 'K', kimde: 'claude', nereden: '22 Aralık · Kemal (Kol iletti)', bitti: true,
     ad: 'Yapılacaklar: satırın altındaki konuşmada en yeni mesaj en üstte', not: 'Yalnız gösterim; kayıttaki sıra değişmez.' },
+  { id: 'oyun-yayin-dosyalar', paket: 'K', kimde: 'claude', nereden: '22 Aralık · Kemal ("Öneriler cidden çok iyi bunlarla ilerleyebiliriz"; Oyunlar planı 3. adım)', bitti: true,
+    ad: 'Oyunlar: Yayın\'da üstte yalnız senin payın; Dosyalar sekmesi (ayarlar, tasarım belgesi, yol haritası, fikir notları, bağlantılar, künye, eski süreç). Belgeler bölüm bölüm kapalı gelir', not: 'Tasarım ve Ayarlar sekmeleri Dosyalar\'a girdi. DK Lite\'ın ikonu marka kitindekiyle aynı oldu. Kayda yazan kod yok, tek seferlik düğme yok.' },
 ];
 
 /** Kemal'in ekrandan eklediği iş (kkm_ayar → isler) */
