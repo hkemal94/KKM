@@ -95,17 +95,18 @@ export const ESLEME: Record<string, KartEslemesi> = {
   yapi_gozetleme_kulesi: { ad: 'Yangın gözetleme kulesi', gorsel: '/viki/harita-ada-tepesi-yangin-gozetleme-kulesi.jpg' },
   yapi_antik_surlar: { ad: 'Antik yerleşim duvarları', gorsel: '/viki/harita-ada-tepesi-antik-yerlesim-duvarlari.jpg' },
   // 5 Aralık gece, Kemal ("öneri geçsin"): Merkez çarşısının künyedeki adsız esnafı. Ajansın önerisi:
-  // mesai/harita-ajani/dirlik-kulup-ve-carsi-05-12.md (B). Vikide maddeleri yok; cins adla açılır.
+  // mesai/harita-ajani/dirlik-kulup-ve-carsi-05-12.md (B). Vikide maddeleri yok.
+  // Adlar (22 Aralık, Kemal): Derya Bakkal, Terzi Nebahat, Berber Sinan; Fırın ve Kasap cins adla açılır.
   // 6 Aralık, Kemal: çarşı çizimi yalnız Bakkal kartına
-  ev_ara_merkez_81ccdf_sol_25: { ad: 'Bakkal', gorsel: '/viki/harita-merkez-carsi-dukkanlari.jpg' },
+  ev_ara_merkez_81ccdf_sol_25: { ad: 'Derya Bakkal', gorsel: '/viki/harita-merkez-carsi-dukkanlari.jpg' },
   // 7 Aralık (Kemal: dört dükkânın yerini ajans önersin): ajansın önerisi 5 Aralık'taki yerleri korur.
   // Künye: terzi, kasap, berber "eczanenin yanında"; üçü eczanenin güneybatısındaki öbekte, terzi
   // eczaneye en yakını (yaklaşık 130 m), kasap 140 m, berber 165 m. Fırın künyede meydan çevresinde
   // (kahvehane, bakkal); aday yapılardan meydan tarafında kalan tek yapı (kuzeydoğu, zayıf eşleşme).
   ev_sokak_merkez_177458_sol_17: { ad: 'Fırın', gorsel: '/viki/harita-merkez-firin.jpg' },
-  ev_ara_merkez_bcc326_sag_121: { ad: 'Terzi', gorsel: '/viki/harita-merkez-terzi.jpg' },
+  ev_ara_merkez_bcc326_sag_121: { ad: 'Terzi Nebahat', gorsel: '/viki/harita-merkez-terzi.jpg' },
   ev_sokak_merkez_c7ab40_sol_122: { ad: 'Kasap', gorsel: '/viki/harita-merkez-kasap.jpg' },
-  ev_sokak_merkez_631b4f_sag_19: { ad: 'Berber', gorsel: '/viki/harita-merkez-berber.jpg' }
+  ev_sokak_merkez_631b4f_sag_19: { ad: 'Berber Sinan', gorsel: '/viki/harita-merkez-berber.jpg' }
 };
 
 /**
