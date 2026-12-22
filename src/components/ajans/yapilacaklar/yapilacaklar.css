@@ -25,6 +25,7 @@
 .yt-serit b { font-size: 15px; font-weight: 600; color: #ececea; }
 .yt-serit button[aria-pressed=true], .yt-serit button[aria-pressed=true] b { color: var(--yt-vurgu); }
 .yt-serit > span, .yt-serit > span b { color: #a3a3a0; font-weight: 400; }
+.yt-serit .yt-kimde { margin-left: auto; color: #ececea; font-weight: 600; }
 .yt-sekmeyeri { scroll-margin-top: var(--yt-ust); }
 
 .yt-govde { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 18px; padding-block: 12px 48px; }

@@ -34,6 +34,8 @@ export interface AjansIsi {
    * (`oneri:…`, `ajan:…`, `is:…`, `karar:…`); aşamalar bununla okunur (`lib/ajansta.ts`).
    */
   kaynak?: string;
+  /** 1 acil, 2 sırada, 3 sonra (22 Aralık; isteğe bağlı, yalnız ajans yazar) */
+  oncelik?: number;
   tarih?: string;
   guncellendi?: string;
   bitti?: string;

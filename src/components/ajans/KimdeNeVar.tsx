@@ -1,46 +1,109 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ChevronDown, ChevronRight, ExternalLink, RefreshCw } from 'lucide-react';
+import { ArrowRight, ChevronDown, ExternalLink, RefreshCw } from 'lucide-react';
 import { anahtariOku } from '../../lib/oyunAyarlari';
 import { AntigravityyeGonder } from './AntigravityyeGonder';
-import { DURUM_ADI, isleriOku, kimdeAdi, konulara, oebekle, prAdresi, prBirlestiMi, type AjansIsi, type IsDosyasi } from '../../lib/isler';
-import { DUGME_BOS, ETIKET, IKINCIL, KART, YAZI, neZaman } from '../anasayfa/stil';
+import { DURUM_ADI, isleriOku, kimdeAdi, oebekle, prAdresi, prBirlestiMi, type AjansIsi, type IsDosyasi } from '../../lib/isler';
+import { DUGME_BOS, IKINCIL, KART, YAZI, neZaman } from '../anasayfa/stil';
 import type { Item } from '../../types';
-import { ASAMALAR, takipListesi, takiptekiIsler, useAjansta, type TakipSatiri } from '../../lib/ajansta';
+import { takipListesi, useAjansta } from '../../lib/ajansta';
 import { TakipGovdesi } from './AsamaSeridi';
 import { ajansOnbelleginiTemizle } from '../../lib/ajansOkuma';
 import { kapatilanIsIdleri } from '../../lib/sendenBeklenen';
+import { kimdeNeVar, type Kisi, type KisiIsi } from '../../lib/kimdeNeVar';
+import { useYapilacakSatirlari } from './yapilacaklar/useSatirlar';
 
 /**
  * Ajans → İşler ve takvim → Kimde ne var (2 Kasım, yol haritası 3. adım).
- * Ajansın iş dosyasından (`lib/isler.ts`) okunur; KKM kayda yazmaz. Kanıtı
- * birleşmiş PR olan iş kendiliğinden "Bitti" görünür.
  *
- * Ajansta (3 Kasım): Kemal'in istekleri ve Düzenle notları aşamasıyla en üstte
- * (`lib/ajansta.ts`); bağlı işleri "Kems ve ajanlarda"da ikinci kez görünmez.
- *
- * 8 Aralık (Kemal'in soru turu: "işler listesi uzun"): ana görünümde yalnız
- * senden beklenenler açık. Bekletilenler (`konu: 'bekletilen'`) oraya girmez,
- * kendi kutusunda. Ajansın işleri (Ajansta takibi ve kategoriye göre açık işler)
- * ve biten işler açılır-kapanır kutularda, varsayılan kapalı.
+ * 22 Aralık (Kemal: "ajansta olanları ajan ajan listelenecek ve önceliklerine göre listelenecek bir hale getirir
+ * misin … solda kimde ne var yazıyor ya orada görürüm"): Yapılacaklar tablosunda ajansta duran satırlar ile ajansın iş
+ * listesi (`lib/isler.ts`) tek listede (`lib/kimdeNeVar.ts`). Her ajan bir satır: adı, kaç işi olduğu, çalıştığı iş;
+ * basınca işleri açılır. Ajan Kolu ve Kemal'den beklenenler ayrı grupta. İstekler ve Düzenle notları işin içinde
+ * aşamasıyla (`lib/ajansta.ts`). Yalnız gösterir: öncelik buradan değişmez, hiçbir yere yazılmaz. Kanıtı birleşmiş PR
+ * olan iş kendiliğinden "Biten"dedir; bekletilenler kendi kutusunda, sayıya girmez.
  */
 interface Props {
   /** Düzenle notları ve öneri başlıkları için */
   items: Item[];
   /** Durum → Ajans (GitHub anahtarı orada girilir) */
   onAjans: () => void;
+  /** Yapılacaklar'ı o satırla açar */
+  onSatir: (kod: string) => void;
+  /** Senden beklenenler sekmesi (işler orada kapatılır) */
+  onSende: () => void;
 }
 
 /** Bir çalışmada en fazla bu kadar PR'a bakılır (GitHub sınırı) */
 const PR_SINIRI = 12;
+/** Açılan kişide ilk görünen iş sayısı */
+const ILK_IS = 10;
+const CIZGI = 'border-[#E4DCCD] dark:border-[#3A3A3A]';
+const KIREMIT = 'text-[#C23B40] dark:text-[#F26B6F]';
+const USTU = 'cursor-pointer hover:bg-[#F3EFE8] dark:hover:bg-[#2F2F2F]';
 
-export const KimdeNeVar: React.FC<Props> = ({ items, onAjans }) => {
+/** İşin başındaki küçük işaret: çalışılıyor ya da öncelik numarası */
+const Isaret: React.FC<{ i: KisiIsi }> = ({ i }) => (
+  <span className="shrink-0 w-9 flex flex-wrap items-center gap-1" title={[i.calisiyor ? 'Çalışılıyor' : '', i.oncelik ? `Öncelik ${i.oncelik}` : 'Öncelik yazılmadı'].filter(Boolean).join(' · ')}>
+    {i.calisiyor && <span className="w-2 h-2 rounded-full bg-[#F26B6F]" aria-label="Çalışılıyor" />}
+    {i.oncelik && <b className={`min-w-5 h-5 px-1 rounded text-[12px] leading-5 text-center tabular-nums ${i.oncelik === 1 ? 'bg-[#F26B6F] text-[#1C1C1C]' : 'bg-[#E4DCCD] dark:bg-[#3A3A3A] text-[#0E1C4F] dark:text-[#ECECEA]'}`}>{i.oncelik}</b>}
+  </span>
+);
+
+const IsSatiri: React.FC<{ i: KisiIsi; onSatir: (kod: string) => void }> = ({ i, onSatir }) => {
+  const [acik, setAcik] = useState(false);
+  const is = i.is, satir = i.satir;
+  return (
+    <li className={`border-t ${CIZGI}`}>
+      <button type="button" onClick={() => setAcik(a => !a)} aria-expanded={acik} className={`w-full min-h-11 lg:min-h-9 px-4 py-1.5 flex items-center gap-2 text-left ${USTU}`}>
+        <Isaret i={i} />
+        <span className={`flex-1 min-w-0 text-[13px] leading-snug break-words ${acik ? '' : 'line-clamp-2'} ${YAZI}`}>{i.kisa}</span>
+        {satir && <span className={`shrink-0 text-[12px] tabular-nums ${IKINCIL}`}>{satir.code}</span>}
+      </button>
+      {acik && (
+        <div className={`pl-[3.75rem] pr-4 pb-3 space-y-2 text-[12px] leading-relaxed break-words ${IKINCIL}`}>
+          {i.metin !== i.kisa && <p className={`whitespace-pre-line ${YAZI}`}>{i.metin}</p>}
+          {satir?.desc && <p className="whitespace-pre-line">{satir.desc}</p>}
+          {satir?.comment && <p className="whitespace-pre-line"><b className={YAZI}>Notun:</b> {satir.comment}</p>}
+          {i.takip ? <TakipGovdesi s={i.takip} /> : is?.not && <p className="whitespace-pre-line"><b className={YAZI}>Ajansın notu:</b> {is.not}</p>}
+          <p>{[
+            is ? DURUM_ADI[is.durum] : '',
+            i.oncelikKaynagi || (i.oncelik ? `Öncelik ${i.oncelik}` : 'Öncelik yazılmadı'),
+            is?.konu, is?.guncellendi ? `güncellendi ${neZaman(Date.parse(is.guncellendi))}` : ''
+          ].filter(Boolean).join(' · ')}</p>
+          <div className="flex flex-wrap gap-2">
+            {satir && <button type="button" onClick={() => onSatir(satir.code)} className={DUGME_BOS}>Yapılacaklar'da aç <ArrowRight className="w-3.5 h-3.5" /></button>}
+            {is?.kanit && /^https?:\/\//.test(is.kanit) && <a href={is.kanit} target="_blank" rel="noreferrer" className={DUGME_BOS}><ExternalLink className="w-3.5 h-3.5" /> Kanıt</a>}
+            {/* 9 Aralık: açık işi Antigravity'ye ver (başlık işin metninden) */}
+            {is && <AntigravityyeGonder baslik={is.metin.slice(0, 120)} gorunum="kart" />}
+          </div>
+        </div>
+      )}
+    </li>
+  );
+};
+
+/** Kişinin açılan listesi: önce çalışılan, sonra öncelik 1, 2, 3 ve önceliksiz */
+const KisiIsleri: React.FC<{ k: Kisi; onSatir: (kod: string) => void }> = ({ k, onSatir }) => {
+  const [hepsi, setHepsi] = useState(false);
+  const l = hepsi || k.isler.length <= ILK_IS + 2 ? k.isler : k.isler.slice(0, ILK_IS);
+  return (
+    <>
+      <ul>{l.map(i => <IsSatiri key={i.anahtar} i={i} onSatir={onSatir} />)}</ul>
+      {k.isler.length > ILK_IS + 2 && (
+        <button type="button" onClick={() => setHepsi(h => !h)} aria-expanded={hepsi} className={`w-full min-h-11 px-4 text-left text-[13px] font-semibold border-t ${CIZGI} ${IKINCIL} hover:text-[#F26B6F] cursor-pointer`}>{hepsi ? 'Daha az' : `${k.isler.length - ILK_IS} iş daha`}</button>
+      )}
+    </>
+  );
+};
+
+export const KimdeNeVar: React.FC<Props> = ({ items, onAjans, onSatir, onSende }) => {
   const anahtar = anahtariOku();
   const [tur, setTur] = useState(0);
   const [dosya, setDosya] = useState<IsDosyasi | null | 'yukleniyor' | { hata: string }>('yukleniyor');
   const [birlesen, setBirlesen] = useState<Set<string>>(new Set());
-  const [acik, setAcik] = useState<string | null>(null);
-  /** Açık katlanır kutular (8 Aralık, Kemal: ana görünümde yalnız senden beklenenler açık) */
-  const [katliAcik, setKatliAcik] = useState<Set<string>>(new Set());
+  /** Açık kişiler ve kutular; hepsi kapalı başlar */
+  const [acik, setAcik] = useState<Set<string>>(new Set());
+  const degis = (id: string) => setAcik(a => { const y = new Set(a); if (y.has(id)) y.delete(id); else y.add(id); return y; });
 
   useEffect(() => {
     if (!anahtar) return;
@@ -60,17 +123,15 @@ export const KimdeNeVar: React.FC<Props> = ({ items, onAjans }) => {
   }, [anahtar, tur]);
 
   const ajansta = useAjansta(anahtar, tur);
-  const takip = useMemo(() => (ajansta.veri ? takipListesi(items, ajansta.veri) : []), [items, ajansta.veri]);
-  const istekler = ajansta.veri?.istekler;
-  const obek = useMemo(() => {
+  const tablo = useYapilacakSatirlari(tur);
+  const veri = useMemo(() => {
     if (!(dosya && typeof dosya === 'object' && 'isler' in dosya)) return null;
     // 3 Aralık: Senden beklenenler'de kapatılan (Kems'in henüz kapatmadığı) işler görünmez
-    const kapatilan = kapatilanIsIdleri(istekler || []);
+    const kapatilan = kapatilanIsIdleri(ajansta.veri?.istekler || []);
     const o = oebekle(dosya.isler.filter(i => !kapatilan.has(i.id)), birlesen);
-    const takipte = takiptekiIsler(takip);
-    const ajansta = o.ajansta.filter(i => !takipte.has(i.id));
-    return { ...o, ajansta, konular: konulara(ajansta) };
-  }, [dosya, birlesen, takip, istekler]);
+    const takip = ajansta.veri ? takipListesi(items, ajansta.veri) : [];
+    return { ...o, liste: kimdeNeVar([...o.sende, ...o.ajansta], tablo.satirlar || [], takip) };
+  }, [dosya, birlesen, ajansta.veri, items, tablo.satirlar]);
 
   if (!anahtar) {
     return (
@@ -82,76 +143,60 @@ export const KimdeNeVar: React.FC<Props> = ({ items, onAjans }) => {
     );
   }
 
-  const satir = (i: AjansIsi) => {
-    const buAcik = acik === i.id;
-    const birlesti = birlesen.has(i.id);
-    const durum = birlesti ? 'Bitti' : DURUM_ADI[i.durum];
+  const kisiSatiri = (k: Kisi, ek?: React.ReactNode) => {
+    const buAcik = acik.has(k.kim), ilk = k.isler[0];
     return (
-      <li key={i.id} className="border-t border-[#CFC5B4]/70 dark:border-[#3A3A3A]">
-        <button type="button" onClick={() => setAcik(buAcik ? null : i.id)} className="w-full min-h-11 flex items-center gap-2.5 py-2 text-left cursor-pointer">
-          <i className={`not-italic shrink-0 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold tracking-wider ${i.durum === 'calisiyor' ? 'bg-[#F26B6F] text-white' : 'bg-[#F3EFE8] dark:bg-[#2F2F2F] text-[#6A5E4C] dark:text-[#B8B6B2]'}`}>{durum.toLocaleUpperCase('tr')}</i>
-          <span className={`flex-1 min-w-0 text-[13px] leading-snug line-clamp-2 ${YAZI}`}>{i.metin}</span>
-          <span className={`shrink-0 text-[10px] ${IKINCIL}`}>{kimdeAdi(i.kimde)}</span>
-          {buAcik ? <ChevronDown className="w-4 h-4 text-[#F26B6F] shrink-0" /> : <ChevronRight className="w-4 h-4 text-[#CFC5B4] shrink-0" />}
+      <li key={k.kim} className={`border-b last:border-b-0 ${CIZGI}`}>
+        <button type="button" onClick={() => degis(k.kim)} aria-expanded={buAcik} className={`w-full min-h-[52px] px-4 py-1.5 grid grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[210px_minmax(0,1fr)_auto] items-center gap-x-3 text-left ${USTU}`}>
+          <span className={`min-w-0 text-[14px] font-semibold leading-snug ${YAZI}`}>{k.ad} <span className={`text-[13px] tabular-nums ${IKINCIL}`}>· {k.isler.length}</span></span>
+          <span className={`col-start-1 row-start-2 lg:col-start-2 lg:row-start-1 min-w-0 truncate text-[12.5px] leading-snug ${IKINCIL}`}>
+            {ilk.calisiyor ? <b className={`font-semibold ${KIREMIT}`}>Çalışıyor:</b> : 'İlk sırada:'} {ilk.kisa}
+          </span>
+          <ChevronDown className={`col-start-2 row-start-1 row-span-2 lg:col-start-3 lg:row-span-1 w-4 h-4 ${buAcik ? 'rotate-180' : ''} ${IKINCIL}`} />
         </button>
-        {buAcik && (
-          <div className="pb-3 space-y-2">
-            {i.not && <p className={`text-[12px] leading-relaxed whitespace-pre-line ${IKINCIL}`}>{i.not}</p>}
-            <p className={`text-[11px] ${IKINCIL}`}>
-              {i.konu ? `${i.konu} · ` : ''}{i.guncellendi ? `güncellendi ${neZaman(Date.parse(i.guncellendi))}` : ''}
-              {birlesti ? ' · kanıt PR birleşti' : ''}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {i.kanit && /^https?:\/\//.test(i.kanit) && (
-                <a href={i.kanit} target="_blank" rel="noreferrer" className={DUGME_BOS}><ExternalLink className="w-3.5 h-3.5" /> Kanıt</a>
-              )}
-              {/* 9 Aralık: açık işi Antigravity'ye ver (başlık işin metninden) */}
-              {!birlesti && i.durum !== 'bitti' && <AntigravityyeGonder baslik={i.metin.slice(0, 120)} gorunum="kart" />}
-            </div>
-          </div>
-        )}
+        {buAcik && <div className="bg-[#F3EFE8]/50 dark:bg-[#1C1C1C]/50">{ek}<KisiIsleri k={k} onSatir={onSatir} /></div>}
       </li>
     );
   };
-
-  const takipSatiri = (t: TakipSatiri) => {
-    const k = `takip:${t.kaynak}`;
-    const buAcik = acik === k;
-    const asama = t.durum.asama === 'ajanda' && t.durum.kimde ? kimdeAdi(t.durum.kimde) : ASAMALAR.find(a => a.id === t.durum.asama)?.ad;
-    return (
-      <li key={k} className="border-t border-[#CFC5B4]/70 dark:border-[#3A3A3A]">
-        <button type="button" onClick={() => setAcik(buAcik ? null : k)} className="w-full min-h-11 flex items-center gap-2.5 py-2 text-left cursor-pointer">
-          <i className="not-italic shrink-0 px-1.5 py-0.5 rounded bg-[#F3EFE8] dark:bg-[#2F2F2F] text-[9px] font-mono font-bold tracking-wider text-[#6A5E4C] dark:text-[#B8B6B2]">{t.kapat ? 'KAPATILDI' : t.ajan === 'antigravity' && t.tur === 'istek' ? 'ANTIGRAVITY' : t.tur === 'istek' ? 'İSTEK' : 'DÜZENLE'}</i>
-          <span className={`flex-1 min-w-0 text-[13px] leading-snug line-clamp-2 ${YAZI}`}>{t.baslik}</span>
-          <span className="shrink-0 text-[10px] font-semibold text-[#F26B6F]">{asama}</span>
-          {buAcik ? <ChevronDown className="w-4 h-4 text-[#F26B6F] shrink-0" /> : <ChevronRight className="w-4 h-4 text-[#CFC5B4] shrink-0" />}
-        </button>
-        {buAcik && <div className="pb-3"><TakipGovdesi s={t} /></div>}
-      </li>
-    );
-  };
-
-  /** Açılır-kapanır kutu (varsayılan kapalı) */
-  const katlanir = (id: string, baslik: string, icerik: React.ReactNode) => {
-    const buAcik = katliAcik.has(id);
-    return (
-      <section className={`${KART} p-4`}>
-        <button type="button" onClick={() => setKatliAcik(a => { const y = new Set(a); if (y.has(id)) y.delete(id); else y.add(id); return y; })}
-          aria-expanded={buAcik} className="w-full min-h-9 flex items-center gap-2 text-left cursor-pointer">
-          <span className={`flex-1 ${ETIKET}`}>{baslik}</span>
-          {buAcik ? <ChevronDown className="w-4 h-4 text-[#F26B6F] shrink-0" /> : <ChevronRight className="w-4 h-4 text-[#CFC5B4] shrink-0" />}
-        </button>
-        {buAcik && icerik}
+  /** Tek kişilik grupta başlık yok; kişinin adı yeter */
+  const grup = (baslik: string, kisiler: Array<Kisi | undefined>, ek?: React.ReactNode) => {
+    const l = kisiler.filter((k): k is Kisi => !!k);
+    return l.length > 0 && (
+      <section aria-label={baslik}>
+        {l.length > 1 && <h2 className={`px-1 pb-1.5 text-[13px] font-bold ${YAZI}`}>{baslik} <span className={`font-semibold tabular-nums ${IKINCIL}`}>· {l.reduce((n, k) => n + k.isler.length, 0)}</span></h2>}
+        <ul className={`${KART} overflow-hidden`}>{l.map(k => kisiSatiri(k, ek))}</ul>
       </section>
     );
   };
-  const ajansSayisi = (obek?.ajansta.length || 0) + (ajansta.veri ? takip.length : 0);
 
+  /** Bekletilen ve biten işler (yalnız iş listesinden) */
+  const duzListe = (l: AjansIsi[]) => (
+    <ul>{l.map(i => (
+      <li key={i.id} className={`px-4 py-2 border-t ${CIZGI} text-[13px] leading-snug break-words ${YAZI}`}>
+        {i.metin}
+        <span className={`block text-[12px] ${IKINCIL}`}>
+          {[i.kimde === 'Kemal' ? 'Sende' : kimdeAdi(i.kimde), birlesen.has(i.id) ? 'kanıt PR birleşti' : '', i.guncellendi ? neZaman(Date.parse(i.guncellendi)) : ''].filter(Boolean).join(' · ')}
+          {i.kanit && /^https?:\/\//.test(i.kanit) && <> · <a href={i.kanit} target="_blank" rel="noreferrer" className={`font-semibold underline decoration-dotted ${YAZI}`}>kanıt</a></>}
+        </span>
+        {i.not && <span className={`block text-[12px] whitespace-pre-line ${IKINCIL}`}>{i.not}</span>}
+      </li>
+    ))}</ul>
+  );
+  const kutu = (id: string, baslik: string, l: AjansIsi[]) => l.length > 0 && (
+    <section className={`${KART} overflow-hidden`}>
+      <button type="button" onClick={() => degis(id)} aria-expanded={acik.has(id)} className={`w-full min-h-11 px-4 flex items-center gap-3 text-left text-[13px] font-semibold ${IKINCIL} ${USTU}`}>
+        <span className="flex-1">{baslik}</span><ChevronDown className={`w-4 h-4 ${acik.has(id) ? 'rotate-180' : ''}`} />
+      </button>
+      {acik.has(id) && duzListe(l)}
+    </section>
+  );
+
+  const l = veri?.liste;
   return (
     <div className="space-y-3 lg:space-y-4">
-      <div className="flex items-center justify-between gap-2">
-        <p className={`text-[12px] ${IKINCIL}`}>
-          Ajansın iş listesi{dosya && typeof dosya === 'object' && 'guncellendi' in dosya && dosya.guncellendi ? ` · güncellendi ${neZaman(Date.parse(dosya.guncellendi))}` : ''}
+      <div className="flex items-center gap-3">
+        <p className={`flex-1 min-w-0 text-[12px] leading-snug ${IKINCIL}`}>
+          <span className="inline-block w-2 h-2 rounded-full bg-[#F26B6F]" aria-hidden /> çalışılıyor · Öncelik: 1 acil, 2 sırada, 3 sonra (tabloda faz)
         </p>
         <button type="button" onClick={() => { ajansOnbelleginiTemizle(); setTur(t => t + 1); }} className={`${DUGME_BOS} shrink-0`}><RefreshCw className="w-3.5 h-3.5" /> Yenile</button>
       </div>
@@ -160,36 +205,14 @@ export const KimdeNeVar: React.FC<Props> = ({ items, onAjans }) => {
       {dosya && typeof dosya === 'object' && 'hata' in dosya && (
         <p className={`${KART} p-4 text-[12px] ${YAZI}`}>Okunamadı ({dosya.hata}). <button type="button" onClick={onAjans} className="underline cursor-pointer">Ajans bağlantısı</button></p>
       )}
-      {obek && (<>
-        <section className={`${KART} p-4`}>
-          <div className={ETIKET}>Senden beklenenler · {obek.sende.length}</div>
-          <p className={`mt-1 text-[11px] ${IKINCIL}`}>Ajansın senden beklediği işler. Bitirdiğini İşler ve takvim → Senden beklenenler'de kapatırsın.</p>
-          {obek.sende.length ? <ul className="mt-1">{obek.sende.map(satir)}</ul> : <p className={`mt-2 text-[12px] ${IKINCIL}`}>Senden beklenen iş yok.</p>}
-        </section>
-        {obek.bekletilen.length > 0 && katlanir('bekletilen', `Bekletilen · ${obek.bekletilen.length} · sayıya girmez`, (
-          <ul className="mt-1">{obek.bekletilen.map(satir)}</ul>
-        ))}
-        {katlanir('ajans', `Ajansın işleri · ${ajansSayisi}`, (<>
-          <p className={`mt-1 text-[11px] ${IKINCIL}`}>Kems ve ajanlardaki açık işler; senden bir şey beklemiyorlar.</p>
-          {ajansta.veri && takip.length > 0 && (
-            <div className="mt-2">
-              <div className={ETIKET}>Ajansta · {takip.length}</div>
-              <p className={`mt-1 text-[11px] ${IKINCIL}`}>Ajana verdiğin istekler ve Düzenle notların: Sırada → Kems aldı → Ajanda → Onayına düştü. Yeni hâli onayına düşünce buradan kalkar.</p>
-              <ul className="mt-1">{takip.map(takipSatiri)}</ul>
-            </div>
-          )}
-          {obek.konular.length
-            ? obek.konular.map(k => (
-              <div key={k.konu} className="mt-3">
-                <div className={ETIKET}>{k.konu} · {k.isler.length}</div>
-                <ul className="mt-1">{k.isler.map(satir)}</ul>
-              </div>
-            ))
-            : !takip.length && <p className={`mt-2 text-[12px] ${IKINCIL}`}>Ajansta açık iş yok.</p>}
-        </>))}
-        {katlanir('biten', `Biten işler (${obek.biten.length})`, (
-          obek.biten.length ? <ul className="mt-1">{obek.biten.map(satir)}</ul> : <p className={`mt-2 text-[12px] ${IKINCIL}`}>Biten iş yok.</p>
-        ))}
+      {!tablo.satirlar && 'neden' in tablo && veri && <p className={`text-[12px] ${IKINCIL}`}>{tablo.neden} Aşağıda yalnız ajansın iş listesi var.</p>}
+      {veri && l && (<>
+        {l.ajanlar.length ? grup('Ajanlarda', l.ajanlar) : <p className={`${KART} p-4 text-[12px] ${IKINCIL}`}>Ajanlarda açık iş yok.</p>}
+        {grup("Ajan Kolu'nda", [l.kol])}
+        {grup('Sırada', [l.sahipsiz])}
+        {grup('Sende', [l.sende], <button type="button" onClick={onSende} className={`w-full min-h-11 lg:min-h-9 px-4 text-left text-[12px] ${IKINCIL} hover:text-[#F26B6F] cursor-pointer`}>Bitirdiğini Senden beklenenler'de kapatırsın →</button>)}
+        {kutu('bekletilen', `Bekletilen · ${veri.bekletilen.length} · sayıya girmez`, veri.bekletilen)}
+        {kutu('biten', `Biten işler · ${veri.biten.length}`, veri.biten)}
       </>)}
     </div>
   );

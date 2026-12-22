@@ -1199,6 +1199,7 @@ export default function App() {
                 onSekme={setIslerSekme}
                 satir={islerSatiri}
                 onSatirAcildi={() => setIslerSatiri(null)}
+                onSatirAc={kod => git('isler', kod)}
                 onAjans={() => git('ajans')}
                 takvim={
                   <Takvim
