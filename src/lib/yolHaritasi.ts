@@ -847,6 +847,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Giriş: açılır pencere olmazsa bu sayfada (yönlendirmeyle) giriş; hata mesajları Türkçe, ham kod yalnız sönük ayrıntı satırında', not: 'Kendi adresten giriş (sunucu /__/auth aktarımı) hazır ama kapalı; açmak için önce Google Cloud\'da yönlendirme adresi eklenmeli. Kayda yazan kod yok, tek seferlik düğme yok.' },
   { id: 'giris-ekrani-sakin-kart', paket: 'K', kimde: 'claude', nereden: '21 Aralık · Kemal (giriş ekranı için öneri A · Sakin kart seçildi, künye satırı "Kems Company · Düzada")', bitti: true,
     ad: 'Giriş ekranı: kâğıt dokulu krem zemin, pul kenarlı kart (çift ince lacivert çerçeve, büyük logo, tek "Google ile bağlan" düğmesi), altında "Kems Company · Düzada" satırı; hata Türkçe, sakin kiremit kutuda', not: 'Yalnız görünüş değişti; giriş ve hata mantığı #431\'deki gibi. Kayda yazan kod yok, tek seferlik düğme yok.' },
+  { id: 'carsi-adlari', paket: 'H', kimde: 'claude', nereden: '22 Aralık · Kemal (Merkez çarşısının üç dükkânının adı)', bitti: true,
+    ad: 'Yaşayan harita, Merkez çarşısı: kartlarda "Derya Bakkal", "Berber Sinan", "Terzi Nebahat"', not: 'Fırın ve Kasap cins adla durur. Yalnız haritadaki kartın adı; vikiye ve kayda bir şey yazılmaz, tek seferlik düğme yok.' },
 ];
 
 /** Kemal'in ekrandan eklediği iş (kkm_ayar → isler) */
