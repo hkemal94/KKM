@@ -1,24 +1,32 @@
 import React, { useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Clock, Plus } from 'lucide-react';
 import { BOLUM_ADLARI, kolunSatiri, NOT_SINIRI, sonHareketler, yeniSatir, type GenelNot, type YapilacakSatiri } from '../../../lib/yapilacaklar';
 import { DUGME_BOS, DUGME_LAC, IKINCIL, KART, YAZI } from '../../anasayfa/stil';
 import { tablo } from './tablo';
 import { ALAN, SECIM } from './stil';
 
 /** Açılır kutu: telefonda kapalı, geniş ekranda açık gelir */
-const Kutu: React.FC<{ baslik: string; acik: boolean; children: React.ReactNode }> = ({ baslik, acik, children }) => (
+const Kutu: React.FC<{ baslik: string; simge?: React.ReactNode; acik: boolean; children: React.ReactNode }> = ({ baslik, simge, acik, children }) => (
   <details open={acik} className={`${KART} px-3.5 xl:px-4 min-w-0 open:col-span-2 xl:open:col-span-1 group`}>
     <summary className={`min-h-11 flex items-center gap-2 cursor-pointer text-[13px] font-semibold ${YAZI} list-none [&::-webkit-details-marker]:hidden`}>
-      <span className="flex-1 min-w-0">{baslik}</span><Plus className={`w-4 h-4 shrink-0 transition-transform group-open:rotate-45 ${IKINCIL}`} aria-hidden />
+      {simge}<span className="flex-1 min-w-0">{baslik}</span><Plus className={`w-4 h-4 shrink-0 transition-transform group-open:rotate-45 ${IKINCIL}`} aria-hidden />
     </summary>
     <div className="pb-3.5">{children}</div>
   </details>
 );
 
-export const SonHareketler: React.FC<{ satirlar: YapilacakSatiri[]; acik: boolean }> = ({ satirlar, acik }) => {
+const NotSatiri: React.FC<{ not: GenelNot; children?: React.ReactNode }> = ({ not, children }) => (
+  <li className={`mt-2 pt-2 border-t border-[#CFC5B4]/70 dark:border-[#3A3A3A] text-[12.5px] lg:text-[12px] whitespace-pre-wrap break-words ${YAZI}`}>
+    {not.text}{not.when && <span className={`block text-[11px] ${IKINCIL}`}>{not.when}</span>}
+    {children}
+  </li>
+);
+
+/** Kol ve Kems'in son yazdıkları; altında Kol'un okuduğu genel notlar (`okunan`) */
+export const SonHareketler: React.FC<{ satirlar: YapilacakSatiri[]; okunan: GenelNot[]; acik: boolean }> = ({ satirlar, okunan, acik }) => {
   const l = sonHareketler(satirlar);
   return (
-    <Kutu baslik="Son hareketler" acik={acik}>
+    <Kutu baslik="Son hareketler" simge={<Clock className={`w-4 h-4 shrink-0 ${IKINCIL}`} aria-hidden />} acik={acik}>
       <p className={`text-[12px] ${IKINCIL}`}>{l.length ? "Gönderdiklerinle ilgili Kol ve Kems'in yaptıkları." : 'Henüz bir hareket yok.'}</p>
       <ul>
         {l.map((h, i) => (
@@ -28,13 +36,21 @@ export const SonHareketler: React.FC<{ satirlar: YapilacakSatiri[]; acik: boolea
           </li>
         ))}
       </ul>
+      {okunan.length > 0 && (
+        <>
+          <h3 className={`mt-4 text-[13px] font-semibold ${YAZI}`}>Okunan notların</h3>
+          <ul>
+            {okunan.map(n => <NotSatiri key={n.id} not={n} />)}
+          </ul>
+        </>
+      )}
     </Kutu>
   );
 };
 
+/** Okunmamış genel notlar; okunan Son hareketler'e geçer */
 export const GenelNotlar: React.FC<{ notlar: GenelNot[]; acik: boolean; kol: boolean }> = ({ notlar, acik, kol }) => {
   const [metin, setMetin] = useState('');
-  const l = [...notlar].sort((a, b) => (b.at || '').localeCompare(a.at || ''));
   return (
     <Kutu baslik="Kol'a genel not" acik={acik}>
       {!kol && (
@@ -45,11 +61,10 @@ export const GenelNotlar: React.FC<{ notlar: GenelNot[]; acik: boolean; kol: boo
         </>
       )}
       <ul>
-        {l.map(n => (
-          <li key={n.id} className={`mt-2 pt-2 border-t border-[#CFC5B4]/70 dark:border-[#3A3A3A] text-[12.5px] lg:text-[12px] whitespace-pre-wrap break-words ${YAZI}`}>
-            {n.text}<span className={`block text-[11px] ${IKINCIL}`}>{[n.when, n.done && 'Kol okudu'].filter(Boolean).join(' · ')}</span>
-            {kol && !n.done && <button type="button" onClick={() => tablo.notOkundu(n.id)} className={`${DUGME_BOS} mt-1.5 lg:min-h-9`}>Okundu</button>}
-          </li>
+        {notlar.map(n => (
+          <NotSatiri key={n.id} not={n}>
+            {kol && <button type="button" onClick={() => tablo.notOkundu(n.id)} className={`${DUGME_BOS} mt-1.5 lg:min-h-9`}>Okundu</button>}
+          </NotSatiri>
         ))}
       </ul>
     </Kutu>
