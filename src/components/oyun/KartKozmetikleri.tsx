@@ -15,7 +15,7 @@ import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/s
 /**
  * Oyunlar → Düzada Cards Club → Kozmetik ve ödüller (8 Aralık; `lib/kartKozmetikleri.ts`). Oyunun
  * deposundaki kozmetik dosyası her açılışta canlı okunur. Kemal öğeleri oyuna koyar ya da çıkarır, açılış
- * yolunu seçer, masaya yeni renk ekler; "Oyuna gönder" oyunun deposunda PR açar, birleştiren Kemal.
+ * yolunu seçer, masaya yeni renk ekler; "Oyuna gönder" oyunun deposunda PR açar, birleştiren Ajan Kolu.
  * KKM kayıtlarına hiçbir şey yazılmaz.
  */
 
@@ -271,7 +271,7 @@ export const KartKozmetikleri: React.FC<{ depo: string }> = ({ depo }) => {
       {ust}
       <p className={`text-[13px] ${IKINCIL}`}>
         Oyundaki bütün kart kozmetikleri. Bir öğeyi oyuna koy ya da çıkar, nasıl açılacağını seç; en altta <b>Oyuna gönder</b>:
-        oyunun deposunda PR açılır, GitHub'da birleştirince oyun yeni listeyle kurulur. Birleşene kadar burada depodaki hâli görünür.
+        oyunun deposunda PR açılır, Ajan Kolu birleştirince oyun yeni listeyle kurulur. Birleşene kadar burada depodaki hâli görünür.
       </p>
       <AnahtarKarti anahtar={anahtar} onDegis={setAnahtar} />
       {typeof gonderim === 'object' && 'pr' in gonderim && (

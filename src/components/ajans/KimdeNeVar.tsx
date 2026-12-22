@@ -1,22 +1,20 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { ArrowRight, ChevronDown, ExternalLink, RefreshCw } from 'lucide-react';
 import { anahtariOku } from '../../lib/oyunAyarlari';
 import { AntigravityyeGonder } from './AntigravityyeGonder';
-import { durumAdi, kimdeAdi, oebekle, prAdresi, prBirlestiMi, type AjansIsi } from '../../lib/isler';
+import { durumAdi, kimdeAdi, type AjansIsi } from '../../lib/isler';
 import { DUGME_BOS, IKINCIL, KART, YAZI, neZaman } from '../anasayfa/stil';
 import type { Item } from '../../types';
-import { takipListesi, useAjansta } from '../../lib/ajansta';
 import { TakipGovdesi } from './AsamaSeridi';
 import { ajansOnbelleginiTemizle } from '../../lib/ajansOkuma';
-import { ajanIzleme, berisiYazisi, saatYazisi, type AjanKarti, type KisiIsi } from '../../lib/kimdeNeVar';
+import { berisiYazisi, saatYazisi, type AjanKarti, type KisiIsi } from '../../lib/kimdeNeVar';
 import { SendenBekleyen } from './SendenBekleyen';
-import { useIsler } from './useIsler';
-import { useYapilacakSatirlari } from './yapilacaklar/useSatirlar';
+import { useIzleme } from './useIzleme';
 
 /**
  * Ajans → İşler ve takvim → Kimde ne var: ajanları tek tek izleme (22 Aralık, Kemal: her ajan şu an ne yapıyor,
  * sırada ne var). Kartta şu anki iş ve başlama saati, sıradaki üç iş, son biten iş; çalışan işi yoksa "Boşta".
- * Kurallar `lib/kimdeNeVar.ts`'te; iş listesi dakikada bir yeniden okunur (`useIsler`). Tahminî süre ya da yüzde yok.
+ * Kurallar `lib/kimdeNeVar.ts`'te; okuma `useIzleme`'de, dakikada bir yenilenir. Tahminî süre ya da yüzde yok.
  * Yalnız gösterir, hiçbir yere yazılmaz. Kanıtı birleşmiş PR olan iş kendiliğinden "Biten"dedir.
  */
 interface Props {
@@ -30,8 +28,6 @@ interface Props {
   onSende: () => void;
 }
 
-/** Bir çalışmada en fazla bu kadar PR'a bakılır (GitHub sınırı) */
-const PR_SINIRI = 12;
 /** Kartta ilk görünen sıradaki iş */
 const ILK_IS = 3;
 const CIZGI = 'border-[#E4DCCD] dark:border-[#3A3A3A]';
@@ -129,27 +125,7 @@ const Kutu: React.FC<{ baslik: string; children: React.ReactNode }> = ({ baslik,
 export const KimdeNeVar: React.FC<Props> = ({ items, onAjans, onSatir, onSende }) => {
   const anahtar = anahtariOku();
   const [tur, setTur] = useState(0);
-  const [birlesen, setBirlesen] = useState<Set<string>>(new Set());
-  const { dosya, hata, sayac } = useIsler(anahtar, tur);
-
-  // Kanıt PR'larına yalnız açılışta ve Yenile'de bakılır (GitHub sınırı)
-  const okundu = !!dosya;
-  useEffect(() => {
-    if (!anahtar || !dosya) return;
-    let iptal = false;
-    const bakilacak = dosya.isler.filter(i => i.durum !== 'bitti' && prAdresi(i.kanit)).slice(0, PR_SINIRI);
-    void Promise.all(bakilacak.map(async i => [i.id, await prBirlestiMi(anahtar, i.kanit!)] as const))
-      .then(l => { if (!iptal) setBirlesen(new Set(l.filter(([, b]) => b === true).map(([id]) => id))); });
-    return () => { iptal = true; };
-  }, [anahtar, okundu, tur]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const ajansta = useAjansta(anahtar, tur);
-  const tablo = useYapilacakSatirlari(sayac > 1 ? sayac : tur);
-  const veri = useMemo(() => {
-    if (!dosya) return null;
-    const o = oebekle(dosya.isler, birlesen);
-    return { biten: o.biten, ...ajanIzleme(o.ajansta, o.biten, tablo.satirlar || [], ajansta.veri ? takipListesi(items, ajansta.veri) : []) };
-  }, [dosya, birlesen, ajansta.veri, items, tablo.satirlar]);
+  const { dosya, hata, tablo, veri, birlesen } = useIzleme(anahtar, items, tur);
 
   if (!anahtar) {
     return (

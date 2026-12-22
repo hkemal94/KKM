@@ -8,7 +8,7 @@ import { base64, base64Coz, github } from './oyunAyarlari';
  * Oyunun deposunda `src/oyun/kozmetikler.json` (oyunun belgesi 4.4). Oyunlar → Düzada Cards Club →
  * "Kozmetik ve ödüller" dosyayı canlı okur; Kemal öğeleri açıp kapatır, açılış yolunu seçer, masaya yeni
  * renk ekler; "Oyuna gönder" oyunun deposunda yeni dalda dosyayı günceller ve PR açar (Ayarlar sekmesindeki
- * kalıp, `lib/oyunAyarlari.ts`). Birleştiren Kemal. KKM kayıtlarına (Firestore) hiçbir şey yazılmaz.
+ * kalıp, `lib/oyunAyarlari.ts`). Birleştiren Ajan Kolu. KKM kayıtlarına (Firestore) hiçbir şey yazılmaz.
  *
  * Kurallar oyunun denetimiyle aynı (`kart-oyunu/src/oyun/kozmetikKatalogu.ts` → `katalogHatalari`):
  * her grupta tek varsayılan (oyunda ve baştan açık), her grupta en az bir öğe oyunda, etkinlik sırası

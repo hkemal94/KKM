@@ -62,13 +62,22 @@ const HATLAR: Record<string, { hat: string; ekran: string }> = {
 };
 /** Bir KKM ekranına bağlı ajanlar (ajan düğmesinde seçim için) */
 export const ekranAjanlari = (ekran: string) => Object.entries(HATLAR).filter(([, h]) => h.ekran === ekran).map(([ad]) => ad);
-const HAT_SIRASI = ['Video', 'Sosyal medya', 'Merch', 'Evren', 'Harita', 'Bülten', 'Oyun', 'Kod'];
+/** Tanınmayan hat en sona */
+const HAT_SIRASI = ['Görsel', 'Video', 'Sosyal medya', 'Merch', 'Evren', 'Harita', 'Bülten', 'Oyun', 'Kod'];
 
 /** Kems (CEO): dosyası yok, ana oturumdur */
 export const KEMS: AjanBilgisi = {
   ad: 'Kems', baslik: 'Kems (CEO)', model: 'güçlü', hat: 'Yönetim', ekran: 'Ajans',
-  aciklama: 'İşi dağıtır, takip eder, çıktıları sana gelmeden ön elemeden geçirir (marka denetimi dahil). Ana oturumdur; sen yazınca çalışır.'
+  aciklama: 'İşi dağıtır, takip eder, denetler; kendisi iş tutmaz.'
 };
+/** Kadroda olup ajan dosyası olmayanlar (22 Aralık): modeli ve gece turunda günü yok */
+export const DIS_KADRO: AjanBilgisi[] = [
+  {
+    ad: 'Kol', baslik: 'Ajan Kolu', model: '', hat: 'Tarayıcı işleri', ekran: 'Yapılacaklar',
+    aciklama: 'Tarayıcı işleri, Canva, Flow\'da karakter çizimi, Meta ve Drive düzeni. PR\'ları birleştirir; kems.company sitesini yalnız sen "yayınla" deyince.'
+  },
+  { ad: 'antigravity', baslik: 'Antigravity', model: '', hat: 'Görsel ve ses', ekran: 'Oyunlar', aciklama: 'Pullar, Cards Club\'ın resimli kartları ve ses adayları.' }
+];
 
 /** Evren ajanları: zamanlayıcı açılınca her gece az az (Kemal, 2 Kasım) */
 export const EVREN_AJANLARI = ['lore-arastirmacisi', 'viki-editoru', 'kanon-denetcisi'];
@@ -101,6 +110,8 @@ export function ajanDosyasiniCoz(ad: string, metin: string): AjanBilgisi | null 
   };
 }
 
+const hatSirasi = (h: string) => (HAT_SIRASI.includes(h) ? HAT_SIRASI.indexOf(h) : HAT_SIRASI.length);
+
 /** Ajans deposundaki ajanlar, hat sırasıyla */
 export async function ajanlariOku(anahtar: string): Promise<AjanBilgisi[]> {
   const liste = await github<Array<{ name: string; type: string }>>(anahtar, `/repos/${AJANS_DEPOSU}/contents/${AJANLAR_KLASORU}`);
@@ -110,7 +121,7 @@ export async function ajanlariOku(anahtar: string): Promise<AjanBilgisi[]> {
     return ajanDosyasiniCoz(f.name.slice(0, -3), base64Coz(d.content));
   }));
   return ajanlar.filter((a): a is AjanBilgisi => !!a)
-    .sort((a, b) => (HAT_SIRASI.indexOf(a.hat) - HAT_SIRASI.indexOf(b.hat)) || a.baslik.localeCompare(b.baslik, 'tr'));
+    .sort((a, b) => hatSirasi(a.hat) - hatSirasi(b.hat) || a.baslik.localeCompare(b.baslik, 'tr'));
 }
 
 // ---------------------------------------------------------------- zamanlayıcı
