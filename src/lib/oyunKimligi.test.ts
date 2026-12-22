@@ -74,6 +74,7 @@ test('başındaki Kısaca ve Sırada satırları (22 Aralık)', () => {
   assert.equal(o.kisaca, 'Oyun web' + 'de oynanıyor.');
   assert.equal(o.sirada, 'örnek adım ve devamı.');
   assert.deepEqual(o.neredeyiz, ['a']);
+  assert.equal(kisaDurum(o, 10), 'Oyun webde oynanıyor.');
   // Satır yoksa ya da bir bölümün içindeyse alan yok, özet bugünkü gibi
   const eski = yolHaritasiniOzetle('# Örnek\n\n## Neredeyiz\n\n**Kısaca:** başka yer\n\n- a\n');
   assert.equal('kisaca' in eski || 'sirada' in eski, false);
