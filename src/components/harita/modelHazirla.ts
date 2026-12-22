@@ -32,6 +32,14 @@ export interface KirpmaAyari {
   aciklik?: { adlar: ReadonlySet<string>; x: [number, number]; y: [number, number]; z: [number, number]; kay: number };
   /** Bu adlardaki parçalar `y` kadar aşağı (modelin cep plajı deniz seviyesine) */
   indir?: { adlar: ReadonlySet<string>; y: number };
+  /** Bu adlardaki parçaların yalnız kutudaki köşeleri `iner` kadar iner (adını otelle paylaşan plaj eşyası) */
+  indirKutu?: { adlar: ReadonlySet<string>; x: [number, number]; y: [number, number]; z: [number, number]; iner: number };
+}
+
+/** `KirpmaAyari.indirKutu`: kutudaki köşeler iner (konumlar yerinde değişir) */
+export function kutuyuIndir(p: Float32Array, a: NonNullable<KirpmaAyari['indirKutu']>) {
+  const icte = (v: number, [en, ust]: [number, number]) => v >= en && v <= ust;
+  for (let i = 0; i < p.length; i += 3) if (icte(p[i], a.x) && icte(p[i + 1], a.y) && icte(p[i + 2], a.z)) p[i + 1] += a.iner;
 }
 
 /** `KirpmaAyari.aciklik`: iki x aralığındaki köşeler yer değiştirir (konumlar yerinde değişir) */
@@ -68,6 +76,7 @@ export function hazirla(sahne: THREE.Object3D, kirpma?: KirpmaAyari): HaritaMode
     if (kaynak.index) g.setIndex(Array.from(kaynak.index.array as ArrayLike<number>));
     g.applyMatrix4(m.matrixWorld);
     if (kirpma?.indir?.adlar.has(m.name)) g.translate(0, kirpma.indir.y, 0);
+    if (kirpma?.indirKutu?.adlar.has(m.name)) kutuyuIndir(p, kirpma.indirKutu);
     if (kirpma?.aciklik?.adlar.has(m.name)) aciklikTasi(p, kirpma.aciklik);
     g.computeBoundingBox();
     if (!kirpma && g.boundingBox!.max.y <= ZEMIN_ESIGI) { g.dispose(); return; }
