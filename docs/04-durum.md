@@ -16,7 +16,7 @@ Oyunlar planının 4. adımı. Üstte en yeni altı ekran görüntüsü; "Hepsin
 (önceki / sonraki). İlham / taslak kapalı. Altta kendi sayfasında açılanlar: Bölümler ve Planlar ve çizimler (Minigolf), Bina ve kat planları
 (Imperial), Assetler, Logo ve ilham. Hepsinde gruplar kapalı gelir, görseller grup açılınca iner; bir deliğe yazılan not grup kapanınca durur.
 "Okunuyor: depo · klasör" satırı kalktı. Telefonda Minigolf'ün planları 64,5 ekrandan 1,2'ye, Cards Club'ın görüntüleri 46,7'den 1,1'e indi.
-Kalan adımlar: 5 (brand board'lar, ajans) ve 6 (Markalar).
+Planın 6. adımı (Markalar) `markalar-on-bes` ile yapıldı; 5. adım (brand board'lar) ajansın deposunda.
 
 ## 22 Aralık: Yeni sürüm şeridi (K, `yeni-surum-seridi`)
 
