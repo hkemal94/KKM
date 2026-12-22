@@ -12,7 +12,7 @@ import { Katla } from './OyunParcalari';
 /**
  * Oyun → Ayarlar (15 Ekim; `lib/oyunAyarlari.ts`). Oyunun deposundaki ayar
  * dosyası her açılışta canlı okunur. Kemal sayıları değiştirir, "Oyuna gönder"
- * deyince oyunun deposunda PR açılır; birleştirme GitHub'da Kemal'in.
+ * deyince oyunun deposunda PR açılır; birleştiren Ajan Kolu.
  * KKM kayıtlarına hiçbir şey yazılmaz.
  * 22 Aralık: gruplar kapalı gelir (Dondurmacı Kızlar'da telefonda 52 ekrandı); arama eşleşen grupları açar.
  */
@@ -115,7 +115,7 @@ export const OyunAyarlari: React.FC<{ depo: string }> = ({ depo }) => {
       {ust}
       <p className={`text-[13px] ${IKINCIL}`}>
         Oyundaki bütün fiyat, süre ve oranlar. Bir sayıyı değiştir, en altta <b>Oyuna gönder</b>'e bas: oyunun deposunda PR açılır,
-        GitHub'da birleştirince oyun yeni değerlerle kurulur. Birleşene kadar burada eski değerler görünür.
+        Ajan Kolu birleştirince oyun yeni değerlerle kurulur. Birleşene kadar burada eski değerler görünür.
       </p>
       <AnahtarKarti anahtar={anahtar} onDegis={setAnahtar} />
       {typeof gonderim === 'object' && 'pr' in gonderim && (

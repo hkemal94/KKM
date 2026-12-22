@@ -1156,7 +1156,7 @@ export const DuzenleModu: React.FC<Props> = ({ api, items, depo: verilenDepo, on
             ? <><button type="button" onClick={temizle} className={bos}>Evet, taslağı boşalt</button><button type="button" onClick={() => setTemizleOnayi(false)} className={bos}>Vazgeç</button></>
             : <button type="button" onClick={() => setTemizleOnayi(true)} className={bos} title="Bütün değişiklikleri siler (geri al ile döner)">Taslağı boşalt</button>)}
         </div>
-        {typeof isle === 'object' && 'adres' in isle && <p className="mt-1 text-[11px]">Ajansa gitti. Ajans haritaya işleyip KKM'ye PR açacak; birleştirince harita yeni hâliyle açılır. <a href={isle.adres} target="_blank" rel="noreferrer" className="underline">Dosya</a></p>}
+        {typeof isle === 'object' && 'adres' in isle && <p className="mt-1 text-[11px]">Ajansa gitti. Ajans haritaya işleyip KKM'ye PR açacak; Ajan Kolu birleştirince harita yeni hâliyle açılır. <a href={isle.adres} target="_blank" rel="noreferrer" className="underline">Dosya</a></p>}
         {typeof isle === 'object' && 'hata' in isle && <p className="mt-1 text-[11px]">Gönderilemedi: {isle.hata}</p>}
         {typeof drive === 'object' && 'adres' in drive && <p className="mt-1 text-[11px]">Yedek Drive'da. <a href={drive.adres} target="_blank" rel="noreferrer" className="underline">Klasör</a></p>}
         {typeof drive === 'object' && 'hata' in drive && <p className="mt-1 text-[11px]">Drive'a yazılamadı: {drive.hata}</p>}

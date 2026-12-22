@@ -6,7 +6,7 @@ import { taslakSayilari, taslakYazisi, type TekTaslak } from './taslak';
  * `kkm/tek-harita-taslak.json` olarak gider ("Haritayı ajansa gönder" ile aynı yol,
  * `lib/tepsiAjansa.ts`). Ajans (Kems) dosyayı üreteç zincirine işler
  * (`python gen/kompakt_taslak_uygula.py <dosya>`), KKM'ye öneri PR'ı açar; Kemal
- * birleştirince harita yeni hâliyle açılır. KKM kayıtlarına bir şey yazılmaz.
+ * Ajan Kolu birleştirince harita yeni hâliyle açılır. KKM kayıtlarına bir şey yazılmaz.
  */
 
 export const TASLAK_DOSYASI = 'kkm/tek-harita-taslak.json';

@@ -8,7 +8,7 @@ import { base64, base64Coz, github } from './oyunAyarlari';
  *
  * DK Lite'ın ayar dosyası (`src/veri/oyun-ayarlari.json`) her açılışta canlı okunur. Kemal panelde
  * değiştirir, "Oyuna gönder" deyince DK Lite deposunda yeni dalda dosya güncellenir ve PR açılır;
- * birleştiren Kemal. KKM kayıtlarına hiçbir şey yazılmaz. Dosyanın biçimi DK Lite deposunda
+ * birleştiren Ajan Kolu. KKM kayıtlarına hiçbir şey yazılmaz. Dosyanın biçimi DK Lite deposunda
  * `docs/ayar-dosyasi.md`; buradaki denetim oradaki kuralların tarayıcıda yapılabilen kısmı (resim ve
  * tema görünüşü DK Lite'ın kendi denetiminde, derlemeden önce bakılır).
  */

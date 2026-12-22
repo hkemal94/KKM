@@ -5,7 +5,7 @@ import { hamAdres } from './depoBelgesi';
  * Dondurmacı Kızlar'daki bütün fiyat, süre ve oranlar oyunun deposunda
  * `src/oyun/ayarlar.json`'da. Ayarlar sekmesi dosyayı canlı okur; Kemal
  * sayıları değiştirip "Oyuna gönder" deyince oyunun deposunda yeni bir dalda
- * dosya güncellenir ve PR açılır. Birleştirmeyi Kemal GitHub'da yapar.
+ * dosya güncellenir ve PR açılır. Birleştiren Ajan Kolu.
  *
  * Yazma yolu (Kemal, 15 Ekim: "GitHub anahtarı"): GitHub'ın ince ayarlı
  * anahtarı yalnız bu tarayıcıda (localStorage) durur; KKM kayıtlarına
