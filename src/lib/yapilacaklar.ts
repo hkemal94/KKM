@@ -63,7 +63,8 @@ export const BOLUM_ADLARI: Record<string, string> = {
   A: 'Meta ve sosyal hesaplar', B: 'Sosyal medya içeriği', C: 'Canva ve tasarım düzeni', D: 'DK Lite', E: 'Minigolf',
   F: 'Cards Club', G: 'Dondurmacı Kızlar', H: 'The Imperial Kemskoy', I: 'Düzada Games', J: 'Kitap ve öyküler',
   K: 'Viki ve karakterler', L: 'Harita ve 3B', M: 'Pullar', N: 'Video', O: 'Kems Company ve merch', P: 'KKM',
-  Q: 'Altyapı', R: 'Ajanlar ve akış', S: 'duck.ist', T: 'Yasal ve marka', U: 'Kurallar', V: 'Ajanlardan gelen sorular'
+  Q: 'Altyapı', R: 'Ajanlar ve akış', S: 'duck.ist', T: 'Yasal ve marka', U: 'Kurallar', V: 'Ajanlardan gelen sorular',
+  W: 'Onaydan (geçici)'
 };
 export const DURUM_ADLARI: Record<YapilacakDurumu, string> = {
   acik: 'Açık', yap: 'Yapılacak', suruyor: 'Sürüyor', kontrol: 'Kontrol et', degis: 'Değişsin', bitti: 'Bitti', sil: 'Silinsin'

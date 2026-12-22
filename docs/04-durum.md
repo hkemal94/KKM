@@ -18,6 +18,9 @@ Sekmeler, Gönderdiklerim'in grup başlıkları ve durum süzgeci aynı iki kura
 `gonderiKovasi`). Tanınmayan durum Açık'a düşer; Üstlenildi yalnız satırda üstlenen adı varsa, yoksa satır Sırada'dır.
 Üstlenildi'nin altında Kol'da ve Kems'te ayrı durur. Genel notlar sayaca girmez. Aşağıdaki "Üstlenildi (Park dahil)" artık geçersiz.
 
+**Aynı gün, W bölümü** (geçici): Onay bekleyenler'in soruları bir süre Yapılacaklar'ın sonunda, **W · Onaydan (geçici)**
+bölümünde durur. Satır açıklamasındaki alt satırlar ekranda da alt alta görünür (seçenekler "1) …").
+
 ## 22 Aralık: The Imperial'in önünde tek merdiven (H, `imperial-merdiven-kalinti`)
 
 Otel modelinin kendi eski merdiveninden kalan basamaklar ve taş bloklar çizilmez. Sahanlık korkuluğunun açıklığı (iki baba,

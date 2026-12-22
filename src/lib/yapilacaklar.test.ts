@@ -188,6 +188,14 @@ test('sekme ve grup sayıları sayaçla birebir; her satır tek sekmede, tek gru
   assert.deepEqual(kumeler([satir('A01', { sent: true }), satir('A02', { sent: true })], 'gonder', { ...SUZGEC, ara: 'a01' }).map(k => [k.satirlar.length, k.toplam]), [[1, 2]]);
 });
 
+test('W (Onaydan) bölümü listede en sonda, adıyla; satırları sayaca öbürleri gibi girer', () => {
+  const l = [satir('W01', { kind: 'soru', desc: 'Örnek soru\n1) Bir\n2) İki' }), satir('V01', { kind: 'soru' }), satir('A01'), satir('W02', { kind: 'soru', sent: true })];
+  assert.deepEqual(kumeler(l, 'liste', SUZGEC).map(k => k.baslik).slice(-2), ['V · Ajanlardan gelen sorular', 'W · Onaydan (geçici)']);
+  const s = sayaclar(l);
+  assert.deepEqual([s.satir, topla(s.durum), s.gonderdim, s.kova.sirada], [4, 4, 1, 1]);
+  assert.equal(siradakiKod(l, 'W'), 'W03');
+});
+
 test('satırın kovası: Park ayrı, Üstlenildi yalnız üstlenen varsa, kapanan her zaman Kapandı', () => {
   const k = (d: Partial<YapilacakSatiri>) => gonderiKovasi(satir('A01', { sent: true, ...d }));
   assert.deepEqual([k({}), k({ bucket: 'kol', takenBy: 'Kol' }), k({ takenBy: 'Kems' }), k({ bucket: 'kemal', takenBy: 'Kol' }), k({ bucket: 'park' }), k({ bucket: 'park', handled: true }), k({ sent: false, handled: true })],
