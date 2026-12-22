@@ -849,6 +849,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Giriş ekranı: kâğıt dokulu krem zemin, pul kenarlı kart (çift ince lacivert çerçeve, büyük logo, tek "Google ile bağlan" düğmesi), altında "Kems Company · Düzada" satırı; hata Türkçe, sakin kiremit kutuda', not: 'Yalnız görünüş değişti; giriş ve hata mantığı #431\'deki gibi. Kayda yazan kod yok, tek seferlik düğme yok.' },
   { id: 'oyun-bugun-ekrani', paket: 'K', kimde: 'claude', nereden: '22 Aralık · Kemal ("Öneriler cidden çok iyi bunlarla ilerleyebiliriz"; Oyunlar planı 1. adım)', bitti: true,
     ad: 'Oyunlar: oyunu açınca "Bugün" ekranı. Neredeyiz (tek cümle ve sıradaki iş), senden beklenen (Yapılacaklar\'da sende duran satırlar), dene (Oyna); gerisi altta kapalı', not: 'Cümle oyunun yol haritasının başındaki "Kısaca" ve "Sırada" satırlarından, yoksa eski özetten. Künye, tanıtım, bağlantılar, yol haritası, pullar aynı ekranda kapalı durur. Kayda yazan kod yok, tek seferlik düğme yok.' },
+  { id: 'oyun-listesi', paket: 'K', kimde: 'claude', nereden: '22 Aralık · Kemal ("Öneriler cidden çok iyi bunlarla ilerleyebiliriz"; Oyunlar planı 2. adım)', bitti: true,
+    ad: 'Oyunlar listesi: üstte dört sayı (oyun, oynanıyor, yayında, senden iş), tek listede her oyunun tek cümlesi, "Senden N iş" ve yayın çubuğu; sayı oyunu açınca görünenle aynı', not: '"Ortak assetler"in adı "Ortak dosyalar" oldu, "Yeni oyun" listenin sonunda. Kayda yazan kod yok, tek seferlik düğme yok.' },
 ];
 
 /** Kemal'in ekrandan eklediği iş (kkm_ayar → isler) */

@@ -222,8 +222,10 @@ export async function durumOzetiniOku(depo: string): Promise<DurumOzeti | null> 
  * Oyunlar listesindeki kartın tek satırlık durumu (15 Aralık, Kemal: Oyunlar ana
  * sayfası sadeleşir). "Neredeyiz"in ilk maddesi, yoksa "Sırada"nın; ilk cümlesi
  * yeterince kısaysa o, değilse en çok `enFazla` harf. Özet yoksa boş.
+ * 22 Aralık: ajansın yazdığı "Kısaca" satırı varsa kesilmeden o.
  */
 export function kisaDurum(ozet: DurumOzeti | null | undefined, enFazla = 90): string {
+  if (ozet?.kisaca) return ozet.kisaca;
   const ham = (ozet?.neredeyiz[0] || ozet?.siradaki[0] || '').replace(/\s+/g, ' ').trim();
   if (!ham) return '';
   const cumle = ham.match(/^(.+?[.!?])(?:\s|$)/)?.[1];

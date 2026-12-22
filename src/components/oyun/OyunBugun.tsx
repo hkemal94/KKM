@@ -52,7 +52,7 @@ function useOyunIsleri(depo: string, ad: string): OyunIsleri {
 }
 
 const Neredeyiz: React.FC<{ depo: string; ozet: DurumOzeti | null | undefined; asama?: string }> = ({ depo, ozet, asama }) => {
-  const cumle = depo ? ozet?.kisaca || kisaDurum(ozet, 140) : asama || 'Başlamadı';
+  const cumle = depo ? kisaDurum(ozet, 140) : asama || 'Başlamadı';
   const sirada = ozet?.sirada || ozet?.siradaki[0];
   return (
     <section className={`${KART} p-4 space-y-2.5`}>
