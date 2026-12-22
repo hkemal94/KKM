@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ImageOff, ImagePlus, RotateCw, X } from 'lucide-react';
 import {
-  DURUM_ADLARI, DURUM_DUGMELERI, durumDegisikligi, FAZLAR, fazAdi, geriAlDegisikligi, gonderDegisikligi, gonderiKovasi, listeyeAlDegisikligi, NOT_SINIRI,
+  enYeniUstte, DURUM_ADLARI, DURUM_DUGMELERI, durumDegisikligi, FAZLAR, fazAdi, geriAlDegisikligi, gonderDegisikligi, gonderiKovasi, listeyeAlDegisikligi, NOT_SINIRI,
   satirDurumu, satirKimligi, satirYeri, TUR_ADLARI, type SatirDegisikligi, type YapilacakSatiri
 } from '../../../lib/yapilacaklar';
 import type { GorselIsi } from '../../../lib/yapilacaklarDurumu';
@@ -80,8 +80,7 @@ export const YapilacakKarti = React.memo<Props>(({ satir: s, yuklenen, kol, onIs
   const yer = satirYeri(s), kova = gonderiKovasi(s);
   const gonder = (ad: string, sinif?: string) => <button type="button" onClick={() => onIslem(s, gonderDegisikligi(new Date()))} className={sinif}>{ad}</button>;
   const resimler = Array.isArray(s.images) ? s.images : [];
-  // En yeni mesaj en üstte (Kemal, 22 Aralık); kayıttaki sıra değişmez, sona eklenir
-  const konusma = (Array.isArray(s.log) ? s.log.map((l, i) => ({ ...l, i })) : []).reverse();
+  const konusma = enYeniUstte(s.log);
 
   const resimSec = async (dosya?: File) => {
     if (!dosya) return;

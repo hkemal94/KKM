@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  birlestir, bosBekleyen, DURUM_ADLARI, durumDegisikligi, ESKI_ONEK, eskiIslerdenSatirlar, geriAlDegisikligi, gonderDegisikligi, gonderiKovasi, KOVA_ADLARI, kumeler, listeyeAlDegisikligi, notlariAyir, resimEkle,
+  birlestir, bosBekleyen, DURUM_ADLARI, durumDegisikligi, enYeniUstte, ESKI_ONEK, eskiIslerdenSatirlar, geriAlDegisikligi, gonderDegisikligi, gonderiKovasi, KOVA_ADLARI, kumeler, listeyeAlDegisikligi, notlariAyir, resimEkle,
   satirDegistir, satirDurumu, satirKimligi, satirYeri, sayaclar, siradakiKod, sonHareketler, tabloMetni, tabloyuCoz, tersi, yazilaniCikar, yeniSatir, yerleriAl, yerleriTut,
   type Bekleyen, type YapilacakSatiri, type YapilacaklarDosyasi
 } from './yapilacaklar';
@@ -269,4 +269,14 @@ test('tanınmayan dosya hata verir, okunup yazılan dosya aynı kalır', () => {
   assert.throws(() => tabloyuCoz('bozuk'), /tanınmadı/);
   const d = { ...dosya(satir('A01')), baska: 1 };
   assert.deepEqual(tabloyuCoz(tabloMetni(d)), d);
+});
+
+test('konuşmada en yeni üstte: saatine göre, saatsiz satır yerini korur, kayıt değişmez', () => {
+  const log = [
+    { who: 'Kems', text: 'ilk', at: '2026-12-22T12:53:36Z' }, { who: 'Kol', text: 'saatsiz' },
+    { who: 'Kems', text: 'son', at: '2026-12-22T14:34:00Z' }, { who: 'Kemal', text: 'orta', at: '2026-12-22T13:19:43Z' },
+  ];
+  assert.deepEqual(enYeniUstte(log).map(l => l.text), ['son', 'orta', 'saatsiz', 'ilk']);
+  assert.equal(log[0].text, 'ilk');
+  assert.deepEqual(enYeniUstte(undefined), []);
 });
