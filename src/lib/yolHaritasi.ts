@@ -817,6 +817,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Harita: The Imperial\'in önünde eski merdivenin kalıntıları kalktı; korkuluğun açıklığı ve iki feneri Sahil Merdiveni\'nin başında', not: 'Merdivenin yeri aynı; yalnız görünüm, tek seferlik düğme yok.' },
   { id: 'harita-uzak-modeller', paket: 'H', kimde: 'claude', nereden: '22 Aralık · hata düzeltmesi (uzak kopyalar eskimişti, kumsaldaki direkler havadaydı)', bitti: true,
     ad: 'Harita: Dirlik Spor Kulübü ve yangın gözetleme kulesi uzaktan da bugünkü hâliyle; The Imperial\'in kumsalında şemsiye direkleri ve büfe kumun üstünde', not: 'Yalnız görünüm, tek seferlik düğme yok.' },
+  { id: 'harita-hafif-kumsal', paket: 'H', kimde: 'claude', nereden: '22 Aralık · hata düzeltmesi (hafif modda zemin kumsalı örtüyordu)', bitti: true,
+    ad: 'Harita, hafif mod: The Imperial\'in kumsalında kum ve şezlonglar görünür; yangın gözetleme kulesinin çatısı havada durmaz', not: 'Yalnız görünüm, tek seferlik düğme yok.' },
   { id: 'yapilacaklar-duzen', paket: 'K', kimde: 'claude', nereden: '22 Aralık · Kemal ("yukarıdaki tablo aynı değil, sağdakiler de farklı görünüyor; ayarlat")', bitti: true,
     ad: 'Yapılacaklar: eski tablonun düzeni. Üstte kömür sayaç şeridi, sağda Kol\'a genel not, saat simgeli kapalı kutu ve Bölümler; satırlar ve düğmeler eski tablodaki gibi', not: 'Yalnız görünüm; kayda yazan kod yok, tek seferlik düğme yok.' },
   { id: 'satirda-cikti', paket: 'K', kimde: 'claude', nereden: '22 Aralık · Kemal ("Çıktıların kontrolünü de KKM tablosundan yapayım; videoları oradan izler, sesleri dinlerim.")', bitti: true,

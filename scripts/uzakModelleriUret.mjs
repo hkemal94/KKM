@@ -53,6 +53,8 @@ const SEVIYELER = [
   { at: 0.7, butce: 320, oran: 0.12 },
   { at: 1.0, butce: 130, oran: 0.06 }
 ];
+/** Bütçeye her zaman önce giren renk: kulenin camlı odası (girmeyince hafif kopyada çatı havada duruyordu) */
+const ONCE_GIRER = { 'binalar/yangin-gozetleme-kulesi.glb': '33474b' };
 
 const yukleyici = new GLTFLoader();
 yukleyici.setMeshoptDecoder(MeshoptDecoder);
@@ -235,12 +237,13 @@ async function main() {
     const hepsi = renkler.flatMap(r => r.parcalar);
     const dolular = hepsi.filter(x => x.g && x.g.getAttribute('position').count <= 36 && !x.ince);
     const icte = new Set(hepsi.filter(x => dolular.some(d => d !== x && d.kutu.clone().expandByScalar(0.01).containsBox(x.kutu))));
+    const once = new Set(renkler.filter(r => r.renk === ONCE_GIRER[dosya]).flatMap(r => r.parcalar));
     const olcek = Math.max(1, Math.sqrt((m.w * m.d) / 100));
     for (const s of SEVIYELER) {
       // Büyükten küçüğe, bütçe dolana kadar
       const secilen = new Map();
       let kalan = Math.round(s.butce * olcek);
-      for (const x of [...hepsi].filter(x => x.buyuk >= s.at && !icte.has(x)).sort((p, q) => q.alan - p.alan)) {
+      for (const x of [...hepsi].filter(x => x.buyuk >= s.at && !icte.has(x)).sort((p, q) => once.has(q) - once.has(p) || q.alan - p.alan)) {
         let l;
         if (!x.g) l = dortgen(x.kutu, merkez);
         else if (x.g.getAttribute('position').count / 3 > 12) l = x.ince && x.buyuk < 3 ? dortgen(x.kutu, merkez) : azalt(x.g, s.oran, 12);

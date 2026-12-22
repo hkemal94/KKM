@@ -52,6 +52,11 @@ export class ZeminKatmani {
   /** Çizimde kullanılan rakım: kıyı çizgisi yumuşatılmış (`z.ciz`, `tekVeri.ts` → `kiyiBolgesi`; yapılar da buna oturur) */
   private h: Float32Array;
   ucgen = 0;
+  /**
+   * Kaba karede de 10 m aralıkla çizilen yerler (hücre kutusu: i0, j0, i1, j1; 22 Aralık): yarın dibindeki kumsal
+   * (`kiyiYumusatmaYok`, The Imperial). Yoksa yarla deniz arasına gerilen eğik yüzey kumu ve şezlongları örter.
+   */
+  private inceler: Array<[number, number, number, number]>;
   /** Dışarıdan renk karışımı (bölge yeniden boyanınca da uygulanır) */
   private karistir: ((k: number, renk: Uint8Array) => void) | null = null;
 
@@ -59,6 +64,10 @@ export class ZeminKatmani {
     const { b } = z;
     this.h = z.ciz;
     this.malzeme = new THREE.MeshLambertMaterial({ vertexColors: true });
+    this.inceler = (b.kiyiYumusatmaYok ?? []).map(c => {
+      const i = c.map(q => (q[0] - b.x0) / b.hucre), j = c.map(q => (q[1] - b.y0) / b.hucre);
+      return [Math.floor(Math.min(...i)), Math.floor(Math.min(...j)), Math.ceil(Math.max(...i)), Math.ceil(Math.max(...j))];
+    });
     // Hücre renkleri bir kez (bayt olarak; 1,5 milyon hücre)
     this.renk = new Uint8Array(b.en * b.boy * 3);
     this.renkleriKur(0, 0, b.en - 1, b.boy - 1);
@@ -143,9 +152,10 @@ export class ZeminKatmani {
     const i0 = k.ci * KARE, j0 = k.cj * KARE;
     const iSon = Math.min(b.en - 1, i0 + KARE), jSon = Math.min(b.boy - 1, j0 + KARE);
     const is: number[] = [], js: number[] = [];
-    for (let i = i0; i < iSon; i += adim) is.push(i);
+    const inceler = this.inceler.filter(q => q[0] <= iSon && q[2] >= i0 && q[1] <= jSon && q[3] >= j0);
+    for (let i = i0; i < iSon; i++) if ((i - i0) % adim === 0 || inceler.some(q => i >= q[0] && i <= q[2])) is.push(i);
     is.push(iSon);
-    for (let j = j0; j < jSon; j += adim) js.push(j);
+    for (let j = j0; j < jSon; j++) if ((j - j0) % adim === 0 || inceler.some(q => j >= q[1] && j <= q[3])) js.push(j);
     js.push(jSon);
     const nx = is.length, ny = js.length;
     // Izgara + dört kenarın eteği
@@ -155,14 +165,15 @@ export class ZeminKatmani {
     const nor = new THREE.Vector3();
     const yaz = (v: number, i: number, j: number, asagi: number) => {
       const k2 = j * b.en + i;
+      const aralik = inceler.some(q => i >= q[0] && i <= q[2] && j >= q[1] && j <= q[3]) ? 1 : adim;
       p[v * 3] = b.x0 + i * b.hucre; p[v * 3 + 1] = h[k2] - asagi; p[v * 3 + 2] = -(b.y0 + j * b.hucre);
-      const a0 = Math.max(0, i - adim), a1 = Math.min(b.en - 1, i + adim), c0 = Math.max(0, j - adim), c1 = Math.min(b.boy - 1, j + adim);
+      const a0 = Math.max(0, i - aralik), a1 = Math.min(b.en - 1, i + aralik), c0 = Math.max(0, j - aralik), c1 = Math.min(b.boy - 1, j + aralik);
       const gx = (h[j * b.en + a1] - h[j * b.en + a0]) / ((a1 - a0) * b.hucre);
       const gy = (h[c1 * b.en + i] - h[c0 * b.en + i]) / ((c1 - c0) * b.hucre);
       // Yüz yönü: x doğu, z güney (kuzey eğimi gy, z'de ters)
       nor.set(-gx, 1, gy).normalize();
       n[v * 3] = nor.x; n[v * 3 + 1] = nor.y; n[v * 3 + 2] = nor.z;
-      if (adim === 1) {
+      if (aralik === 1) {
         r[v * 3] = this.renk[k2 * 3] / 255; r[v * 3 + 1] = this.renk[k2 * 3 + 1] / 255; r[v * 3 + 2] = this.renk[k2 * 3 + 2] / 255;
       } else {
         // Kaba karede renk çevresinin ortalaması: kumsal ve kıyı kenarı tırtıklı görünmesin (6b).
