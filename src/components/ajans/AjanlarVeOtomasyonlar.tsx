@@ -17,6 +17,7 @@ import type { AkisOdagi } from './IsAkisi';
 import { IsAkisiSayfasi } from './IsAkisiSayfasi';
 import type { Bildirim } from '../../lib/bildirimler';
 import { LimitUyarisiKutusu } from './AracHaklari';
+import { HakVeLimit } from './HakVeLimit';
 import { ajaninAdimlari, cizimOku, type Cizim } from '../../lib/isAkisi';
 import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI, neZaman } from '../anasayfa/stil';
 import { ajansOnbelleginiTemizle } from '../../lib/ajansOkuma';
@@ -26,7 +27,8 @@ import { ajansOnbelleginiTemizle } from '../../lib/ajansOkuma';
  * yerleşimi, Tur 9). Üç bölüm:
  *   - Ajanlar: her ajanın kartı (ne yapar, hangi ekran, durumu, şu anki ve sıradaki işi,
  *     son biteni). Durum "Kimde ne var"la aynı kaynaktan (`useIzleme`); gece turunda günü
- *     olup olmadığı ayrı, küçük bilgi. Limit uyarısını Kems yazar.
+ *     olup olmadığı ayrı, küçük bilgi. Limit uyarısını Kems yazar;
+ *     altında her aracın kalan hakkı (`HakVeLimit`, 22 Aralık).
  *   - 22 Aralık (Kemal: "mantığa oturmayanları güncelleyelim"): üstte çalışma düzeni (mesai ya
  *     da gece, `kkm/isler.json` → `mod`). Mesaide sabit günler "Gece turu takvimi"nde kapalı durur.
  *   - Zamanlayıcı (12 Kasım, Kemal: "gerçekten çalışsın"): tek gece turu;
@@ -335,6 +337,7 @@ export const AjanlarVeOtomasyonlar: React.FC<Props> = ({ items, sekme, onSekme, 
         {isler?.limit && limitGoster && (
           <LimitUyarisiKutusu uyari={isler.limit.uyari} zaman={isler.limit.tarih ? neZaman(Date.parse(isler.limit.tarih)) : undefined} />
         )}
+        {sekme === 'ajanlar' && <HakVeLimit anahtar={anahtar} limitUyarisi={isler?.limit?.uyari} tur={tur} />}
         {mesaj && <p className={`px-3 py-2 rounded-lg bg-[#F3EFE8] dark:bg-[#2F2F2F] text-[12px] ${YAZI}`}>{mesaj} <button type="button" onClick={() => setMesaj(null)} className="underline cursor-pointer">tamam</button></p>}
         {kaydetCubugu}
         {ajanlar === 'yukleniyor' && <p className={`${KART} p-4 text-[12px] ${IKINCIL}`}>Ajanlar okunuyor…</p>}
