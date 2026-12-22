@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, ChevronDown, ChevronRight, Play } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronRight, ExternalLink, Play } from 'lucide-react';
 import { anahtariOku } from '../../lib/oyunAyarlari';
 import { durumOzetiniOkuOnbellekli, kisaDurum, type DurumOzeti } from '../../lib/oyunKimligi';
 import { ekranGoruntuleriniOku, tarihYazisi, type EkranGoruntusu } from '../../lib/ekranGoruntuleri';
+import { denemeGirisleri, yatayOyunMu, type DenemeGirisi } from '../../lib/oyunDenemesi';
 import { ayrilmayaIzinVar } from '../../lib/kaydedilmemis';
 import { oyunBolumu, oyundaBekleyenler } from '../../lib/oyundaBekleyenler';
 import { pulDurumu, pullariOku, pulOyunuKimligi } from '../../lib/pullar';
@@ -10,6 +11,7 @@ import { playDurumu, yayiniOkuOnbellekli, type YayinHazirligi } from '../../lib/
 import type { YapilacakSatiri } from '../../lib/yapilacaklar';
 import { tablo, useTablo } from '../ajans/yapilacaklar/tablo';
 import { DUGME_BOS, IKINCIL, KART, YAZI } from '../anasayfa/stil';
+import { OyunDenemesi } from './OyunDenemesi';
 import { YayinIlerlemesi } from './YayinHazirligi';
 
 /**
@@ -18,6 +20,7 @@ import { YayinIlerlemesi } from './YayinHazirligi';
  *
  * - Neredeyiz: oyunun deposundaki yol haritasının başındaki "Kısaca" ve "Sırada" satırları; yoksa eski özetin ilk maddesi.
  * - Senden beklenen: Yapılacaklar tablosunda bu oyunun Kemal'de duran satırları (`lib/oyundaBekleyenler.ts`).
+ * - Dene: oyun KKM'nin içinde açılır (`OyunDenemesi`; basılmadan yüklenmez), "Yeni sekmede aç" durur.
  * Yalnız okur; kayda, tabloya ve depoya bir şey yazılmaz.
  */
 
@@ -131,7 +134,9 @@ const Kareler: React.FC<{ depo: string; onGorseller: () => void }> = ({ depo, on
   );
 };
 
-const Dene: React.FC<{ depo: string; oynaAdresi: string | null; onGorseller: () => void }> = ({ depo, oynaAdresi, onGorseller }) => {
+const VURGULU = 'w-full min-h-11 inline-flex items-center justify-center gap-1.5 px-4 rounded-lg text-[14px] font-semibold bg-[#F26B6F] text-[#0E1C4F] dark:text-[#1C1C1C] hover:brightness-95 cursor-pointer';
+
+const Dene: React.FC<{ depo: string; ad: string; oynaAdresi: string | null; onGorseller: () => void; oynanan: DenemeGirisi | null; icinde: boolean; onOyna: (g: DenemeGirisi | null) => void }> = ({ depo, ad, oynaAdresi, onGorseller, oynanan, icinde, onOyna }) => {
   const [yayin, setYayin] = useState<YayinHazirligi | null>(null);
   useEffect(() => {
     let iptal = false;
@@ -140,15 +145,38 @@ const Dene: React.FC<{ depo: string; oynaAdresi: string | null; onGorseller: () 
     return () => { iptal = true; };
   }, [depo]);
   const play = yayin ? playDurumu(yayin.maddeler) : '';
+  const girisler = denemeGirisleri(depo, oynaAdresi);
   return (
-    <section className={`${KART} p-4 flex flex-col gap-3`}>
+    <section className={`${KART} p-4 flex flex-col gap-3 ${!icinde ? '' : yatayOyunMu(depo) ? 'lg:order-first lg:col-span-2' : 'lg:row-span-2'}`}>
       <h2 className={BASLIK}>Dene</h2>
-      {oynaAdresi
-        ? <a href={oynaAdresi} target="_blank" rel="noreferrer" title="Oyun yeni sekmede açılır"
-            className="w-full min-h-11 inline-flex items-center justify-center gap-1.5 px-4 rounded-lg text-[14px] font-semibold bg-[#F26B6F] text-[#0E1C4F] dark:text-[#1C1C1C] hover:brightness-95"><Play className="w-4 h-4" /> Tarayıcıda oyna</a>
-        : <p className={`text-[13px] ${IKINCIL}`}>{depo ? 'Oynanacak sürüm henüz yok.' : 'Oyunun deposu yazılınca Oyna düğmesi burada çıkar.'}</p>}
-      {play && <p className={`text-[12.5px] ${IKINCIL}`}>{play}</p>}
-      {depo && oynaAdresi && <Kareler depo={depo} onGorseller={onGorseller} />}
+      {oynanan && <OyunDenemesi key={oynanan.adres} giris={oynanan} baslik={girisler.length > 1 ? oynanan.ad : ad || oynanan.ad} yatay={yatayOyunMu(depo)} onKapat={() => onOyna(null)} />}
+      {!icinde && <>
+        {girisler.length === 1 && <button type="button" onClick={() => onOyna(girisler[0])} className={VURGULU}><Play className="w-4 h-4" /> {girisler[0].ad}</button>}
+        {girisler.length > 1 && (
+          <div>
+            <p className={`mb-1.5 text-[12.5px] ${IKINCIL}`}>Burada oyna</p>
+            <ul className={`rounded-lg border overflow-hidden ${CIZGI}`}>
+              {girisler.map(g => (
+                <li key={g.adres} className={`border-b last:border-b-0 ${CIZGI}`}>
+                  <button type="button" onClick={() => onOyna(g)} className="w-full min-h-[52px] px-3 py-1.5 flex items-center gap-3 text-left cursor-pointer hover:bg-[#F3EFE8] dark:hover:bg-[#2F2F2F]">
+                    <span className="w-8 h-8 shrink-0 rounded-lg bg-[#F26B6F] text-[#0E1C4F] dark:text-[#1C1C1C] inline-flex items-center justify-center"><Play className="w-4 h-4" /></span>
+                    <span className="flex-1 min-w-0">
+                      <span className={`block text-[14px] font-semibold leading-snug ${YAZI}`}>{g.ad}</span>
+                      {g.alt && <span className={`block text-[12px] leading-snug ${IKINCIL}`}>{g.alt}</span>}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {oynaAdresi
+          ? <a href={oynaAdresi} target="_blank" rel="noreferrer" className={`${DUGME_BOS} lg:min-h-9`}><ExternalLink className="w-3.5 h-3.5" /> Yeni sekmede aç</a>
+          : <p className={`text-[13px] ${IKINCIL}`}>{depo ? 'Oynanacak sürüm henüz yok.' : 'Oyunun deposu yazılınca Oyna düğmesi burada çıkar.'}</p>}
+        {girisler.length > 0 && <p className={`text-[12px] leading-snug ${IKINCIL}`}>Burada oynanan oyunun ilerlemesi ayrı tutulur; yeni sekmedekiyle ortak değildir.</p>}
+        {play && <p className={`text-[12.5px] ${IKINCIL}`}>{play}</p>}
+        {depo && oynaAdresi && <Kareler depo={depo} onGorseller={onGorseller} />}
+      </>}
     </section>
   );
 };
@@ -190,6 +218,10 @@ export const OyunBugun: React.FC<{
 }> = ({ depo, ad, oynaAdresi, asama, ekler, onGorseller, onGit }) => {
   const [ozet, setOzet] = useState<DurumOzeti | null | undefined>(undefined);
   const [pullar, setPullar] = useState<string[]>([]);
+  const [oynanan, setOynanan] = useState<DenemeGirisi | null>(null);
+  /** Bilgisayarda oyun kartın içinde: dik oyunda sağ sütun boyunca, yatayda üstte tam ende; telefonda kendi penceresinde */
+  const icinde = !!oynanan && window.matchMedia('(min-width: 1024px)').matches;
+  const dikOyun = icinde && !yatayOyunMu(depo);
   const isler = useOyunIsleri(depo, ad);
   useEffect(() => {
     let iptal = false;
@@ -212,13 +244,13 @@ export const OyunBugun: React.FC<{
   ];
 
   return (
-    <div className="grid gap-3 lg:gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(320px,400px)]">
+    <div className={`grid gap-3 lg:gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(320px,400px)] ${dikOyun ? 'lg:grid-rows-[auto_1fr]' : ''}`}>
       <div className="min-w-0 flex flex-col gap-3 lg:gap-4">
         <Neredeyiz depo={depo} ozet={ozet} asama={asama} />
         <SendenBeklenen isler={isler} onSatir={kod => onGit('isler', kod)} onTablo={() => onGit('isler')} onAjans={() => onGit('ajans')} />
       </div>
-      <Dene depo={depo} oynaAdresi={oynaAdresi} onGorseller={onGorseller} />
-      <div className="min-w-0 lg:col-span-2"><Ayrintilar liste={ayrintilar} ilk={depo ? undefined : ekler[0]?.id} /></div>
+      <Dene depo={depo} ad={ad} oynaAdresi={oynaAdresi} onGorseller={onGorseller} oynanan={oynanan} icinde={icinde} onOyna={setOynanan} />
+      <div className={`min-w-0 ${dikOyun ? '' : 'lg:col-span-2'}`}><Ayrintilar liste={ayrintilar} ilk={depo ? undefined : ekler[0]?.id} /></div>
     </div>
   );
 };
