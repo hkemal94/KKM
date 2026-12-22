@@ -15,7 +15,7 @@ import { Katla } from './OyunParcalari';
 /**
  * Oyunlar → DK Lite → Ayarlar: DK Lite paneli (`lib/dkLiteAyarlari.ts`). Dört sekme: Hediyeler
  * (sürükle bırak), Lokasyonlar, Mağaza, Bölümler. Değişiklik "Oyuna gönder" ile DK Lite deposuna
- * PR olur; birleştiren Kemal. KKM kayıtlarına hiçbir şey yazılmaz.
+ * PR olur; birleştiren Ajan Kolu. KKM kayıtlarına hiçbir şey yazılmaz.
  */
 
 const kutu = 'w-full text-[14px] bg-[#F3EFE8] dark:bg-[#1C1C1C] text-[#0E1C4F] dark:text-[#ECECEA] rounded-xl px-3 py-2 focus:outline-hidden focus:ring-2 focus:ring-[#F26B6F]/50';
@@ -115,7 +115,7 @@ export const DkLitePaneli: React.FC<{ depo: string }> = ({ depo }) => {
       {ust}
       <p className={`text-[13px] ${IKINCIL}`}>
         DK Lite'ın hediyeleri, lokasyonları, mağazası ve bölüm ayarları. Değiştir, en altta <b>Oyuna gönder</b>'e bas: DK Lite deposunda
-        öneri (PR) açılır, GitHub'da birleştirince oyuna girer. Yeni çizim (ürün, kostüm, lokasyon resmi) ve yeni tema görünüşü ekipten gelir;
+        öneri (PR) açılır, Ajan Kolu birleştirince oyuna girer. Yeni çizim (ürün, kostüm, lokasyon resmi) ve yeni tema görünüşü ekipten gelir;
         burada yalnız var olanlar seçilir ve düzenlenir.
       </p>
       <AnahtarKarti anahtar={anahtar} onDegis={setAnahtar} depoNotu="yalnız DK Lite deposu (hkemal94/dk-lite)" />

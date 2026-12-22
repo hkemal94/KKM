@@ -112,7 +112,7 @@ export const AjansSayfasi: React.FC<{
         <div className="px-4 pb-4 space-y-4">
           <div className="flex flex-wrap items-center gap-2">
             <p className={`text-[13px] ${IKINCIL} min-w-0`}>
-              Ajansın deposu: <span className={`font-semibold ${YAZI}`}>{AJANS_DEPOSU}</span> (gizli). Ajansın işi, sen birleştirince burada görünür.
+              Ajansın deposu: <span className={`font-semibold ${YAZI}`}>{AJANS_DEPOSU}</span> (gizli). Ajansın işi, Ajan Kolu birleştirince burada görünür.
             </p>
             <a href={depoSayfasi(AJANS_DEPOSU)} target="_blank" rel="noreferrer" className={DUGME_BOS}><ExternalLink className="w-3.5 h-3.5" /> GitHub'da aç</a>
           </div>

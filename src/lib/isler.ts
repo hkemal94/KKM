@@ -47,7 +47,10 @@ export interface AjansIsi {
 /** Limit uyarısı (2 Kasım, Kemal: "Kems bildirsin"); KKM sınırı okuyamaz, Kems yazar */
 export interface LimitUyarisi { uyari: string; tarih: string }
 
-export interface IsDosyasi { guncellendi: string; isler: AjansIsi[]; limit?: LimitUyarisi }
+/** Çalışma düzeni (22 Aralık, Kemal: "mesai modu"): mesaide ajanlar iş gelince, gecede zamanlayıcıyla çalışır. Kems yazar. */
+export type CalismaModu = 'mesai' | 'gece';
+
+export interface IsDosyasi { guncellendi: string; isler: AjansIsi[]; limit?: LimitUyarisi; /** Yazılmamışsa ya da tanınmıyorsa gece */ mod: CalismaModu }
 
 const DURUMLAR = new Set<IsDurumu>(['yeni', 'goruldu', 'calisiyor', 'bitti']);
 
@@ -60,7 +63,8 @@ export async function isleriOku(anahtar: string, secenek?: OkumaSecenegi): Promi
       .filter((i): i is AjansIsi => !!i && typeof i.id === 'string' && typeof i.metin === 'string')
       .map(i => ({ ...i, durum: DURUMLAR.has(i.durum) ? i.durum : 'yeni', kimde: i.kimde || 'Kems' }));
     const limit = j.limit && typeof j.limit.uyari === 'string' && j.limit.uyari.trim() ? { uyari: j.limit.uyari, tarih: j.limit.tarih || '' } : undefined;
-    return { guncellendi: j.guncellendi || '', isler, ...(limit ? { limit } : {}) };
+    const mod: CalismaModu = (j.mod as { ad?: unknown } | undefined)?.ad === 'mesai' ? 'mesai' : 'gece';
+    return { guncellendi: j.guncellendi || '', isler, mod, ...(limit ? { limit } : {}) };
   } catch (e) {
     return dosyaYoksa(anahtar, AJANS_DEPOSU, e, null);
   }

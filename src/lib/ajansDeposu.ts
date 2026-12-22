@@ -7,7 +7,7 @@
  *   kendisi oyun deposundaki gibi `lib/depoBelgesi.ts` ile okunur.
  * - Yalnız okur: KKM kayıtlarına bir şey yazılmaz (yazma sınırı yemez),
  *   ajansın deposuna da hiçbir şey yazılmaz.
- * - Ana daldaki hâl okunur: ajansın işi Kemal birleştirince görünür.
+ * - Ana daldaki hâl okunur: ajansın işi Ajan Kolu birleştirince görünür.
  * - Depo gizli (22 Ekim): okuma bu tarayıcıdaki GitHub anahtarıyla yapılır
  *   (`lib/depoBelgesi.ts` → `anahtarBasligi`); anahtar yoksa dosyalar görünmez.
  */
