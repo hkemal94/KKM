@@ -28,6 +28,20 @@ export async function ayarlariOku(depo: string): Promise<{ dosya: AyarDosyasi; h
   return { dosya, ham };
 }
 
+const ayarVar = new Map<string, Promise<boolean>>();
+/**
+ * Oyunun deposunda ayar dosyası var mı (22 Aralık, Kemal: boş Ayarlar sekmesi kalksın). Yalnız 404
+ * "yok" sayılır; ağ hatasında sekme durur, içinde hata yazar. Dosya eklenince sekme kendiliğinden gelir.
+ */
+export function ayarDosyasiVarMi(depo: string, getir: typeof fetch = fetch): Promise<boolean> {
+  let p = ayarVar.get(depo);
+  if (!p) {
+    p = getir(hamAdres(depo, AYAR_YOLU), { method: 'HEAD' }).then(r => r.status !== 404).catch(() => { ayarVar.delete(depo); return true; });
+    ayarVar.set(depo, p);
+  }
+  return p;
+}
+
 /** Değişiklikler: "bolum.anahtar" → yeni değer */
 export type Degisiklikler = Record<string, number>;
 

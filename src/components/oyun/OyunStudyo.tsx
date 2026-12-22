@@ -22,6 +22,7 @@ import { YayinHazirligiSekmesi, YayinIlerlemesi } from './YayinHazirligi';
 import { OyunBaglantilari } from './OyunBaglantilari';
 import { KartKozmetikleri } from './KartKozmetikleri';
 import { kartDeposuBul } from '../../lib/kartKozmetikleri';
+import { ayarDosyasiVarMi } from '../../lib/oyunAyarlari';
 import { DkLitePaneli } from './DkLitePaneli';
 import { dkLiteMi } from '../../lib/dkLiteAyarlari';
 import { AjansaGonder } from './AjansaGonder';
@@ -34,7 +35,7 @@ import { BinaPlanlari } from './BinaPlanlari';
 import { PlanGalerisi } from './PlanGalerisi';
 import { MinigolfBolumleri } from './MinigolfBolumleri';
 import { ORTAK_DEPO, ORTAK_KLASOR } from '../../lib/oyunAssetleri';
-import { YOL_HARITASI_YOLLARI, oyunAdresi } from '../../lib/depoBelgesi';
+import { YOL_HARITASI_YOLLARI, oynaAdresi as oynanacakAdres } from '../../lib/depoBelgesi';
 import { SayfaRayi } from '../SayfaRayi';
 import { ayrilmayaIzinVar } from '../../lib/kaydedilmemis';
 import { DIRLIK_MADDESI } from '../../lib/dirlikStadi';
@@ -172,7 +173,7 @@ const OyunKarti: React.FC<{ items: Item[]; oyunId: string; kayit?: Item; onAc: (
     }
     return () => { iptal = true; };
   }, [depo]);
-  const oynaAdresi = depo ? (adres || oyunAdresi(depo)) : null;
+  const oynaAdresi = depo ? oynanacakAdres(depo, adres) : null;
   // Deposu olmayan oyun: KKM'deki süreç (aşama, tasarım adımları)
   const asama = depo ? null : projeAsamasi(items, oyunId);
   const dolu = depo ? 0 : ADIM_SIRASI.filter(id => bolumYapildi(gddBolumleri(items, oyunId).find(k => (k.metadata as any)?.bolumId === id))).length;
@@ -309,7 +310,8 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
   const depo = String((oyunKaydi?.metadata as { depo?: string } | undefined)?.depo || '').trim();
   /**
    * Tek "Oyna" (19 Kasım; 15 Aralık: durum özetindeki "Oyunu aç" bununla birleşti):
-   * depodaki oyun adresi varsa o, yoksa depodan türetilen adres; depo boşsa düğme yok.
+   * depodaki oyun adresi varsa o, yoksa depodan türetilen adres; depo boşsa ya da oynanacak
+   * sürüm yoksa (22 Aralık: The Imperial Kemskoy) düğme yok.
    */
   const [depodakiAdres, setDepodakiAdres] = useState<string | undefined>(undefined);
   useEffect(() => {
@@ -318,7 +320,15 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
     if (depo) void oyunKimliginiOku(depo).then(k => { if (!iptal) setDepodakiAdres(k.oyunAdresi); });
     return () => { iptal = true; };
   }, [depo]);
-  const oynaAdresi = depo ? (depodakiAdres || oyunAdresi(depo)) : null;
+  const oynaAdresi = depo ? oynanacakAdres(depo, depodakiAdres) : null;
+  /** Ayarlar sekmesi yalnız deposunda ayar dosyası olan oyunda (22 Aralık, Kemal) */
+  const [ayarVar, setAyarVar] = useState(false);
+  useEffect(() => {
+    let iptal = false;
+    setAyarVar(!!depo && dkLiteMi(depo));
+    if (depo && !dkLiteMi(depo)) void ayarDosyasiVarMi(depo).then(v => { if (!iptal) setAyarVar(v); });
+    return () => { iptal = true; };
+  }, [depo]);
   /** The Imperial Kemskoy: deposu ya da adı "imperial" içeriyorsa bina ve kat planları bölümü çıkar */
   const imperial = /imperial/i.test(depo) || /imperial/i.test(oyunAdi(oyunKaydi) || '');
   /** Minigolf (19 Kasım): "Planlar ve çizimler", oyun deposundaki docs/galeri.json'dan */
@@ -718,7 +728,8 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
     { id: 'ozet', label: 'Özet' },
     { id: 'tasarim', label: depo ? `Tasarım${fikirler.length ? ` · ${fikirler.length} not` : ''}` : `Tasarım · ${yapilan}/${ADIM_SIRASI.length}` },
     { id: 'gorsel', label: 'Görseller' },
-    ...(depo ? [{ id: 'yayin' as const, label: 'Yayın' }, { id: 'ayar' as const, label: 'Ayarlar' }] : [])
+    ...(depo ? [{ id: 'yayin' as const, label: 'Yayın' }] : []),
+    ...(ayarVar ? [{ id: 'ayar' as const, label: 'Ayarlar' }] : [])
   ];
   const sekmeSec = (id: Sekme) => { if (!ayrilmayaIzinVar()) return; setSekme(id); window.scrollTo({ top: 0 }); };
 

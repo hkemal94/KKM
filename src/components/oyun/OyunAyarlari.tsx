@@ -83,9 +83,6 @@ export const OyunAyarlari: React.FC<{ depo: string }> = ({ depo }) => {
 
   const ust = (
     <div className="flex flex-wrap items-center gap-2">
-      <span className={`text-[13px] ${IKINCIL} min-w-0 break-all`}>
-        Depodan okunuyor: <span className={`font-semibold ${YAZI}`}>{depo}</span> · {AYAR_YOLU}
-      </span>
       <span className="flex-1" />
       <button type="button" onClick={() => { if (satirlar.length && !window.confirm('Değişiklikler silinsin, dosya yeniden okunsun mu?')) return; setYazilar({}); setGonderim('bos'); setTur(t => t + 1); }} className={DUGME_BOS}>
         <RefreshCw className="w-3.5 h-3.5" /> Yenile

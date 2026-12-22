@@ -189,7 +189,7 @@ export function eksikleriCikar(items: Item[]): Eksik[] {
       sayi: varsayilanMarka.length,
       baslik: 'markanın künyesi hâlâ varsayılan',
       aciklama: varsayilanMarka.map(i => i.title).join(', ')
-        + ' · Markalar\'daki "Canva künyelerini uygula" düğmesi bunu doldurur',
+        + ' · Markalar\'da markanın sayfasından doldurulur',
       alan: 'markalar',
       hedefId: varsayilanMarka[0].id,
       kayitlar: varsayilanMarka.map(i => {

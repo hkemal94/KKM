@@ -50,6 +50,15 @@ export function oyunAdresi(depo: string): string | null {
   return OYUN_ADRESLERI[depoKisa.toLowerCase()] || `https://${sahip.toLowerCase()}.github.io/${depoKisa}/`;
 }
 
+/** Adresinde henüz yalnız "Yapım aşamasında" sayfası olan oyunlar; oynanacak sürüm gelince satır silinir */
+const YAPIM_ASAMASINDA = new Set(['theimperialkemskoy']);
+/** "Oyna" düğmesinin adresi (22 Aralık, Kemal): oynanacak sürümü olmayan oyunda null, düğme çıkmaz */
+export function oynaAdresi(depo: string, depodaki?: string | null): string | null {
+  const kisa = depoAdi(depo)?.split('/')[1]?.toLowerCase();
+  if (!kisa || YAPIM_ASAMASINDA.has(kisa)) return null;
+  return depodaki || oyunAdresi(depo);
+}
+
 /** Belgenin yanındaki göreli görsel yolunu ham adrese çevirir */
 export function gorselAdresi(depo: string, belgeYolu: string, adres: string): string {
   if (/^https?:\/\//.test(adres)) return adres;

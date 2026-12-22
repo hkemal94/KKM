@@ -120,9 +120,6 @@ export const MinigolfBolumleri: React.FC<{ depo: string }> = ({ depo }) => {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <span className={`text-[13px] ${IKINCIL} min-w-0 break-all`}>
-          Depodan okunuyor: <span className={`font-semibold ${YAZI}`}>{depo}</span> · {BOLUMLER_YOLU}
-        </span>
         <span className="flex-1" />
         <button type="button" onClick={() => setYenile(t => t + 1)} className={DUGME_BOS}><RefreshCw className="w-3.5 h-3.5" /> Yenile</button>
         <a href={depoSayfasi(depo, BOLUMLER_YOLU)} target="_blank" rel="noreferrer" className={DUGME_BOS}><ExternalLink className="w-3.5 h-3.5" /> Depoda aç</a>

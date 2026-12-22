@@ -1135,6 +1135,7 @@ export default function App() {
                 onAlanSil={handleAlanSil}
                 onEksikler={x => git('eksikler', x)}
                 onAjans={() => git('ajans')}
+                onYapilacaklar={() => git('isler')}
                 ilkAcik={onayAcik}
               />
             )}

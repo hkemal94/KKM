@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, ArrowRight, BarChart3, Bell, Bot, CalendarDays, ChevronDown, Gamepad2, Image as GorselSimgesi, Inbox, Moon, NotebookPen, X } from 'lucide-react';
 import type { Item } from '../../types';
 import type { Bildirim } from '../../lib/bildirimler';
+import { ONAYLAR_TABLODA } from '../../lib/onaylar';
 import { anahtariOku } from '../../lib/oyunAyarlari';
 import { isleriOku, type IsDosyasi } from '../../lib/isler';
 import { istekleriOku, type KemalIstegi } from '../../lib/kemalIstekleri';
@@ -237,7 +238,9 @@ export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onIsAc, o
                 </li>
               ))}
             </ul>
-          ) : <p className={`${satir} ${IKINCIL}`}>Onayını bekleyen bir şey yok.</p>}
+          ) : ONAYLAR_TABLODA
+            ? <button type="button" onClick={() => onGit('isler')} className={`text-left ${satir} ${IKINCIL} underline underline-offset-2 hover:text-[#F26B6F] cursor-pointer`}>Sorular şimdilik Yapılacaklar'da.</button>
+            : <p className={`${satir} ${IKINCIL}`}>Onayını bekleyen bir şey yok.</p>}
         </Kart>
   );
 

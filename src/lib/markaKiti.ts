@@ -53,6 +53,8 @@ export interface KitMarkasi {
   yaziTipi: string | null;
   tipografi: string[];
   brandBoard: string | null;
+  /** Brand board'un sayfa önizlemeleri, sırayla (22 Aralık); kit eskiyse boş */
+  boardSayfalari: string[];
 }
 
 export interface MarkaKiti {
@@ -99,7 +101,9 @@ export function kitiCoz(metin: string): MarkaKiti {
   const markalar = (Array.isArray(kok.markalar) ? kok.markalar : [])
     .filter(nesneMi)
     .filter(m => yaziMi(m.klasor) && m.klasor.trim())
-    .map((m): KitMarkasi => ({
+    .map((m): KitMarkasi => {
+      const board = nesneMi(m.board) ? m.board : {};
+      return {
       klasor: String(m.klasor),
       ad: yaziMi(m.ad) && m.ad.trim() ? m.ad.trim() : null,
       tur: yaziMi(m.tur) && m.tur.trim() ? m.tur.trim() : null,
@@ -109,8 +113,10 @@ export function kitiCoz(metin: string): MarkaKiti {
       renkler: liste(m.renkler, renkCoz),
       yaziTipi: yaziMi(m.yaziTipi) && m.yaziTipi.trim() ? m.yaziTipi.trim() : null,
       tipografi: (Array.isArray(m.tipografi) ? m.tipografi : []).filter(yaziMi),
-      brandBoard: yaziMi(m.brandBoard) && m.brandBoard ? m.brandBoard : null,
-    }));
+      brandBoard: yaziMi(m.brandBoard) && m.brandBoard ? m.brandBoard : yaziMi(board.pdf) && board.pdf ? board.pdf : null,
+      boardSayfalari: (Array.isArray(board.sayfalar) ? board.sayfalar : []).filter((y): y is string => yaziMi(y) && !!y),
+      };
+    });
   return {
     markalarKitabi: yaziMi(kok.markalarKitabi) && kok.markalarKitabi ? kok.markalarKitabi : null,
     genelRenkler: liste(kok.genelRenkler, renkCoz),
@@ -289,3 +295,71 @@ export function markaKitiFarklari(kit: MarkaKiti, kartlar: KkmMarkaKarti[], oyun
 
 export const farkVarMi = (f: MarkaKitiFarklari) =>
   f.kayitsizKitler.length > 0 || f.kitsizKartlar.length > 0 || f.eslesenler.length > 0;
+
+// ---------------------------------------------------------------- Markalar sayfası (22 Aralık)
+
+/** Boş klasör: logo, ikon, renk ve board'un hiçbiri yok; kart olmaz */
+export const kitBosMu = (m: KitMarkasi) => !m.logolar.length && !m.ikonlar.length && !m.renkler.length && !m.brandBoard && !m.boardSayfalari.length;
+
+export type MarkaGrubuId = 'kems' | 'duzada' | 'oyun' | 'kanal' | 'diger';
+/** Ağacın dalları; kökte Kems Company (Kemal: "Markalar ağaç gibi") */
+export const MARKA_GRUPLARI: Array<{ id: MarkaGrubuId; ad: string }> = [
+  { id: 'kems', ad: 'Kems Company' },
+  { id: 'duzada', ad: 'Düzada ve kurumlar' },
+  { id: 'oyun', ad: 'Düzada Games ve oyunlar' },
+  { id: 'kanal', ad: 'Kanallar' },
+  { id: 'diger', ad: 'Diğer' },
+];
+
+/** Kitteki tür yazısından grup; tanınmayan tür "Diğer"e düşer, kaybolmaz */
+export function markaGrubu(m: Pick<KitMarkasi, 'tur'>): MarkaGrubuId {
+  const t = (m.tur || '').toLocaleLowerCase('tr');
+  if (t.startsWith('oyun')) return 'oyun';
+  if (t.startsWith('evren') || t.startsWith('kurum')) return 'duzada';
+  if (t.includes('kanal')) return 'kanal';
+  if (t.startsWith('marka') || t.includes('kems company')) return 'kems';
+  return 'diger';
+}
+
+export interface MarkaKartiSatiri { kit: KitMarkasi | null; kayitId: string | null; ad: string }
+export interface MarkaKartiGrubu { id: MarkaGrubuId; ad: string; kartlar: MarkaKartiSatiri[] }
+
+/**
+ * Sayfadaki kartlar: kitin dolu markaları kendi sırasıyla gruplu; KKM'de adı uyan kayıt varsa kimliği
+ * yanında (kayıt açılmaz, yoksa null). Kitte karşılığı olmayan kayıt da kaybolmaz: ana marka Kems
+ * Company'ye, kurum "Düzada ve kurumlar"a, gerisi "Diğer"e girer.
+ */
+export function markaKartiGruplari(
+  kit: MarkaKiti | null,
+  kayitlar: Array<{ id: string; baslik: string; tur: 'ana' | 'kurum' | 'diger' }>,
+): MarkaKartiGrubu[] {
+  const kartlar = new Map<MarkaGrubuId, MarkaKartiSatiri[]>(MARKA_GRUPLARI.map(g => [g.id, []]));
+  const kullanilan = new Set<string>();
+  for (const m of kit?.markalar || []) {
+    if (kitBosMu(m)) continue;
+    const adlar = new Set(kitAdlari(m));
+    const kayit = kayitlar.find(k => !kullanilan.has(k.id) && adlar.has(adAnahtari(k.baslik)));
+    if (kayit) kullanilan.add(kayit.id);
+    kartlar.get(markaGrubu(m))!.push({ kit: m, kayitId: kayit?.id ?? null, ad: m.ad || m.klasor });
+  }
+  for (const k of kayitlar) {
+    if (kullanilan.has(k.id)) continue;
+    kartlar.get(k.tur === 'ana' ? 'kems' : k.tur === 'kurum' ? 'duzada' : 'diger')!.push({ kit: null, kayitId: k.id, ad: k.baslik });
+  }
+  return MARKA_GRUPLARI.map(g => ({ ...g, kartlar: kartlar.get(g.id)! })).filter(g => g.kartlar.length);
+}
+
+/** Karttaki görsel: onaylı ana logo; yoksa onaylı ikon; ikisi de yoksa null (öneri logosu kartta görünmez) */
+export function kartGorseli(m: KitMarkasi): KitGorseli | null {
+  const adPuani = (ad: string) => (/^ana/.test(ad) ? 0 : /^(harf|maskot|flama|.*rozet)/.test(ad) ? 2 : 1);
+  const varyantPuani = (v: string | null) => (!v || v === 'seffaf' ? 0 : /tekrenk/.test(v) ? 2 : /(^|-)(ters|krem|beyaz)(-|$)/.test(v) ? 3 : 1);
+  const puan = (g: KitGorseli) => varyantPuani(g.varyant) * 100 + adPuani(g.ad) * 10 + (g.bicim === 'svg' ? 1 : 0);
+  const sec = (l: KitGorseli[]) => l.filter(g => g.durum === 'onayli').reduce<KitGorseli | null>((en, g) => (!en || puan(g) < puan(en) ? g : en), null);
+  return sec(m.logolar) || sec(m.ikonlar);
+}
+
+/** Aynı renk bir kez */
+export function tekilRenkler(l: KitRengi[]): KitRengi[] {
+  const gorulen = new Set<string>();
+  return l.filter(r => !gorulen.has(r.hex) && !!gorulen.add(r.hex));
+}

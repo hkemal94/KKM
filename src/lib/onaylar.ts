@@ -18,6 +18,13 @@ import { KKM_AYAR_TURU, kkmKaydi } from './yolHaritasi';
  * → `onaylar`); ajans notlara göre revize eder.
  */
 
+/**
+ * GEÇİCİ (22 Aralık, Kemal: "işler bitene kadar Yapılacaklar ve Onaylar birleşsin"): ajanların soruları
+ * şimdilik Yapılacaklar tablosunda. `false` olunca Onay bekleyenler'deki yönlendirme satırı kalkar, sayfa eski
+ * hâline döner. Listede kalan öneriler ve ajansın kararları her iki hâlde de görünür ve sayılır.
+ */
+export const ONAYLAR_TABLODA = true;
+
 export type OnayDurumu = 'bekle' | 'arsiv' | 'duzenle' | 'silindi';
 
 export interface OnayKaydi {

@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { BookOpen, Check, ExternalLink, FileText, RefreshCw, Send } from 'lucide-react';
 import { anahtariOku } from '../../lib/oyunAyarlari';
+import { markaKitiniOku } from '../../lib/markaKiti';
+import { ajansPdfAc } from '../marka/BrandBoard';
 import { istekEkle } from '../../lib/kemalIstekleri';
 import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/stil';
 
@@ -11,10 +13,10 @@ import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/s
  * kayıtlarına hiçbir şey yazılmaz; yalnız Kemal düğmeye basınca istek gider.
  * Haftalık pazartesi kontrolü ajansın işidir, burada kod yok.
  * 10 Aralık: kitap artık ajansın marka kitinden üretilir; kart kitabın sayfasını
- * (claude.ai) ve sitedeki PDF'i (`public/marka/markalar-kitabi.pdf`) açar.
+ * (claude.ai) ve PDF'ini açar. 22 Aralık: PDF'in KKM'deki kopyası kalktı; düğme ajansın deposundaki
+ * güncel kitabı (kit.json → `markalarKitabi`) bu tarayıcıdaki anahtarla okur.
  */
 const KITAP_SAYFASI = 'https://claude.ai/artifact/BtKNzvnSW9jEfGsFVzuDkP';
-const KITAP_PDF = '/marka/markalar-kitabi.pdf';
 const ISTEK_METNI = "Marka kitabını ve PDF'ini marka kartlarının son hâline göre güncelle.";
 
 export const MarkaKitabi: React.FC = () => {
@@ -35,6 +37,22 @@ export const MarkaKitabi: React.FC = () => {
     }
   };
 
+  const [pdfAciliyor, setPdfAciliyor] = useState(false);
+  const pdfAc = async () => {
+    if (!anahtar || pdfAciliyor) return;
+    setPdfAciliyor(true);
+    setHata(null);
+    try {
+      await ajansPdfAc(anahtar, async () => {
+        const yol = (await markaKitiniOku(anahtar))?.markalarKitabi;
+        if (!yol) throw new Error('kitte kitabın PDF\'i yok');
+        return yol;
+      });
+    } catch (e) {
+      setHata(`PDF açılamadı: ${e instanceof Error ? e.message : String(e)}.`);
+    } finally { setPdfAciliyor(false); }
+  };
+
   return (
     <section className={`${KART} p-3`}>
       <div className="flex items-center gap-2.5">
@@ -53,15 +71,15 @@ export const MarkaKitabi: React.FC = () => {
         <a href={KITAP_SAYFASI} target="_blank" rel="noopener noreferrer" className={DUGME_BOS}>
           <ExternalLink className="w-3.5 h-3.5" /> Markalar Kitabı'nı aç
         </a>
-        <a href={KITAP_PDF} target="_blank" rel="noopener noreferrer" className={DUGME_BOS}>
-          <FileText className="w-3.5 h-3.5" /> PDF
-        </a>
+        <button type="button" onClick={() => void pdfAc()} disabled={!anahtar || pdfAciliyor} className={DUGME_BOS}>
+          <FileText className="w-3.5 h-3.5" /> {pdfAciliyor ? 'Açılıyor…' : 'PDF'}
+        </button>
       </div>
       <p className={`mt-2 text-[11px] leading-relaxed ${IKINCIL}`}>
         Ajans, marka kartlarındaki son hâle göre Markalar Kitabı'nı ve PDF'ini marka kitinden yeniden üretir. Her pazartesi sabah turunda Pinterest markalar panosu ve marka kartları da kontrol edilir.
       </p>
       {!anahtar && (
-        <p className={`mt-2 text-[12px] ${IKINCIL}`}>Bu tarayıcıda GitHub anahtarı yok; istek ajansa gidemez. Anahtar Ajanlar ve otomasyonlar → Ajans bağlantısı'nda bir kez girilir.</p>
+        <p className={`mt-2 text-[12px] ${IKINCIL}`}>Bu tarayıcıda GitHub anahtarı yok; PDF açılamaz, istek ajansa gidemez. Anahtar Ajanlar ve otomasyonlar → Ajans bağlantısı'nda bir kez girilir.</p>
       )}
       {durum === 'gitti' && (
         <p className={`mt-2.5 px-3 py-2 rounded-lg bg-[#F3EFE8] dark:bg-[#2F2F2F] text-[12px] flex gap-2 items-start ${YAZI}`}>
