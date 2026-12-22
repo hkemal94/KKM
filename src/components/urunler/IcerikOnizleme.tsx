@@ -73,9 +73,9 @@ export const OnizlemeSeridi: React.FC<{ anahtar: string; yollar: string[]; basli
 };
 
 /** Takvim satırında küçük kare; çok sayfalıda "+n" */
-export const KucukOnizleme: React.FC<{ anahtar: string; yollar: string[]; baslik: string; onAc: () => void }> = ({ anahtar, yollar, baslik, onAc }) => (
+export const KucukOnizleme: React.FC<{ anahtar: string; yollar: string[]; baslik: string; onAc: () => void; boy?: string }> = ({ anahtar, yollar, baslik, onAc, boy = 'w-16 h-16' }) => (
   <button type="button" onClick={onAc} aria-label={`${baslik}: resmi büyüt`}
-    className="relative shrink-0 w-16 h-16 rounded-lg overflow-hidden border border-[#CFC5B4]/80 dark:border-[#3A3A3A] cursor-zoom-in">
+    className={`relative shrink-0 ${boy} rounded-lg overflow-hidden border border-[#CFC5B4]/80 dark:border-[#3A3A3A] cursor-zoom-in`}>
     <Resim anahtar={anahtar} yol={yollar[0]} alt={baslik} />
     {yollar.length > 1 && <span className="absolute bottom-0.5 right-0.5 px-1 rounded bg-[#0E1C4F]/80 dark:bg-[#1C1C1C]/80 text-[#F3EFE8] text-[10px] font-semibold tabular-nums">+{yollar.length - 1}</span>}
   </button>
