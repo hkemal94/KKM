@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  birlestir, bosBekleyen, durumDegisikligi, ESKI_ONEK, eskiIslerdenSatirlar, geriAlDegisikligi, gonderDegisikligi, gonderiKovasi, KOVA_ADLARI, kumeler, listeyeAlDegisikligi, notlariAyir, resimEkle,
+  birlestir, bosBekleyen, DURUM_ADLARI, durumDegisikligi, ESKI_ONEK, eskiIslerdenSatirlar, geriAlDegisikligi, gonderDegisikligi, gonderiKovasi, KOVA_ADLARI, kumeler, listeyeAlDegisikligi, notlariAyir, resimEkle,
   satirDegistir, satirDurumu, satirKimligi, satirYeri, sayaclar, siradakiKod, sonHareketler, tabloMetni, tabloyuCoz, tersi, yazilaniCikar, yeniSatir, yerleriAl, yerleriTut,
   type Bekleyen, type YapilacakSatiri, type YapilacaklarDosyasi
 } from './yapilacaklar';
@@ -133,9 +133,9 @@ test('sekmeler, gruplar, süzgeçler ve sayılar', () => {
   assert.deepEqual(kumeler(l, 'liste', { ...SUZGEC, faz: '-' }).map(k => k.anahtar), ['A']);
   assert.deepEqual(kumeler(l, 'liste', { ...SUZGEC, durum: 'yap' }).map(k => k.anahtar), ['B']);
   assert.deepEqual(kumeler(l, 'liste', { ...SUZGEC, ara: 'iskele' }).map(k => k.anahtar), ['A']);
-  assert.deepEqual(kumeler(l, 'gonder', SUZGEC).map(k => [k.anahtar, k.satirlar.length]), [['ustlenildi', 1], ['sirada', 2]]);
+  assert.deepEqual(kumeler(l, 'gonder', SUZGEC).map(k => [k.anahtar, k.satirlar.length]), [['ajansta', 1], ['sirada', 2]]);
   assert.deepEqual(kumeler(l, 'kapandi', SUZGEC)[0].satirlar.map(s => s.code), ['C04', 'C03']);
-  assert.deepEqual([sayaclar(l).satir, sayaclar(l).yer], [7, { liste: 2, gonder: 3, kapandi: 2 }]);
+  assert.deepEqual([sayaclar(l).toplam, sayaclar(l).yer], [7, { liste: 2, gonder: 3, kapandi: 2 }]);
 });
 
 test('son hareketler `at`\'e göre, Kemal\'in satırları olmadan', () => {
@@ -157,21 +157,23 @@ const BILESIMLER = (() => {
 })();
 const topla = (o: Record<string, number>) => Object.values(o).reduce((a, b) => a + b, 0);
 
-test('üç toplam da tutar: Satır = durumlar = yerler, Gönderdiklerim = kovalar', () => {
+test('şerit tutar: Senin listen + Senden bekliyor + Ajansta + Sırada + Park + Kapandı = Toplam', () => {
   const s = sayaclar(BILESIMLER);
-  assert.equal(s.satir, 11 * 7 * 5 * 3 * 3);
-  assert.deepEqual([topla(s.durum), topla(s.yer), topla(s.kova)], [s.satir, s.satir, s.yer.gonder]);
-  assert.equal(s.durum.kontrol, s.satir / 11);
-  assert.equal(s.durum.acik, (s.satir / 11) * 5); // açık, boş, yok ve tanınmayan iki durum
-  assert.ok([...Object.values(s.durum), ...Object.values(s.yer), ...Object.values(s.kova)].every(n => n > 0));
+  assert.equal(s.toplam, 11 * 7 * 5 * 3 * 3);
+  assert.deepEqual([s.yer.liste + topla(s.kova) + s.yer.kapandi, topla(s.yer), topla(s.kova)], [s.toplam, s.toplam, s.yer.gonder]);
+  assert.deepEqual(Object.values(KOVA_ADLARI), ['Senden bekliyor', 'Ajansta', 'Sırada', 'Park']);
+  assert.ok([...Object.values(s.yer), ...Object.values(s.kova)].every(n => n > 0));
+  // Şeritten bir gruba basınca yalnız o grubun satırları gelir
+  for (const [kova, n] of Object.entries(s.kova) as Array<[keyof typeof s.kova, number]>)
+    assert.deepEqual(kumeler(BILESIMLER, 'gonder', { ...SUZGEC, kova }).map(k => [k.anahtar, k.satirlar.length]), [[kova, n]]);
 });
 
-test('her satır tek sekmede, tek grupta; kural sırayla; sekme ve grup sayıları sayaçla birebir', () => {
+test('her satır tek sekmede, tek grupta; kural sırayla; sekme ve grup sayıları şeritle birebir', () => {
   const s = sayaclar(BILESIMLER);
   const kod = (g: 'liste' | 'gonder' | 'kapandi') => kumeler(BILESIMLER, g, SUZGEC).flatMap(k => k.satirlar.map(x => x.code));
   const yerler = { liste: kod('liste'), gonder: kod('gonder'), kapandi: kod('kapandi') };
   assert.deepEqual([yerler.liste.length, yerler.gonder.length, yerler.kapandi.length], [s.yer.liste, s.yer.gonder, s.yer.kapandi]);
-  assert.equal(new Set(Object.values(yerler).flat()).size, s.satir);
+  assert.equal(new Set(Object.values(yerler).flat()).size, s.toplam);
   for (const x of BILESIMLER) {
     const bitmis = x.status === 'bitti' || x.status === 'sil';
     assert.equal(satirYeri(x), x.handled ? 'kapandi' : x.sent ? 'gonder' : bitmis ? 'kapandi' : 'liste');
@@ -182,14 +184,14 @@ test('her satır tek sekmede, tek grupta; kural sırayla; sekme ve grup sayılar
     const kova = k.anahtar as keyof typeof s.kova;
     assert.deepEqual([k.baslik, k.satirlar.length, k.toplam], [KOVA_ADLARI[kova], s.kova[kova], s.kova[kova]]);
   }
-  const alt = gonder.find(k => k.anahtar === 'ustlenildi')!.alt!;
+  const alt = gonder.find(k => k.anahtar === 'ajansta')!.alt!;
   assert.deepEqual(alt.map(k => k.anahtar), ['kol', 'kems', 'baska']);
-  assert.equal(alt.reduce((n, k) => n + k.satirlar.length, 0), s.kova.ustlenildi);
+  assert.equal(alt.reduce((n, k) => n + k.satirlar.length, 0), s.kova.ajansta);
   // Durum süzgeci: Liste'de Bitti ve Silinsin hiç çıkmaz, ikisi birlikte bütün satırları verir
   const suz = (g: 'liste' | 'kapandi', durum: string) => kumeler(BILESIMLER, g, { ...SUZGEC, durum }).reduce((n, k) => n + k.satirlar.length, 0);
   assert.deepEqual([suz('liste', 'bitti'), suz('liste', 'sil')], [0, 0]);
-  assert.equal(Object.keys(s.durum).reduce((n, d) => n + suz('liste', d) + suz('kapandi', d), 0), s.yer.liste + s.yer.kapandi);
-  // Arama açıkken `toplam` sayaçtaki sayı kalır
+  assert.equal(Object.keys(DURUM_ADLARI).reduce((n, d) => n + suz('liste', d) + suz('kapandi', d), 0), s.yer.liste + s.yer.kapandi);
+  // Arama açıkken `toplam` şeritteki sayı kalır
   assert.deepEqual(kumeler([satir('A01', { sent: true }), satir('A02', { sent: true })], 'gonder', { ...SUZGEC, ara: 'a01' }).map(k => [k.satirlar.length, k.toplam]), [[1, 2]]);
 });
 
@@ -244,14 +246,14 @@ test('W (Onaydan) bölümü listede en sonda, adıyla; satırları sayaca öbür
   const l = [satir('W01', { kind: 'soru', desc: 'Örnek soru\n1) Bir\n2) İki' }), satir('V01', { kind: 'soru' }), satir('A01'), satir('W02', { kind: 'soru', sent: true })];
   assert.deepEqual(kumeler(l, 'liste', SUZGEC).map(k => k.baslik).slice(-2), ['V · Ajanlardan gelen sorular', 'W · Onaydan (geçici)']);
   const s = sayaclar(l);
-  assert.deepEqual([s.satir, topla(s.durum), s.yer.gonder, s.kova.sirada], [4, 4, 1, 1]);
+  assert.deepEqual([s.toplam, s.yer.gonder, s.kova.sirada], [4, 1, 1]);
   assert.equal(siradakiKod(l, 'W'), 'W03');
 });
 
-test('satırın kovası: Park ayrı, Üstlenildi yalnız üstlenen varsa', () => {
+test('satırın kovası: Park ayrı, Ajansta yalnız üstlenen varsa', () => {
   const k = (d: Partial<YapilacakSatiri>) => gonderiKovasi(satir('A01', { sent: true, ...d }));
   assert.deepEqual([k({}), k({ bucket: 'kol', takenBy: 'Kol' }), k({ takenBy: 'Kems' }), k({ bucket: 'kemal', takenBy: 'Kol' }), k({ bucket: 'park' }), k({ bucket: 'park', handled: true }), k({ sent: false })],
-    ['sirada', 'ustlenildi', 'ustlenildi', 'bekliyor', 'park', null, null]);
+    ['sirada', 'ajansta', 'ajansta', 'bekliyor', 'park', null, null]);
   assert.equal(satirDurumu(satir('A01', { status: undefined })), 'acik');
 });
 
