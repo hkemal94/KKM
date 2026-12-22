@@ -861,6 +861,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Yapılacaklar: satırın altındaki konuşmada en yeni mesaj en üstte', not: 'Yalnız gösterim; kayıttaki sıra değişmez.' },
   { id: 'oyun-yayin-dosyalar', paket: 'K', kimde: 'claude', nereden: '22 Aralık · Kemal ("Öneriler cidden çok iyi bunlarla ilerleyebiliriz"; Oyunlar planı 3. adım)', bitti: true,
     ad: 'Oyunlar: Yayın\'da üstte yalnız senin payın; Dosyalar sekmesi (ayarlar, tasarım belgesi, yol haritası, fikir notları, bağlantılar, künye, eski süreç). Belgeler bölüm bölüm kapalı gelir', not: 'Tasarım ve Ayarlar sekmeleri Dosyalar\'a girdi. DK Lite\'ın ikonu marka kitindekiyle aynı oldu. Kayda yazan kod yok, tek seferlik düğme yok.' },
+  { id: 'oyun-gorseller', paket: 'K', kimde: 'claude', nereden: '22 Aralık · Kemal ("Öneriler cidden çok iyi bunlarla ilerleyebiliriz"; Oyunlar planı 4. adım)', bitti: true,
+    ad: 'Oyunlar: Görseller\'de son altı ekran görüntüsü; bölümler, planlar, assetler ve bina planları kendi sayfasında, grupları kapalı', not: 'Hiçbir görsel kalkmadı. Ekran görüntüleri KKM\'nin ortak büyütme penceresinde açılır. Kayda yazan kod yok, tek seferlik düğme yok.' },
 ];
 
 /** Kemal'in ekrandan eklediği iş (kkm_ayar → isler) */
