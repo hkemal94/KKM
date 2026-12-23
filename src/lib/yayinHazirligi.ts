@@ -70,7 +70,7 @@ export const YAYIN_MADDELERI: YayinTanimi[] = [
   t(18, 'yas-derecelendirmesi', 'formlar', 'Yaş derecelendirmesi', 'Ajans taslak', 'yas-derecelendirmesi.md'),
   t(19, 'icerik-beyanlari', 'formlar', 'Uygulama içeriği beyanları', 'Ajans taslak', 'play-console-beyanlari.md'),
   t(20, 'android-paketi', 'paket', 'Android paketi üretiliyor', 'Ajans', 'android-paketi.md'),
-  t(21, 'yukleme-anahtari', 'paket', 'Yükleme anahtarı ve sırlar', 'Kol', 'paket özeti "İmzalı"'),
+  t(21, 'yukleme-anahtari', 'paket', 'Yükleme anahtarı ve sırlar', 'Kemal', 'paket özeti "İmzalı"'),
   t(22, 'play-uygulama', 'yayin', 'Uygulama Play\'de oluşturuldu, bilgiler girildi', 'Kemal', ''),
   t(23, 'kapali-test', 'yayin', 'Kapalı test: grup, 15 kişi, 14 gün', 'Kemal', ''),
   t(24, 'acik-yayin', 'yayin', 'Herkese açık yayın başvurusu', 'Kemal', ''),
@@ -212,6 +212,14 @@ export function playDurumu(maddeler: Pick<YayinMaddesi, 'id' | 'durum'>[]): stri
   const test = d('kapali-test');
   if (test === 'bilinmiyor') return '';
   return `Google Play kapalı test: ${test === 'yapildi' ? 'yapıldı' : test === 'taslak' ? 'hazırlanıyor' : 'henüz yok'}`;
+}
+
+/**
+ * Yükleme anahtarını Kemal'in kendi tarayıcısında oluşturduğu tek başına sayfa (23 Aralık; `public/yukleme-anahtari.html`).
+ * Yalnız DK Lite için ve anahtar girilene kadar; KKM'den sayfaya hiçbir bilgi gitmez.
+ */
+export function anahtarSayfasi(depo: string, m: Pick<YayinMaddesi, 'id' | 'durum'>): string | null {
+  return depo === 'hkemal94/DK-Lite' && m.id === 'yukleme-anahtari' && m.durum !== 'yapildi' ? '/yukleme-anahtari.html' : null;
 }
 
 /** Şifre, anahtar, kod taşıyan adres gösterilmez (plan 3c): kullanıcı adı-şifre ya da sorgudaki gizli değer */
