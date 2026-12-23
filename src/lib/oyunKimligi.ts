@@ -1,4 +1,5 @@
-import { belgeyiOku, depoAdi, hamAdres, YOL_HARITASI_YOLLARI } from './depoBelgesi';
+import { belgeyiOku, depoAdi, YOL_HARITASI_YOLLARI } from './depoBelgesi';
+import { DepoOkumaHatasi, hamAdres } from './depoOkuma';
 import { EKRAN_KLASORU, LISTE_YOLU } from './ekranGoruntuleri';
 
 /**
@@ -43,7 +44,11 @@ export function oyunKimligiCoz(depo: string, metin: string): OyunKimligi {
 export function oyunKimliginiOku(depo: string): Promise<OyunKimligi> {
   let p = kimlikOnbellek.get(depo);
   if (!p) {
-    p = belgeyiOku(depo, [LISTE_YOLU]).then(({ metin }) => oyunKimligiCoz(depo, metin)).catch(() => ({}));
+    p = belgeyiOku(depo, [LISTE_YOLU]).then(({ metin }) => oyunKimligiCoz(depo, metin)).catch(e => {
+      // Dosya yoksa sonuç kalıcı; okunamadıysa (anahtar, bağlantı) bir dahakine yeniden denenir
+      if (!(e instanceof DepoOkumaHatasi && e.sorun === 'dosya-yok')) kimlikOnbellek.delete(depo);
+      return {};
+    });
     kimlikOnbellek.set(depo, p);
   }
   return p;

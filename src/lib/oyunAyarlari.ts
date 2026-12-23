@@ -1,4 +1,4 @@
-import { hamAdres } from './depoBelgesi';
+import { DepoOkumaHatasi, dosyayiGetir } from './depoOkuma';
 
 /**
  * Oyunun ayar dosyası (15 Ekim; oyunun deposunda belge 0.12, 7. adım).
@@ -20,8 +20,9 @@ export interface AyarDosyasi { _aciklama?: string; bolumler: Record<string, Ayar
 
 /** Depodaki ayar dosyasını okur (ham metin de döner: gönderirken kıyaslanır) */
 export async function ayarlariOku(depo: string): Promise<{ dosya: AyarDosyasi; ham: string }> {
-  const r = await fetch(hamAdres(depo, AYAR_YOLU), { cache: 'no-cache' });
-  if (!r.ok) throw new Error(r.status === 404 ? 'Oyunun deposunda ayar dosyası yok' : `${r.status}`);
+  const r = await dosyayiGetir(depo, AYAR_YOLU).catch(e => {
+    throw e instanceof DepoOkumaHatasi && e.sorun === 'dosya-yok' ? new Error('Oyunun deposunda ayar dosyası yok') : e;
+  });
   const ham = await r.text();
   const dosya = JSON.parse(ham) as AyarDosyasi;
   if (!dosya || typeof dosya.bolumler !== 'object') throw new Error('Ayar dosyası tanınmadı');
@@ -30,13 +31,17 @@ export async function ayarlariOku(depo: string): Promise<{ dosya: AyarDosyasi; h
 
 const ayarVar = new Map<string, Promise<boolean>>();
 /**
- * Oyunun deposunda ayar dosyası var mı (22 Aralık, Kemal: boş Ayarlar sekmesi kalksın). Yalnız 404
- * "yok" sayılır; ağ hatasında sekme durur, içinde hata yazar. Dosya eklenince sekme kendiliğinden gelir.
+ * Oyunun deposunda ayar dosyası var mı (22 Aralık, Kemal: boş Ayarlar sekmesi kalksın). Yalnız "dosya yok"
+ * sayılır; ağ hatasında ya da depo okunamıyorsa sekme durur, içinde neden yazar. Dosya eklenince sekme kendiliğinden gelir.
  */
 export function ayarDosyasiVarMi(depo: string, getir: typeof fetch = fetch): Promise<boolean> {
   let p = ayarVar.get(depo);
   if (!p) {
-    p = getir(hamAdres(depo, AYAR_YOLU), { method: 'HEAD' }).then(r => r.status !== 404).catch(() => { ayarVar.delete(depo); return true; });
+    p = dosyayiGetir(depo, AYAR_YOLU, { method: 'HEAD', getir }).then(() => true).catch(e => {
+      if (e instanceof DepoOkumaHatasi && e.sorun === 'dosya-yok') return false;
+      ayarVar.delete(depo);
+      return true;
+    });
     ayarVar.set(depo, p);
   }
   return p;

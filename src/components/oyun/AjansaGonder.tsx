@@ -47,8 +47,7 @@ export const AjansaGonder: React.FC<{ items: Item[]; oyunId: string; oyunAdi: st
       ) : (
         <>
           <AnahtarKarti anahtar={anahtar} onDegis={setAnahtar}
-            baslik="Ajansa göndermek için GitHub anahtarı"
-            depoNotu="Kems-Ajans deposu (oyuna da göndereceksen oyunun deposu da)" />
+            baslik="Ajansa göndermek için GitHub anahtarı" />
           <label className="block space-y-1">
             <span className={`text-[13px] font-semibold ${YAZI}`}>Ajansa not (isteğe bağlı)</span>
             <textarea value={not} onChange={e => setNot(e.target.value)} rows={4} className={kutu}

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { DepoGorsel } from '../DepoGorsel';
 import { ArrowRight, ChevronRight, ExternalLink, Play } from 'lucide-react';
 import { anahtariOku } from '../../lib/oyunAyarlari';
 import { durumOzetiniOkuOnbellekli, type DurumOzeti } from '../../lib/oyunKimligi';
@@ -114,7 +115,7 @@ const Kareler: React.FC<{ depo: string; onGorseller: () => void }> = ({ depo, on
   return (
     <div className="hidden lg:block space-y-2">
       <button type="button" onClick={onGorseller} aria-label="Ekran görüntülerini aç" className={`w-full grid gap-2 ${yatay ? 'grid-cols-2' : 'grid-cols-4'} cursor-pointer`}>
-        {kareler.map(g => <img key={g.dosya} src={g.adres} alt={g.baslik} title={g.baslik} loading="lazy" className={`w-full ${yatay ? 'aspect-[844/390]' : 'aspect-[390/844]'} object-cover rounded-lg border ${CIZGI}`} />)}
+        {kareler.map(g => <DepoGorsel key={g.dosya} src={g.adres} alt={g.baslik} title={g.baslik} className={`w-full ${yatay ? 'aspect-[844/390]' : 'aspect-[390/844]'} object-cover rounded-lg border ${CIZGI}`} />)}
       </button>
       {kareler[0].tarih && <p className={`text-[12px] ${IKINCIL}`}>Ekran görüntüleri: {tarihYazisi(kareler[0].tarih)}</p>}
     </div>

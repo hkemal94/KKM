@@ -1,4 +1,4 @@
-import { hamAdres } from './depoBelgesi';
+import { DepoOkumaHatasi, dosyayiGetir, hamAdres } from './depoOkuma';
 import { base64, base64Coz, github } from './oyunAyarlari';
 
 /**
@@ -59,8 +59,9 @@ export const dkLiteMi = (depo: string) => /dk-?lite/i.test(depo);
 
 /** Depodaki dosya; ham metin gönderirken "bu arada değişti mi" diye kıyaslanır */
 export async function dkAyarOku(depo: string): Promise<{ dosya: DkAyar; ham: string }> {
-  const r = await fetch(hamAdres(depo, DK_AYAR_YOLU), { cache: 'no-cache' });
-  if (!r.ok) throw new Error(r.status === 404 ? 'DK Lite deposunda ayar dosyası yok (DK Lite\'ın "Ayarlar tek dosyada" önerisi birleşince gelir)' : `${r.status}`);
+  const r = await dosyayiGetir(depo, DK_AYAR_YOLU).catch(e => {
+    throw e instanceof DepoOkumaHatasi && e.sorun === 'dosya-yok' ? new Error('DK Lite deposunda ayar dosyası yok (DK Lite\'ın "Ayarlar tek dosyada" önerisi birleşince gelir)') : e;
+  });
   const ham = await r.text();
   const dosya = JSON.parse(ham) as DkAyar;
   if (!dosya || !Array.isArray(dosya.hediyeler) || !dosya.lokasyon) throw new Error('Ayar dosyası tanınmadı');

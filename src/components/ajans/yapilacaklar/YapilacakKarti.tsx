@@ -7,7 +7,7 @@ import {
 import type { GorselIsi } from '../../../lib/yapilacaklarDurumu';
 import { compressImageBase64, compressPngKeepAlpha, dosyayiOku } from '../../../lib/imageCompressor';
 import { DUGME_BOS } from '../../anasayfa/stil';
-import { useGorunur } from '../AjanIsiIcerigi';
+import { useGorunur } from '../../../lib/gorunur';
 import { KolAraclari } from './KolAraclari';
 import { SatirCiktilari } from './SatirCiktilari';
 import { resimAdresi } from './SatirBuyutme';

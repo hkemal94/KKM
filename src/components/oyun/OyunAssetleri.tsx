@@ -3,7 +3,9 @@ import { Box, Check, ExternalLink, RefreshCw, Send, Sparkles, X } from 'lucide-r
 import { anahtariOku } from '../../lib/oyunAyarlari';
 import { istekEkle } from '../../lib/kemalIstekleri';
 import { depoSayfasi } from '../../lib/depoBelgesi';
-import { assetleriListele, gizliAdres, grupla, istekMetni, type Asset } from '../../lib/oyunAssetleri';
+import { assetleriListele, grupla, istekMetni, type Asset } from '../../lib/oyunAssetleri';
+import { depoModelAdresi } from '../../lib/depoOkuma';
+import { DepoGorsel } from '../DepoGorsel';
 import { DUGME_BOS, DUGME_LAC, IKINCIL, KART, YAZI } from '../anasayfa/stil';
 import { Katla } from './OyunParcalari';
 
@@ -14,39 +16,26 @@ import { Katla } from './OyunParcalari';
  * 22 Aralık: gruplar kapalı gelir; görseller grup açılınca iner.
  */
 
-/** Gizli depodaki görseli anahtarla, açıktakini doğrudan gösterir */
-function useAdres(a: Asset | null, depo: string): string | null {
-  const [adres, setAdres] = useState<string | null>(a && !a.gizli ? a.adres : null);
-  useEffect(() => {
-    if (!a) { setAdres(null); return; }
-    if (!a.gizli) { setAdres(a.adres); return; }
-    let iptal = false;
-    setAdres(null);
-    gizliAdres(depo, a.yol).then(u => { if (!iptal) setAdres(u); }).catch(() => { if (!iptal) setAdres(null); });
-    return () => { iptal = true; };
-  }, [a, depo]);
-  return adres;
-}
-
-const Kucuk: React.FC<{ a: Asset; depo: string }> = ({ a, depo }) => {
-  const adres = useAdres(a.tur === 'gorsel' ? a : null, depo);
-  if (a.tur === 'model') return <span className="w-full h-full flex items-center justify-center"><Box className={`w-8 h-8 ${IKINCIL}`} /></span>;
-  return adres ? <img src={adres} alt={a.ad} loading="lazy" className="w-full h-full object-contain" /> : <span className={`text-[11px] ${IKINCIL}`}>…</span>;
-};
+const Kucuk: React.FC<{ a: Asset }> = ({ a }) => a.tur === 'model'
+  ? <span className="w-full h-full flex items-center justify-center"><Box className={`w-8 h-8 ${IKINCIL}`} /></span>
+  : <DepoGorsel src={a.adres} alt={a.ad} className="w-full h-full object-contain" />;
 
 /** 3B model: döndürülebilir önizleme (model-viewer, yalnız açılınca yüklenir) */
 const ModelGoster: React.FC<{ adres: string; ad: string }> = ({ adres, ad }) => {
-  const [hazir, setHazir] = useState(false);
+  const [src, setSrc] = useState<string | null>(null);
   const [hata, setHata] = useState(false);
   useEffect(() => {
-    let iptal = false;
-    import('@google/model-viewer').then(() => { if (!iptal) setHazir(true); }).catch(() => { if (!iptal) setHata(true); });
-    return () => { iptal = true; };
-  }, []);
+    let iptal = false, inen = '';
+    const birak = () => { if (inen.startsWith('blob:')) URL.revokeObjectURL(inen); };
+    Promise.all([depoModelAdresi(adres), import('@google/model-viewer')])
+      .then(([a]) => { inen = a; if (iptal) birak(); else setSrc(a); })
+      .catch(() => { if (!iptal) setHata(true); });
+    return () => { iptal = true; birak(); };
+  }, [adres]);
   if (hata) return <p className={`text-[13px] ${IKINCIL}`}>3B önizleme açılamadı.</p>;
-  if (!hazir) return <p className={`text-[13px] ${IKINCIL}`}>Model yükleniyor…</p>;
+  if (!src) return <p className={`text-[13px] ${IKINCIL}`}>Model yükleniyor…</p>;
   return React.createElement('model-viewer', {
-    src: adres, alt: ad, 'camera-controls': true, 'auto-rotate': true, 'shadow-intensity': '0.6',
+    src, alt: ad, 'camera-controls': true, 'auto-rotate': true, 'shadow-intensity': '0.6',
     style: { width: '100%', height: '60vh', background: 'transparent' }
   });
 };
@@ -101,13 +90,12 @@ export const OyunAssetleri: React.FC<Props> = ({ depo, kaynak, kok = 'public/', 
   const [secim, setSecim] = useState<Set<string>>(new Set());
   const [secimModu, setSecimModu] = useState(false);
   const [yeniAcik, setYeniAcik] = useState(false);
-  const acikAdres = useAdres(acik, depo);
 
   useEffect(() => {
     if (gizli && !anahtar) { setListe({ hata: 'Bu assetler gizli depoda; bu tarayıcıda GitHub anahtarı yok (Eksikler ve ayarlar).' }); return; }
     let iptal = false;
     setListe('yukleniyor');
-    assetleriListele(depo, kok, gizli)
+    assetleriListele(depo, kok)
       .then(l => { if (!iptal) setListe(l); })
       .catch(e => { if (!iptal) setListe({ hata: e instanceof Error ? e.message : String(e) }); });
     return () => { iptal = true; };
@@ -168,7 +156,7 @@ export const OyunAssetleri: React.FC<Props> = ({ depo, kaynak, kok = 'public/', 
                     setSecim(s => { const y = new Set(s); if (y.has(a.yol)) y.delete(a.yol); else y.add(a.yol); return y; });
                   }}
                   className={`${KART} relative p-2 flex flex-col gap-1 cursor-pointer text-left ${secili ? 'ring-2 ring-[#F26B6F]' : 'hover:ring-2 hover:ring-[#F26B6F]/40'}`}>
-                  <span className="aspect-square w-full flex items-center justify-center overflow-hidden rounded-lg bg-[#F3EFE8] dark:bg-[#1C1C1C]"><Kucuk a={a} depo={depo} /></span>
+                  <span className="aspect-square w-full flex items-center justify-center overflow-hidden rounded-lg bg-[#F3EFE8] dark:bg-[#1C1C1C]"><Kucuk a={a} /></span>
                   <span className={`text-[11px] truncate ${IKINCIL}`}>{a.ad}</span>
                   {secili && <span className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-[#F26B6F] flex items-center justify-center"><Check className="w-3 h-3 text-white" /></span>}
                 </button>
@@ -186,9 +174,8 @@ export const OyunAssetleri: React.FC<Props> = ({ depo, kaynak, kok = 'public/', 
               <button type="button" onClick={() => setAcik(null)} aria-label="Kapat" className={`w-11 h-11 flex items-center justify-center ${IKINCIL} cursor-pointer`}><X className="w-4 h-4" /></button>
             </div>
             <div className="rounded-xl bg-[#F3EFE8] dark:bg-[#1C1C1C] flex items-center justify-center min-h-48">
-              {!acikAdres ? <p className={`text-[13px] ${IKINCIL}`}>Açılıyor…</p>
-                : acik.tur === 'model' ? <ModelGoster adres={acikAdres} ad={acik.ad} />
-                  : <img src={acikAdres} alt={acik.ad} className="max-h-[60vh] object-contain" />}
+              {acik.tur === 'model' ? <ModelGoster key={acik.adres} adres={acik.adres} ad={acik.ad} />
+                : <DepoGorsel src={acik.adres} alt={acik.ad} className="max-h-[60vh] object-contain" kutuSinifi="w-64 aspect-video" />}
             </div>
             <IstekKutusu key={acik.yol} baslik="Ajana değiştirt"
               aciklama="Notun ajansa gider; değişiklik oyuna senin onayınla, ayrı bir PR'la girer."

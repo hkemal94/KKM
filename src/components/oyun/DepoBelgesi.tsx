@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ExternalLink, Play, RefreshCw } from 'lucide-react';
 import { belgeyiOku, bolumlereAyir, depoSayfasi, gorselAdresi, markdownuAyir, oynaAdresi, sadeBaslik, satirIci, type BelgeBolumu, type Blok } from '../../lib/depoBelgesi';
+import { DepoGorsel } from '../DepoGorsel';
+import { DepoOkumaHatasi } from '../../lib/depoOkuma';
 import { DUGME_BOS, DUGME_VURGU, IKINCIL, KART, YAZI } from '../anasayfa/stil';
 import { Katla } from './OyunParcalari';
 
@@ -38,7 +40,7 @@ const ILK_BOLUM = 12;
  * `bulunamazsa`: dosya depoda yoksa (404) hata yerine gösterilen sakin yazı (3 Kasım).
  */
 export const DepoBelgesi: React.FC<{ depo: string; yollar?: string[]; bulunamazsa?: string; oyunDeposu?: boolean; bolumBolum?: boolean }> = ({ depo, yollar, bulunamazsa, oyunDeposu, bolumBolum }) => {
-  const [durum, setDurum] = useState<{ yol: string; metin: string } | 'yukleniyor' | { hata: string }>('yukleniyor');
+  const [durum, setDurum] = useState<{ yol: string; metin: string } | 'yukleniyor' | { hata: string; dosyaYok: boolean }>('yukleniyor');
   const [tur, setTur] = useState(0);
   const [buyuk, setBuyuk] = useState<string | null>(null);
   /** Bölüm bölüm okumada açık olanlar ("hepsi" ya da başlığın kimliği) */
@@ -50,7 +52,7 @@ export const DepoBelgesi: React.FC<{ depo: string; yollar?: string[]; bulunamazs
     setDurum('yukleniyor');
     belgeyiOku(depo, yollar)
       .then(b => { if (!iptal) setDurum(b); })
-      .catch(e => { if (!iptal) setDurum({ hata: e instanceof Error ? e.message : String(e) }); });
+      .catch(e => { if (!iptal) setDurum({ hata: e instanceof Error ? e.message : String(e), dosyaYok: e instanceof DepoOkumaHatasi && e.sorun === 'dosya-yok' }); });
     return () => { iptal = true; };
   }, [depo, tur, yollar]);
 
@@ -70,14 +72,14 @@ export const DepoBelgesi: React.FC<{ depo: string; yollar?: string[]; bulunamazs
   );
 
   if (durum === 'yukleniyor') return <div className="space-y-4">{ust}<p className={`text-[14px] ${IKINCIL}`}>Belge okunuyor…</p></div>;
-  if ('hata' in durum && bulunamazsa && durum.hata === '404') return (
+  if ('hata' in durum && bulunamazsa && durum.dosyaYok) return (
     <div className="space-y-4">{ust}<p className={`${KART} px-4 py-3 text-[14px] ${IKINCIL}`}>{bulunamazsa}</p></div>
   );
   if ('hata' in durum) return (
     <div className="space-y-4">
       {ust}
       <p className={`${KART} px-4 py-3 text-[14px] ${YAZI}`}>
-        Belge okunamadı ({durum.hata}). Deponun adı doğru mu, depo herkese açık mı, içinde <code>docs/tasarim-belgesi.md</code> ya da <code>README.md</code> var mı? Dosyalar → Künye ve tanıtım'daki "Oyunun deposu" kutusundan düzeltebilirsin.
+        Belge okunamadı: {durum.hata}.{durum.dosyaYok && <> İçinde <code>docs/tasarim-belgesi.md</code> ya da <code>README.md</code> var mı? Dosyalar → Künye ve tanıtım'daki "Oyunun deposu" kutusundan düzeltebilirsin.</>}
       </p>
     </div>
   );
@@ -124,7 +126,7 @@ export const DepoBelgesi: React.FC<{ depo: string; yollar?: string[]; bulunamazs
         const adres = gorselAdresi(depo, yol || '', b.adres);
         return (
           <button key={n} type="button" onClick={() => setBuyuk(adres)} className="block w-full cursor-zoom-in">
-            <img src={adres} alt={b.alt} loading="lazy" className="w-full max-w-3xl rounded-xl border border-[#CFC5B4] dark:border-[#3A3A3A]" />
+            <DepoGorsel src={adres} alt={b.alt} className="w-full max-w-3xl rounded-xl border border-[#CFC5B4] dark:border-[#3A3A3A]" kutuSinifi="aspect-video" />
             {b.alt && <span className={`block mt-1 text-left text-[12px] ${IKINCIL}`}>{b.alt}</span>}
           </button>
         );
@@ -135,7 +137,7 @@ export const DepoBelgesi: React.FC<{ depo: string; yollar?: string[]; bulunamazs
   const YAZI_DUZENI = `text-[15px] leading-relaxed ${YAZI} space-y-3 min-w-0`;
   const buyukGorsel = buyuk && (
     <button type="button" onClick={() => setBuyuk(null)} className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 cursor-zoom-out" aria-label="Kapat">
-      <img src={buyuk} alt="" className="max-w-full max-h-full rounded-xl" />
+      <DepoGorsel src={buyuk} alt="" className="max-w-full max-h-full rounded-xl" kutuSinifi="w-64 aspect-video" />
     </button>
   );
 

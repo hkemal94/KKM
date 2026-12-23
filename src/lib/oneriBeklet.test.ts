@@ -39,14 +39,19 @@ test('Beklet: yazma reddedilirse sessiz kalmaz, hata ekrana gider ve dosya deği
 });
 
 test('Ayarlar sekmesi: yalnız 404 "yok" sayılır', async () => {
-  const kod = (n: number) => (async () => new Response(null, { status: n })) as typeof fetch;
+  // Dosyaya `n`, deponun kendisine `depo` yanıtı
+  const kod = (n: number, depo = 200) => (async (u: string) => new Response(null, { status: /\/repos\/[^/]+\/[^/]+$/.test(u) ? depo : n })) as typeof fetch;
   assert.equal(await ayarDosyasiVarMi('a/yok', kod(404)), false);
   assert.equal(await ayarDosyasiVarMi('a/var', kod(200)), true);
   assert.equal(await ayarDosyasiVarMi('a/hata', (async () => { throw new Error('ağ'); }) as typeof fetch), true);
+  // Depo gizli ve okunamıyor: sekme durur, içinde neden yazar
+  assert.equal(await ayarDosyasiVarMi('a/gizli', kod(404, 404)), true);
 });
 
 test('Oyna: oynanacak sürümü olmayan oyunda düğme yok', () => {
   assert.equal(oynaAdresi('hkemal94/TheImperialKemskoy', 'https://ornek.test/'), null);
   assert.equal(oynaAdresi('hkemal94/DK-Lite'), 'https://hkemal94.github.io/DK-Lite/');
   assert.equal(oynaAdresi('hkemal94/minigolf', 'https://ornek.test/'), 'https://ornek.test/');
+  // Oyunun deposunda yazan eski yayın yeri tablodaki satırın önüne geçmez
+  assert.equal(oynaAdresi('hkemal94/minigolf', 'https://hkemal94.github.io/eski/'), 'https://hkemal94.github.io/minigolf/');
 });

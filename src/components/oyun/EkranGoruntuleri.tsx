@@ -3,6 +3,7 @@ import { ExternalLink, RefreshCw } from 'lucide-react';
 import { depoSayfasi } from '../../lib/depoBelgesi';
 import { grupla, type Asset } from '../../lib/oyunAssetleri';
 import { EKRAN_KLASORU, ekranGoruntuleriniOku, taslaklariOku, tarihYazisi, type Cihaz, type EkranGoruntusu } from '../../lib/ekranGoruntuleri';
+import { DepodaYok, DepoGorsel } from '../DepoGorsel';
 import { DUGME_BOS, DUGME_LAC, IKINCIL, KART, YAZI } from '../anasayfa/stil';
 import { CIZGI, Katla } from './OyunParcalari';
 import { BuyukGorsel, type BuyukOge } from './PlanGalerisi';
@@ -64,7 +65,7 @@ export const EkranGoruntuleri: React.FC<{ depo: string }> = ({ depo }) => {
             ))}
           </div>
           {liste === null && <p className={`text-[14px] ${IKINCIL}`}>Okunuyor…</p>}
-          {liste && liste.length === 0 && <p className={`text-[14px] ${IKINCIL}`}>Henüz ekran görüntüsü yok.</p>}
+          {liste && liste.length === 0 && <p className={`text-[14px] ${IKINCIL}`}><DepodaYok depo={depo}>Henüz ekran görüntüsü yok.</DepodaYok></p>}
           {gorunen.length > 0 && (
             <div className="grid grid-cols-3 lg:grid-cols-6 gap-2 lg:gap-3">
               {gorunen.map((g, i) => (
@@ -72,7 +73,7 @@ export const EkranGoruntuleri: React.FC<{ depo: string }> = ({ depo }) => {
                   onClick={() => setBuyuk({ ogeler: suzulen.map(x => ({ adres: x.adres, baslik: x.baslik || x.dosya, satirlar: [bilgi(x)] })), ilk: i })}
                   className="min-w-0 flex flex-col gap-1 text-left cursor-zoom-in hover:opacity-90">
                   <span className={`aspect-[3/4] w-full flex items-center justify-center overflow-hidden rounded-lg border bg-[#F3EFE8] dark:bg-[#1C1C1C] ${CIZGI}`}>
-                    <img src={g.adres} alt={g.baslik} loading="lazy" className="w-full h-full object-contain" />
+                    <DepoGorsel src={g.adres} alt={g.baslik} className="w-full h-full object-contain" />
                   </span>
                   <span className={`text-[12px] font-semibold leading-snug line-clamp-2 break-words ${YAZI}`}>{g.baslik || g.dosya}</span>
                   <span className={`text-[11px] leading-snug ${IKINCIL}`}>{tarihYazisi(g.tarih)}</span>
@@ -101,7 +102,7 @@ export const EkranGoruntuleri: React.FC<{ depo: string }> = ({ depo }) => {
                       onClick={() => setBuyuk({ ogeler: g.assetler.map(x => ({ adres: x.adres, baslik: x.ad, satirlar: [`İlham / taslak · ${x.yol}`] })), ilk: i })}
                       className="min-w-0 flex flex-col gap-1 text-left cursor-zoom-in hover:opacity-90">
                       <span className={`aspect-square w-full flex items-center justify-center overflow-hidden rounded-lg border bg-[#F3EFE8] dark:bg-[#1C1C1C] ${CIZGI}`}>
-                        <img src={a.adres} alt={a.ad} loading="lazy" className="w-full h-full object-contain" />
+                        <DepoGorsel src={a.adres} alt={a.ad} className="w-full h-full object-contain" />
                       </span>
                       <span className={`text-[11px] truncate ${IKINCIL}`}>{a.ad}</span>
                     </button>

@@ -1,4 +1,5 @@
-import { belgeyiOku, hamAdres } from './depoBelgesi';
+import { belgeyiOku } from './depoBelgesi';
+import { hamAdres } from './depoOkuma';
 import { assetleriListele, type Asset } from './oyunAssetleri';
 
 /**

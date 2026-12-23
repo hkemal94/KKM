@@ -9,6 +9,7 @@ import {
 import { useKaydedilmemis } from '../../lib/kaydedilmemis';
 import { SekmeCipleri } from '../urunler/SekmeCipleri';
 import { AnahtarKarti } from './OyunAyarlari';
+import { DepoGorsel } from '../DepoGorsel';
 import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/stil';
 import { Katla } from './OyunParcalari';
 
@@ -118,7 +119,7 @@ export const DkLitePaneli: React.FC<{ depo: string }> = ({ depo }) => {
         öneri (PR) açılır, Ajan Kolu birleştirince oyuna girer. Yeni çizim (ürün, kostüm, lokasyon resmi) ve yeni tema görünüşü ekipten gelir;
         burada yalnız var olanlar seçilir ve düzenlenir.
       </p>
-      <AnahtarKarti anahtar={anahtar} onDegis={setAnahtar} depoNotu="yalnız DK Lite deposu (hkemal94/dk-lite)" />
+      <AnahtarKarti anahtar={anahtar} onDegis={setAnahtar} />
       {typeof gonderim === 'object' && 'pr' in gonderim && (
         <div className={`${KART} p-3 text-[14px] ${YAZI}`}>
           Öneri açıldı: <a href={gonderim.pr} target="_blank" rel="noreferrer" className="underline decoration-[#F26B6F] underline-offset-2 break-all">{gonderim.pr}</a>. Birleştirince oyuna geçer.
@@ -195,7 +196,7 @@ const Hediyeler: React.FC<{ a: DkAyar; depo: string; degis: Degis }> = ({ a, dep
         <div className="flex flex-wrap gap-2">
           {a.baslangicUrunleri.map(id => (
             <span key={id} className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] text-[13px] ${YAZI}`}>
-              <img src={urunResmi(depo, id)} alt="" className="w-6 h-6 object-contain" />{urun(id)?.ad || id}
+              <DepoGorsel kucuk src={urunResmi(depo, id)} alt="" className="w-6 h-6 object-contain" />{urun(id)?.ad || id}
             </span>
           ))}
         </div>
@@ -222,7 +223,7 @@ const Hediyeler: React.FC<{ a: DkAyar; depo: string; degis: Degis }> = ({ a, dep
                 ><GripVertical className="w-4 h-4" /></button>
                 <Sayi deger={h.bolum} etiket={`${u?.ad || h.urun} hediye bölümü`} genislik="w-14" onDegis={n => degis(x => { x.hediyeler[i].bolum = n; })} />
                 <span className={`text-[12px] ${IKINCIL} whitespace-nowrap -ml-1`}>.</span>
-                <img src={urunResmi(depo, h.urun)} alt="" className="w-8 h-8 object-contain" />
+                <DepoGorsel kucuk src={urunResmi(depo, h.urun)} alt="" className="w-8 h-8 object-contain" />
                 <span className={`text-[14px] ${YAZI} flex-1 min-w-0 truncate`}>{u?.ad || h.urun}<span className={`text-[12px] ${IKINCIL}`}> · {u ? turAdi[u.tur] : '?'}</span></span>
                 <button type="button" aria-label="Yukarı" className={`${kucukDugme} max-sm:hidden`} disabled={i === 0} onClick={() => degis(x => { x.hediyeler = hediyeTasi(x.hediyeler, i, i - 1); })}><ArrowUp className="w-4 h-4" /></button>
                 <button type="button" aria-label="Aşağı" className={`${kucukDugme} max-sm:hidden`} disabled={i === a.hediyeler.length - 1} onClick={() => degis(x => { x.hediyeler = hediyeTasi(x.hediyeler, i, i + 1); })}><ArrowDown className="w-4 h-4" /></button>
@@ -240,7 +241,7 @@ const Hediyeler: React.FC<{ a: DkAyar; depo: string; degis: Degis }> = ({ a, dep
                 const son = x.hediyeler[x.hediyeler.length - 1]?.bolum ?? -10;
                 x.hediyeler.push({ urun: u.id, bolum: Math.min(son + 10, x.bolumSayisi - 1) });
               })}>
-                <img src={urunResmi(depo, u.id)} alt="" className="w-5 h-5 object-contain" /> {u.ad} <Plus className="w-3.5 h-3.5" />
+                <DepoGorsel kucuk src={urunResmi(depo, u.id)} alt="" className="w-5 h-5 object-contain" /> {u.ad} <Plus className="w-3.5 h-3.5" />
               </button>
             ))}
           </div>
@@ -330,7 +331,7 @@ const Magaza: React.FC<{ a: DkAyar; depo: string; degis: Degis }> = ({ a, depo, 
         <div className="divide-y divide-[#E4DCCD] dark:divide-[#3A3A3A]">
           {a.magaza.kostumler.map((k, i) => (
             <div key={k.id} className="py-1.5 flex items-center gap-2">
-              <img src={kostumResmi(depo, k.id, i)} alt="" className="w-10 h-12 object-contain" />
+              <DepoGorsel kucuk src={kostumResmi(depo, k.id, i)} alt="" className="w-10 h-12 object-contain" />
               <input aria-label={`${k.id} kostümü adı`} value={k.ad} onChange={e => degis(x => { x.magaza.kostumler[i].ad = e.target.value; })} className={`${kutu} flex-1`} />
               <button type="button" aria-label="Yukarı" className={kucukDugme} disabled={i <= 1} onClick={() => sirala('kostumler', i, i - 1)}><ArrowUp className="w-4 h-4" /></button>
               <button type="button" aria-label="Aşağı" className={kucukDugme} disabled={i === 0 || i === a.magaza.kostumler.length - 1} onClick={() => sirala('kostumler', i, i + 1)}><ArrowDown className="w-4 h-4" /></button>

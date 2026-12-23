@@ -2,7 +2,9 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown, ChevronUp, ExternalLink, FileText, Play, Send } from 'lucide-react';
 import { AJANS_DEPOSU } from '../../lib/ajansDeposu';
-import { isMedyalari, soruMedyalari, type IsMedyasi } from '../../lib/ajanIsiMedyasi';
+import { hamAdres, isMedyalari, soruMedyalari, type IsMedyasi } from '../../lib/ajanIsiMedyasi';
+import { anahtarlaOkunur, depodanGetir, depoGorselAdresi } from '../../lib/depoOkuma';
+import { useGorunur } from '../../lib/gorunur';
 import { BuyukGorsel } from '../oyun/PlanGalerisi';
 import { markdownuAyir, satirIci, type Blok } from '../../lib/depoBelgesi';
 import type { AjanOnerisi, AjanSorusu } from '../../lib/ajanOnerileri';
@@ -48,12 +50,14 @@ async function depodanOku(anahtar: string, baglanti: string, gorsel: boolean, ti
 
 /** PDF'in tarayıcıda gösterilecek adresi: ajansınki anahtarla, öbürü (ham adres) doğrudan okunur; bir kez */
 const pdfler = new Map<string, Promise<string>>();
+/** Oyun deposundaki PDF anahtarla (depo gizli de olsa okunur), başka adres doğrudan */
+const pdfGetir = (adres: string) => { const d = anahtarlaOkunur(adres); return d ? depodanGetir(d) : fetch(adres); };
 export function pdfAdresi(anahtar: string, adres: string): Promise<string> {
   let istek = pdfler.get(adres);
   if (!istek) {
     istek = BLOB.test(adres)
       ? depodanOku(anahtar, adres, true, 'application/pdf')
-      : fetch(adres).then(r => { if (!r.ok) throw new Error(`okunamadı (${r.status})`); return r.blob(); })
+      : pdfGetir(adres).then(r => { if (!r.ok) throw new Error(`okunamadı (${r.status})`); return r.blob(); })
         .then(b => URL.createObjectURL(new Blob([b], { type: 'application/pdf' })));
     pdfler.set(adres, istek);
     istek.catch(() => pdfler.delete(adres));
@@ -121,24 +125,6 @@ const BelgeKarti: React.FC<{ m: IsMedyasi; anahtar: string }> = ({ m, anahtar })
 const kucukResimler = new Map<string, Promise<string>>();
 
 /**
- * Öğe ekrana girdi mi (19 Aralık, Kemal: "telefonu yorabilecek üç şey düzeltilsin"): bir kez
- * göründükten sonra hep `true`. Resim yalnız ekrana yaklaşınca okunur; ekranın dışındaki satır
- * ve şeridin kaydırılmamış ucu hiçbir şey indirmez. Tarayıcı bunu bilmiyorsa hemen `true`.
- */
-export function useGorunur<T extends Element>(ref: React.RefObject<T | null>, acik = true, ebeveyn = false): boolean {
-  const [gorunur, setGorunur] = useState(() => typeof IntersectionObserver === 'undefined');
-  useEffect(() => {
-    if (gorunur || !acik) return;
-    const hedef = ebeveyn ? ref.current?.parentElement : ref.current;
-    if (!hedef) return;
-    const g = new IntersectionObserver(k => { if (k.some(x => x.isIntersecting)) { setGorunur(true); g.disconnect(); } }, { rootMargin: '200px' });
-    g.observe(hedef);
-    return () => g.disconnect();
-  }, [gorunur, acik, ebeveyn, ref]);
-  return gorunur;
-}
-
-/**
  * Gece turu görselinin küçük kopyası (Kems Ajans `araclar/onizleme.py`, 3 Aralık): aynı dalda
  * `onizleme/<yol>.jpg` (uzun kenar ≤640 px). Yalnız `gece-turu-gorseller` dalındaki `gorseller/…`
  * resmi için; öbürlerinde null. Kopya yoksa küçük resim büyük hâline düşer.
@@ -153,9 +139,12 @@ function onizlemeAdresi(adres: string): string | null {
 /** Küçük kopyası olmayan resimler (bir kez denenir, sonra doğrudan büyük hâli) */
 const onizlemesiYok = new Set<string>();
 
-/** Ajansın deposundaki resim / video: anahtarla bir kez okunur, adresi paylaşılır; başka adres olduğu gibi */
+/** Doğrudan gösterilemeyen adres: ajansın deposu ya da (anahtar varsa) oyun deposu */
+const anahtarIster = (adres: string) => BLOB.test(adres) || !!anahtarlaOkunur(adres);
+/** Ajansın ve oyunların deposundaki resim / video: anahtarla bir kez okunur, adresi paylaşılır; başka adres olduğu gibi */
 function medyaAdresi(anahtar: string, adres: string): Promise<string> {
-  if (!BLOB.test(adres)) return Promise.resolve(adres);
+  const ham = hamAdres(adres); // ajansınki değişmez, öbür depolarınki ham adrese döner
+  if (!BLOB.test(ham)) return depoGorselAdresi(ham);
   let istek = kucukResimler.get(adres);
   if (!istek) { istek = depodanOku(anahtar, adres, true); kucukResimler.set(adres, istek); istek.catch(() => kucukResimler.delete(adres)); }
   return istek;
@@ -167,7 +156,7 @@ function medyaAdresi(anahtar: string, adres: string): Promise<string> {
  * adresler olduğu gibi gösterilir; okunamazsa hiç çizilmez (kırık resim yok).
  */
 export const KucukResim: React.FC<{ adres: string; anahtar: string; className?: string }> = ({ adres, anahtar, className }) => {
-  const ajansin = BLOB.test(adres);
+  const ajansin = anahtarIster(adres);
   const [src, setSrc] = useState<string | null>(ajansin ? null : adres);
   const [hata, setHata] = useState(false);
   // 19 Aralık: satır ekrana girmeden okunmaz. Yer tutucu görünmez (yer kaplamaz); bakılan satırın kendisi
@@ -198,7 +187,7 @@ const MedyaOgesi: React.FC<{ m: IsMedyasi; anahtar: string; tek: boolean; no?: n
   // 19 Aralık: şeritte yalnız ekrana giren resim okunur; ajansın deposundaki video "Oynat"a basınca iner
   const yerTutucu = useRef<HTMLSpanElement>(null);
   const gorunur = useGorunur(yerTutucu);
-  const ajansVideosu = m.tur === 'video' && m.adaylar.some(a => BLOB.test(a));
+  const ajansVideosu = m.tur === 'video' && m.adaylar.some(anahtarIster);
   const [oynat, setOynat] = useState(false);
   useEffect(() => { setSira(0); }, [m]);
   useEffect(() => {

@@ -4,6 +4,7 @@ import { useKaydedilmemis } from '../../lib/kaydedilmemis';
 import type { Item } from '../../types';
 import { compressImageBase64 } from '../../lib/imageCompressor';
 import { depoAdi } from '../../lib/depoBelgesi';
+import { DepoGorsel } from '../DepoGorsel';
 import { yasayanGorseller } from '../../lib/silinenGorseller';
 import { oyunKimliginiOku } from '../../lib/oyunKimligi';
 import { IKINCIL, KART, YAZI } from '../anasayfa/stil';
@@ -172,7 +173,7 @@ export const OyunGorselVitrini: React.FC<Props> = ({ items, oyunId, onAddItem, o
       {logo && (
         <div className="flex items-center gap-3">
           <button type="button" onClick={() => setBuyuk(logo)} className="w-28 aspect-video rounded-lg bg-[#5B2A86] p-2 shrink-0 cursor-zoom-in">
-            <img src={logo} alt="Oyunun logosu" className="w-full h-full object-contain" />
+            <DepoGorsel src={logo} alt="Oyunun logosu" className="w-full h-full object-contain" />
           </button>
           <div className="min-w-0">
             <div className={`text-[12px] font-bold uppercase tracking-[0.14em] ${IKINCIL}`}>Logo · depodan</div>
@@ -205,7 +206,7 @@ export const OyunGorselVitrini: React.FC<Props> = ({ items, oyunId, onAddItem, o
       <input ref={dosya} type="file" accept="image/*" multiple className="hidden" onChange={e => { void gorselEkle(e.target.files); e.target.value = ''; }} />
       {buyuk && (
         <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4" onClick={() => setBuyuk(null)}>
-          <img src={buyuk} alt="" className="max-w-full max-h-[90vh] rounded-xl" />
+          <DepoGorsel src={buyuk} alt="" className="max-w-full max-h-[90vh] rounded-xl" kutuSinifi="w-64 aspect-video" />
         </div>
       )}
     </section>

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, ExternalLink, RefreshCw, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { Rozet } from '../kabuk/Parcalar';
+import { DepodaYok, DepoGorsel, useDepoGorseli } from '../DepoGorsel';
 import { DUGME_BOS, IKINCIL, KART, YAZI } from '../anasayfa/stil';
 import { Katla } from './OyunParcalari';
 import { YakinlasanGorsel, type YakinlasanGorselTutamagi } from '../urunler/YakinlasanGorsel';
@@ -22,7 +23,7 @@ const KART_DUGME = `${KART} p-2 flex flex-col gap-1 text-left cursor-zoom-in hov
 const Kart: React.FC<{ g: GaleriGorseli; onAc: (g: GaleriGorseli) => void }> = ({ g, onAc }) => (
   <button type="button" title={g.yol} onClick={() => onAc(g)} className={KART_DUGME}>
     <span className={`aspect-[4/3] w-full flex items-center justify-center overflow-hidden rounded-lg ${g.yol.endsWith('.svg') ? 'bg-white' : 'bg-[#F3EFE8] dark:bg-[#1C1C1C]'}`}>
-      <img src={g.adres} alt={g.baslik} loading="lazy" className="w-full h-full object-contain" />
+      <DepoGorsel src={g.adres} alt={g.baslik} className="w-full h-full object-contain" />
     </span>
     <span className={`text-[12px] font-semibold leading-snug ${YAZI}`}>{g.baslik}</span>
     <span className={`text-[11px] ${IKINCIL}`}>{[tarihYazisi(g.tarih), durumYazisi(g)].filter(Boolean).join(' · ')}</span>
@@ -77,7 +78,10 @@ function useOgeAdresi(adres: BuyukOge['adres']): { src: string | null; hata: boo
   }, [adres]);
   const bozuk = () => setD({ adres, src: null, hata: true });
   const buOge = d.adres === adres;
-  return { src: buOge && d.hata ? null : typeof adres === 'string' ? adres : buOge ? d.src : null, hata: buOge && d.hata, bozuk };
+  // Oyun deposundaki görsel: gerekiyorsa anahtarla iner, değilse adres olduğu gibi gelir
+  const depodan = useDepoGorseli(typeof adres === 'string' ? adres : null);
+  const hata = (buOge && d.hata) || depodan.hata;
+  return { src: hata ? null : typeof adres === 'string' ? depodan.src : buOge ? d.src : null, hata, bozuk };
 }
 
 const BUYUK_DUGME = 'w-11 h-11 shrink-0 inline-flex items-center justify-center rounded-full bg-[#F3EFE8]/10 text-[#F3EFE8] hover:bg-[#F26B6F] hover:text-[#1C1C1C] disabled:opacity-30 cursor-pointer';
@@ -206,7 +210,7 @@ export const PlanGalerisi: React.FC<{ depo: string }> = ({ depo }) => {
       </div>
 
       {bolumler === undefined && <p className={`text-[14px] ${IKINCIL}`}>Okunuyor…</p>}
-      {bolumler === null && <p className={`${KART} px-4 py-3 text-[14px] ${IKINCIL}`}>Oyunun deposunda galeri listesi henüz yok ({GALERI_YOLU}). Oyun ajanının galeri PR'ı birleşince burada görünür.</p>}
+      {bolumler === null && <p className={`${KART} px-4 py-3 text-[14px] ${IKINCIL}`}><DepodaYok depo={depo}>Oyunun deposunda galeri listesi henüz yok ({GALERI_YOLU}). Oyun ajanının galeri PR'ı birleşince burada görünür.</DepodaYok></p>}
       {bolumler && bolumler.length === 0 && <p className={`${KART} px-4 py-3 text-[14px] ${IKINCIL}`}>Listede henüz çizim yok.</p>}
 
       {(bolumler || []).map(b => (

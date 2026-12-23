@@ -19,8 +19,11 @@ import { Katla } from './OyunParcalari';
 
 const kutu = 'w-full text-[14px] bg-[#F3EFE8] dark:bg-[#1C1C1C] text-[#0E1C4F] dark:text-[#ECECEA] rounded-xl px-3 py-2 focus:outline-hidden focus:ring-2 focus:ring-[#F26B6F]/50';
 
+/** Tek anahtar hepsini okur; oyun depoları gizlenince (23 Aralık kararı) listede olmayan okunamaz */
+const ANAHTAR_DEPOLARI = 'Kems-Ajans, DK-Lite, DondurmaciKizlar, kart-oyunu, minigolf, TheImperialKemskoy (altısı da seçili; tek anahtar yeter)';
+
 /** GitHub anahtarı: yoksa nasıl alınacağı ve kutu; varsa kaldırma düğmesi */
-export const AnahtarKarti: React.FC<{ anahtar: string; onDegis: (a: string) => void; baslik?: string; depoNotu?: string }> = ({ anahtar, onDegis, baslik = 'Oyuna göndermek için GitHub anahtarı', depoNotu = 'yalnız oyunun deposu' }) => {
+export const AnahtarKarti: React.FC<{ anahtar: string; onDegis: (a: string) => void; baslik?: string; depoNotu?: string }> = ({ anahtar, onDegis, baslik = 'Oyuna göndermek için GitHub anahtarı', depoNotu = ANAHTAR_DEPOLARI }) => {
   const [yazi, setYazi] = useState('');
   if (anahtar)
     return (
