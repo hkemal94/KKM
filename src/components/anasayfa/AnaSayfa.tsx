@@ -240,7 +240,7 @@ export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onIsAc, o
                 <span className="min-w-0 truncate">{uyari}</span>
               </p>
             )}
-            <IzlemeSeridi onIzle={() => onGit('kimde')} onBekleyen={() => onGit('sendenbeklenen')} />
+            <IzlemeSeridi onIzle={() => onGit('ajanlar')} onBekleyen={() => onGit('sendenbeklenen')} />
             {/* Gece turunun en önemli 3 sonucu */}
             <div className="pt-1 border-t border-[#CFC5B4]/60 dark:border-[#3A3A3A]">
               {tur === undefined && anahtar ? <p className={`py-2 text-[13px] ${IKINCIL}`}>Gece turu okunuyor…</p>

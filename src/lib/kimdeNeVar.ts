@@ -1,5 +1,5 @@
 import type { TakipSatiri } from './ajansta';
-import { AJAN_DOSYALARI, bitisZamani, kimdeAdi, suAnMi, type AjansIsi } from './isler';
+import { AJAN_DOSYALARI, bitisZamani, kimdeAdi, suAnMi, yanitYokMu, type AjansIsi } from './isler';
 import { fazAdi, gonderiKovasi, sendenBekliyorMu, type YapilacakSatiri } from './yapilacaklar';
 
 /**
@@ -37,7 +37,7 @@ export interface AjanKarti { kim: string; ad: string; suan: KisiIsi[]; sirada: K
 export interface Izleme {
   /** Önce çalışanlar, sonra sırada işi olanlar, en sonda boştakiler */
   ajanlar: AjanKarti[];
-  /** Şu an çalışan ajan sayısı (aynı ajanın iki işi bir sayılır) */
+  /** Şu an çalışan ajan sayısı (aynı ajanın iki işi bir sayılır; uzun süredir yanıt vermeyen sayılmaz) */
   calisan: number;
   sahipsiz: KisiIsi[];
 }
@@ -57,7 +57,10 @@ export function kisiyeCevir(kim: string): string {
 const kisiAdi = (k: string) => (k === 'Kol' ? 'Ajan Kolu' : kimdeAdi(k));
 
 /** Şu an çalışan ajan sayısı; Ana sayfadaki şerit ve izleme ekranı aynı sayıyı gösterir */
-export const calisanAjanSayisi = (isler: AjansIsi[]) => new Set(isler.filter(suAnMi).map(i => kisiyeCevir(i.kimde))).size;
+export const calisanAjanSayisi = (isler: AjansIsi[], simdi = Date.now()) => new Set(isler.filter(i => suAnMi(i) && !yanitYokMu(i.basladi!, simdi)).map(i => kisiyeCevir(i.kimde))).size;
+
+/** Ajanın yanıt süresi geçmemiş bir işi var mı */
+export const calisiyorMu = (k: AjanKarti, simdi = Date.now()) => k.suan.some(i => !yanitYokMu(i.basladi!, simdi));
 
 const KOD = /\b[A-Z]\d{2,3}\b/g;
 /** Karşılaştırma için kelimeler: en az dört harfli, ekler sayılmasın diye ilk dört harfi */
@@ -117,7 +120,7 @@ function sonBitenler(bitenler: AjansIsi[]): Map<string, SonBiten> {
  * `acikIsler` ve `bitenler`: iş listesinin iki öbeği (`isler.ts` → `oebekle`). `satirlar`: tablonun bütün satırları.
  * `takip`: Kemal'in istekleri ve Düzenle notları; bağlı işi olanın aşaması o işte, olmayan "Henüz üstlenilmedi"de.
  */
-export function ajanIzleme(acikIsler: AjansIsi[], bitenler: AjansIsi[], satirlar: YapilacakSatiri[], takip: TakipSatiri[] = []): Izleme {
+export function ajanIzleme(acikIsler: AjansIsi[], bitenler: AjansIsi[], satirlar: YapilacakSatiri[], takip: TakipSatiri[] = [], simdi = Date.now()): Izleme {
   const isler = acikIsler.filter(i => kisiyeCevir(i.kimde) !== 'Kemal');
   const tabloda = satirlar.filter(s => { const k = gonderiKovasi(s); return k && k !== 'park'; });
   const kodla = new Map(tabloda.map(s => [s.code, s]));
@@ -171,7 +174,7 @@ export function ajanIzleme(acikIsler: AjansIsi[], bitenler: AjansIsi[], satirlar
     ...(son.has(kim) ? { sonBiten: son.get(kim) } : {})
   })).sort((a, b) => Number(b.suan.length > 0) - Number(a.suan.length > 0) || Number(b.sirada.length > 0) - Number(a.sirada.length > 0)
     || enOnce(a) - enOnce(b) || b.sirada.length - a.sirada.length || a.ad.localeCompare(b.ad, 'tr'));
-  return { ajanlar, calisan: ajanlar.filter(k => k.suan.length).length, sahipsiz };
+  return { ajanlar, calisan: ajanlar.filter(k => calisiyorMu(k, simdi)).length, sahipsiz };
 }
 
 // ------------------------------------------------------------------ saat

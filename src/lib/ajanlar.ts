@@ -37,7 +37,7 @@ export interface AjanBilgisi {
 }
 
 /** Kadronun hattı ve bağlı olduğu KKM ekranı (docs/ajan-soru-turu.md) */
-const HATLAR: Record<string, { hat: string; ekran: string }> = {
+export const HATLAR: Record<string, { hat: string; ekran: string }> = {
   'video-yapimcisi': { hat: 'Video', ekran: 'İçerik' },
   'video-editoru': { hat: 'Video', ekran: 'İçerik' },
   'sosyal-medya-stratejisti': { hat: 'Sosyal medya', ekran: 'İçerik' },
@@ -240,6 +240,17 @@ export function ajaninSiradakiTuru(z: Zamanlayici, ajan: string, simdi = new Dat
     if ((ayar && bugunSirada(ayar, t)) || (z.ekstra?.[g] || []).includes(ajan)) return t;
   }
   return 'kapali';
+}
+
+/**
+ * Ajan sıradaki turda çalışacak mı (23 Aralık, ajanların binası): "gece" günü ya da "Bu gece de" eklemesi,
+ * "kosul" yalnız iş varsa, null çalışmaz. Tur durdu ya da gece atlanıyorsa null.
+ */
+export function buGece(z: Zamanlayici, ajan: string, simdi = new Date()): 'gece' | 'kosul' | null {
+  const ilk = siradakiTurGunu(z.turSaati || VARSAYILAN_TUR_SAATI, simdi);
+  const tur = ajaninSiradakiTuru(z, ajan, simdi);
+  if (tur === 'kapali' || gunYaz(tur) !== gunYaz(ilk)) return null;
+  return z.ajanlar[ajan]?.tur === 'kosul' && !(z.ekstra?.[gunYaz(ilk)] || []).includes(ajan) ? 'kosul' : 'gece';
 }
 
 /** "bu gece (01:00)" · "yarın gece" · "Salı 18 Kasım gecesi" — tur günü 01:00'de, yani bir önceki günün gecesi */
