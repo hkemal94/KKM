@@ -9,7 +9,7 @@ import { fazAdi, gonderiKovasi, sendenBekliyorMu, type YapilacakSatiri } from '.
  * - Şu an: yalnız başlama anı yazılı çalışan iş (`suAnMi`). Tablodaki "sürüyor" ve başlamamış "çalışıyor" sıradadır.
  * - Sırada: işte `oncelik` (1 acil, 2 sırada, 3 sonra), tabloda satırın fazı (1–3); önce 1, 2, 3, önceliksiz; eşitse eskisi.
  * - Aynı iş iki yerdeyse bir kez görünür. Yalnız kesin bağ sayılır (`isinSatiri`); emin olunamayan ayrı kalır.
- * - Kemal'i bekleyen iş burada yok; tek yeri tablodaki "Senden bekliyor". Gönderilmemiş ve Park'taki satırlar da girmez.
+ * - Kemal'i bekleyen iş burada yok; tek yeri tablodaki "Senin listen". Kemal'in göndermediği ve Park'taki satırlar da girmez.
  */
 export type Oncelik = 1 | 2 | 3;
 /** Kadro: iş olmasa da görünenler (`Kems`, ajan dosyaları, Antigravity, `Kol`) */
@@ -122,7 +122,7 @@ function sonBitenler(bitenler: AjansIsi[]): Map<string, SonBiten> {
  */
 export function ajanIzleme(acikIsler: AjansIsi[], bitenler: AjansIsi[], satirlar: YapilacakSatiri[], takip: TakipSatiri[] = [], simdi = Date.now()): Izleme {
   const isler = acikIsler.filter(i => kisiyeCevir(i.kimde) !== 'Kemal');
-  const tabloda = satirlar.filter(s => { const k = gonderiKovasi(s); return k && k !== 'park'; });
+  const tabloda = satirlar.filter(s => { const k = gonderiKovasi(s); return (k && k !== 'park') || sendenBekliyorMu(s); });
   const kodla = new Map(tabloda.map(s => [s.code, s]));
   const kodunIsleri = new Map<string, AjansIsi[]>();
   for (const i of isler) {

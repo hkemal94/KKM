@@ -11,7 +11,7 @@ import { Yapilacaklar } from './yapilacaklar/Yapilacaklar';
  * Ajans → İşler ve takvim (2 Kasım, yol haritası 3. adım; Kemal'in yerleşimi).
  * Takvim Durum'dan buraya taşındı; çizimi değişmedi.
  * 22 Aralık: ilk sekme ve açılış "Yapılacaklar" (Kemal'in tablosu artık burada). "Senden beklenenler" sekmesi kalktı;
- * tek yeri Yapılacaklar'daki "Senden bekliyor".
+ * tek yeri Yapılacaklar'daki "Senin listen".
  * 23 Aralık (Kemal): Yapılacaklar'ı tekrar eden "Yapılacak ekle" ve pazartesi "Bu hafta" özeti kalktı; yeni iş
  * Yapılacaklar → "Yeni satır ekle". Yol haritası sekmesi de kalktı; yalnız alınmamış eski iş varken `EskiYolIsleri`.
  * 8 Aralık: "Özel günler" sekmesi (ortak liste `public/ozel-gunler.json`).
@@ -24,7 +24,7 @@ interface Props {
   onSekme: (s: IslerSekmesi) => void;
   /** Yapılacaklar'da açılacak satırın kodu */
   satir?: string | null;
-  /** Yapılacaklar "Senden bekliyor" grubuyla açılsın */
+  /** Yapılacaklar "Senin listen"le açılsın */
   bekliyor?: boolean;
   onSatirAcildi?: () => void;
   onBekliyor: () => void;

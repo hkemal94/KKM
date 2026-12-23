@@ -5,7 +5,7 @@ import { sendenBekleyenler, type YapilacakSatiri } from './yapilacaklar';
  * Oyunun Yapılacaklar'da Kemal'de duran işleri (22 Aralık, Kemal: oyunu açınca "senden beklenen" görünsün).
  * Yalnız okur; tabloya ve kayda bir şey yazılmaz.
  *
- * - Kemal'de duran: Yapılacaklar'daki "Senden bekliyor" satırları (`sendenBekliyorMu`; KKM'nin her yerinde aynı kural).
+ * - Kemal'de duran: Yapılacaklar'da cevabı beklenen satırlar (`sendenBekliyorMu`; KKM'nin her yerinde aynı kural).
  * - Oyunu: satırın bölümü (D–H). Birden çok konuyu toplayan V ve W bölümlerinde başlığı oyunun adıyla
  *   başlayan satır o oyunundur ("Cards Club: …"). Bir satır en çok bir oyunda sayılır.
  */

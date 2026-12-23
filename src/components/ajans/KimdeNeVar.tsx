@@ -26,7 +26,7 @@ interface Props {
   onAjans: () => void;
   /** Yapılacaklar'ı o satırla açar */
   onSatir: (kod: string) => void;
-  /** Yapılacaklar'ı "Senden bekliyor" grubuyla açar */
+  /** Yapılacaklar'ı "Senin listen"le açar */
   onSende: () => void;
 }
 

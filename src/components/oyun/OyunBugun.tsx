@@ -1,13 +1,16 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, ChevronRight, ExternalLink, Play } from 'lucide-react';
 import { anahtariOku } from '../../lib/oyunAyarlari';
-import { durumOzetiniOkuOnbellekli, kisaDurum, type DurumOzeti } from '../../lib/oyunKimligi';
+import { durumOzetiniOkuOnbellekli, type DurumOzeti } from '../../lib/oyunKimligi';
 import { ekranGoruntuleriniOku, tarihYazisi, type EkranGoruntusu } from '../../lib/ekranGoruntuleri';
 import { denemeGirisleri, yatayOyunMu, type DenemeGirisi } from '../../lib/oyunDenemesi';
 import { oyunBolumu, oyundaBekleyenler } from '../../lib/oyundaBekleyenler';
 import { pulDurumu, pullariOku, pulOyunuKimligi } from '../../lib/pullar';
+import { kartTarihi } from '../../lib/projeDurumu';
 import { playDurumu, yayiniOkuOnbellekli, type YayinHazirligi } from '../../lib/yayinHazirligi';
 import { useYapilacakSatirlari, type SatirOkumasi } from '../ajans/yapilacaklar/useSatirlar';
+import { useProjeKartlari } from '../ajans/useProjeKartlari';
+import { Guncellenecek } from '../anasayfa/ProjeKartlari';
 import { DUGME_BOS, IKINCIL, KART, YAZI } from '../anasayfa/stil';
 import { OyunDenemesi } from './OyunDenemesi';
 import { Ayrintilar, CIZGI, KIREMIT, type Ayrinti } from './OyunParcalari';
@@ -17,7 +20,7 @@ import { YayinIlerlemesi } from './YayinHazirligi';
  * Oyunu açınca gelen "Bugün" ekranı (22 Aralık, Kemal: "Öneriler cidden çok iyi bunlarla ilerleyebiliriz";
  * eski "Özet" sekmesinin yerine). Üç şey: neredeyiz, senden beklenen, dene; altta kapalı Son değişenler, Sırada, Pullar. Künye, bağlantılar ve belgeler Dosyalar'da (`OyunDosyalari`).
  *
- * - Neredeyiz: oyunun deposundaki yol haritasının başındaki "Kısaca" ve "Sırada" satırları; yoksa eski özetin ilk maddesi.
+ * - Neredeyiz: ana sayfadaki Projeler'le aynı kayıt (`useProjeKartlari`); kaydı yoksa oyunun yol haritasının başındaki "Kısaca" ve "Sırada".
  * - Senden beklenen: Yapılacaklar tablosunda bu oyunun Kemal'de duran satırları (`lib/oyundaBekleyenler.ts`).
  * - Dene: oyun KKM'nin içinde açılır (`OyunDenemesi`; basılmadan yüklenmez), "Yeni sekmede aç" durur.
  * Yalnız okur; kayda, tabloya ve depoya bir şey yazılmaz.
@@ -38,16 +41,16 @@ function useOyunIsleri(depo: string, ad: string): OyunIsleri {
   }, [t, depo, ad]);
 }
 
-const Neredeyiz: React.FC<{ depo: string; ozet: DurumOzeti | null | undefined; asama?: string }> = ({ depo, ozet, asama }) => {
-  const cumle = depo ? kisaDurum(ozet, 140) : asama || 'Başlamadı';
-  const sirada = ozet?.sirada || ozet?.siradaki[0];
+const Neredeyiz: React.FC<{ depo: string; asama?: string }> = ({ depo, asama }) => {
+  const { kart: k, yerine } = useProjeKartlari([depo])(depo);
   return (
     <section className={`${KART} p-4 space-y-2.5`}>
-      <h2 className={BASLIK}>Neredeyiz</h2>
-      {depo && ozet === undefined
-        ? <p className={`text-[13px] ${IKINCIL}`}>Oyunun deposundan okunuyor…</p>
-        : <p className={`text-[16px] lg:text-[18px] font-semibold leading-snug break-words ${YAZI}`}>{cumle || 'Yol haritası okunamadı.'}</p>}
-      {sirada && <p className={`text-[13px] leading-snug break-words ${IKINCIL}`}>Sırada: {sirada}</p>}
+      <h2 className={BASLIK}>Neredeyiz {k?.eski && <Guncellenecek />}</h2>
+      {depo && !k
+        ? <p className={`text-[13px] ${IKINCIL}`}>{yerine}</p>
+        : <p className={`text-[16px] lg:text-[18px] font-semibold leading-snug break-words ${YAZI}`}>{depo ? k?.simdi : asama || 'Başlamadı'}</p>}
+      {depo && k?.siradaki && <p className={`text-[13px] leading-snug break-words ${IKINCIL}`}>Sırada: {k.siradaki}</p>}
+      {depo && k && <p className={`text-[12px] leading-snug ${IKINCIL}`}>{kartTarihi(k)}</p>}
       {depo && <YayinIlerlemesi depo={depo} />}
     </section>
   );
@@ -206,7 +209,7 @@ export const OyunBugun: React.FC<{
   return (
     <div className={`grid gap-3 lg:gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(320px,400px)] ${dikOyun ? 'lg:grid-rows-[auto_1fr]' : ''}`}>
       <div className="min-w-0 flex flex-col gap-3 lg:gap-4">
-        <Neredeyiz depo={depo} ozet={ozet} asama={asama} />
+        <Neredeyiz depo={depo} asama={asama} />
         <SendenBeklenen isler={isler} onSatir={kod => onGit('isler', kod)} onTablo={() => onGit('isler')} onAjans={() => onGit('ajans')} />
       </div>
       <Dene depo={depo} ad={ad} oynaAdresi={oynaAdresi} onGorseller={onGorseller} onKunye={onKunye} oynanan={oynanan} icinde={icinde} onOyna={setOynanan} />

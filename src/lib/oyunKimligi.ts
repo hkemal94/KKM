@@ -221,24 +221,6 @@ export async function durumOzetiniOku(depo: string): Promise<DurumOzeti | null> 
   }
 }
 
-/**
- * Oyunlar listesindeki kartın tek satırlık durumu (15 Aralık, Kemal: Oyunlar ana
- * sayfası sadeleşir). "Neredeyiz"in ilk maddesi, yoksa "Sırada"nın; ilk cümlesi
- * yeterince kısaysa o, değilse en çok `enFazla` harf. Özet yoksa boş.
- * 22 Aralık: ajansın yazdığı "Kısaca" satırı varsa kesilmeden o.
- */
-export function kisaDurum(ozet: DurumOzeti | null | undefined, enFazla = 90): string {
-  if (ozet?.kisaca) return ozet.kisaca;
-  const ham = (ozet?.neredeyiz[0] || ozet?.siradaki[0] || '').replace(/\s+/g, ' ').trim();
-  if (!ham) return '';
-  const cumle = ham.match(/^(.+?[.!?])(?:\s|$)/)?.[1];
-  // "İskele 3. Sokak" gibi erken noktada kesmesin: cümle en az 25 harf
-  if (cumle && cumle.length >= 25 && cumle.length <= enFazla) return cumle;
-  if (ham.length <= enFazla) return ham;
-  const kesik = ham.slice(0, enFazla).replace(/\s+\S*$/, '').replace(/[\s,;:·…-]+$/, '');
-  return `${kesik || ham.slice(0, enFazla)}…`;
-}
-
 const ozetOnbellek = new Map<string, Promise<DurumOzeti | null>>();
 /** Aynı oturumda aynı deponun özeti bir kez okunur (Oyunlar listesi her açılışta yeniden istemesin) */
 export function durumOzetiniOkuOnbellekli(depo: string): Promise<DurumOzeti | null> {

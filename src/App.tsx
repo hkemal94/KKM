@@ -224,7 +224,7 @@ export default function App() {
   /** İşler ve takvim'in sekmesi (2 Kasım, yol haritası 3. adım) */
   /** Yapılacaklar bu satırla açılsın (oyunun "Senden beklenen"i); açılınca boşalır */
   const [islerSatiri, setIslerSatiri] = useState<string | null>(null);
-  /** Yapılacaklar "Senden bekliyor" grubuyla açılsın; açılınca boşalır */
+  /** Yapılacaklar "Senin listen"le açılsın; açılınca boşalır */
   const [islerBekliyor, setIslerBekliyor] = useState(() => ilkEkran?.isler === 'sende');
   const [islerSekme, setIslerSekme] = useState<IslerSekmesi>(() => islerSekmesi(ilkEkran?.isler));
   /** Ajanlar ve otomasyonlar'ın sekmesi (2 Kasım, yol haritası 4. adım) */
@@ -754,7 +754,7 @@ export default function App() {
       case 'takvim': setIslerSekme('takvim'); setActiveTab('isler'); break;
       case 'yolharitasi': setIslerSekme('yolharitasi'); setActiveTab('isler'); break;
       case 'isler': setIslerSatiri(ayrinti ?? null); setIslerBekliyor(false); setIslerSekme('yapilacaklar'); setActiveTab('isler'); break;
-      // 22 Aralık: "senden bekleyen: N" satırları → Yapılacaklar, "Senden bekliyor"
+      // 22 Aralık: "senden bekleyen: N" satırları → Yapılacaklar, "Senin listen"
       case 'kimde': setIslerSekme('kimde'); setActiveTab('isler'); break;
       case 'sendenbeklenen': setIslerSatiri(null); setIslerBekliyor(true); setIslerSekme('yapilacaklar'); setActiveTab('isler'); break;
       // 2 Kasım: Durum → Ajans, Ajanlar ve otomasyonlar → Ajans bağlantısı oldu
@@ -868,6 +868,7 @@ export default function App() {
     if (b.tur === 'dugme') git('onay');  // tek seferlik işler Onay bekleyenler'de (2 Kasım)
     else if (b.tur === 'kanon') { if (b.maddeler?.[0]) maddeyiAc(b.maddeler[0]); }
     else if (b.tur === 'aday') git('onay');
+    else if (b.tur === 'tablo') git('sendenbeklenen');
     else if (b.tur === 'yedek') window.dispatchEvent(new Event('kems-yedek-ac', { cancelable: true }));
     else git('onay');
   };

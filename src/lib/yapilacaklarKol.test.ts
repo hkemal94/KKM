@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  bekleyenSayisi, birlestir, bosBekleyen, durumDegisikligi, geriAlDegisikligi, gonderDegisikligi, kimeGecti, kolCevabi, kolKapat, kolunSatiri,
+  bekleyenSayisi, birlestir, bosBekleyen, durumDegisikligi, geriAlDegisikligi, gonderDegisikligi, kimeGecti, kolCevabi, kolKapat, kolunSatiri, satirYeri,
   kolYenidenAc, kumeler, notOkundu, satirDegistir, satirKimligi, yazilaniCikar, YENI_ONEK, yeniSatir,
   type Bekleyen, type YapilacakSatiri, type YapilacaklarDosyasi
 } from './yapilacaklar';
@@ -125,6 +125,7 @@ test('Kol\'un yeni satırı: tanıma öneki durur, yazısı açıklamaya girer, 
   const y = kolunSatiri(yeniSatir('A', 'Yeni', 'ayrıntı', T('22:30'), 'zz'), T('22:30'));
   assert.ok(y.from!.startsWith(YENI_ONEK));
   assert.ok(y.from!.endsWith(' · Kol · 23 Aralık')); // İstanbul saatiyle
+  assert.equal(satirYeri(y), 'gonder'); // Kemal'in listesine düşmez
   assert.deepEqual([y.desc, y.comment, satirKimligi(y)], ['ayrıntı', '', y.from]);
   const b = { ...BOS, yeniler: [y] };
   const bir = birlestir(dosya(satir()), b).dosya;
