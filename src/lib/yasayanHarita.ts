@@ -76,9 +76,9 @@ export const ESLEME: Record<string, KartEslemesi> = {
   iskele_su_sporlari: { ad: 'İskele', mahalle: 'yer_iskele', gorsel: '/viki/harita-iskele-su-sporlari-iskelesi.jpg' },
   mendirek_liman: { ad: 'Mendirek', mahalle: 'yer_liman' },
   mendirek_iskele: { ad: 'Mendirek', mahalle: 'yer_iskele' },
-  // Liman'daki öbür kafe ve Kems Company'nin Kemsköy Caddesi'ndeki dükkânı: künyede adsız,
-  // vikide maddeleri yok; cins adla açılır (özel ad Kemal'in). Dondurmacı Kızlar (bina_liman_kafe) ayrı yer.
-  yapi_liman_kordonu_kafe: { ad: 'Kafe' },
+  // Liman'daki öbür kafe (adı Kemal, 23 Aralık) ve Kems Company'nin Kemsköy Caddesi'ndeki dükkânı (cins adla,
+  // özel ad Kemal'in): vikide maddeleri yok. Dondurmacı Kızlar (bina_liman_kafe) ayrı yer.
+  yapi_liman_kordonu_kafe: { ad: 'Kordon Kahvesi' },
   yapi_kems_dukkani: { ad: 'Kems Company dükkânı' },
   // 5 Aralık, Kemal (yaşayan harita ikinci adım: Merkez, Stadyum, Çiftlik). Eşleme listesi:
   // mesai/harita-ajani/yasayan-harita-eslesme-2-05-12.md (ajans). Bu dördünün haritada kendi
@@ -96,16 +96,16 @@ export const ESLEME: Record<string, KartEslemesi> = {
   yapi_antik_surlar: { ad: 'Antik yerleşim duvarları', gorsel: '/viki/harita-ada-tepesi-antik-yerlesim-duvarlari.jpg' },
   // 5 Aralık gece, Kemal ("öneri geçsin"): Merkez çarşısının künyedeki adsız esnafı. Ajansın önerisi:
   // mesai/harita-ajani/dirlik-kulup-ve-carsi-05-12.md (B). Vikide maddeleri yok.
-  // Adlar (22 Aralık, Kemal): Derya Bakkal, Terzi Nebahat, Berber Sinan; Fırın ve Kasap cins adla açılır.
+  // Adlar (22 Aralık, Kemal): Derya Bakkal, Terzi Nebahat, Berber Sinan. 23 Aralık: Çınar Fırını, Çarşı Kasabı.
   // 6 Aralık, Kemal: çarşı çizimi yalnız Bakkal kartına
   ev_ara_merkez_81ccdf_sol_25: { ad: 'Derya Bakkal', gorsel: '/viki/harita-merkez-carsi-dukkanlari.jpg' },
   // 7 Aralık (Kemal: dört dükkânın yerini ajans önersin): ajansın önerisi 5 Aralık'taki yerleri korur.
   // Künye: terzi, kasap, berber "eczanenin yanında"; üçü eczanenin güneybatısındaki öbekte, terzi
   // eczaneye en yakını (yaklaşık 130 m), kasap 140 m, berber 165 m. Fırın künyede meydan çevresinde
-  // (kahvehane, bakkal); aday yapılardan meydan tarafında kalan tek yapı (kuzeydoğu, zayıf eşleşme).
-  ev_sokak_merkez_177458_sol_17: { ad: 'Fırın', gorsel: '/viki/harita-merkez-firin.jpg' },
+  // (kahvehane, bakkal); aday yapılardan meydan tarafında kalan tek yapı (kuzeydoğu, meydana ~270 m; zayıf eşleşme).
+  ev_sokak_merkez_177458_sol_17: { ad: 'Çınar Fırını', gorsel: '/viki/harita-merkez-firin.jpg' },
   ev_ara_merkez_bcc326_sag_121: { ad: 'Terzi Nebahat', gorsel: '/viki/harita-merkez-terzi.jpg' },
-  ev_sokak_merkez_c7ab40_sol_122: { ad: 'Kasap', gorsel: '/viki/harita-merkez-kasap.jpg' },
+  ev_sokak_merkez_c7ab40_sol_122: { ad: 'Çarşı Kasabı', gorsel: '/viki/harita-merkez-kasap.jpg' },
   ev_sokak_merkez_631b4f_sag_19: { ad: 'Berber Sinan', gorsel: '/viki/harita-merkez-berber.jpg' }
 };
 

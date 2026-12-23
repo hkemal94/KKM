@@ -138,7 +138,7 @@ yazılır ("Faaliyette: 1988"); "–" ve "beri" yazılmaz (Kemal, 2 Aralık 2026
 - **Mekânlar** — Sade Meyhane: fabrika kapandıktan sonra bir süre boş kaldı,
   1988'de meyhane oldu (Kemal, 2 Aralık). Dondurmacı Kızlar: 2020 (Kemal, 2 Aralık); Liman'da, iskelenin
   yakınında; kışın tatlıcı / kafe olur. Liman'daki kafe ayrı bir yer: 2010
-  sonrası açılmış yeni bir kafe (adsız; W3 60–61. tur).
+  sonrası açılmış yeni bir kafe (W3 60–61. tur): Kordon Kahvesi (Kemal, 23 Aralık).
 - **Kems Company** — Kemsköy Caddesi'nde bir dükkânı var (yeri cadde — Kemal, 29 Eylül; adı sonra;
   yıl boyu açık);
   Kems Company ürünleri ve kulüp serileri satılır.
@@ -308,9 +308,9 @@ Ayrıntı ve bölüm iskeletleri: `docs/soru-cevap/metin-1.md`.
   dışında kaldı; yıllar içinde, kendi istekleriyle yavaş yavaş adadan
   ayrıldılar, 1923–1950 arasında (yalnız İskele değil; Kemal, 16 Kasım ve
   1 Aralık).
-- **Merkez çarşısı** — kahvehane, bakkal (Derya Bakkal), fırın, eczanenin
-  yanında terzi (Terzi Nebahat), kasap, berber (Berber Sinan). Üç ad: Kemal,
-  22 Aralık; fırın ve kasap adsız. Esnaf tarihsiz.
+- **Merkez çarşısı** — kahvehane, bakkal (Derya Bakkal), fırın (Çınar
+  Fırını), eczanenin yanında terzi (Terzi Nebahat), kasap (Çarşı Kasabı),
+  berber (Berber Sinan). Adlar: Kemal, 22 ve 23 Aralık. Esnaf tarihsiz.
 - **Taş çeşme** — sözlü anlatı: antik bir kaynağın üstüne yapıldığı
   anlatılır (kanıtlanmış bilgi değil).
 - **Liman** — devlet yaptı.
