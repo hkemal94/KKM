@@ -46,7 +46,7 @@ export type ItemType =
   | 'site_ayar'
   // Gece hazırlığının defteri (30 Eylül): son yapılan gün, son fanzin ayı
   | 'gece_hazirlik'
-  // KKM ayarları (30 Eylül): Durum hedefleri, yol haritasında bitenler
+  // KKM ayarları (30 Eylül): `lib/kkmAyari.ts`
   | 'kkm_ayar'
   // Atölye → Tuval panosu (6. gece)
   | 'tuval';

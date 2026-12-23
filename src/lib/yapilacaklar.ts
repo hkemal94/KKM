@@ -115,7 +115,7 @@ export const tabloMetni = (d: YapilacaklarDosyasi) => `${JSON.stringify(d, null,
 
 /** Ekrandan açılan satırların `from` başı; satır bununla tanınır (kodu yazılırken kesinleşir) */
 export const YENI_ONEK = 'KKM yeni satır · ';
-/** Eski yol haritasından alınan satırların `from` başı; sonra işin kimliği */
+/** Eski yol haritasında Kemal'in eklediği, bitmemiş iş (`kkm_ayar.isler`; `lib/kkmAyari.ts` okur) */
 export const ESKI_ONEK = 'KKM yol haritası · ';
 
 /** Satırın değişmeyen kimliği: KKM'den açılanda `from`, öbürlerinde kod */
@@ -253,7 +253,7 @@ export const yeniSatir = (bolum: string, baslik: string, not: string, simdi: Dat
   comment: not.trim().slice(0, NOT_SINIRI), order: 0, images: [], visual: false, from: `${YENI_ONEK}${simdi.getTime().toString(36)}${ek}`
 });
 
-/** Eski yol haritasında Kemal'in eklediği, bitmemiş iş (`kkm_ayar.isler`) */
+/** Eski yol haritasında Kemal'in eklediği, bitmemiş iş (`kkm_ayar.isler`; `lib/kkmAyari.ts` okur) */
 export interface EskiIs { id: string; ad: string; paket: string; not?: string }
 const PAKET_BOLUMU: Record<string, string> = { H: 'L', W: 'K', M: 'O', K: 'P' };
 /** Tabloda olmayan eski işler, yeni satır olarak (aynı iş ya da aynı başlık varsa atlanır) */

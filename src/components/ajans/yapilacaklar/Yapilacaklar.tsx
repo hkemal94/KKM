@@ -1,13 +1,11 @@
 import React, { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { ExternalLink, RefreshCw, Undo2, X } from 'lucide-react';
-import type { Item } from '../../../types';
 import { anahtariOku } from '../../../lib/oyunAyarlari';
 import {
-  DURUM_ADLARI, eskiIslerdenSatirlar, FAZLAR, gonderiKovasi, KOVA_ADLARI, kumeler, notlariAyir, satirKimligi, satirYeri, sayaclar, tersi,
+  DURUM_ADLARI, FAZLAR, gonderiKovasi, KOVA_ADLARI, kumeler, notlariAyir, satirKimligi, satirYeri, sayaclar, tersi,
   YER_ADLARI, yerleriAl, yerleriTut, type GonderiKovasi, type Gorunum, type Kume, type SatirDegisikligi, type Sayaclar, type YapilacakSatiri, type Yerler
 } from '../../../lib/yapilacaklar';
 import { OKUMA_ARALIGI_MS } from '../../../lib/yapilacaklarDurumu';
-import { butunIsler, kkmAyari } from '../../../lib/yolHaritasi';
 import { yazilarHazir } from '../../../lib/geceTuru';
 import { DUGME_BOS, DUGME_LAC, IKINCIL, KART, YAZI } from '../../anasayfa/stil';
 import { tablo, useTablo } from './tablo';
@@ -152,14 +150,14 @@ function useYerTutma(gercek: YapilacakSatiri[], bekleyenler: string[], onKaydi: 
 const YERE = { liste: 'listene döndü', gonder: "Gönderdiklerim'e geçti", kapandi: "Kapandı'ya geçti" };
 
 export const Yapilacaklar: React.FC<{
-  items: Item[]; onAjans: () => void;
+  onAjans: () => void;
   /** Bu kodla açılır: satırın sekmesi seçili, aramada kodu yazılı (oyunun "Senden beklenen"inden, 22 Aralık) */
   satir?: string | null; onSatirAcildi?: () => void;
   /** "Senden bekliyor" grubu seçili açılır ("senden bekleyen: N" satırlarından) */
   bekliyor?: boolean;
   /** Kimde ne var: işler ajan ajan */
   onKimde?: () => void;
-}> = ({ items, onAjans, satir, onSatirAcildi, bekliyor, onKimde }) => {
+}> = ({ onAjans, satir, onSatirAcildi, bekliyor, onKimde }) => {
   const anahtar = anahtariOku();
   const d = useTablo();
   useCanliOkuma(!!anahtar);
@@ -184,7 +182,6 @@ export const Yapilacaklar: React.FC<{
   const gruplar = useMemo(() => kumeler(satirlar, gorunum, { ara: gecAra, durum, faz, bolum, kova }), [satirlar, gorunum, gecAra, durum, faz, bolum, kova]);
   /** Açık sekmedeki (ve seçili gruptaki) satırlar: Bölümler ve fazlar bunları sayar */
   const yerdeki = useMemo(() => satirlar.filter(s => satirYeri(s) === gorunum && (!kova || gonderiKovasi(s) === kova)), [satirlar, gorunum, kova]);
-  const eskiler = useMemo(() => (d.tablo ? eskiIslerdenSatirlar(butunIsler(kkmAyari(items)).filter(i => i.kendi && !i.bitti), satirlar) : []), [items, satirlar, d.tablo]);
   const yuklenenler = useMemo(() => new Map(d.gorseller.map(g => [g.kimlik, d.gorseller.filter(x => x.kimlik === g.kimlik)])), [d.gorseller]);
 
   const tabloVar = !!d.tablo;
@@ -307,7 +304,6 @@ export const Yapilacaklar: React.FC<{
             <button type="button" onClick={() => void tablo.oku(true)} disabled={d.okunuyor}>Yenile</button>
             {!d.okumaHatasi && <span>{d.okundu ? `Güncel · ${saat(d.okundu)}` : 'Güncelleniyor…'}</span>}
             {!kol && <button type="button" onClick={() => { setKol(true); setBilgi(null); }}>Kol olarak yaz</button>}
-            {!kol && eskiler.length > 0 && <button type="button" title="Yol haritası'na senin eklediğin bitmemiş işler. Bir kez basılır; oradaki kayıt değişmez." onClick={() => { const l = tablo.satirEkle(eskiler); setBilgi({ metin: `${l.length} iş tabloya alındı` }); }}>Eski yol haritasından {eskiler.length} işi al</button>}
           </div>
           {formAcik && <YeniSatirFormu bolum={bolum} kol={kol} onKapat={() => setFormAcik(false)} onEklendi={s => { setFormAcik(false); setBilgi({ metin: s ? `${s.code} eklendi` : 'Eklendi' }); }} />}
         </aside>

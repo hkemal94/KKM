@@ -112,7 +112,6 @@ const Galeri = lazyYukle(() => import('./components/Galeri'));
 const Sosyal = lazyYukle(() => import('./components/sosyal/Sosyal'));
 const Takvim = lazyYukle(() => import('./components/takvim/Takvim'));
 const FanzinSayfasi = lazyYukle(() => import('./components/fanzin/FanzinSayfasi'));
-const YolHaritasiSayfasi = lazyYukle(() => import('./components/anasayfa/YolHaritasiSayfasi'));
 const OyunEkrani = lazyYukle(() => import('./components/oyun/OyunEkrani'));
 const Markalar = lazyYukle(() => import('./components/Markalar'));
 
@@ -751,7 +750,7 @@ export default function App() {
       case 'durum': setDurumSekme('eksikler'); setActiveTab('durum'); break;
       // 7 Ekim: Fanzin Yazı'da; Takvim ve Yol haritası Durum'da; Galeri Markalar'da
       case 'fanzin': setIcerikSekme('fanzin'); setActiveTab('icerik'); break;
-      // 2 Kasım: Takvim ve Yol haritası İşler ve takvim'de
+      // 2 Kasım: Takvim İşler ve takvim'de; Yol haritası 23 Aralık'ta kalktı (alınmamış eski iş varsa kartı açılır)
       case 'takvim': setIslerSekme('takvim'); setActiveTab('isler'); break;
       case 'yolharitasi': setIslerSekme('yolharitasi'); setActiveTab('isler'); break;
       case 'isler': setIslerSatiri(ayrinti ?? null); setIslerBekliyor(false); setIslerSekme('yapilacaklar'); setActiveTab('isler'); break;
@@ -973,7 +972,7 @@ export default function App() {
     { grup: 'Ajans', simge: Briefcase, satirlar: [
       // Ana sayfa burada yok (15 Kasım, Kemal): telefonda alt menüde, masaüstünde logoda
       { id: 'onay', ad: 'Onay bekleyenler', alt: 'öneriler, kararlar, tek seferlik işler', simge: Inbox, nokta: bildirimVar('aday') || bildirimVar('dugme') || bildirimVar('ajan') },
-      { id: 'isler', ad: 'İşler ve takvim', alt: 'kimde ne var, takvim, yol haritası', simge: CalendarDays },
+      { id: 'isler', ad: 'İşler ve takvim', alt: 'yapılacaklar, kimde ne var, takvim, özel günler', simge: CalendarDays },
       { id: 'ajanlar', ad: 'Ajanlar ve otomasyonlar', alt: 'ajan kartları, zamanlayıcı, iş akışı, ajans bağlantısı', simge: Bot },
       // 5 Aralık, Kemal: gece turu ve Mesai Modu görselleri tarihe göre
       { id: 'gorselarsivi', ad: 'Görsel arşivi', alt: 'gece turu ve Mesai Modu görselleri, tarihe göre', simge: Images },
@@ -1218,7 +1217,6 @@ export default function App() {
                     seriIstegi={takvimSeri}
                   />
                 }
-                yolHaritasi={<YolHaritasiSayfasi items={items} eposta={girisli ? user?.email : null} onUpdateItem={handleUpdateItem} onAddItem={handleAddItem} />}
               />
             )}
 

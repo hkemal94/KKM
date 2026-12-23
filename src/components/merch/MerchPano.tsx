@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { ChevronLeft, ChevronRight, ExternalLink, Link2, Plus } from 'lucide-react';
 import type { Item } from '../../types';
-import { MERCH_ASAMALARI, type MerchAsamasi } from '../../lib/durumOranlari';
 import { KisaListe } from '../kabuk/KisaListe';
 import { teknikFoy } from '../../data/teknikFoyler';
 
@@ -15,6 +14,8 @@ import { teknikFoy } from '../../data/teknikFoyler';
  * açılır — ürün adı Kemal'in.
  */
 
+const MERCH_ASAMALARI = ['Konsept', 'Tasarım', 'Üretim', 'Satışta'] as const;
+type MerchAsamasi = typeof MERCH_ASAMALARI[number];
 const RENK: Record<MerchAsamasi, string> = { Konsept: '#CFC5B4', Tasarım: '#C9A24B', Üretim: '#F26B6F', Satışta: 'var(--isaret-lacivert)' };
 
 const asamasi = (u: Item): MerchAsamasi =>
