@@ -29,7 +29,7 @@ export const AJANS_KLASORLERI: AjansKlasoru[] = [
 export const AJANS_BELGELERI: { yol: string; ad: string }[] = [
   // 2 Kasım: eski üç belge ajans deposunda artık yok; yerlerine bugünkü belgeler
   { yol: 'docs/ekosistem-plani.md', ad: 'Ekosistem planı ve yol haritası' },
-  { yol: 'docs/ajan-soru-turu.md', ad: 'Ajan kadrosu (17)' },
+  { yol: 'docs/ajan-soru-turu.md', ad: 'Ajan kadrosu' },
   { yol: 'docs/kkm-soru-turu.md', ad: 'KKM yerleşim kararları' },
   { yol: 'pano/eksik-yetenekler.md', ad: 'Eksik yetenekler' }
 ];

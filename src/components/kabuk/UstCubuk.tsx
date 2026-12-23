@@ -5,7 +5,7 @@ import { ArrowLeft, Moon, Search, Sun } from 'lucide-react';
  * Üst çubuk (2 Kasım): her sayfada, telefonda da masaüstünde de. Arama, zil,
  * karanlık / aydınlık. Telefonda geri oku, logo ve Yaz tuşu da burada; Yaz
  * aramanın yanında (9 Aralık, Kemal; masaüstünde Yaz sol çubukta). Telefonda
- * düğmeler arası dar tutulur ki sayfa adı sığsın; her düğme 44 px. Logo telefonda
+ * düğmeler arası dar tutulur; uzun sayfa adı kesilmez, iki satıra iner (23 Aralık). Her düğme 44 px. Logo telefonda
  * yalnız ana sayfada (öbür sayfalarda geri oku var; Ana sayfa alt menüde).
  */
 export function UstCubuk({ geriVar, onGeri, onAnaSayfa, logo, grupAdi, sayfaAdi, onAra, yaz, zil, koyu, onTema }: {
@@ -33,8 +33,8 @@ export function UstCubuk({ geriVar, onGeri, onAnaSayfa, logo, grupAdi, sayfaAdi,
       {/* Telefonda logo yalnız ana sayfada; öbür sayfalarda yerini geri oku alır (Ana sayfa alt menüde), sayfa adı sığsın */}
       {!geriVar && <button type="button" onClick={onAnaSayfa} aria-label="Ana sayfa" className="lg:hidden mr-1 shrink-0 cursor-pointer">{logo}</button>}
       <span className="flex-1 min-w-0 leading-tight">
-        <span className="block text-[12px] font-bold uppercase tracking-[0.1em] text-[#6A5E4C] dark:text-[#B8B6B2] truncate">{grupAdi}</span>
-        <span className="block truncate font-bold text-[15px] lg:text-[16px]">{sayfaAdi}</span>
+        <span className="block leading-none lg:leading-tight mb-px text-[12px] font-bold uppercase tracking-[0.1em] text-[#6A5E4C] dark:text-[#B8B6B2] truncate">{grupAdi}</span>
+        <span className="block font-bold text-[15px] leading-[1.1] text-balance lg:truncate lg:text-[16px] lg:leading-tight">{sayfaAdi}</span>
       </span>
       <button type="button" onClick={onAra} className="hidden lg:flex items-center gap-2 w-56 px-3 py-2 rounded-xl border border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#FAF8F5] dark:bg-[#262626] text-[12px] text-[#6A5E4C] dark:text-[#B8B6B2] hover:border-[#F26B6F] cursor-pointer">
         <Search className="w-3.5 h-3.5" /> Ara <kbd className="ml-auto text-[10px]">⌘K</kbd>

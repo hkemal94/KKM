@@ -15,6 +15,8 @@ import {
   AJANSA_YOLLA_NOTU, HAZIR_SECENEKLER, ONAYLAR_TABLODA, bugun, gorunum, gunEkle, onayKayitlari, onaylariYaz, oneriAnahtari, tarihYaz,
   type Gorunum, type OnayKaydi
 } from '../../lib/onaylar';
+import { isAnahtari, kararAnahtari, onaySayimi } from '../../lib/onaySayisi';
+import { onayVerisiOkundu } from '../../lib/bildirimler';
 import { AjanIsiIcerigi, KucukResim } from './AjanIsiIcerigi';
 import { useBekleyenIsler } from '../anasayfa/BekleyenIsler';
 import { EksikOzeti } from '../anasayfa/EksikOzeti';
@@ -192,6 +194,13 @@ export const OnayBekleyenler: React.FC<Props> = ({
       .finally(() => { if (!iptal) setAjanOkunuyor(false); });
     return () => { iptal = true; };
   }, [anahtar, tur]);
+  // Rozet ve zil aynı anda aynı sayıyı göstersin: okunan dosya ve verilen karar onlara da gider
+  useEffect(() => { if (ajan && !ajan.hata) onayVerisiOkundu({ oneriler: ajan.oneriler, kararlar: ajan.kararlar }); }, [ajan]);
+  const kararDosyasi = kararlar.dosya;
+  useEffect(() => {
+    if (kararDosyasi === null) onayVerisiOkundu({ karar: null });
+    else if (kararDosyasi && typeof kararDosyasi === 'object' && 'islemler' in kararDosyasi) onayVerisiOkundu({ karar: kararDosyasi });
+  }, [kararDosyasi]);
   const kayitlar = useMemo(() => {
     const k = onayKayitlari(items);
     for (const [id, karar] of Object.entries(ajan?.kararlar ?? {}) as Array<[string, OneriKarari]>) k[ajanAnahtari(id)] = onayKaydinaCevir(karar);
@@ -258,11 +267,11 @@ export const OnayBekleyenler: React.FC<Props> = ({
 
     for (const is of isler.bekleyen) {
       liste.push({
-        anahtar: `is:${is.id}:${is.ad}`, kaynak: 'is', etiket: 'İŞ', baslik: is.ad, konular: ['diger'], zaman: simdi,
+        anahtar: isAnahtari(is), kaynak: 'is', etiket: 'İŞ', baslik: is.ad, konular: ['diger'], zaman: simdi,
         ozet: isler.raporlar[is.id] ?? is.aciklama,
         govde: <p className={`text-[12px] leading-snug ${IKINCIL}`}>{isler.raporlar[is.id] ?? is.aciklama}</p>,
         uygula: { ad: 'Yap', calistir: async () => { await isler.calistir(is); } },
-        sil: async () => { await yaz({ [`is:${is.id}:${is.ad}`]: { durum: 'silindi', zaman: Date.now() } }); },
+        sil: async () => { await yaz({ [isAnahtari(is)]: { durum: 'silindi', zaman: Date.now() } }); },
         silAciklama: 'İş listeden kalkar; iş değişirse (sayısı artarsa) yeniden görünür. Kayıtlara dokunulmaz.'
       });
     }
@@ -333,7 +342,7 @@ export const OnayBekleyenler: React.FC<Props> = ({
     const { cakismali } = kararlar;
     if (anahtar && d && typeof d === 'object' && 'islemler' in d && kararlar.hazir && !kararlar.sonuc && cakismali.length && !kararlar.islemler.length) {
       // 3 Aralık: dosyadaki kararların hepsi çakışmalı; Uygula yok, sayılmaz, ajans çözecek
-      const k = `karar:${d.olusturuldu || 'dosya'}`;
+      const k = kararAnahtari(d);
       const zaman = Date.parse(d.olusturuldu) || simdi;
       liste.push({
         anahtar: k, kaynak: 'karar', etiket: 'KARAR', zaman, zamanYazi: neZaman(zaman), cozumBekliyor: true,
@@ -347,7 +356,7 @@ export const OnayBekleyenler: React.FC<Props> = ({
       });
     }
     if (anahtar && d && typeof d === 'object' && 'islemler' in d && kararlar.islemler.length && !kararlar.sonuc) {
-      const k = `karar:${d.olusturuldu || 'dosya'}`;
+      const k = kararAnahtari(d);
       const zaman = Date.parse(d.olusturuldu) || simdi;
       const { silSayisi, yazSayisi, kitapSayisi, oyunSayisi, donemSayisi, ilhamSayisi } = kararlar;
       liste.push({
@@ -411,8 +420,13 @@ export const OnayBekleyenler: React.FC<Props> = ({
   // Yeni hâli onaya düşmüş olan eski satır hiçbir yerde görünmez (takip listesinde yok)
   const ajanstaki = satirlar.filter(s => nerede(s) === 'ajansta' && takipBul.has(s.anahtar));
   const ajanstaSayisi = ajanstaki.length + takipIstekler.length;
-  /** Sayılarda yalnız uygulanabilir iş: çakışması ajansta çözülecek karar satırı sayılmaz (3 Aralık) */
-  const sayilan = listede.filter(s => !s.cozumBekliyor);
+  /** Sayılar tek yerden (`lib/onaySayisi.ts`): rozet, zil ve Ana sayfa da bunu okur. Ajansın çözeceği çakışma sayılmaz (3 Aralık) */
+  const sayim = onaySayimi({
+    items, oneriler: ajan?.oneriler ?? [], kararlar: ajan?.kararlar ?? {},
+    kararDosyasi: kararlar.dosya && typeof kararlar.dosya === 'object' && 'islemler' in kararlar.dosya && kararlar.islemler.length ? kararlar.dosya : null
+  });
+  const sayilanlar = new Set([...sayim.is, ...sayim.oneri, ...sayim.ajan, ...sayim.karar]);
+  const sayilan = listede.filter(s => sayilanlar.has(s.anahtar));
   const konuSayisi = konuSayilari(sayilan);
 
   const gorunen = suzgec === 'bekletilen' ? bekletilen
@@ -786,7 +800,7 @@ export const OnayBekleyenler: React.FC<Props> = ({
       {ONAYLAR_TABLODA && (
         <section className={`${KART} px-4 py-2.5 flex items-center gap-3`}>
           <ListChecks className="w-4 h-4 shrink-0 text-[#F26B6F]" />
-          <p className={`flex-1 min-w-0 text-[13px] font-semibold leading-snug ${YAZI}`}>Sorular şimdilik Yapılacaklar'da</p>
+          <p className={`flex-1 min-w-0 text-[13px] font-semibold leading-snug ${YAZI}`}>Ajanların soruları Yapılacaklar'da</p>
           <button type="button" onClick={onYapilacaklar} className={`${DUGME_LAC} shrink-0`}>Yapılacaklar'a git <ArrowRight className="w-3.5 h-3.5" /></button>
         </section>
       )}

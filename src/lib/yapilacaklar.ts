@@ -75,11 +75,9 @@ export const DURUM_DUGMELERI: Array<[YapilacakDurumu, string]> = [
   ['yap', 'Yap'], ['suruyor', 'Sürüyor'], ['kontrol', 'Kontrol et'], ['degis', 'Değişsin'], ['bitti', 'Bitti'], ['sil', 'Sil']
 ];
 export const TUR_ADLARI: Record<string, string> = { kayitli: 'kayıtlı', oneri: 'öneri', kontrol: 'kontrol edilecek', kural: 'kural', soru: 'soru' };
-/** Faz: [değer, süzgeçteki uzun ad, satırdaki kısa ad] */
-export const FAZLAR: Array<[string, string, string]> = [
-  ['1', '1 · Şimdi (bu hafta)', '1 · Şimdi'], ['2', '2 · Temel (Ocak)', '2 · Temel'], ['3', '3 · Büyüme (Şubat+)', '3 · Büyüme'], ['park', 'Park', 'Park']
-];
-export const fazAdi = (faz: string) => FAZLAR.find(f => f[0] === faz)?.[2] || faz;
+/** Faz: [satırda yazan değer, ekrandaki ad]. Ada ay ya da hafta yazılmaz, eskir (23 Aralık) */
+export const FAZLAR: Array<[string, string]> = [['1', '1 · Şimdi'], ['2', '2 · Temel'], ['3', '3 · Büyüme'], ['park', 'Park']];
+export const fazAdi = (faz: string) => FAZLAR.find(f => f[0] === faz)?.[1] || faz;
 /** Satırın sekmesi; ekrandaki sırayla */
 export type Gorunum = 'liste' | 'gonder' | 'kapandi';
 export const YER_ADLARI: Record<Gorunum, string> = { liste: 'Senin listen', gonder: 'Ajansın işleri', kapandi: 'Kapandı' };
@@ -401,6 +399,9 @@ export function gonderiKovasi(s: YapilacakSatiri): GonderiKovasi | null {
   if (s.bucket === 'park') return 'park';
   return s.takenBy ? 'ajansta' : 'sirada';
 }
+/** Sırada: henüz üstlenen yok. KKM'nin her yerindeki "Sırada" bu satırlardır (Yapılacaklar, ajanların binası); fazı küçük olan önde */
+export const siradakiler = (satirlar: YapilacakSatiri[]) =>
+  satirlar.filter(s => gonderiKovasi(s) === 'sirada').sort((a, b) => (Number(a.phase) || 9) - (Number(b.phase) || 9) || sirala(a, b));
 
 /** `toplam`: süzgeç olmadan gruptaki satır sayısı (şeritteki sayı); `alt`: Ajansta'da kimde olduğu */
 export interface Kume { anahtar: string; baslik: string; aciklama?: string; satirlar: YapilacakSatiri[]; toplam?: number; alt?: Kume[] }

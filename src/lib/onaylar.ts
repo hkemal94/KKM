@@ -95,14 +95,6 @@ export function gorunum(kayit: OnayKaydi | undefined, gun = bugun()): Gorunum {
 
 export const oneriAnahtari = (id: string) => `oneri:${id}`;
 
-/** Listede görünen öneriler (bekletilen, arşivdeki ve ajanstakiler hariç); zil bunu sayar */
-export function listedekiOneriler(items: Item[], adaylar: Item[]): Item[] {
-  const k = onayKayitlari(items);
-  if (!Object.keys(k).length) return adaylar;
-  const gun = bugun();
-  return adaylar.filter(a => gorunum(k[oneriAnahtari(a.id)], gun) === 'liste');
-}
-
 type YeniKayit = Omit<Item, 'id' | 'createdAt' | 'updatedAt' | 'userId'>;
 
 /**

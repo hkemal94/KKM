@@ -6,8 +6,9 @@ import { fazAdi, gonderiKovasi, sendenBekliyorMu, type YapilacakSatiri } from '.
  * Kimde ne var: ajanları tek tek izleme (22 Aralık, Kemal: her ajan şu an ne yapıyor, sırada ne var). Ajansın iş
  * listesi (`kkm/isler.json`) ile Yapılacaklar tablosunda ajansta duran satırlar, ajan ajan. Saf iş; hiçbir yere yazılmaz.
  *
- * - Şu an: yalnız başlama anı yazılı çalışan iş (`suAnMi`). Tablodaki "sürüyor" ve başlamamış "çalışıyor" sıradadır.
- * - Sırada: işte `oncelik` (1 acil, 2 sırada, 3 sonra), tabloda satırın fazı (1–3); önce 1, 2, 3, önceliksiz; eşitse eskisi.
+ * - Şu an: yalnız başlama anı yazılı çalışan iş (`suAnMi`). Tablodaki "sürüyor" ve başlamamış "çalışıyor" üstlendiğidir.
+ * - Üstlendiği: adı yazılı ama şu an çalışmadığı işler. "Sırada" değil: Sırada, henüz üstlenen olmayan tablo satırıdır
+ *   (`yapilacaklar.ts` → `siradakiler`). Sıralaması: işte `oncelik` (1 acil, 2 sırada, 3 sonra), tabloda satırın fazı (1–3); önce 1, 2, 3, önceliksiz; eşitse eskisi.
  * - Aynı iş iki yerdeyse bir kez görünür. Yalnız kesin bağ sayılır (`isinSatiri`); emin olunamayan ayrı kalır.
  * - Kemal'i bekleyen iş burada yok; tek yeri tablodaki "Senin listen". Kemal'in göndermediği ve Park'taki satırlar da girmez.
  */
@@ -33,9 +34,9 @@ export interface KisiIsi {
   takip?: TakipSatiri;
 }
 export interface SonBiten { kisa: string; metin: string; /** ISO ya da yalnız gün; yazılmamışsa yok */ zaman?: string }
-export interface AjanKarti { kim: string; ad: string; suan: KisiIsi[]; sirada: KisiIsi[]; sonBiten?: SonBiten }
+export interface AjanKarti { kim: string; ad: string; suan: KisiIsi[]; ustlendi: KisiIsi[]; sonBiten?: SonBiten }
 export interface Izleme {
-  /** Önce çalışanlar, sonra sırada işi olanlar, en sonda boştakiler */
+  /** Önce çalışanlar, sonra işi olanlar, en sonda boştakiler */
   ajanlar: AjanKarti[];
   /** Şu an çalışan ajan sayısı (aynı ajanın iki işi bir sayılır; uzun süredir yanıt vermeyen sayılmaz) */
   calisan: number;
@@ -101,7 +102,7 @@ export function kisaMetin(metin: string, enFazla = 90): string {
 
 const sirala = (a: KisiIsi, b: KisiIsi) =>
   (a.oncelik ?? 9) - (b.oncelik ?? 9) || (a.zaman || Infinity) - (b.zaman || Infinity) || a.kisa.localeCompare(b.kisa, 'tr');
-const enOnce = (k: AjanKarti) => k.sirada[0]?.oncelik ?? 9;
+const enOnce = (k: AjanKarti) => k.ustlendi[0]?.oncelik ?? 9;
 
 /** Ajanın son biten işi; zamanı `bitti`, yoksa son güncelleme (yalnız açılış tarihi varsa saat gösterilmez) */
 function sonBitenler(bitenler: AjansIsi[]): Map<string, SonBiten> {
@@ -169,11 +170,11 @@ export function ajanIzleme(acikIsler: AjansIsi[], bitenler: AjansIsi[], satirlar
   const sahipsiz = [...(kisiler.get(SAHIPSIZ) || [])].sort(sirala);
   kisiler.delete(SAHIPSIZ);
   const ajanlar = [...kisiler].map(([kim, l]): AjanKarti => ({
-    kim, ad: kisiAdi(kim), sirada: l.filter(i => !i.basladi).sort(sirala),
+    kim, ad: kisiAdi(kim), ustlendi: l.filter(i => !i.basladi).sort(sirala),
     suan: l.filter(i => i.basladi).sort((a, b) => Date.parse(a.basladi!) - Date.parse(b.basladi!)),
     ...(son.has(kim) ? { sonBiten: son.get(kim) } : {})
-  })).sort((a, b) => Number(b.suan.length > 0) - Number(a.suan.length > 0) || Number(b.sirada.length > 0) - Number(a.sirada.length > 0)
-    || enOnce(a) - enOnce(b) || b.sirada.length - a.sirada.length || a.ad.localeCompare(b.ad, 'tr'));
+  })).sort((a, b) => Number(b.suan.length > 0) - Number(a.suan.length > 0) || Number(b.ustlendi.length > 0) - Number(a.ustlendi.length > 0)
+    || enOnce(a) - enOnce(b) || b.ustlendi.length - a.ustlendi.length || a.ad.localeCompare(b.ad, 'tr'));
   return { ajanlar, calisan: ajanlar.filter(k => calisiyorMu(k, simdi)).length, sahipsiz };
 }
 

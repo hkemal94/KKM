@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ajaninKati, binaKur, bugunBiten, odadakiSiradaki, odaMetni, odaYazisi, satirlaraBol, type Kat } from './ajanBinasi';
+import { ajaninKati, binaKur, bugunBiten, odadakiIlkIs, odaMetni, odaYazisi, satirlaraBol, type Kat } from './ajanBinasi';
 import { buGece, type AjanBilgisi, type Zamanlayici } from './ajanlar';
 import { oebekle, type AjansIsi } from './isler';
 import { ajanIzleme, calisanAjanSayisi } from './kimdeNeVar';
@@ -55,7 +55,7 @@ test('kadro listeden gelir: yeni ajan uygun kata düşer, tanınmayan Diğer kat
 test('dosyası olmayan ama işi olan ajan da görünür: odadaki işlerin toplamı izlemeyle tutar', () => {
   const iz = izle([is('a', 'video-editoru'), is('b', 'illustrator'), is('c', 'yeni-ajan', surer(1))]);
   const l = binaKur(AJANLAR, iz, zaman(), simdi).flatMap(k => k.odalar);
-  assert.equal(l.reduce((t, o) => t + o.sirada, 0), iz.ajanlar.reduce((t, a) => t + a.sirada.length, 0));
+  assert.equal(l.reduce((t, o) => t + o.ustlendi, 0), iz.ajanlar.reduce((t, a) => t + a.ustlendi.length, 0));
   assert.equal(l.filter(o => o.durum === 'calisiyor').length, iz.calisan);
 });
 
@@ -65,12 +65,12 @@ test('okunamayan iş listesi boşta diye görünmez', () => {
   assert.ok(oda(binaKur(null, izle([]), null, simdi), 'video-editoru')); // ajan listesi yoksa izlemenin kadrosu
 });
 
-test('kısa yazı kesik görünmez; çok uzun sıradaki iş odada yazılmaz', () => {
+test('kısa yazı kesik görünmez; çok uzun iş odada yazılmaz', () => {
   assert.equal(odaMetni('Uydurma bir işin oldukça uzun ilk bölümü, ardından gelen ikinci uzun bölümü de burada'), 'Uydurma bir işin oldukça uzun ilk bölümü');
   const uzun = 'uydurma '.repeat(20).trim();
   assert.equal(odaMetni(uzun), uzun);
   const o = oda(binaKur(AJANLAR, izle([is('a', 'illustrator', { metin: uzun })]), zaman(), simdi), 'illustrator')!;
-  assert.deepEqual([odadakiSiradaki(o), odaYazisi(o)], [undefined, 'Boşta, 1 iş sırada']);
+  assert.deepEqual([odadakiIlkIs(o), odaYazisi(o)], [undefined, '1 iş üstlendi']);
 });
 
 test('bugün biten: yalnız bugün, ajanların işi, en yeni üstte', () => {

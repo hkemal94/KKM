@@ -131,6 +131,8 @@ import { AjanlarVeOtomasyonlar, type AjanlarSekmesi } from './components/ajans/A
 import { OnayBekleyenler } from './components/ajans/OnayBekleyenler';
 import { Zil } from './components/kabuk/Zil';
 import { YeniSurumSeridi } from './components/kabuk/YeniSurumSeridi';
+import { bildirimToplami, onayBildirimleri } from './lib/onaySayisi';
+import { bekleyenDugmeler } from './lib/bekleyenIsler';
 import { useBildirimler, KANON_YOKSAY, type Bildirim, type KanonSatiri } from './lib/bildirimler';
 import { girisHatasiMetni, YONLENDIRME_BOS_METNI } from './lib/girisHatasi';
 import GirisEkrani from './components/GirisEkrani';
@@ -606,47 +608,9 @@ export default function App() {
    * kopyalarını birleştirme, olay temizliği, bağsız maddelere otomatik
    * ilişki önerisi. Kemal: "Google yapay zekâsı onları bulup bulup geri
    * getiriyor, bunu sevmiyorum." Artık kayıtlar yalnız Kemal bir düğmeye
-   * bastığında değişir.
+   * bastığında değişir. Kems Company kaydını yoksa kuran etki de kalktı
+   * (23 Aralık): kayıt yoksa ekranlar boş hâlini gösterir, logo yazıyla çıkar.
    */
-
-  /**
-   * Kems Company kaydı yoksa kurulur (boş notla, uydurma metin yok).
-   *
-   * 29 Eylül: Bu etki eskiden her açılışta marka kitine yapay zekânın
-   * ürettiği bir SVG logo yazıyordu; logo tarayıcıda açılmıyordu ve üst
-   * köşede, vikide kırık görünüyordu (Kemal: "wikide hâlâ kulüp ve marka
-   * logoları görünmüyor"). Logo artık yazılmıyor; görsel `maddeGorseli`
-   * sırasıyla bulunuyor (yüklenen → galeri → Canva yedeği).
-   */
-  useEffect(() => {
-    if (!user || items.length === 0) return;
-    const kemsCompanyItem = items.find(b => b.type === 'marka' && (b.id === 'kems_company' || b.title.toLowerCase() === 'kems company'));
-    if (!kemsCompanyItem) {
-      handleAddItem({
-        id: 'kems_company',
-        title: 'Kems Company',
-        area: 'duzada',
-        type: 'marka',
-        status: 'Bitti',
-        priority: 'yüksek',
-        tags: ['marka'],
-        links: [],
-        notes: '',
-        images: [],
-        isProposal: false,
-        archived: false,
-        metadata: {
-          brandKit: {
-            selectedLogo: '',
-            ideaLogos: [],
-            colorPalette: ['#0E1C4F', '#F26B6F', '#F3EFE8'],
-            exemplaryWorks: [],
-            selectedFont: 'Poppins'
-          }
-        }
-      });
-    }
-  }, [user, items]);
 
   const handleSelectResult = (item: Item) => {
     setActiveItemId(item.id);
@@ -716,10 +680,9 @@ export default function App() {
   /** Menüdeki kırmızı noktalar ve zil (Paket 4) */
   const bildirimler = useBildirimler(items);
   const bildirimVar = (t: Bildirim['tur']) => bildirimler.some(b => b.tur === t);
-  /** Onay bekleyenler'deki iş sayısı: zildeki "onay bekleyen öneri" ve "ajanstan onay bekleyen" (Ana sayfa ve
-   *  Ajanlar sayfası da bunu gösterir); telefonda alt menüdeki Onay rozeti de bu (9 Aralık) */
-  const onaySayisi = bildirimler.filter(b => b.tur === 'aday' || b.tur === 'ajan').reduce((t, b) => t + b.sayi, 0);
-  const bekleyenDugmeListesi = bildirimler.find(b => b.tur === 'dugme')?.ayrinti.split(' · ') ?? [];
+  /** Onay sayısı (`lib/onaySayisi.ts`): alt menüdeki rozet, Ana sayfa, zil, Ajans bağlantısı ve Onay bekleyenler aynı sayıyı gösterir */
+  const onaySayisi = bildirimToplami(onayBildirimleri(bildirimler));
+  const bekleyenDugmeListesi = useMemo(() => bekleyenDugmeler(items), [items]);
 
   /**
    * Tek gezinme kapısı (Paket 4): menü, "Diğer" listesi, yüzde şeridi,
@@ -865,7 +828,7 @@ export default function App() {
 
   const bildirimSec = (b: Bildirim, madde?: Item) => {
     if (madde) { maddeyiAc(madde); return; }
-    if (b.tur === 'dugme') git('onay');  // tek seferlik işler Onay bekleyenler'de (2 Kasım)
+    if (b.tur === 'dugme') git('eksikler');  // düğmesi yalnız Eksikler'de olanlar; Onay'dakiler 'is' (23 Aralık)
     else if (b.tur === 'kanon') { if (b.maddeler?.[0]) maddeyiAc(b.maddeler[0]); }
     else if (b.tur === 'aday') git('onay');
     else if (b.tur === 'tablo') git('sendenbeklenen');
@@ -972,12 +935,12 @@ export default function App() {
   const RAY: Array<MenuGrubu<Sayfa>> = [
     { grup: 'Ajans', simge: Briefcase, satirlar: [
       // Ana sayfa burada yok (15 Kasım, Kemal): telefonda alt menüde, masaüstünde logoda
-      { id: 'onay', ad: 'Onay bekleyenler', alt: 'öneriler, kararlar, tek seferlik işler', simge: Inbox, nokta: bildirimVar('aday') || bildirimVar('dugme') || bildirimVar('ajan') },
+      { id: 'onay', ad: 'Onay bekleyenler', alt: 'öneriler, kararlar, tek seferlik işler', simge: Inbox, nokta: onaySayisi > 0 },
       { id: 'isler', ad: 'İşler ve takvim', alt: 'yapılacaklar, kimde ne var, takvim, özel günler', simge: CalendarDays },
       { id: 'ajanlar', ad: 'Ajanlar ve otomasyonlar', alt: 'ajan kartları, zamanlayıcı, iş akışı, ajans bağlantısı', simge: Bot },
       // 5 Aralık, Kemal: gece turu ve Mesai Modu görselleri tarihe göre
       { id: 'gorselarsivi', ad: 'Görsel arşivi', alt: 'gece turu ve Mesai Modu görselleri, tarihe göre', simge: Images },
-      { id: 'durum', ad: 'Eksikler ve ayarlar', alt: 'eksikler, boşluklar, boyut ve hız', simge: ListChecks }
+      { id: 'durum', ad: 'Eksikler ve ayarlar', alt: 'eksikler, boşluklar, boyut ve hız', simge: ListChecks, nokta: bildirimVar('dugme') }
     ] },
     { grup: 'Evren', simge: Compass, satirlar: [
       { id: 'duzada', ad: 'Viki', alt: 'Düzada vikisi ve Evren Raporu', simge: Compass, nokta: bildirimVar('kanon') },
@@ -1125,6 +1088,7 @@ export default function App() {
                 items={items}
                 bildirimler={bildirimler}
                 onGit={h => git(h)}
+                onBildirim={b => bildirimSec(b)}
                 onIsAc={k => { setOnayAcik(k); git('onay'); }}
                 onAddItem={handleAddItem}
                 onUpdateItem={handleUpdateItem}

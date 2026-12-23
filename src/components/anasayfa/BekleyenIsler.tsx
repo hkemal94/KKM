@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Check, Loader2, Play } from 'lucide-react';
 import type { Item } from '../../types';
 import { silinecekler, eskiAlanlar, silmeOzeti } from '../../lib/temizlik';
+import { IS_ADLARI } from '../../lib/bekleyenIsler';
 import { mahalleAdDuzeltmeleri } from '../../lib/vikiTemizligi';
 import { boslukDoldurma } from '../../lib/boslukDoldurma';
 import { gocIsleri, gocOzeti, kbYaz } from '../../lib/galeriGocu';
@@ -49,7 +50,7 @@ export function useBekleyenIsler({ items, onUpdateItem, onDeleteItem, onAlanSil 
   if (adDuzeltme.length) {
     isler.push({
       id: 'mahalle-adlari',
-      ad: `${adDuzeltme.length} mahalle adındaki parantezi kaldır`,
+      ad: IS_ADLARI['mahalle-adlari'](adDuzeltme.length),
       aciklama: adDuzeltme.map(a => `${a.item.title} → ${a.yeniAd}`).join(' · ') + '. Eski ad maddeye "Eski adı …" cümlesiyle yazılır.',
       calistir: async () => {
         for (const a of adDuzeltme) await onUpdateItem(a.guncel);
@@ -60,7 +61,7 @@ export function useBekleyenIsler({ items, onUpdateItem, onDeleteItem, onAlanSil 
   if (eskiAlan.length && onAlanSil) {
     isler.push({
       id: 'eski-alan',
-      ad: `${eskiAlan.length} kayıttaki eski alanları sil`,
+      ad: IS_ADLARI['eski-alan'](eskiAlan.length),
       aciklama: 'Eski metinler, oyun arşivi, eski öneri işaretleri, kitap bölümlerindeki otel simülasyonu günleri. Kayıtlar kalır.',
       calistir: async () => {
         for (const e of eskiAlan) await onAlanSil(e.item.id, e.alanlar.map(a => `metadata.${a}`));
@@ -71,7 +72,7 @@ export function useBekleyenIsler({ items, onUpdateItem, onDeleteItem, onAlanSil 
   if (silinecek.length && onDeleteItem) {
     isler.push({
       id: 'temizlik',
-      ad: `${silinecek.length} kullanılmayan kaydı sil`,
+      ad: IS_ADLARI.temizlik(silinecek.length),
       aciklama: `${silmeOzeti(silinecek)}. Merch arşivi kalır; silinen geri gelmez. Yedek istersen önce Eksikler ve ayarlar → Eksikler → Temizlik.`,
       calistir: async () => {
         for (const s of silinecek) await onDeleteItem(s.item.id);
@@ -82,7 +83,7 @@ export function useBekleyenIsler({ items, onUpdateItem, onDeleteItem, onAlanSil 
   if (bosluk.length) {
     isler.push({
       id: 'bosluk',
-      ad: `${bosluk.length} maddede boşlukları künyeden doldur`,
+      ad: IS_ADLARI.bosluk(bosluk.length),
       aciklama: 'Künyede cevabı yazılı olan boş alanlar dolar; dolu alana ve metne dokunulmaz.',
       calistir: async () => {
         for (const b of bosluk) await onUpdateItem(b.item);
@@ -95,7 +96,7 @@ export function useBekleyenIsler({ items, onUpdateItem, onDeleteItem, onAlanSil 
     const o = gocOzeti(goc);
     isler.push({
       id: 'galeri-disari',
-      ad: 'Galeri görsellerini kayıtların dışına taşı',
+      ad: IS_ADLARI['galeri-disari'](goc.length),
       aciklama: `${o.gorsel} görsel (${o.kayit} kayıt) ayrı belgelere geçer, kayıtlar yaklaşık ${kbYaz(o.kazanilanBayt)} küçülür. Önce görseller yazılıp doğrulanır, sonra kayıt güncellenir. Önce firestore.rules yayımlanmış olmalı.`,
       calistir: async () => {
         const r = await galeriyiTasi(items, onUpdateItem);

@@ -111,7 +111,7 @@ export const YapilacakKarti = React.memo<Props>(({ satir: s, yuklenen, kol, onIs
         ))}
         <select value={s.phase || ''} onChange={e => tablo.satir(kimlik, { phase: e.target.value })} aria-label={`${s.code} fazı`}>
           <option value="">Faz yok</option>
-          {FAZLAR.map(([d, , ad]) => <option key={d} value={d}>{ad}</option>)}
+          {FAZLAR.map(([d, ad]) => <option key={d} value={d}>{ad}</option>)}
         </select>
       </div>
 
