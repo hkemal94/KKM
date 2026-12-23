@@ -1,0 +1,45 @@
+{
+ "aciklama": {
+  "_genel": "Ajansın elle yazdığı taslak (23 Aralık 2026, Kemal: Çınar Fırını meydanın yanına). Merkez Meydanı'na en yakın, adı, viki maddesi ve oturanı olmayan ev (ev_sokak_merkez_079714_sag_110, meydana 10 m, önü meydana) kalkar; aynı yere, aynı cephe hattında dükkânlı ev gelir (eski fırın yapısının modeli). Ad burada yazılmaz (src/lib/yasayanHarita.ts). Ölçüler DENEME."
+ },
+ "olusturuldu": "2026-12-23T12:00:00.000Z",
+ "sayilar": {
+  "tasinan": 0,
+  "silinen": 1,
+  "yeniYapi": 1,
+  "yol": 0,
+  "yeniYol": 0,
+  "kare": 0,
+  "grup": 0
+ },
+ "taslak": {
+  "surum": 1,
+  "yapilar": {
+   "ev_sokak_merkez_079714_sag_110": {
+    "sil": true
+   }
+  },
+  "yeniYapilar": {
+   "yapi_merkez_firini": {
+    "tur": "dukkanli",
+    "dosya": "binalar/dukkanli-ev.glb",
+    "m": [
+     25.8749067,
+     39.6050737
+    ],
+    "ex": [
+     0.4276,
+     -0.904
+    ],
+    "en": 8.0,
+    "boy": 13.5,
+    "yukseklik": 9.6,
+    "modelEn": 9.8
+   }
+  },
+  "yollar": {},
+  "yeniYollar": {},
+  "kareler": {},
+  "gruplar": {}
+ }
+}
