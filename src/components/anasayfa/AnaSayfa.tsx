@@ -1,11 +1,9 @@
 import { kararlariOku, type OneriKarari } from '../../lib/ajanOnerileri';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, ArrowRight, BarChart3, Bot, CalendarDays, ChevronDown, Gamepad2, Image as GorselSimgesi, Inbox, Moon, NotebookPen, X } from 'lucide-react';
+import { AlertTriangle, ArrowRight, BarChart3, Bot, ChevronDown, Gamepad2, Image as GorselSimgesi, Inbox, Moon, NotebookPen, X } from 'lucide-react';
 import type { Item } from '../../types';
 import type { Bildirim } from '../../lib/bildirimler';
-import { ONAYLAR_TABLODA } from '../../lib/onaylar';
 import { anahtariOku } from '../../lib/oyunAyarlari';
-import { isleriOku, suAnMi, type IsDosyasi } from '../../lib/isler';
 import { bugunSirada, siradakiTurGunu, VARSAYILAN_TUR_SAATI, zamanlayiciOku, type AjanZamani, type Zamanlayici } from '../../lib/ajanlar';
 import { ajanAdi, geceTurunuOku, gorselAdresi, gorselYolu, turGunuYazi, yazilarHazir, type GeceTuruDosyasi, type TurAjani, type TurGorseli } from '../../lib/geceTuru';
 import { onemliSonuclar, tekSatirUyari } from '../../lib/sabahTepsisi';
@@ -31,11 +29,11 @@ import { ETIKET, IKINCIL, KART, YAZI } from './stil';
  *                        (`lib/sabahTepsisi.ts`, onaya düşenler önce). Kalan sonuçlar,
  *                        boş geçen ajanlar ve görseller "Ayrıntılar"da (varsayılan
  *                        kapalı; görseller yalnız açılınca iner)
- *   Onaylar            — zildeki bekleyenler; Onay bekleyenler'e götürür
+ *   Onaylar            — zildeki bekleyenler; Onay bekleyenler'e götürür. Bekleyen yoksa kart yok (23 Aralık)
  *   Notlarım           — not defteri (Notlar sayfasının aynısı, kısa)
  *   Bu gece            — zamanlayıcıdan sıradaki turun ajanları
  *   Projeler           — oyunların logosu (yoksa kapağı) ve durum özeti,
- *                        ajansta çalışılan işler; 8 Aralık (Kemal: Cards Club ve
+ *                        8 Aralık (Kemal: Cards Club ve
  *                        DK Lite yoktu, odak bu ikisi): bütün oyunlar, ikisi en üstte
  *                        (`lib/projeOyunlari.ts`)
  *   Sosyal medya       — Kems Company'nin Instagram ve Threads takipçisi ve son
@@ -44,7 +42,7 @@ import { ETIKET, IKINCIL, KART, YAZI } from './stil';
  * Hepsi okunur; kayda ve depoya hiçbir şey yazılmaz.
  */
 
-type Hedef = 'onay' | 'notlar' | 'isler' | 'sendenbeklenen' | 'kimde' | 'ajanlar' | 'oyun' | 'profiller';
+type Hedef = 'onay' | 'notlar' | 'sendenbeklenen' | 'kimde' | 'ajanlar' | 'oyun' | 'profiller';
 
 interface Props {
   items: Item[];
@@ -152,7 +150,6 @@ const Galeri: React.FC<{ anahtar: string; veri: GeceTuruDosyasi; gun: string; on
 export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onIsAc, onAddItem, onUpdateItem, onMaddeAc }) => {
   const anahtar = anahtariOku();
   const [tur, setTur] = useState<GeceTuruDosyasi | null | undefined>(undefined);
-  const [isler, setIsler] = useState<IsDosyasi | null>(null);
   const [zaman, setZaman] = useState<Zamanlayici | null>(null);
   const [kararlar, setKararlar] = useState<Record<string, OneriKarari>>({});
   const [galeriGunu, setGaleriGunu] = useState<string | null>(null);
@@ -165,7 +162,6 @@ export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onIsAc, o
     let iptal = false;
     const okumalar = [
       geceTurunuOku(anahtar).then(t => { if (!iptal) setTur(t); }),
-      isleriOku(anahtar).then(i => { if (!iptal) setIsler(i); }).catch(() => { /* yok */ }),
       kararlariOku(anahtar).then(k => { if (!iptal) setKararlar(k); }).catch(() => { /* okunamazsa "Oku ve karar ver" kalır */ }),
       zamanlayiciOku(anahtar).then(z => { if (!iptal) setZaman(z); }).catch(() => { /* okunamazsa kart "—" kalır */ }),
     ];
@@ -211,7 +207,6 @@ export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onIsAc, o
       </button>
     );
   };
-  const calisilan = (isler?.isler || []).filter(suAnMi);
   const turSaati = zaman?.turSaati || VARSAYILAN_TUR_SAATI;
   const turGunu = siradakiTurGunu(turSaati);
   const turId = `${turGunu.getFullYear()}-${String(turGunu.getMonth() + 1).padStart(2, '0')}-${String(turGunu.getDate()).padStart(2, '0')}`;
@@ -220,9 +215,8 @@ export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onIsAc, o
   const toplamOnay = bildirimler.filter(b => b.tur !== 'yedek').reduce((t, b) => t + b.sayi, 0);
   const satir = 'text-[12.5px] leading-snug';
   // Onaylar: telefonda tepsinin hemen altında, masaüstünde sağ sütunun başında
-  const onaylar = (cls: string) => (
+  const onaylar = (cls: string) => bildirimler.length > 0 && (
     <Kart className={cls} baslik={toplamOnay ? `Onaylar · ${toplamOnay}` : 'Onaylar'} simge={Inbox} git={() => onGit('onay')}>
-          {bildirimler.length ? (
             <ul className="space-y-1">
               {bildirimler.map(b => (
                 <li key={b.tur}>
@@ -233,9 +227,6 @@ export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onIsAc, o
                 </li>
               ))}
             </ul>
-          ) : ONAYLAR_TABLODA
-            ? <button type="button" onClick={() => onGit('isler')} className={`text-left ${satir} ${IKINCIL} underline underline-offset-2 hover:text-[#F26B6F] cursor-pointer`}>Sorular şimdilik Yapılacaklar'da.</button>
-            : <p className={`${satir} ${IKINCIL}`}>Onayını bekleyen bir şey yok.</p>}
         </Kart>
   );
 
@@ -313,7 +304,7 @@ export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onIsAc, o
             {oyunlar.map(o => {
               const d = ozetler[o.depo];
               return (
-                <button key={o.depo} type="button" onClick={() => onGit('oyun')} className="flex gap-2.5 text-left min-w-0 cursor-pointer group">
+                <button key={o.depo} type="button" onClick={() => onGit('oyun')} className="flex gap-2.5 text-left min-w-0 cursor-pointer group sm:last:odd:col-span-2">
                   <OyunLogosu depo={o.depo} className="w-12 h-12 rounded-lg shrink-0" />
                   <span className="min-w-0">
                     <span className={`block text-[13px] font-semibold ${YAZI} group-hover:text-[#F26B6F] truncate`}>{oyunIkonuBul(o.depo)?.ad || o.ad}</span>
@@ -323,13 +314,6 @@ export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onIsAc, o
                 </button>
               );
             })}
-            <div className="min-w-0">
-              <div className={`flex items-center gap-1.5 text-[11px] font-semibold ${IKINCIL}`}><CalendarDays className="w-3.5 h-3.5" /> Ajansta çalışılan</div>
-              <ul className="mt-1 space-y-0.5">
-                {calisilan.slice(0, 4).map(i => <li key={i.id} className={`text-[11.5px] ${YAZI} line-clamp-1`}>· {i.metin}</li>)}
-                {!calisilan.length && <li className={`text-[11.5px] ${IKINCIL}`}>{isler ? 'Şu an çalışılan iş yok.' : '—'}</li>}
-              </ul>
-            </div>
           </div>
         </Kart>
         </div>

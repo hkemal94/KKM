@@ -892,7 +892,7 @@ export const OnayBekleyenler: React.FC<Props> = ({
         </section>
       )}
 
-      {/* Ajansta: Kemal'in ajan düğmesiyle ve Yapılacak ekle'den verdikleri (yalnız okunur) */}
+      {/* Ajansta: Kemal'in ajan düğmesiyle verdikleri (yalnız okunur) */}
       {suzgec === 'ajansta' && (
         <section className={`${KART} p-4`}>
           <div className={ETIKET}>Ajana verdiklerin · {takipIstekler.length}</div>

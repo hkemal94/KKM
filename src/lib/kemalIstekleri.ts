@@ -6,14 +6,12 @@ import { ajansaDosyaYaz } from './tepsiAjansa';
 /**
  * Kemal'in istekleri (2 Kasım, yol haritası 7. adım).
  *
- * İki kapı, tek dosya (`kkm/istekler.json`, ajansın gizli deposu):
+ * Tek dosya (`kkm/istekler.json`, ajansın gizli deposu):
  *   - Ajan düğmesi: ekranların başındaki tuş; Kemal kendi cümlesiyle ister
  *     (Kemal, Tur 6: "tuş + kendi cümlem"). Kems ilgili ajana verir, sonuç
  *     Onay bekleyenler'e düşer.
- *   - Yapılacak ekle: İşler ve takvim'de not (Kemal: "Kems'in limiti yoksa
- *     bile not alabilmek isterim"). Kems'in çalışmasını beklemez; dosyaya
- *     hemen yazılır, Kems sonraki oturumda panoya ve iş listesine alır.
- *
+ *   - `yapilacak`: eski "Yapılacak ekle" kutusunun notları (23 Aralık'ta kalktı; yeni iş Yapılacaklar tablosuna
+ *     yazılır). Kems almadıysa Kimde ne var'da görünmeye devam eder.
  *   - Antigravity (9 Aralık): Kemal "Antigravity'ye gönder"le bir işi Antigravity'nin kutusuna
  *     yazdı; Kems görsün diye buraya da `tur: 'antigravity'`, `ajan: 'antigravity'` satırı düşer
  *     (iş kutuda; Kems yalnız iş listesine alır ve teslimi ön elemeden geçirir).
@@ -35,6 +33,10 @@ export interface KemalIstegi {
   /** ISO */
   tarih: string;
 }
+
+/** İsteğin nereden geldiği (Kimde ne var → "Kems'in henüz almadıkları") */
+export const istekTuruYazisi = (i: Pick<KemalIstegi, 'tur' | 'ekran'>) =>
+  i.tur === 'antigravity' ? "Antigravity'ye gönderildi" : i.tur === 'istek' ? ['Ajan düğmesi', i.ekran].filter(Boolean).join(' · ') : 'Not';
 
 interface IstekDosyasi { istekler: KemalIstegi[] }
 
@@ -71,7 +73,7 @@ export async function istekEkle(anahtar: string, yeni: Omit<KemalIstegi, 'id' | 
   await ajansaDosyaYaz(anahtar, ISTEKLER_YOLU, ham => {
     sonraki = [...(ham === null ? liste : istekListesi(ham)).filter(i => i.id !== istek.id), istek];
     const dosya = {
-      _aciklama: "Kemal'in istekleri: ajan düğmesinden (istek), İşler ve takvim'deki 'Yapılacak ekle'den (yapilacak) ve 'Antigravity'ye gönder'den (antigravity: iş Antigravity'nin kutusuna yazıldı; Kems yalnız iş listesine alır). KKM yazar. Kems her oturum başında okur, iş listesine (kkm/isler.json) alır, aldığını buradan çıkarır (araclar/istekler.py).",
+      _aciklama: "Kemal'in istekleri: ajan düğmesinden (istek), eski 'Yapılacak ekle'den (yapilacak; 23 Aralık'ta kalktı) ve 'Antigravity'ye gönder'den (antigravity: iş Antigravity'nin kutusuna yazıldı; Kems yalnız iş listesine alır). KKM yazar. Kems her oturum başında okur, iş listesine (kkm/isler.json) alır, aldığını buradan çıkarır (araclar/istekler.py).",
       guncellendi: simdi.toISOString(),
       istekler: sonraki
     };

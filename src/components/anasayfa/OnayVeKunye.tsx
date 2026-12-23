@@ -5,13 +5,11 @@ import { kunyeGruplari, type KunyeGrubu } from '../../lib/ajansBaglantisi';
 import { bekleyenAdaylar, eskiOneriler, sorulacaklar } from '../../lib/adaylar';
 import { yapayZekaOnerisi } from '../../lib/studyo';
 import { TYPE_LABELS } from '../wiki/wikiSchema';
-import { SendenBekleyen } from '../ajans/SendenBekleyen';
 import { KisaListe } from '../kabuk/KisaListe';
 import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from './stil';
 
 /**
- * Ajans bağlantısının üst bloğu (2 Aralık, Kemal; KKM gezisi 8. not): Yapılacaklar'da
- * senden bekleyenlerin sayısı (22 Aralık; tek kaynak o tablo), Onay bekleyenler'in sayısı
+ * Ajans bağlantısının üst bloğu (2 Aralık, Kemal; KKM gezisi 8. not): Onay bekleyenler'in sayısı
  * ve bağlantısı, tepsideki eski öneriler ve vikideki boş künye alanları maddeye göre. Yalnız okur; kayda hiçbir
  * şey yazmaz, eski önerilere dokunmaz.
  */
@@ -41,21 +39,16 @@ export const OnayVeKunye: React.FC<{
   /** Onay bekleyenler'deki iş sayısı (zildeki "onay bekleyen öneri" ve "ajanstan onay bekleyen" toplamı) */
   onaySayisi?: number;
   onOnayaGit?: () => void;
-  onBekleyen: () => void;
   eskiOneri: number;
   kunye: KunyeGrubu[];
   onMaddeAc?: (maddeId: string) => void;
-}> = ({ onaySayisi, onOnayaGit, onBekleyen, eskiOneri, kunye, onMaddeAc }) => {
+}> = ({ onaySayisi, onOnayaGit, eskiOneri, kunye, onMaddeAc }) => {
   const alanSayisi = kunye.reduce((t, g) => t + g.alanlar.length, 0);
 
   return (
     <section className={`${KART} px-4 py-4 space-y-4`}>
-      <div>
-        <div className={ETIKET}>İşler, onaylar ve boş künyeler</div>
-        <SendenBekleyen onAc={onBekleyen} />
-      </div>
-
       {/* Onay bekleyenler ve eski öneriler */}
+      <div className={ETIKET}>Onaylar ve boş künyeler</div>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <p className={`text-[14px] ${YAZI} min-w-0 basis-full sm:basis-auto sm:flex-1`}>
           {onaySayisi === undefined

@@ -35,5 +35,5 @@ export function useIzleme(anahtar: string | null, items: Item[], tur: number) {
     const o = oebekle(dosya.isler, birlesen);
     return { biten: o.biten, ...ajanIzleme(o.ajansta, o.biten, tablo.satirlar || [], ajansta.veri ? takipListesi(items, ajansta.veri) : []) };
   }, [dosya, birlesen, ajansta.veri, items, tablo.satirlar]);
-  return { dosya, hata, tablo, veri, birlesen };
+  return { dosya, hata, tablo, veri, birlesen, istekler: ajansta.veri?.istekler ?? [] };
 }

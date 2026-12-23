@@ -887,6 +887,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Yaşayan harita: kartlarda "Çınar Fırını", "Çarşı Kasabı" (Merkez çarşısı) ve "Kordon Kahvesi" (Liman\'daki öbür kafe)', not: 'Yalnız kartın adı ve künye satırı; yapıların yeri, viki ve kayıtlar aynı. Tek seferlik düğme yok.' },
   { id: 'harita-firin-meydan', paket: 'K', kimde: 'claude', nereden: 'Kemal, 23 Aralık: öneriye uyarım', bitti: true,
     ad: 'Harita: Çınar Fırını Merkez Meydanı\'nın kuzeybatı köşesinde; oradaki adsız ev dükkânlı ev oldu, eski yer adsız kaldı', not: 'Kayıtlara bir şey yazılmaz. Ad eşlemede, yapı elle düzende.' },
+  { id: 'yapilacaklar-tekrarlari', paket: 'K', kimde: 'claude', nereden: 'Kemal, 23 Aralık (P14): öneriye okeyim', bitti: true,
+    ad: 'Yapılacaklar\'ı tekrar eden beş yer kalktı: Yapılacak ekle kutusu, İş akışı\'nın üstündeki özet, pazartesi "Bu hafta" kartı, Ana sayfa "Ajansta çalışılan", Ajans bağlantısı "Senden bekleyen" satırı', not: 'Kayda bir şey yazılmaz. Altıncısı Yol haritası sekmesi, ayrı PR.' },
 ];
 
 /** Kemal'in ekrandan eklediği iş (kkm_ayar → isler) */

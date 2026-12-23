@@ -1191,7 +1191,6 @@ export default function App() {
                 onGit={hedef => git(hedef)}
                 onaySayisi={onaySayisi}
                 onMaddeAc={maddeyiAc}
-                bildirimler={bildirimler}
               />
             )}
 
