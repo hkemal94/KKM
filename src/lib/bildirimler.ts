@@ -22,7 +22,8 @@ import { gecenGun, useSonYedek } from './sonYedek';
  * değil, Kems'ten gelir (Claude uygulaması; Kemal: çalışma sonunda tek bildirim).
  */
 
-export type BildirimTuru = 'aday' | 'dugme' | 'kanon' | 'yedek' | 'ajan';
+/** `tablo`: Yapılacaklar'da cevabı beklenen satırlar; yalnız zil ekler (Ana sayfada kendi şeridi var) */
+export type BildirimTuru = 'aday' | 'dugme' | 'kanon' | 'yedek' | 'ajan' | 'tablo';
 
 /** Ajansın deposundaki bekleyenler: ajanların işleri (görünür olanlar) ve karar dosyası */
 interface AjansBekleyen { ajanIsi: number; karar: KararDosyasi | null }

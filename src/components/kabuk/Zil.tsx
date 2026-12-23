@@ -2,10 +2,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Bell } from 'lucide-react';
 import type { Item } from '../../types';
 import type { Bildirim, KanonSatiri } from '../../lib/bildirimler';
+import { sendenBekleyenler } from '../../lib/yapilacaklar';
+import { useYapilacakSatirlari } from '../ajans/yapilacaklar/useSatirlar';
 
 /**
  * Bildirim zili (Paket 4). Kırmızı sayı: bekleyen iş türü sayısı.
- * Açılınca her satır ilgili yere götürür.
+ * Açılınca her satır ilgili yere götürür. İlk satır Yapılacaklar'da cevabı beklenenler (23 Aralık; Ana sayfadaki sayıyla aynı).
  */
 
 interface Props {
@@ -19,8 +21,12 @@ interface Props {
   onKanonYoksay?: (s: KanonSatiri) => void;
 }
 
-export const Zil: React.FC<Props> = ({ bildirimler, onSec, yon = 'asagi', etiket, onKanonYoksay }) => {
+export const Zil: React.FC<Props> = ({ bildirimler: gelen, onSec, yon = 'asagi', etiket, onKanonYoksay }) => {
   const [acik, setAcik] = useState(false);
+  const { satirlar } = useYapilacakSatirlari();
+  const bekleyen = satirlar ? sendenBekleyenler(satirlar) : [];
+  const bildirimler: Bildirim[] = bekleyen.length
+    ? [{ tur: 'tablo', sayi: bekleyen.length, baslik: "Yapılacaklar'da senden bekleyen", ayrinti: bekleyen.map(s => s.title).join(' · ') }, ...gelen] : gelen;
   const kutu = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {

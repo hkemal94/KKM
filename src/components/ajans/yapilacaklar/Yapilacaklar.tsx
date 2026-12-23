@@ -19,7 +19,7 @@ import './yapilacaklar.css';
  * İşler ve takvim → Yapılacaklar (22 Aralık, Kemal: "Bu tabloyu KKM'ye entegre edebilecek miyiz?
  * Edebilirsek yap."). Kemal'in işlerinin tek yeri. Veri ajansın gizli deposunda (`yapilacaklar` dalı);
  * kayda (Firestore) hiçbir şey yazılmaz. Kemal işaretler, not yazar, "Gönder"e basar; Kol ve Kems
- * üstlenip sonucu satırın altına yazar. Liste'de yalnız açık iş durur; gönderilen Gönderdiklerim'e, biten Kapandı'ya geçer. Düzen eski tablonun birebiri (`yapilacaklar.css`). Kol, Kemal'in tarayıcısından yazarken "Kol olarak yaz"ı açar.
+ * üstlenip sonucu satırın altına yazar. Senin listen'de yalnız Kemal'in cevabı beklenen ve henüz göndermediği satırlar durur; ajansın üstündeki Ajansın işleri'nde, biten Kapandı'da. Düzen eski tablonun birebiri (`yapilacaklar.css`). Kol, Kemal'in tarayıcısından yazarken "Kol olarak yaz"ı açar.
  */
 const ESKI_TABLO = 'https://claude.ai/artifact/9oR8vLEh4N8Rd2gdWqCZq7';
 const saat = (ms: number) => new Date(ms).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
@@ -88,7 +88,7 @@ const Serit: React.FC<{ sayi: Sayaclar; acik: SeritGrubu | ''; onSec: (g: SeritG
   return (
     <div className="yt-serit" role="group" aria-label="Satırların yeri">
       {(Object.keys(GRUP_ADLARI) as SeritGrubu[]).map(g => (
-        <button key={g} type="button" aria-pressed={acik === g} onClick={() => onSec(g)}>{GRUP_ADLARI[g]} <b>{n[g]}</b></button>
+        <button key={g} type="button" aria-pressed={acik === g} onClick={() => onSec(g)}>{GRUP_ADLARI[g]} <b>{n[g]}</b>{g === 'liste' && sayi.taslak > 0 && ` (${sayi.taslak} göndermedin)`}</button>
       ))}
       <span>Toplam <b>{sayi.toplam}</b></span>
       {onKimde && <button type="button" onClick={onKimde} className="yt-kimde">Kimde ne var →</button>}
@@ -147,13 +147,13 @@ function useYerTutma(gercek: YapilacakSatiri[], bekleyenler: string[], onKaydi: 
     }, [])
   };
 }
-const YERE = { liste: 'listene döndü', gonder: "Gönderdiklerim'e geçti", kapandi: "Kapandı'ya geçti" };
+const YERE = { liste: 'listene döndü', gonder: "Ajansın işleri'ne geçti", kapandi: "Kapandı'ya geçti" };
 
 export const Yapilacaklar: React.FC<{
   onAjans: () => void;
   /** Bu kodla açılır: satırın sekmesi seçili, aramada kodu yazılı (oyunun "Senden beklenen"inden, 22 Aralık) */
   satir?: string | null; onSatirAcildi?: () => void;
-  /** "Senden bekliyor" grubu seçili açılır ("senden bekleyen: N" satırlarından) */
+  /** "Senin listen" açılır, oraya kayılır ("senden bekleyen: N" satırlarından) */
   bekliyor?: boolean;
   /** Kimde ne var: işler ajan ajan */
   onKimde?: () => void;
@@ -163,12 +163,12 @@ export const Yapilacaklar: React.FC<{
   useCanliOkuma(!!anahtar);
   const [kol, setKol] = useKolModu();
   const [ilk] = useState(() => (satir ? d.tablo?.satirlar.find(s => s.code === satir) : undefined));
-  const [gorunum, setGorunum] = useState<Gorunum>(ilk ? satirYeri(ilk) : bekliyor ? 'gonder' : 'liste');
+  const [gorunum, setGorunum] = useState<Gorunum>(ilk ? satirYeri(ilk) : 'liste');
   const [ara, setAra] = useState(ilk?.code || '');
   const [durum, setDurum] = useState('');
   const [faz, setFaz] = useState('');
   const [bolum, setBolum] = useState('');
-  const [kova, setKova] = useState<GonderiKovasi | ''>(ilk ? gonderiKovasi(ilk) || '' : bekliyor ? 'bekliyor' : '');
+  const [kova, setKova] = useState<GonderiKovasi | ''>(ilk ? gonderiKovasi(ilk) || '' : '');
   const [formAcik, setFormAcik] = useState(false);
   const [bilgi, setBilgi] = useState<Bilgi | null>(null);
   const [buyuk, setBuyuk] = useState<{ adres: string; baslik: string } | null>(null);
