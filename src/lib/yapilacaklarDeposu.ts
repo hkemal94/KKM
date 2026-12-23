@@ -1,6 +1,7 @@
 import { AJANS_DEPOSU } from './ajansDeposu';
 import { guncelHaleYaz } from './cakisma';
 import { base64, base64Coz, dosyaYoksa, github, githubKosullu, GithubHatasi } from './oyunAyarlari';
+import { projeDurumunuCoz, type ProjeKaydi } from './projeDurumu';
 import { gizliDepoDali } from './tepsiAjansa';
 import { bekleyenSayisi, birlestir, tabloMetni, tabloyuCoz, type Bekleyen, type YapilacaklarDosyasi } from './yapilacaklar';
 
@@ -16,6 +17,8 @@ import { bekleyenSayisi, birlestir, tabloMetni, tabloyuCoz, type Bekleyen, type 
  */
 export const YAPILACAKLAR_DALI = 'yapilacaklar';
 export const YAPILACAKLAR_YOLU = 'yapilacaklar.json';
+/** Ana sayfadaki Projeler kartlarının kaynağı; yalnız ajans yazar, KKM okur */
+export const PROJE_DURUMU_YOLU = 'proje-durumu.json';
 export const GORSEL_KLASORU = 'gorseller';
 export const YAYINI_ATLA = '[CF-Pages-Skip]';
 
@@ -37,6 +40,16 @@ export async function tabloyuOku(anahtar: string, etag?: string): Promise<Okunan
     return y ? { tur: 'dosya', dosya: coz(y.veri), sha: y.veri.sha, etag: y.etag } : { tur: 'ayni' };
   } catch (e) {
     return dosyaYoksa<Okunan>(anahtar, AJANS_DEPOSU, e, { tur: 'yok' }); // dal ya da dosya yok
+  }
+}
+
+/** Projelerin durumu; `etag` verilirse yalnız değiştiyse iner (değişmediyse null). Dosya yoksa boş liste. */
+export async function projeDurumunuOku(anahtar: string, etag?: string): Promise<{ kayitlar: ProjeKaydi[]; etag?: string } | null> {
+  try {
+    const y = await githubKosullu<DosyaYaniti>(anahtar, `/repos/${AJANS_DEPOSU}/contents/${PROJE_DURUMU_YOLU}?ref=${YAPILACAKLAR_DALI}`, etag);
+    return y ? { kayitlar: projeDurumunuCoz(base64Coz(y.veri.content || '')), etag: y.etag } : null;
+  } catch (e) {
+    return dosyaYoksa(anahtar, AJANS_DEPOSU, e, { kayitlar: [] });
   }
 }
 

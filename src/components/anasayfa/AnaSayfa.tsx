@@ -7,11 +7,9 @@ import { anahtariOku } from '../../lib/oyunAyarlari';
 import { bugunSirada, siradakiTurGunu, VARSAYILAN_TUR_SAATI, zamanlayiciOku, type AjanZamani, type Zamanlayici } from '../../lib/ajanlar';
 import { ajanAdi, geceTurunuOku, gorselAdresi, gorselYolu, turGunuYazi, yazilarHazir, type GeceTuruDosyasi, type TurAjani, type TurGorseli } from '../../lib/geceTuru';
 import { onemliSonuclar, tekSatirUyari } from '../../lib/sabahTepsisi';
-import { durumOzetiniOku, type DurumOzeti } from '../../lib/oyunKimligi';
 import { projeOyunlari } from '../../lib/projeOyunlari';
-import { OyunLogosu } from '../oyun/OyunKapagi';
-import { oyunIkonuBul } from '../oyun/OyunIkonlari';
 import { NotDefteri } from './NotDefteri';
+import { ProjeKartlari } from './ProjeKartlari';
 import { AracHaklariKutusu } from '../ajans/AracHaklari';
 import { IzlemeSeridi } from '../ajans/SendenBekleyen';
 import { SayfaBasi } from '../kabuk/SayfaBasi';
@@ -32,7 +30,8 @@ import { ETIKET, IKINCIL, KART, YAZI } from './stil';
  *   Onaylar            — zildeki bekleyenler; Onay bekleyenler'e götürür. Bekleyen yoksa kart yok (23 Aralık)
  *   Notlarım           — not defteri (Notlar sayfasının aynısı, kısa)
  *   Bu gece            — zamanlayıcıdan sıradaki turun ajanları
- *   Projeler           — oyunların logosu (yoksa kapağı) ve durum özeti,
+ *   Projeler           — oyunların logosu (yoksa kapağı); şu an, sırada ve son güncelleme
+ *                        (23 Aralık, `ProjeKartlari`; tek kaynak `lib/projeDurumu.ts`).
  *                        8 Aralık (Kemal: Cards Club ve
  *                        DK Lite yoktu, odak bu ikisi): bütün oyunlar, ikisi en üstte
  *                        (`lib/projeOyunlari.ts`)
@@ -172,12 +171,6 @@ export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onIsAc, o
 
   // Oyunlar: künyesinde deposu yazılı olanlar, odaktaki oyunlar en üstte
   const oyunlar = useMemo(() => projeOyunlari(items), [items]);
-  const [ozetler, setOzetler] = useState<Record<string, DurumOzeti | null>>({});
-  useEffect(() => {
-    let iptal = false;
-    for (const o of oyunlar) void durumOzetiniOku(o.depo).then(d => { if (!iptal) setOzetler(x => ({ ...x, [o.depo]: d })); });
-    return () => { iptal = true; };
-  }, [oyunlar]);
 
   const sonTur = tur?.turlar[0];
   const { one, kalan } = onemliSonuclar(sonTur?.ajanlar || [], kararlar);
@@ -256,7 +249,7 @@ export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onIsAc, o
                   <ul>
                     {one.map(a => <li key={a.ajan}>{sonucSatiri(a)}</li>)}
                   </ul>
-                ) : <p className={`py-2 text-[13px] ${IKINCIL}`}>Bu gece kimse iş getirmedi.</p>}
+                ) : <p className={`py-2 text-[13px] ${IKINCIL}`}>Bu turda kimse iş getirmedi.</p>}
             </div>
             {/* Ayrıntılar: varsayılan kapalı; görseller yalnız açılınca iner */}
             {sonTur && ayrintiSayisi > 0 && (
@@ -300,21 +293,7 @@ export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onIsAc, o
 
         {/* Projeler */}
         <Kart baslik="Projeler" simge={Gamepad2} git={() => onGit('oyun')} gitAdi="Oyunlar">
-          <div className="grid gap-3 sm:grid-cols-2">
-            {oyunlar.map(o => {
-              const d = ozetler[o.depo];
-              return (
-                <button key={o.depo} type="button" onClick={() => onGit('oyun')} className="flex gap-2.5 text-left min-w-0 cursor-pointer group sm:last:odd:col-span-2">
-                  <OyunLogosu depo={o.depo} className="w-12 h-12 rounded-lg shrink-0" />
-                  <span className="min-w-0">
-                    <span className={`block text-[13px] font-semibold ${YAZI} group-hover:text-[#F26B6F] truncate`}>{oyunIkonuBul(o.depo)?.ad || o.ad}</span>
-                    {d?.guncelleme && <span className={`block text-[11px] ${IKINCIL}`}>{d.guncelleme}</span>}
-                    {d?.neredeyiz[0] && <span className={`block text-[11.5px] ${YAZI} line-clamp-2`}>{d.neredeyiz[0]}</span>}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+          <ProjeKartlari oyunlar={oyunlar} onGit={() => onGit('oyun')} />
         </Kart>
         </div>
         <div className="grid gap-3 min-w-0">
