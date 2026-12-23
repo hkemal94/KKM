@@ -28,7 +28,7 @@ import { ajansOnbelleginiTemizle } from '../../lib/ajansOkuma';
  *   - Ajanlar: en üstte ajanların binası (`AjanBinasi`, 23 Aralık): kim ne yapıyor, bu gece kim çalışacak,
  *     sırada ne var. Altında her ajanın kartı (ne yapar, hangi ekran, son biteni); şu anki ve sıradaki iş
  *     kartın "Ayrıntı"sında. Hepsi "Kimde ne var"la aynı kaynaktan (`useIzleme`). Limit uyarısını Kems yazar;
- *     altında her aracın kalan hakkı (`HakVeLimit`, 22 Aralık; yalnız okunur). "Hakkı doldu" satırı orada, kutuda tekrar etmez.
+ *     altında her aracın kalan hakkı (`HakVeLimit`, 22 Aralık; Kol formdan girer). "Hakkı doldu" satırı orada, kutuda tekrar etmez.
  *   - 22 Aralık (Kemal: "mantığa oturmayanları güncelleyelim"): üstte çalışma düzeni (mesai ya
  *     da gece, `kkm/isler.json` → `mod`). Mesaide sabit günler "Gece turu takvimi"nde kapalı durur.
  *   - Zamanlayıcı (12 Kasım, Kemal: "gerçekten çalışsın"): tek gece turu;
@@ -330,13 +330,13 @@ export const AjanlarVeOtomasyonlar: React.FC<Props> = ({ items, sekme, onSekme, 
           <AlertTriangle className={`w-4 h-4 ${limitGoster ? 'text-[#F26B6F]' : 'text-[#CFC5B4]'}`} />
           <span>Limit uyarısı</span>
           <button type="button" onClick={limitDegistir} aria-pressed={limitGoster} className={cip(limitGoster)}>{limitGoster ? 'Açık' : 'Kapalı'}</button>
-          {!kutuUyarisi && <span>· {isler?.limit ? 'hakkı biten araç aşağıda' : 'şu an uyarı yok'}</span>}
+          {!kutuUyarisi && <span>· {isler?.limit ? 'genel uyarı yok' : 'şu an uyarı yok'}</span>}
           {kutuUyarisi && !limitGoster && <span>· bir uyarı var, gizli</span>}
         </div>
         {isler?.limit && kutuUyarisi && limitGoster && (
           <LimitUyarisiKutusu uyari={kutuUyarisi} zaman={isler.limit.tarih ? neZaman(Date.parse(isler.limit.tarih)) : undefined} />
         )}
-        {sekme === 'ajanlar' && <HakVeLimit dosya={isler} hata={islerHatasi} />}
+        {sekme === 'ajanlar' && <HakVeLimit anahtar={anahtar} isler={isler} islerHatasi={islerHatasi} tur={tur} />}
         {mesaj && <p className={`px-3 py-2 rounded-lg bg-[#F3EFE8] dark:bg-[#2F2F2F] text-[12px] ${YAZI}`}>{mesaj} <button type="button" onClick={() => setMesaj(null)} className="underline cursor-pointer">tamam</button></p>}
         {kaydetCubugu}
         {ajanlar === 'yukleniyor' && <p className={`${KART} p-4 text-[12px] ${IKINCIL}`}>Ajanlar okunuyor…</p>}

@@ -22,25 +22,36 @@ export function uyariSatirlari(yazi: unknown): string[] {
   return typeof yazi === 'string' ? temizle(yazi.split(/\r?\n/)) : [];
 }
 
-/** İş dosyasındaki kalan hak (`limit.haklar`); ekrandaki satırları `haklar.ts` kurar */
+/** Bir aracın kalan hakkı; ekrandaki satırları `haklar.ts` kurar */
 export interface AracHakki {
-  arac: string;
+  id: string; ad: string;
   kalan: string | null;
-  /** YYYY-AA-GG, ISO an ya da kısa yazı ("her ay") */
+  /** YYYY-AA-GG, ISO an ya da kısa yazı ("beş saatte bir") */
   yenilenme: string | null;
   /** Hakka bakılan an, ISO */
-  guncellendi: string | null;
+  okundu: string | null;
   kaynak: string | null;
+  bitti?: boolean;
 }
 
-const yazi = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v.trim() : typeof v === 'number' && Number.isFinite(v) ? String(v) : null);
+export const yazi = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v.trim() : typeof v === 'number' && Number.isFinite(v) ? String(v) : null);
 const TARIH = /^\d{4}-\d{2}-\d{2}(T.*)?$/;
 export const tarihMi = (v: string | null): v is string => !!v && TARIH.test(v) && !Number.isNaN(Date.parse(v));
+const an = (v: unknown) => { const y = yazi(v); return tarihMi(y) ? y : null; };
 
-/** `limit.haklar`; bozuk satır atlanır, bozuk alan boş kalır */
+/** Kol'un formdan yazdığı dosya (`kkm/haklar.json`); bozuk satır atlanır, bozuk alan boş kalır */
 export function haklariCoz(ham: unknown): AracHakki[] {
+  const l = (ham as { araclar?: unknown } | null)?.araclar;
+  return (Array.isArray(l) ? l : []).flatMap((a): AracHakki[] => {
+    const id = yazi(a?.id);
+    return id ? [{ id, ad: yazi(a.ad) || id, kalan: yazi(a.kalan), yenilenme: yazi(a.yenilenme), okundu: an(a.okundu), kaynak: yazi(a.kaynak), ...(a.bitti === true ? { bitti: true } : {}) }] : [];
+  });
+}
+
+/** Ajansın kendiliğinden okuduğu haklar (`kkm/isler.json` → `limit.haklar`: `{ arac, kalan, yenilenme, guncellendi, kaynak }`); eski dosyada yok */
+export function otomatikHaklariCoz(ham: unknown): AracHakki[] {
   return (Array.isArray(ham) ? ham : []).flatMap((a): AracHakki[] => {
-    const arac = yazi(a?.arac), an = yazi(a?.guncellendi);
-    return arac ? [{ arac, kalan: yazi(a.kalan), yenilenme: yazi(a.yenilenme), guncellendi: tarihMi(an) ? an : null, kaynak: yazi(a.kaynak) }] : [];
+    const ad = yazi(a?.arac);
+    return ad ? [{ id: ad.toLowerCase(), ad, kalan: yazi(a.kalan), yenilenme: yazi(a.yenilenme), okundu: an(a.guncellendi), kaynak: yazi(a.kaynak) }] : [];
   });
 }
