@@ -3,9 +3,10 @@ import { KisaListe } from '../kabuk/KisaListe';
 import { AlertTriangle, ChevronDown, ChevronRight, Clock, ExternalLink, RefreshCw, Save } from 'lucide-react';
 import type { Item } from '../../types';
 import { anahtariOku } from '../../lib/oyunAyarlari';
-import type { AjansIsi } from '../../lib/isler';
+import { yanitYokMu, type AjansIsi } from '../../lib/isler';
 import { berisiYazisi, saatYazisi, type KisiIsi } from '../../lib/kimdeNeVar';
 import { useIzleme } from './useIzleme';
+import { AjanBinasi } from './AjanBinasi';
 import {
   ajanlariOku, bugunSirada, DIS_KADRO, GUNLER, gunYaz, isoHafta, siradakiTurGunu, KEMS, KOSULLAR, MODELLER, MODEL_ADI, modelleriOku, modelleriYaz, VARSAYILAN_TUR_SAATI, varsayilanZaman, zamanlayiciOku, zamanlayiciYaz, zamanOzeti,
   type AjanBilgisi, type AjanZamani, type GunKodu, type ModelKodu, type TurAyari
@@ -23,9 +24,9 @@ import { ajansOnbelleginiTemizle } from '../../lib/ajansOkuma';
 /**
  * Ajans → Ajanlar ve otomasyonlar (2 Kasım, yol haritası 4. adım; Kemal'in
  * yerleşimi, Tur 9). Üç bölüm:
- *   - Ajanlar: her ajanın kartı (ne yapar, hangi ekran, durumu, şu anki ve sıradaki işi,
- *     son biteni). Durum "Kimde ne var"la aynı kaynaktan (`useIzleme`); gece turunda günü
- *     olup olmadığı ayrı, küçük bilgi. Limit uyarısını Kems yazar;
+ *   - Ajanlar: en üstte ajanların binası (`AjanBinasi`, 23 Aralık): kim ne yapıyor, bu gece kim çalışacak,
+ *     sırada ne var. Altında her ajanın kartı (ne yapar, hangi ekran, son biteni); şu anki ve sıradaki iş
+ *     kartın "Ayrıntı"sında. Hepsi "Kimde ne var"la aynı kaynaktan (`useIzleme`). Limit uyarısını Kems yazar;
  *     altında her aracın kalan hakkı (`HakVeLimit`, 22 Aralık).
  *   - 22 Aralık (Kemal: "mantığa oturmayanları güncelleyelim"): üstte çalışma düzeni (mesai ya
  *     da gece, `kkm/isler.json` → `mod`). Mesaide sabit günler "Gece turu takvimi"nde kapalı durur.
@@ -73,7 +74,7 @@ export const AjanlarVeOtomasyonlar: React.FC<Props> = ({ items, sekme, onSekme, 
   const anahtar = anahtariOku();
   const [tur, setTur] = useState(0);
   const [ajanlar, setAjanlar] = useState<AjanBilgisi[] | 'yukleniyor' | { hata: string }>('yukleniyor');
-  const { dosya: isler, hata: islerHatasi, veri: izleme } = useIzleme(anahtar, items, tur);
+  const { dosya: isler, hata: islerHatasi, veri: izleme, tablo } = useIzleme(anahtar, items, tur);
   const mesai = isler?.mod === 'mesai';
   /** Kayıtlı ayar ve ekrandaki taslak */
   const [kayitli, setKayitli] = useState<Record<string, AjanZamani>>({});
@@ -174,7 +175,7 @@ export const AjanlarVeOtomasyonlar: React.FC<Props> = ({ items, sekme, onSekme, 
     const acikIs = (i: KisiIsi) => (
       <li key={i.anahtar} className={`text-[12px] ${YAZI}`}>
         {i.kisa}{i.satir && <span className={IKINCIL}> · {i.satir.code}</span>}
-        {i.basladi && <span className={`block text-[11px] ${IKINCIL}`}>{berisiYazisi(i.basladi)} çalışıyor</span>}
+        {i.basladi && <span className={`block text-[11px] ${IKINCIL}`}>{yanitYokMu(i.basladi) ? `Yanıt yok, başlangıç ${saatYazisi(i.basladi)}` : `${berisiYazisi(i.basladi)} çalışıyor`}</span>}
       </li>
     );
     const isSatiri = (i: AjansIsi) => (
@@ -188,6 +189,10 @@ export const AjanlarVeOtomasyonlar: React.FC<Props> = ({ items, sekme, onSekme, 
     );
     return (
       <div className="mt-1 pt-3 border-t border-[#CFC5B4]/70 dark:border-[#3A3A3A] space-y-3">
+        <div>
+          <div className={ETIKET}>Elindeki işler{k ? ` (${el.length})` : ''}</div>
+          {el.length ? <KisaListe className="mt-1 space-y-1">{el.map(acikIs)}</KisaListe> : <p className={`mt-1 text-[12px] ${IKINCIL}`}>{k ? 'İş yok.' : 'İş listesi okunamadı.'}</p>}
+        </div>
         <div>
           <div className={ETIKET}>Künye</div>
           <p className={`mt-1 text-[12px] leading-relaxed ${YAZI}`}>{a.aciklama}</p>
@@ -247,10 +252,6 @@ export const AjanlarVeOtomasyonlar: React.FC<Props> = ({ items, sekme, onSekme, 
           );
         })()}
         <div>
-          <div className={ETIKET}>Elindeki işler{k ? ` (${el.length})` : ''}</div>
-          {el.length ? <KisaListe className="mt-1 space-y-1">{el.map(acikIs)}</KisaListe> : <p className={`mt-1 text-[12px] ${IKINCIL}`}>{k ? 'İş yok.' : 'İş listesi okunamadı.'}</p>}
-        </div>
-        <div>
           <div className={ETIKET}>Eski işleri ({eski.length})</div>
           {eski.length ? <KisaListe className="mt-1 space-y-1 max-h-60 overflow-y-auto">{eski.map(isSatiri)}</KisaListe> : <p className={`mt-1 text-[12px] ${IKINCIL}`}>Henüz biten iş yok.</p>}
         </div>
@@ -264,20 +265,14 @@ export const AjanlarVeOtomasyonlar: React.FC<Props> = ({ items, sekme, onSekme, 
     const k = izle(a.ad);
     const acik = secili === a.ad;
     const model = dosyasiz ? a.model : (MODEL_ADI[modelKodu(a) || ''] ?? a.model);
-    const durum = !k ? '—' : k.suan.length ? 'Şu an çalışıyor' : k.sirada.length ? `Sırada ${k.sirada.length} iş` : 'Boşta';
     return (
       <article key={a.ad} id={`ajan-${a.ad}`} className={`${KART} p-4 flex flex-col gap-2 min-w-0 scroll-mt-20 ${acik ? 'sm:col-span-2 xl:col-span-3' : ''}`}>
         <div>
-          <div className="flex items-baseline gap-2">
-            <h3 className={`flex-1 min-w-0 text-[15px] font-bold leading-snug ${YAZI}`}>{a.baslik}</h3>
-            <span className={`shrink-0 text-[12px] font-semibold ${k?.suan.length ? 'text-[#C23B40] dark:text-[#F26B6F]' : k?.sirada.length ? YAZI : IKINCIL}`}>{durum}</span>
-          </div>
+          <h3 className={`text-[15px] font-bold leading-snug ${YAZI}`}>{a.baslik}</h3>
           <p className={`text-[12px] ${IKINCIL}`}>{[a.hat, a.ekran, model && `model ${model}`].filter(Boolean).join(' · ')}</p>
         </div>
         <p className={`text-[12px] leading-snug ${dosyasiz ? '' : 'line-clamp-3'} ${IKINCIL}`}>{a.aciklama}</p>
         <dl className={`text-[12px] leading-snug grid grid-cols-[auto_minmax(0,1fr)] gap-x-2.5 gap-y-1 ${IKINCIL}`}>
-          {k?.suan.map(i => <React.Fragment key={i.anahtar}><dt>Şu an</dt><dd className={`font-semibold ${YAZI}`}>{i.kisa} <span className={`font-normal ${IKINCIL}`}>· {berisiYazisi(i.basladi!)}</span></dd></React.Fragment>)}
-          {!!k?.sirada.length && <><dt>Sırada</dt><dd className={YAZI}><span className="line-clamp-2">{k.sirada[0].kisa}{k.sirada.length > 1 && <span className={IKINCIL}> · +{k.sirada.length - 1} iş</span>}</span></dd></>}
           {k?.sonBiten && <><dt>Son biten</dt><dd className={YAZI}><span className="line-clamp-2">{k.sonBiten.kisa}{k.sonBiten.zaman && <span className={IKINCIL}> · {saatYazisi(k.sonBiten.zaman)}</span>}</span></dd></>}
           {!dosyasiz && <><dt>Ne zaman</dt><dd className={YAZI}>{mesai ? 'İş gelince' : z.acik ? zamanOzeti(z) : 'İş verilince'}{!z.acik && <span className={IKINCIL}> · gece turunda yok</span>}</dd></>}
         </dl>
@@ -309,6 +304,12 @@ export const AjanlarVeOtomasyonlar: React.FC<Props> = ({ items, sekme, onSekme, 
     <div className="space-y-5 animate-in fade-in duration-300">
       <SayfaBasi baslik="Ajanlar ve otomasyonlar" />
       <SayfaRayi baslik="Ajanlar ve otomasyonlar" bolumler={BOLUMLER} aktifId={sekme} onSec={id => onSekme(id as AjanlarSekmesi)} />
+
+      {sekme === 'ajanlar' && anahtar && (
+        <AjanBinasi dosya={isler} hata={islerHatasi} izleme={izleme} tablo={tablo}
+          ajanlar={ajanlar === 'yukleniyor' ? undefined : Array.isArray(ajanlar) ? ajanlar : null} zaman={Array.isArray(ajanlar) ? { ...turKayitli, ajanlar: kayitli } : null}
+          onAjan={ajanKartinaGit} onIsler={() => onGit?.('kimde')} onBekleyen={() => onGit?.('sendenbeklenen')} />
+      )}
 
       {sekme !== 'baglanti' && anahtar && (
         <div className="flex items-center gap-3">

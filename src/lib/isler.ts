@@ -115,6 +115,9 @@ export const DURUM_ADI: Record<IsDurumu, string> = { yeni: 'Yeni', goruldu: 'Gö
  * Kemal yazan iş ajan işi değildir.
  */
 export const suAnMi = (i: AjansIsi) => i.durum === 'calisiyor' && i.kimde !== 'Kemal' && !!Date.parse(String(i.basladi || ''));
+/** Başlayalı bu kadar geçen iş güncel sayılmaz: ajan bitirdiğini yazmadan kapanmış olabilir (23 Aralık) */
+export const YANIT_SINIRI_MS = 6 * 3_600_000;
+export const yanitYokMu = (basladi: string, simdi = Date.now()) => simdi - Date.parse(basladi) > YANIT_SINIRI_MS;
 /** Durumun ekrandaki adı; başlamamış "çalışıyor" sırada demektir */
 export const durumAdi = (i: AjansIsi) => (i.durum === 'calisiyor' && !suAnMi(i) ? 'Sırada' : DURUM_ADI[i.durum]);
 

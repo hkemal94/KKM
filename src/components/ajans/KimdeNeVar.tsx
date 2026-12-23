@@ -8,14 +8,15 @@ import { DUGME_BOS, IKINCIL, KART, YAZI, neZaman } from '../anasayfa/stil';
 import type { Item } from '../../types';
 import { TakipGovdesi } from './AsamaSeridi';
 import { ajansOnbelleginiTemizle } from '../../lib/ajansOkuma';
-import { berisiYazisi, saatYazisi, type AjanKarti, type KisiIsi } from '../../lib/kimdeNeVar';
+import { berisiYazisi, calisiyorMu, saatYazisi, type AjanKarti, type KisiIsi } from '../../lib/kimdeNeVar';
 import { SendenBekleyen } from './SendenBekleyen';
 import { useIzleme } from './useIzleme';
 
 /**
  * Ajans → İşler ve takvim → Kimde ne var: ajanları tek tek izleme (22 Aralık, Kemal: her ajan şu an ne yapıyor,
- * sırada ne var). Kartta şu anki iş ve başlama saati, sıradaki üç iş, son biten iş; çalışan işi yoksa "Boşta".
+ * sırada ne var). Kartta şu anki iş ve başlama saati, sıradaki üç iş, son biten iş; işi olmayan ajan burada görünmez.
  * Kurallar `lib/kimdeNeVar.ts`'te; okuma `useIzleme`'de, dakikada bir yenilenir. Tahminî süre ya da yüzde yok.
+ * 23 Aralık: "Şu an N ajan çalışıyor" ve "Boşta" kutusu ajanların binasında (Ajanlar ve otomasyonlar); burada yalnız işler.
  * Yalnız gösterir, hiçbir yere yazılmaz. Kanıtı birleşmiş PR olan iş kendiliğinden "Biten"dedir.
  */
 interface Props {
@@ -97,7 +98,7 @@ const Kart: React.FC<{ k: AjanKarti; onSatir: (kod: string) => void }> = ({ k, o
   <article aria-label={k.ad} className={`${KART} overflow-hidden min-w-0`}>
     <div className="px-4 pt-3 pb-1 flex items-baseline gap-2">
       <h3 className={`flex-1 min-w-0 text-[15px] font-bold leading-snug ${YAZI}`}>{k.ad}</h3>
-      <span className={`shrink-0 text-[12px] font-semibold ${k.suan.length ? KIREMIT : IKINCIL}`}>{k.suan.length ? 'Çalışıyor' : 'Boşta'}</span>
+      <span className={`shrink-0 text-[12px] font-semibold ${calisiyorMu(k) ? KIREMIT : IKINCIL}`}>{calisiyorMu(k) ? 'Çalışıyor' : k.suan.length ? 'Yanıt yok' : 'Boşta'}</span>
     </div>
     {k.suan.length > 0 && <ul aria-label="Şu an">{k.suan.map(i => <Is key={i.anahtar} i={i} onSatir={onSatir} />)}</ul>}
     {k.sirada.length > 0 && (
@@ -154,13 +155,12 @@ export const KimdeNeVar: React.FC<Props> = ({ items, onAjans, onSatir, onSende }
 
   const yenile = () => { ajansOnbelleginiTemizle(); setTur(t => t + 1); };
   const isli = veri?.ajanlar.filter(k => k.suan.length || k.sirada.length) || [];
-  const bosta = veri?.ajanlar.filter(k => !k.suan.length && !k.sirada.length) || [];
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <div className="flex-1 min-w-48">
           <h2 className={`text-[17px] font-bold leading-snug ${YAZI}`}>
-            {!veri ? 'Ajanlar' : veri.calisan ? <>Şu an <span className={`tabular-nums ${KIREMIT}`}>{veri.calisan}</span> ajan çalışıyor</> : 'Şu an çalışan ajan yok'}
+            Ajan ajan bütün işler
           </h2>
           {dosya?.guncellendi && !!Date.parse(dosya.guncellendi) && (
             <p className={`text-[12px] leading-snug ${IKINCIL}`}>Son güncelleme {saatYazisi(dosya.guncellendi)}{hata ? ' · yenilenemedi' : ''}</p>
@@ -194,16 +194,6 @@ export const KimdeNeVar: React.FC<Props> = ({ items, onAjans, onSatir, onSende }
           {isli.map(k => <Kart key={k.kim} k={k} onSatir={onSatir} />)}
         </div>
         {isli.some(k => k.sirada.length) && <p className={`px-1 text-[12px] ${IKINCIL}`}>Sıradaki sayılar öncelik: 1 acil, 2 sırada, 3 sonra; – yazılmamış.</p>}
-        {bosta.length > 0 && (
-          <Kutu baslik={`Boşta, sırada işi yok · ${bosta.length}`}>
-            <ul>{bosta.map(k => (
-              <li key={k.kim} className={`px-4 py-2 border-t ${CIZGI}`}>
-                <p className={`text-[13px] font-semibold ${YAZI}`}>{k.ad}</p>
-                {k.sonBiten ? <SonBiten k={k} /> : <p className={`text-[12px] ${IKINCIL}`}>Biten iş kaydı yok.</p>}
-              </li>
-            ))}</ul>
-          </Kutu>
-        )}
         {veri.sahipsiz.length > 0 && (
           <Kutu baslik={`Henüz üstlenilmedi · ${veri.sahipsiz.length}`}><ul>{veri.sahipsiz.map(i => <Is key={i.anahtar} i={i} onSatir={onSatir} />)}</ul></Kutu>
         )}
