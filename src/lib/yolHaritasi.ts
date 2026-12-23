@@ -883,6 +883,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Oyunlar ve Ana sayfa: Düzada Cards Club\'ın yeni simgesi (yelpaze, açık ve kapalı kart). Kems Company\'nin YouTube kanalı profilinde açık; YouTube sayıları iki kanalı da okur', not: 'Yalnız görsel. Yazı logosu en az 100 piksel ister, KKM\'deki küçük kutulara konmadı.' },
   { id: 'hak-ve-limit', paket: 'K', kimde: 'claude', nereden: 'Kemal, 22 Aralık: bütün araçların hakkı tek yerde', bitti: true,
     ad: 'Ajanlar ve otomasyonlar: Hak ve limit; her araç tek satır (kalan hak, yenilenme, kim ne zaman yazdı), biten üstte, 8 günden eskisi soluk, bilinmeyen "veri yok"', not: 'Satıra dokunup Kaydet\'e basınca ajansın kkm/haklar.json dosyasına yazılır; KKM kayıtlarına yazılmaz.' },
+  { id: 'harita-uc-ad', paket: 'K', kimde: 'claude', nereden: 'Kemal, 23 Aralık (üç ad onaylı)', bitti: true,
+    ad: 'Yaşayan harita: kartlarda "Çınar Fırını", "Çarşı Kasabı" (Merkez çarşısı) ve "Kordon Kahvesi" (Liman\'daki öbür kafe)', not: 'Yalnız kartın adı ve künye satırı; yapıların yeri, viki ve kayıtlar aynı. Tek seferlik düğme yok.' },
 ];
 
 /** Kemal'in ekrandan eklediği iş (kkm_ayar → isler) */
