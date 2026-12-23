@@ -655,7 +655,7 @@
    "dosya": "yer_merkez-A.png",
    "en": 1600,
    "boy": 2587,
-   "bayt": 895905,
+   "bayt": 895656,
    "yazilar": [
     {
      "tur": "yol",
@@ -815,7 +815,7 @@
     },
     {
      "tur": "kunye",
-     "metin": "Düzada · tek harita, 25 Kasım 2026"
+     "metin": "Düzada · tek harita, 23 Aralık 2026"
     }
    ]
   },
@@ -823,7 +823,7 @@
    "dosya": "yer_merkez-B.png",
    "en": 1600,
    "boy": 2587,
-   "bayt": 1480481,
+   "bayt": 1479827,
    "yazilar": [
     {
      "tur": "yol",

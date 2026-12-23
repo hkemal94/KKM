@@ -58,7 +58,7 @@ test('Merkez, Stadyum, Çiftlik eşlemesi: maddesiz yerler cins adla, dokununca 
   assert.equal(kartMaddesi('yapi_merkez_camii', null), 'mekan_1791406290403_o0m2j');
   // Merkez çarşısı (Kemal, 5 Aralık gece): beş dükkân maddesiz, adları Kemal'den (22 ve 23 Aralık); eşlemede olmayan dükkân kart açmaz
   const carsi: Record<string, string> = {
-    ev_ara_merkez_81ccdf_sol_25: 'Derya Bakkal', ev_sokak_merkez_177458_sol_17: 'Çınar Fırını', ev_ara_merkez_bcc326_sag_121: 'Terzi Nebahat',
+    ev_ara_merkez_81ccdf_sol_25: 'Derya Bakkal', yapi_merkez_firini: 'Çınar Fırını', ev_ara_merkez_bcc326_sag_121: 'Terzi Nebahat',
     ev_sokak_merkez_c7ab40_sol_122: 'Çarşı Kasabı', ev_sokak_merkez_631b4f_sag_19: 'Berber Sinan'
   };
   // Liman'daki öbür kafe; Dondurmacı Kızlar ayrı yapı, kendi maddesiyle açılır
@@ -70,6 +70,11 @@ test('Merkez, Stadyum, Çiftlik eşlemesi: maddesiz yerler cins adla, dokununca 
     assert.ok(kartAcar({ id, vikiId: null }));
   }
   assert.ok(!kartAcar({ id: 'ev_sokak_merkez_69028c_sag_88', vikiId: null }));
+  // Fırının 23 Aralık'a kadarki yeri artık sıradan yapı; çarşının beş kartı da haritada olan bir yapıda
+  assert.ok(!kartAcar({ id: 'ev_sokak_merkez_177458_sol_17', vikiId: null }));
+  const { readFileSync } = await import('node:fs');
+  const haritada = new Set(JSON.parse(readFileSync('public/harita/duzada-yapilar.geojson', 'utf8')).features.map((f: { properties: { id?: string } }) => f.properties.id));
+  for (const id of Object.keys(carsi)) assert.ok(haritada.has(id), `${id} haritada yok`);
   assert.ok(kartAcar({ id: 'ev_x', vikiId: null, oturanli: true }));
 });
 
@@ -86,7 +91,7 @@ test('maddesiz yerin kart görseli eşlemeden; maddenin görseli önce gelir (6 
     iskele_imperial: '/viki/harita-iskele-otel-iskelesi.jpg',
     iskele_eski_feribot: '/viki/harita-iskele-eski-feribot-iskelesi.jpg',
     iskele_su_sporlari: '/viki/harita-iskele-su-sporlari-iskelesi.jpg',
-    ev_sokak_merkez_177458_sol_17: '/viki/harita-merkez-firin.jpg',
+    yapi_merkez_firini: '/viki/harita-merkez-firin.jpg',
     ev_ara_merkez_bcc326_sag_121: '/viki/harita-merkez-terzi.jpg',
     ev_sokak_merkez_c7ab40_sol_122: '/viki/harita-merkez-kasap.jpg',
     ev_sokak_merkez_631b4f_sag_19: '/viki/harita-merkez-berber.jpg'
@@ -101,7 +106,7 @@ test('maddesiz yerin kart görseli eşlemeden; maddenin görseli önce gelir (6 
   // Görseli olmayan maddesiz yer görselsiz açılır
   assert.equal(kartGorseliSec('mendirek_iskele', undefined), undefined);
   // Çarşı çizimi yalnız Bakkal'da (Kemal, 6 Aralık); dört dükkânın her biri kendi çizimiyle (7 Aralık)
-  const dukkanGorselleri = ['ev_ara_merkez_81ccdf_sol_25', 'ev_sokak_merkez_177458_sol_17', 'ev_ara_merkez_bcc326_sag_121',
+  const dukkanGorselleri = ['ev_ara_merkez_81ccdf_sol_25', 'yapi_merkez_firini', 'ev_ara_merkez_bcc326_sag_121',
     'ev_sokak_merkez_c7ab40_sol_122', 'ev_sokak_merkez_631b4f_sag_19'].map(id => ESLEME[id].gorsel);
   assert.equal(new Set(dukkanGorselleri).size, 5);
 });
