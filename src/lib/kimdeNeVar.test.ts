@@ -26,27 +26,27 @@ test('şu an: yalnız başlama anı yazılı çalışan iş; aynı ajanın iki i
   const l = izle(isler, [satir('A01', { ...kems, status: 'suruyor' })]);
   const o = l.kart('oyun-gelistiricisi');
   assert.deepEqual(o.suan.map(i => [i.is!.id, i.kisa, i.basladi]), [['b', 'Uydurma iş b', '2027-01-02T09:00:00Z'], ['a', 'Uydurma cümle', '2027-01-02T10:30:00Z']]);
-  assert.deepEqual([l.kart('illustrator').suan.length, kimlikler(l.kart('illustrator').sirada)], [0, ['c', 'd']]);
+  assert.deepEqual([l.kart('illustrator').suan.length, kimlikler(l.kart('illustrator').ustlendi)], [0, ['c', 'd']]);
   assert.deepEqual([l.kart('viki-editoru').suan.length, l.kart('Kems').suan.length], [0, 0]); // başlamamış iş, tablodaki "sürüyor"
   assert.equal(l.calisan, 2);
   assert.equal(calisanAjanSayisi(isler), 2);
 });
 
-test('kartların sırası: çalışanlar, sırada işi olanlar, boştakiler; kadronun hepsi görünür', () => {
+test('kartların sırası: çalışanlar, işi olanlar, boştakiler; kadronun hepsi görünür', () => {
   const l = izle([is('a', 'harita-ajani'), is('b', 'bulten-ajani', { oncelik: 1 }), is('c', 'Kems', surer('10:00')), is('d', 'Kemal')], [satir('A01', kol)]);
   assert.deepEqual(l.ajanlar.slice(0, 4).map(k => k.kim), ['Kems', 'bulten-ajani', 'Kol', 'harita-ajani']);
   assert.equal(l.ajanlar.length, KADRO.length);
-  assert.ok(l.ajanlar.slice(4).every(k => !k.suan.length && !k.sirada.length));
+  assert.ok(l.ajanlar.slice(4).every(k => !k.suan.length && !k.ustlendi.length));
   assert.ok(!l.ajanlar.some(k => k.kim === 'Kemal'));
 });
 
-test('sıradaki işler: öncelik 1, 2, 3, önceliksiz; eşitse eskisi önde', () => {
+test('üstlendiği işler: öncelik 1, 2, 3, önceliksiz; eşitse eskisi önde', () => {
   const l = izle([
     is('a', 'illustrator'), is('b', 'illustrator', { oncelik: 3 }), is('c', 'illustrator', { oncelik: 1, tarih: '2027-01-02' }),
     is('d', 'illustrator', { oncelik: 1, tarih: '2027-01-01' }), is('e', 'illustrator', surer('10:00')), is('f', 'illustrator', { oncelik: 2 })
   ]);
-  assert.deepEqual(kimlikler(l.kart('illustrator').sirada.slice(0, 3)), ['d', 'c', 'f']);
-  assert.equal(l.kart('illustrator').sirada.length, 5);
+  assert.deepEqual(kimlikler(l.kart('illustrator').ustlendi.slice(0, 3)), ['d', 'c', 'f']);
+  assert.equal(l.kart('illustrator').ustlendi.length, 5);
 });
 
 test('son biten: en yenisi, saati bitişten; yalnız açılış tarihi varsa saat yok', () => {
@@ -64,15 +64,15 @@ test('senden bekleyen, gönderilmemiş, parktaki ve kapanan satır girmez; üstl
     satir('D01', { bucket: 'kemal' }), satir('D02', { bucket: 'kemal' }), satir('A03', { bucket: 'kemal' }), satir('A04', { sent: false }),
     satir('A05', { bucket: 'park' }), satir('A06', { ...kol, handled: true }), satir('A02')
   ]);
-  assert.deepEqual([kimlikler(l.kart('Kems').suan), l.kart('Kems').sirada.length], [['b'], 0]);
+  assert.deepEqual([kimlikler(l.kart('Kems').suan), l.kart('Kems').ustlendi.length], [['b'], 0]);
   assert.deepEqual(kimlikler(l.sahipsiz), ['A02']);
-  assert.equal(l.ajanlar.reduce((n, k) => n + k.suan.length + k.sirada.length, 0), 1);
+  assert.equal(l.ajanlar.reduce((n, k) => n + k.suan.length + k.ustlendi.length, 0), 1);
 });
 
 test('tablo satırının önceliği fazından; işin kendi önceliği varsa o', () => {
   const l = izle([is('a', 'Kems', { metin: 'B01: uydurma', oncelik: 3 })], [satir('B01', { ...kems, phase: '1' }), satir('B02', { ...kems, phase: '2' }), satir('B03', { ...kems, phase: 'park' })]);
-  assert.deepEqual(l.kart('Kems').sirada.map(i => [i.satir!.code, i.oncelik]), [['B02', 2], ['B01', 3], ['B03', undefined]]);
-  assert.equal(l.kart('Kems').sirada[0].oncelikKaynagi, 'Faz 2 · Temel');
+  assert.deepEqual(l.kart('Kems').ustlendi.map(i => [i.satir!.code, i.oncelik]), [['B02', 2], ['B01', 3], ['B03', undefined]]);
+  assert.equal(l.kart('Kems').ustlendi[0].oncelikKaynagi, 'Faz 2 · Temel');
 });
 
 test('aynı iş bir kez: yalnız kesin bağ birleşir', () => {
@@ -90,16 +90,16 @@ test('aynı iş bir kez: yalnız kesin bağ birleşir', () => {
 
   const l = izle([is('a', 'video-editoru', { metin: 'Uydurma satır (tablo C01)' }), is('b', 'Kems', { metin: 'C02: bir' }), is('c', 'Kems', { metin: 'C02: iki' })],
     [satir('C01', kems), satir('C02', kems)]);
-  const video = l.kart('video-editoru').sirada;
+  const video = l.kart('video-editoru').ustlendi;
   assert.deepEqual([video.length, video[0].satir!.code, video[0].kisa], [1, 'C01', 'Uydurma satır C01']);
-  assert.equal(l.kart('Kems').sirada.length, 3); // C02 iki işe bağlı görünüyor, üçü ayrı
+  assert.equal(l.kart('Kems').ustlendi.length, 3); // C02 iki işe bağlı görünüyor, üçü ayrı
 });
 
 test('istekler: bağlı işi olan o işte, olmayan "Henüz üstlenilmedi"de, işi Kemal yazan Kems\'te', () => {
   const t = (kaynak: string, d: Partial<TakipSatiri>): TakipSatiri => ({ kaynak, tur: 'istek', baslik: 'Uydurma istek', zaman: 1, durum: { asama: 'sirada' }, ...d });
   const i = is('a', 'Kems', { kaynak: 'istek-1' });
   const l = izle([i], [], [t('istek-1', { durum: { asama: 'kems', kimde: 'Kems', is: i } }), t('istek-2', {}), t('istek-3', { durum: { asama: 'kems', kimde: 'Kemal', is: is('b', 'Kemal') } })]);
-  assert.deepEqual(l.kart('Kems').sirada.map(x => x.takip!.kaynak).sort(), ['istek-1', 'istek-3']);
+  assert.deepEqual(l.kart('Kems').ustlendi.map(x => x.takip!.kaynak).sort(), ['istek-1', 'istek-3']);
   assert.deepEqual(l.sahipsiz.map(x => x.takip!.kaynak), ['istek-2']);
 });
 

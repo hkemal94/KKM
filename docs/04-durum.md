@@ -43,6 +43,15 @@ burası "şu an neredeyiz"i söyler. Kısa tutulur.
 - Ajans satırı el değiştirdiğinde (`bucket`) veriye zaman yazılmaz; bu değişiklik işareti çıkarmaz.
 - Bugün'ün altındaki kapalı "Son değişenler" ve "Sırada" listeleri yol haritasından gelmeye devam eder.
 
+## 23 Aralık: Tarama düzeltmeleri (K, `tarama-duzeltmeleri`)
+
+- **Onay sayısı tek yerden** (`lib/onaySayisi.ts`): Ana sayfadaki "Onay bekleyenler" kartı, alt menü rozeti, zildeki satır, Ajans bağlantısı ve sayfadaki "Hepsi" aynı sayı. Sayılan: tek seferlik işler, öneriler, ajanların işleri, ajansın kararları. Yedek, kanon uyarısı ve düğmesi yalnız Eksikler'de olanlar onay değildir; Ana sayfada "Başka bildirimler". Zilin rozeti satırlarının toplamıdır.
+- **"Sırada" tek anlam:** henüz üstlenen olmayan tablo satırı (`siradakiler`). Ajanın adı yazılı, başlamadığı iş "Üstlendi"; o ajan "Boşta" görünmez.
+- Faz adlarından hafta ve ay kalktı (satırdaki 1, 2, 3, park değerleri aynı); "şimdilik" yazıları ve elle yazılmış ajan sayısı kalktı.
+- Telefonda sayfa adı iki satıra iner; İçerik'te aşama adları tam okunur.
+- Kems Company kaydını sayfa açılınca kuran kod kalktı; kayıt yoksa Markalar "Henüz marka yok" der. Var olan kayda dokunulmadı.
+- Göç ve düğme yok. Görüntüler (uydurma veriyle): `docs/gorseller/tarama-duzeltmeleri/`.
+
 ## 23 Aralık: Projeler kartları güncel ve kesilmeden (K, `proje-kartlari-guncel`)
 
 - Kemal, 23 Aralık (E15): ana sayfadaki kartlar eski ve yarıda kesilen yazı gösteriyordu. Her kartta üç bilgi var: şu an, sırada, son güncelleme. Yazı hiçbir boyda kesilmez.

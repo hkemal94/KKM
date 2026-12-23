@@ -126,11 +126,12 @@ export const ProfilKartlari: React.FC<{
             <ArrowRight className={`w-4 h-4 ${IKINCIL}`} />
           </span>
           <span className="flex flex-wrap gap-1.5">{p.kanallar.map(k => <KanalCipi key={k.platform} k={k} />)}</span>
-          <span className="grid grid-cols-5 gap-1">
+          {/* Kutu yazısı kadar geniş (23 Aralık): "Beklemede", "Paylaşıldı" telefonda da tam okunur */}
+          <span className="flex gap-1">
             {ASAMALAR.map(a => (
-              <span key={a.id} className="rounded-lg bg-[#F3EFE8] dark:bg-[#1C1C1C] px-1 py-1.5 text-center min-w-0">
+              <span key={a.id} className="rounded-lg bg-[#F3EFE8] dark:bg-[#1C1C1C] flex-auto px-1 py-1.5 text-center">
                 <b className={`block text-[15px] tabular-nums ${YAZI}`}>{ic.filter(i => i.asama === a.id).length}</b>
-                <span className={`block text-[10.5px] truncate ${IKINCIL}`}>{a.ad}</span>
+                <span className={`block text-[10.5px] whitespace-nowrap ${IKINCIL}`}>{a.ad}</span>
               </span>
             ))}
           </span>

@@ -14,7 +14,7 @@ import { useIzleme } from './useIzleme';
 
 /**
  * Ajans → İşler ve takvim → Kimde ne var: ajanları tek tek izleme (22 Aralık, Kemal: her ajan şu an ne yapıyor,
- * sırada ne var). Kartta şu anki iş ve başlama saati, sıradaki üç iş, son biten iş; işi olmayan ajan burada görünmez.
+ * sırada ne var). Kartta şu anki iş ve başlama saati, üstlendiği ilk üç iş, son biten iş; işi olmayan ajan burada görünmez.
  * Kurallar `lib/kimdeNeVar.ts`'te; okuma `useIzleme`'de, dakikada bir yenilenir. Tahminî süre ya da yüzde yok.
  * 23 Aralık: "Şu an N ajan çalışıyor" ve "Boşta" kutusu ajanların binasında (Ajanlar ve otomasyonlar); burada yalnız işler.
  * Yalnız gösterir, hiçbir yere yazılmaz. Kanıtı birleşmiş PR olan iş kendiliğinden "Biten"dedir.
@@ -30,13 +30,13 @@ interface Props {
   onSende: () => void;
 }
 
-/** Kartta ilk görünen sıradaki iş */
+/** Kartta ilk görünen, üstlendiği iş */
 const ILK_IS = 3;
 const CIZGI = 'border-[#E4DCCD] dark:border-[#3A3A3A]';
 const KIREMIT = 'text-[#C23B40] dark:text-[#F26B6F]';
 const USTU = 'cursor-pointer hover:bg-[#F3EFE8] dark:hover:bg-[#2F2F2F]';
 
-/** Tek iş: şu ankinde başlama saati, sıradakinde öncelik; basınca ayrıntısı */
+/** Tek iş: şu ankinde başlama saati, üstlendiğinde öncelik; basınca ayrıntısı */
 const Is: React.FC<{ i: KisiIsi; onSatir: (kod: string) => void }> = ({ i, onSatir }) => {
   const [acik, setAcik] = useState(false);
   const is = i.is, satir = i.satir;
@@ -75,8 +75,8 @@ const Is: React.FC<{ i: KisiIsi; onSatir: (kod: string) => void }> = ({ i, onSat
   );
 };
 
-/** Sıradaki işler: ilk üçü, gerisi "+N iş daha" */
-const Siradakiler: React.FC<{ l: KisiIsi[]; onSatir: (kod: string) => void }> = ({ l, onSatir }) => {
+/** Üstlendiği işler: ilk üçü, gerisi "+N iş daha" */
+const Ustlendikleri: React.FC<{ l: KisiIsi[]; onSatir: (kod: string) => void }> = ({ l, onSatir }) => {
   const [hepsi, setHepsi] = useState(false);
   return (
     <>
@@ -98,13 +98,13 @@ const Kart: React.FC<{ k: AjanKarti; onSatir: (kod: string) => void }> = ({ k, o
   <article aria-label={k.ad} className={`${KART} overflow-hidden min-w-0`}>
     <div className="px-4 pt-3 pb-1 flex items-baseline gap-2">
       <h3 className={`flex-1 min-w-0 text-[15px] font-bold leading-snug ${YAZI}`}>{k.ad}</h3>
-      <span className={`shrink-0 text-[12px] font-semibold ${calisiyorMu(k) ? KIREMIT : IKINCIL}`}>{calisiyorMu(k) ? 'Çalışıyor' : k.suan.length ? 'Yanıt yok' : 'Boşta'}</span>
+      <span className={`shrink-0 text-[12px] font-semibold ${calisiyorMu(k) ? KIREMIT : IKINCIL}`}>{calisiyorMu(k) ? 'Çalışıyor' : k.suan.length ? 'Yanıt yok' : 'Üstlendi'}</span>
     </div>
     {k.suan.length > 0 && <ul aria-label="Şu an">{k.suan.map(i => <Is key={i.anahtar} i={i} onSatir={onSatir} />)}</ul>}
-    {k.sirada.length > 0 && (
+    {k.ustlendi.length > 0 && (
       <div className={k.suan.length ? `mt-1 pt-2 border-t ${CIZGI}` : ''}>
-        <p className={`px-4 text-[12px] font-semibold ${IKINCIL}`}>Sırada</p>
-        <Siradakiler l={k.sirada} onSatir={onSatir} />
+        <p className={`px-4 text-[12px] font-semibold ${IKINCIL}`}>Üstlendiği işler</p>
+        <Ustlendikleri l={k.ustlendi} onSatir={onSatir} />
       </div>
     )}
     {k.sonBiten ? <div className={`mt-1 px-4 py-2 border-t ${CIZGI}`}><SonBiten k={k} /></div> : <div className="pb-2" />}
@@ -154,7 +154,7 @@ export const KimdeNeVar: React.FC<Props> = ({ items, onAjans, onSatir, onSende }
   );
 
   const yenile = () => { ajansOnbelleginiTemizle(); setTur(t => t + 1); };
-  const isli = veri?.ajanlar.filter(k => k.suan.length || k.sirada.length) || [];
+  const isli = veri?.ajanlar.filter(k => k.suan.length || k.ustlendi.length) || [];
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -193,7 +193,7 @@ export const KimdeNeVar: React.FC<Props> = ({ items, onAjans, onSatir, onSende }
         <div className="grid gap-3 lg:grid-cols-2 xl:grid-cols-3 items-start">
           {isli.map(k => <Kart key={k.kim} k={k} onSatir={onSatir} />)}
         </div>
-        {isli.some(k => k.sirada.length) && <p className={`px-1 text-[12px] ${IKINCIL}`}>Sıradaki sayılar öncelik: 1 acil, 2 sırada, 3 sonra; – yazılmamış.</p>}
+        {isli.some(k => k.ustlendi.length) && <p className={`px-1 text-[12px] ${IKINCIL}`}>İşin başındaki sayı öncelik: 1 en önce, 3 en son; – yazılmamış.</p>}
         {veri.sahipsiz.length > 0 && (
           <Kutu baslik={`Henüz üstlenilmedi · ${veri.sahipsiz.length}`}><ul>{veri.sahipsiz.map(i => <Is key={i.anahtar} i={i} onSatir={onSatir} />)}</ul></Kutu>
         )}

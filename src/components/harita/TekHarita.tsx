@@ -807,8 +807,9 @@ export const TekHarita: React.FC<Props> = ({ className, items, onMaddeAc, taslak
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none font-mono text-xs text-[#0E1C4F]">Tek harita yükleniyor…</div>
       )}
       {hata && <div className="absolute left-3 top-16 px-2.5 py-1.5 rounded-lg bg-[#FAF8F5]/90 border border-[#CFC5B4] text-[11px] text-[#0E1C4F]">{hata}</div>}
+      {/* Telefonda alttaki ipucu kutusunun üstünde durur, üst üste binmez */}
       {import.meta.env.DEV && hazir && (
-        <div className="absolute right-3 bottom-3 pointer-events-none px-2 py-1 rounded-md bg-[#FAF8F5]/85 border border-[#CFC5B4] text-[10px] leading-[1.4] text-[#0E1C4F] tabular-nums">
+        <div className="absolute right-3 bottom-[4.25rem] sm:bottom-3 pointer-events-none px-2 py-1 rounded-md bg-[#FAF8F5]/85 border border-[#CFC5B4] text-[10px] leading-[1.4] text-[#0E1C4F] tabular-nums">
           {(olcum.yuklemeMs / 1000).toFixed(1)} sn · {olcum.mb.toFixed(1)} MB · {Math.round(olcum.ucgen / 1000)} bin üçgen · {olcum.modelli} model
         </div>
       )}

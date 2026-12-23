@@ -1,12 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Item, WikiSection } from '../types';
-import { bekleyenAdaylar } from './adaylar';
-import { listedekiOneriler } from './onaylar';
-import { bekleyenDugmeler } from './bekleyenIsler';
+import { eksiklerDugmeleri } from './bekleyenIsler';
+import { onaySayimi } from './onaySayisi';
 import { tarihUyarilari, type TarihUyarisi } from './kanonTarihleri';
 import { anahtariOku } from './oyunAyarlari';
-import { gorunum, onayKayitlari } from './onaylar';
-import { kararlariOku as oneriKararlariniOku, onayKaydinaCevir, onerileriOku } from './ajanOnerileri';
+import { kararlariOku as oneriKararlariniOku, onerileriOku, type AjanOnerisi, type OneriKarari } from './ajanOnerileri';
 import { gecerliIslemler, kararlariAyir, kararlariOku as ajansKararlariniOku, type KararDosyasi } from './ajansKararlari';
 import { gecenGun, useSonYedek } from './sonYedek';
 
@@ -22,14 +20,22 @@ import { gecenGun, useSonYedek } from './sonYedek';
  * değil, Kems'ten gelir (Claude uygulaması; Kemal: çalışma sonunda tek bildirim).
  */
 
-/** `tablo`: Yapılacaklar'da cevabı beklenen satırlar; yalnız zil ekler (Ana sayfada kendi şeridi var) */
-export type BildirimTuru = 'aday' | 'dugme' | 'kanon' | 'yedek' | 'ajan' | 'tablo';
+/**
+ * `is`, `aday`, `ajan`: Onay bekleyenler'deki satırlar (sayısı `onaySayisi.ts`); zil üçünü `onay` satırında toplar.
+ * `dugme`: düğmesi yalnız Eksikler'de olanlar. `tablo`: Yapılacaklar'da cevabı beklenen satırlar; yalnız zil ekler
+ * (Ana sayfada kendi şeridi var).
+ */
+export type BildirimTuru = 'is' | 'onay' | 'aday' | 'dugme' | 'kanon' | 'yedek' | 'ajan' | 'tablo';
 
-/** Ajansın deposundaki bekleyenler: ajanların işleri (görünür olanlar) ve karar dosyası */
-interface AjansBekleyen { ajanIsi: number; karar: KararDosyasi | null }
+/** Ajansın deposundaki bekleyenler: ajanların işleri, onlara verilen kararlar ve karar dosyası */
+interface AjansBekleyen { oneriler: AjanOnerisi[]; kararlar: Record<string, OneriKarari>; karar: KararDosyasi | null }
+
+const OKUNDU = 'kkm-onay-okundu';
+/** Onay bekleyenler dosyaları okuyunca ya da Kemal karar verince çağırır: rozet ve zil listeyle aynı anda değişsin */
+export const onayVerisiOkundu = (d: Partial<AjansBekleyen>) => { window.dispatchEvent(new CustomEvent(OKUNDU, { detail: d })); };
 
 function useAjansBekleyen(): AjansBekleyen {
-  const [d, setD] = useState<AjansBekleyen>({ ajanIsi: 0, karar: null });
+  const [d, setD] = useState<AjansBekleyen>({ oneriler: [], kararlar: {}, karar: null });
   useEffect(() => {
     let iptal = false;
     const oku = () => {
@@ -37,15 +43,15 @@ function useAjansBekleyen(): AjansBekleyen {
       if (!anahtar || document.visibilityState === 'hidden') return;
       Promise.all([onerileriOku(anahtar), oneriKararlariniOku(anahtar), ajansKararlariniOku(anahtar)])
         .then(([oneriler, kararlar, karar]) => {
-          if (iptal) return;
-          const ajanIsi = oneriler.filter(o => { const k = kararlar[o.id]; return !k || gorunum(onayKaydinaCevir(k)) === 'liste'; }).length;
-          setD({ ajanIsi, karar });
+          if (!iptal) setD({ oneriler, kararlar, karar });
         })
         .catch(() => { /* okunamazsa zil yalnız susar; Onay bekleyenler hatayı gösterir */ });
     };
+    const okundu = (e: Event) => setD(eski => ({ ...eski, ...(e as CustomEvent<Partial<AjansBekleyen>>).detail }));
     oku();
     document.addEventListener('visibilitychange', oku);
-    return () => { iptal = true; document.removeEventListener('visibilitychange', oku); };
+    window.addEventListener(OKUNDU, okundu);
+    return () => { iptal = true; document.removeEventListener('visibilitychange', oku); window.removeEventListener(OKUNDU, okundu); };
   }, []);
   return d;
 }
@@ -104,19 +110,18 @@ export function useBildirimler(items: Item[]): Bildirim[] {
   return useMemo(() => {
     if (!items.length) return [];
     const liste: Bildirim[] = [];
-    const aday = listedekiOneriler(items, bekleyenAdaylar(items)).length;  // eski öneriler bildirim değil; bekletilen ve arşivdekiler de değil
-    if (aday) liste.push({ tur: 'aday', sayi: aday, baslik: 'Onay bekleyen öneri', ayrinti: 'Onay bekleyenler' });
-    // Karar dosyası: hâlâ uygulanacak işi varsa ve Kemal satırı silmediyse / arşivlemediyse
-    const karar = ajans.karar && kararVar
-      && gorunum(onayKayitlari(items)[`karar:${ajans.karar.olusturuldu || 'dosya'}`]) === 'liste' ? 1 : 0;
-    if (ajans.ajanIsi || karar) {
+    const onay = onaySayimi({ items, oneriler: ajans.oneriler, kararlar: ajans.kararlar, kararDosyasi: kararVar ? ajans.karar : null });
+    if (onay.oneri.length) liste.push({ tur: 'aday', sayi: onay.oneri.length, baslik: 'Onay bekleyen öneri', ayrinti: 'Öneri tepsisi' });
+    const ajan = onay.ajan.length + onay.karar.length;
+    if (ajan) {
       liste.push({
-        tur: 'ajan', sayi: ajans.ajanIsi + karar, baslik: 'Ajanstan onay bekleyen',
-        ayrinti: [ajans.ajanIsi && `${ajans.ajanIsi} ajan işi`, karar && 'ajansın kararları'].filter(Boolean).join(' · ')
+        tur: 'ajan', sayi: ajan, baslik: 'Ajanstan onay bekleyen',
+        ayrinti: [onay.ajan.length && `${onay.ajan.length} ajan işi`, onay.karar.length && 'ajansın kararları'].filter(Boolean).join(' · ')
       });
     }
-    const dugme = bekleyenDugmeler(items);
-    if (dugme.length) liste.push({ tur: 'dugme', sayi: dugme.length, baslik: 'Tek seferlik düğme bekliyor', ayrinti: dugme.join(' · ') });
+    if (onay.is.length) liste.push({ tur: 'is', sayi: onay.is.length, baslik: 'Tek seferlik iş', ayrinti: onay.is.map(k => k.split(':').slice(2).join(':')).join(' · ') });
+    const dugme = eksiklerDugmeleri(items);
+    if (dugme.length) liste.push({ tur: 'dugme', sayi: dugme.length, baslik: "Eksikler'de basılacak düğme", ayrinti: dugme.join(' · ') });
     const kanon = kanonSatirlari(items);
     if (kanon.length) liste.push({ tur: 'kanon', sayi: kanon.length, baslik: 'Kanon uyarısı', ayrinti: 'Metinde kanonla çelişen tarih', maddeler: kanonUyarililar(items).slice(0, 5), kanon: kanon.slice(0, 6) });
     // Ayda bir yedek hatırlatması (yapisal-2, 27). Yedek yine Kemal'in düğmesiyle (Drive'a).

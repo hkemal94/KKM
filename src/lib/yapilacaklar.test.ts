@@ -2,8 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  birlestir, bosBekleyen, DURUM_ADLARI, durumDegisikligi, enYeniUstte, ESKI_ONEK, eskiIslerdenSatirlar, geriAlDegisikligi, gonderDegisikligi, gonderiKovasi, KOVA_ADLARI, kumeler, listeyeAlDegisikligi, notlariAyir, resimEkle,
-  satirDegistir, satirDurumu, satirKimligi, satirYeri, sayaclar, sendenBekliyorMu, siradakiKod, sonHareketler, tabloMetni, tabloyuCoz, tersi, yazilaniCikar, yeniSatir, yerleriAl, yerleriTut,
+  birlestir, bosBekleyen, DURUM_ADLARI, durumDegisikligi, enYeniUstte, ESKI_ONEK, eskiIslerdenSatirlar, fazAdi, FAZLAR, geriAlDegisikligi, gonderDegisikligi, gonderiKovasi, KOVA_ADLARI, kumeler, listeyeAlDegisikligi, notlariAyir, resimEkle,
+  satirDegistir, satirDurumu, satirKimligi, satirYeri, sayaclar, sendenBekliyorMu, siradakiKod, siradakiler, sonHareketler, tabloMetni, tabloyuCoz, tersi, yazilaniCikar, yeniSatir, yerleriAl, yerleriTut,
   type Bekleyen, type YapilacakSatiri, type YapilacaklarDosyasi
 } from './yapilacaklar';
 
@@ -299,4 +299,17 @@ test('konuşmada en yeni üstte: saatine göre, saatsiz satır yerini korur, kay
   assert.deepEqual(enYeniUstte(log).map(l => l.text), ['son', 'orta', 'saatsiz', 'ilk']);
   assert.equal(log[0].text, 'ilk');
   assert.deepEqual(enYeniUstte(undefined), []);
+});
+
+test('Sırada tek anlam: henüz üstlenen yok; şeritteki sayıyla aynı, fazı küçük olan önde', () => {
+  const s = (code: string, d: Partial<YapilacakSatiri>): YapilacakSatiri => ({ code, cat: 'D', title: `Uydurma ${code}`, status: 'acik', sent: true, ...d });
+  const l = [s('D01', { phase: '3' }), s('D02', { phase: '1' }), s('D03', { status: 'suruyor', takenBy: 'Kol', bucket: 'kol' }), s('D04', { bucket: 'park' }),
+    s('D05', { bucket: 'kemal' }), s('D06', { sent: false }), s('D07', {}), s('D08', { handled: true })];
+  assert.deepEqual(siradakiler(l).map(x => x.code), ['D02', 'D01', 'D07']);
+  assert.equal(siradakiler(l).length, sayaclar(l).kova.sirada);
+});
+
+test('faz adında ay ya da hafta yazmaz; satırdaki değerler değişmedi', () => {
+  assert.deepEqual(FAZLAR.map(f => f[0]), ['1', '2', '3', 'park']);
+  assert.deepEqual(FAZLAR.map(f => fazAdi(f[0])), ['1 · Şimdi', '2 · Temel', '3 · Büyüme', 'Park']);
 });

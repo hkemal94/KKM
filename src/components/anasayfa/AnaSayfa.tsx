@@ -6,6 +6,7 @@ import type { Bildirim } from '../../lib/bildirimler';
 import { anahtariOku } from '../../lib/oyunAyarlari';
 import { bugunSirada, siradakiTurGunu, VARSAYILAN_TUR_SAATI, zamanlayiciOku, type AjanZamani, type Zamanlayici } from '../../lib/ajanlar';
 import { ajanAdi, geceTurunuOku, gorselAdresi, gorselYolu, turGunuYazi, yazilarHazir, type GeceTuruDosyasi, type TurAjani, type TurGorseli } from '../../lib/geceTuru';
+import { baskaBildirimler, bildirimToplami, onayBildirimleri } from '../../lib/onaySayisi';
 import { onemliSonuclar, tekSatirUyari } from '../../lib/sabahTepsisi';
 import { projeOyunlari } from '../../lib/projeOyunlari';
 import { NotDefteri } from './NotDefteri';
@@ -47,6 +48,8 @@ interface Props {
   items: Item[];
   bildirimler: Bildirim[];
   onGit: (hedef: Hedef) => void;
+  /** Bildirim satırına basınca zildeki gibi kendi ekranı açılır */
+  onBildirim: (b: Bildirim) => void;
   /** Tepsideki işe basınca Onay bekleyenler o iş açık gelir (13 Kasım) */
   onIsAc?: (anahtar: string) => void;
   onAddItem: (item: Omit<Item, 'id' | 'createdAt' | 'updatedAt' | 'userId'> & { id?: string }) => Promise<void>;
@@ -146,7 +149,7 @@ const Galeri: React.FC<{ anahtar: string; veri: GeceTuruDosyasi; gun: string; on
   );
 };
 
-export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onIsAc, onAddItem, onUpdateItem, onMaddeAc }) => {
+export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onBildirim, onIsAc, onAddItem, onUpdateItem, onMaddeAc }) => {
   const anahtar = anahtariOku();
   const [tur, setTur] = useState<GeceTuruDosyasi | null | undefined>(undefined);
   const [zaman, setZaman] = useState<Zamanlayici | null>(null);
@@ -205,21 +208,32 @@ export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onIsAc, o
   const turId = `${turGunu.getFullYear()}-${String(turGunu.getMonth() + 1).padStart(2, '0')}-${String(turGunu.getDate()).padStart(2, '0')}`;
   const buGece = zaman ? (Object.entries(zaman.ajanlar) as Array<[string, AjanZamani]>).filter(([ad, z]) => bugunSirada(z, turGunu) || (zaman.ekstra?.[turId] || []).includes(ad)) : [];
   const turKapali = zaman?.turAcik === false || (zaman?.atla || []).includes(turId);
-  const toplamOnay = bildirimler.filter(b => b.tur !== 'yedek').reduce((t, b) => t + b.sayi, 0);
+  const onayda = onayBildirimleri(bildirimler), baska = baskaBildirimler(bildirimler);
+  const toplamOnay = bildirimToplami(onayda);
   const satir = 'text-[12.5px] leading-snug';
-  // Onaylar: telefonda tepsinin hemen altında, masaüstünde sağ sütunun başında
+  const bildirimListesi = (l: Bildirim[]) => (
+    <ul className="space-y-1">
+      {l.map(b => (
+        <li key={b.tur}>
+          <button type="button" onClick={() => onBildirim(b)} className={`w-full flex items-baseline gap-2 text-left ${satir} ${YAZI} hover:text-[#F26B6F] cursor-pointer`}>
+            <b className="min-w-5 shrink-0 font-mono text-[#D6484C] dark:text-[#F26B6F] tabular-nums">{b.sayi}</b>
+            <span className="min-w-0">{b.baslik}<span className={`block text-[11px] ${IKINCIL} truncate`}>{b.ayrinti}</span></span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+  // Onay bekleyenler: telefonda tepsinin hemen altında, masaüstünde sağ sütunun başında
   const onaylar = (cls: string) => bildirimler.length > 0 && (
-    <Kart className={cls} baslik={toplamOnay ? `Onaylar · ${toplamOnay}` : 'Onaylar'} simge={Inbox} git={() => onGit('onay')}>
-            <ul className="space-y-1">
-              {bildirimler.map(b => (
-                <li key={b.tur}>
-                  <button type="button" onClick={() => onGit('onay')} className={`w-full flex items-baseline gap-2 text-left ${satir} ${YAZI} hover:text-[#F26B6F] cursor-pointer`}>
-                    <b className="w-5 shrink-0 font-mono text-[#D6484C] dark:text-[#F26B6F] tabular-nums">{b.sayi}</b>
-                    <span className="min-w-0">{b.baslik}<span className={`block text-[11px] ${IKINCIL} truncate`}>{b.ayrinti}</span></span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+    <Kart className={cls} baslik={toplamOnay ? `Onay bekleyenler · ${toplamOnay}` : 'Onay bekleyenler'} simge={Inbox} git={() => onGit('onay')}>
+            {onayda.length ? bildirimListesi(onayda) : <p className={`${satir} ${IKINCIL}`}>Onayını bekleyen iş yok.</p>}
+            {/* Onay olmayanlar başlıktaki sayıya girmez; kendi başlığı ve toplamı var */}
+            {baska.length > 0 && (
+              <div className="mt-2 pt-2 border-t border-[#CFC5B4]/60 dark:border-[#3A3A3A]">
+                <h3 className={`mb-1 text-[11px] font-semibold ${IKINCIL}`}>Başka bildirimler · {bildirimToplami(baska)}</h3>
+                {bildirimListesi(baska)}
+              </div>
+            )}
         </Kart>
   );
 

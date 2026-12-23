@@ -1,10 +1,10 @@
 import React from 'react';
 import type { AjanBilgisi, Zamanlayici } from '../../lib/ajanlar';
 import { gunYaz, siradakiTurGunu, VARSAYILAN_TUR_SAATI } from '../../lib/ajanlar';
-import { binaKur, bugunBiten, odadakiSiradaki, odaYazisi, satirlaraBol, type Kat, type Oda } from '../../lib/ajanBinasi';
+import { binaKur, bugunBiten, odadakiIlkIs, odaYazisi, satirlaraBol, type Kat, type Oda } from '../../lib/ajanBinasi';
 import type { AjansIsi, IsDosyasi } from '../../lib/isler';
 import { saatYazisi, type Izleme } from '../../lib/kimdeNeVar';
-import { sendenBekleyenler } from '../../lib/yapilacaklar';
+import { sendenBekleyenler, siradakiler } from '../../lib/yapilacaklar';
 import { DUGME_BOS, IKINCIL, YAZI } from '../anasayfa/stil';
 import type { SatirOkumasi } from './yapilacaklar/useSatirlar';
 
@@ -55,7 +55,7 @@ const KucukOda: React.FC<{ o: Oda; turSaati: string; onAjan: (k: string) => void
       <span className={IKINCIL}>{o.is}</span>
     </>) : (<>
       <span className={`mt-0.5 ${geceMi(o) ? '' : IKINCIL}`}>{odaYazisi(o, turSaati)}</span>
-      {odadakiSiradaki(o) && <span>{odadakiSiradaki(o)}</span>}
+      {odadakiIlkIs(o) && <span>{odadakiIlkIs(o)}</span>}
     </>)}
   </button>
 );
@@ -107,6 +107,7 @@ const DarKat: React.FC<{ k: Kat; onAjan: (k: string) => void }> = ({ k, onAjan }
     {c.length > 0 && <div className={`mt-1 grid ${c.length > 1 ? '@min-[36rem]:grid-cols-2 @min-[36rem]:[&>:last-child:nth-child(odd)]:col-span-2' : ''}`}>{c.map(o => <BuyukOda key={o.kod} o={o} kucuk onAjan={onAjan} />)}</div>}
     {satir('Yanıt yok', k.odalar.filter(o => o.durum === 'yanitsiz'))}
     {satir('Bu gece', k.odalar.filter(geceMi), GECE)}
+    {satir('Üstlendi', k.odalar.filter(o => o.durum === 'ustlendi'))}
     {satir('Boşta', k.odalar.filter(o => o.durum === 'bosta'))}
     {satir('Okunamadı', k.odalar.filter(o => o.durum === 'okunamadi'))}
   </>);
@@ -150,8 +151,12 @@ export const AjanBinasi: React.FC<Props> = ({ dosya, hata, izleme, tablo, ajanla
   const senden = tablo.satirlar ? sendenBekleyenler(tablo.satirlar) : null;
   const tabloBekle = !tablo.satirlar && 'neden' in tablo && tablo.neden.includes('okunuyor');
   const biten = izleme ? bugunBiten(izleme.biten, izleme) : null;
-  const sirada = izleme ? odalar.reduce((t, o) => t + o.sirada, 0) : null;
-  const siradakiler = odalar.filter(o => o.siradaki).sort((a, b) => a.oncelik - b.oncelik).slice(0, 5);
+  // Sırada, Yapılacaklar'daki Sırada'nın aynısı (henüz üstlenen yok); ajanların üstlendikleri ayrı sayılır
+  const sirada = tablo.satirlar ? siradakiler(tablo.satirlar) : null;
+  const ustlenilen = izleme ? odalar.reduce((t, o) => t + o.ustlendi, 0) : null;
+  const ustlenenler = odalar.filter(o => o.ilkIs).sort((a, b) => a.oncelik - b.oncelik).slice(0, 5);
+  /** Kems'in henüz iş listesine almadığı istek ve notlar; tabloda satırı yok */
+  const alinmayan = izleme?.sahipsiz.filter(i => !i.satir).length ?? 0;
   const serit = (ad: string, n: number | null, bekle?: boolean) => (
     <div className="px-2.5 py-2 min-w-0">
       <b className={`block tabular-nums font-semibold ${n === null ? 'text-[13px] leading-7' : 'text-[20px] leading-7'} ${YAZI}`}>{n ?? (bekle ? 'okunuyor' : 'okunamadı')}</b>
@@ -181,13 +186,13 @@ export const AjanBinasi: React.FC<Props> = ({ dosya, hata, izleme, tablo, ajanla
           <div className={`grid grid-cols-3 divide-x ${DUVAR} divide-[#0E1C4F] dark:divide-[#8E8C88]`}>
             <button type="button" onClick={onBekleyen} className={`text-left ${USTU}`}>{serit('Senden bekleyen', senden && senden.length, tabloBekle)}</button>
             {serit('Bugün biten', biten && biten.length)}
-            {serit('Sırada', sirada)}
+            {serit('Sırada', sirada && sirada.length, tabloBekle)}
           </div>
           {katlar.map(k => <div key={k.kod} className={`border-t-[6px] ${DUVAR}`}><DarKat k={k} onAjan={ac} /></div>)}
         </div>
 
-        <aside className="mt-5 grid items-start gap-x-6 @min-[36rem]:grid-cols-2 @min-[52rem]:grid-cols-3 @min-[68rem]:mt-0 @min-[68rem]:pl-5 @min-[68rem]:flex @min-[68rem]:items-stretch flex-col">
-          <div className={`@min-[36rem]:col-span-2 @min-[52rem]:col-span-1 @min-[52rem]:block ${senden?.length ? '' : 'hidden'}`}>
+        <aside className="mt-5 grid items-start gap-x-6 @min-[36rem]:grid-cols-2 @min-[68rem]:mt-0 @min-[68rem]:pl-5 @min-[68rem]:flex @min-[68rem]:items-stretch flex-col">
+          <div className={`@min-[52rem]:block ${senden?.length ? '' : 'hidden'}`}>
             <Bolum ad="Senden bekleyen" n={senden && senden.length} vurgu={!!senden?.length} bekle={tabloBekle}>
               {senden?.length === 0 && <p className={`text-[13px] ${IKINCIL}`}>Şu an sana düşen açık iş yok</p>}
               {!!senden?.length && <Satirlar darda={4} l={senden.slice(0, 4).map(s => ({ k: s.code, metin: s.title, ac: onBekleyen }))} />}
@@ -196,10 +201,14 @@ export const AjanBinasi: React.FC<Props> = ({ dosya, hata, izleme, tablo, ajanla
           <Bolum ad="Bugün biten" n={biten && biten.length}>
             {biten && <Satirlar darda={4} l={biten.slice(0, 6).map(b => ({ k: b.id, metin: b.metin, alt: [b.kim, b.saat].filter(Boolean).join(', ') }))} />}
           </Bolum>
-          <Bolum ad="Sırada bekleyen" n={sirada}>
-            <Satirlar darda={4} l={siradakiler.map(o => ({ k: o.kod, metin: o.siradaki!, alt: `${o.ad}${o.sirada > 1 ? `, ${o.sirada - 1} iş daha` : ''}`, ac: () => ac(o.kod) }))} />
+          <Bolum ad="Sırada" n={sirada && sirada.length} bekle={tabloBekle}>
+            <p className={`text-[13px] leading-[1.125rem] ${IKINCIL}`}>{sirada && !sirada.length ? 'Üstlenen bekleyen iş yok' : 'Henüz üstlenen yok'}</p>
+            {!!sirada?.length && <Satirlar darda={3} l={sirada.slice(0, 4).map(s => ({ k: s.code, metin: s.title, ac: onIsler }))} />}
+            {alinmayan > 0 && <p className={`pt-2 text-[13px] leading-[1.125rem] ${IKINCIL}`}>Kems'in henüz almadığı {alinmayan} istek ayrıca bekliyor.</p>}
+          </Bolum>
+          <Bolum ad="Ajanların üstlendiği" n={ustlenilen}>
+            <Satirlar darda={4} l={ustlenenler.map(o => ({ k: o.kod, metin: o.ilkIs!, alt: `${o.ad}${o.ustlendi > 1 ? `, ${o.ustlendi - 1} iş daha` : ''}`, ac: () => ac(o.kod) }))} />
             {izleme && !tablo.satirlar && !tabloBekle && <p className={`pt-2 text-[13px] leading-[1.125rem] ${IKINCIL}`}>Yapılacaklar okunamadı; sayı yalnız ajansın iş listesinden.</p>}
-            {!!izleme?.sahipsiz.length && <p className={`pt-2 text-[13px] leading-[1.125rem] ${IKINCIL}`}>Henüz üstlenilmemiş {izleme.sahipsiz.length} iş ayrıca bekliyor.</p>}
             <button type="button" onClick={onIsler} className={`${DUGME_BOS} mt-3 !text-[12px]`}>Bütün işler</button>
           </Bolum>
         </aside>

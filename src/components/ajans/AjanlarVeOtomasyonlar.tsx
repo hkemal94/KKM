@@ -26,7 +26,7 @@ import { ajansOnbelleginiTemizle } from '../../lib/ajansOkuma';
  * Ajans → Ajanlar ve otomasyonlar (2 Kasım, yol haritası 4. adım; Kemal'in
  * yerleşimi, Tur 9). Üç bölüm:
  *   - Ajanlar: en üstte ajanların binası (`AjanBinasi`, 23 Aralık): kim ne yapıyor, bu gece kim çalışacak,
- *     sırada ne var. Altında her ajanın kartı (ne yapar, hangi ekran, son biteni); şu anki ve sıradaki iş
+ *     sırada ne var. Altında her ajanın kartı (ne yapar, hangi ekran, son biteni); şu anki ve üstlendiği iş
  *     kartın "Ayrıntı"sında. Hepsi "Kimde ne var"la aynı kaynaktan (`useIzleme`). Limit uyarısını Kems yazar;
  *     altında her aracın kalan hakkı (`HakVeLimit`, 22 Aralık; Kol formdan girer). "Hakkı doldu" satırı orada, kutuda tekrar etmez.
  *   - 22 Aralık (Kemal: "mantığa oturmayanları güncelleyelim"): üstte çalışma düzeni (mesai ya
@@ -171,7 +171,7 @@ export const AjanlarVeOtomasyonlar: React.FC<Props> = ({ items, sekme, onSekme, 
   const ayrinti = (a: AjanBilgisi, dosyasiz: boolean) => {
     const z = zaman(a.ad);
     const k = izle(a.ad);
-    const el = k ? [...k.suan, ...k.sirada] : [];
+    const el = k ? [...k.suan, ...k.ustlendi] : [];
     const eski = eskiIsler(a.ad);
     const m = modelKodu(a);
     const acikIs = (i: KisiIsi) => (
