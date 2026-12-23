@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   birlestir, bosBekleyen, DURUM_ADLARI, durumDegisikligi, enYeniUstte, ESKI_ONEK, eskiIslerdenSatirlar, geriAlDegisikligi, gonderDegisikligi, gonderiKovasi, KOVA_ADLARI, kumeler, listeyeAlDegisikligi, notlariAyir, resimEkle,
-  satirDegistir, satirDurumu, satirKimligi, satirYeri, sayaclar, siradakiKod, sonHareketler, tabloMetni, tabloyuCoz, tersi, yazilaniCikar, yeniSatir, yerleriAl, yerleriTut,
+  satirDegistir, satirDurumu, satirKimligi, satirYeri, sayaclar, sendenBekliyorMu, siradakiKod, sonHareketler, tabloMetni, tabloyuCoz, tersi, yazilaniCikar, yeniSatir, yerleriAl, yerleriTut,
   type Bekleyen, type YapilacakSatiri, type YapilacaklarDosyasi
 } from './yapilacaklar';
 
@@ -124,15 +124,16 @@ test('eski yol haritası işleri bir kez alınır; aynı başlık atlanır', () 
   assert.deepEqual(eskiIslerdenSatirlar(isler, d.satirlar), []);
 });
 
+const kodlar = (k: { satirlar: YapilacakSatiri[] }) => k.satirlar.map(s => s.code);
 test('sekmeler, gruplar, süzgeçler ve sayılar', () => {
   const l = [
-    satir('B01', { status: 'yap', phase: '1' }), satir('A01', { comment: 'İSKELE' }), satir('C01', { sent: true, bucket: 'kol', takenBy: 'Kol' }), satir('C02', { sent: true }),
+    satir('B01', { status: 'yap', phase: '1', order: 2 }), satir('A01', { comment: 'İSKELE' }), satir('C01', { sent: true, bucket: 'kol', takenBy: 'Kol' }), satir('C02', { sent: true }),
     satir('C03', { sent: true, handled: true, handledAt: '1' }), satir('C04', { sent: true, handled: true, handledAt: '2' }), satir('C05', { sent: true, bucket: 'bilinmeyen' })
   ];
-  assert.deepEqual(kumeler(l, 'liste', SUZGEC).map(k => k.anahtar), ['A', 'B']);
-  assert.deepEqual(kumeler(l, 'liste', { ...SUZGEC, faz: '-' }).map(k => k.anahtar), ['A']);
-  assert.deepEqual(kumeler(l, 'liste', { ...SUZGEC, durum: 'yap' }).map(k => k.anahtar), ['B']);
-  assert.deepEqual(kumeler(l, 'liste', { ...SUZGEC, ara: 'iskele' }).map(k => k.anahtar), ['A']);
+  assert.deepEqual(kumeler(l, 'liste', SUZGEC).map(k => [k.anahtar, kodlar(k)]), [['taslak', ['A01', 'B01']]]);
+  assert.deepEqual(kumeler(l, 'liste', { ...SUZGEC, faz: '-' }).map(kodlar), [['A01']]);
+  assert.deepEqual(kumeler(l, 'liste', { ...SUZGEC, durum: 'yap' }).map(kodlar), [['B01']]);
+  assert.deepEqual(kumeler(l, 'liste', { ...SUZGEC, ara: 'iskele' }).map(kodlar), [['A01']]);
   assert.deepEqual(kumeler(l, 'gonder', SUZGEC).map(k => [k.anahtar, k.satirlar.length]), [['ajansta', 1], ['sirada', 2]]);
   assert.deepEqual(kumeler(l, 'kapandi', SUZGEC)[0].satirlar.map(s => s.code), ['C04', 'C03']);
   assert.deepEqual([sayaclar(l).toplam, sayaclar(l).yer], [7, { liste: 2, gonder: 3, kapandi: 2 }]);
@@ -157,11 +158,12 @@ const BILESIMLER = (() => {
 })();
 const topla = (o: Record<string, number>) => Object.values(o).reduce((a, b) => a + b, 0);
 
-test('şerit tutar: Senin listen + Senden bekliyor + Ajansta + Sırada + Park + Kapandı = Toplam', () => {
+test('şerit tutar: Senin listen + Ajansta + Sırada + Park + Kapandı = Toplam', () => {
   const s = sayaclar(BILESIMLER);
   assert.equal(s.toplam, 11 * 7 * 5 * 3 * 3);
   assert.deepEqual([s.yer.liste + topla(s.kova) + s.yer.kapandi, topla(s.yer), topla(s.kova)], [s.toplam, s.toplam, s.yer.gonder]);
-  assert.deepEqual(Object.values(KOVA_ADLARI), ['Senden bekliyor', 'Ajansta', 'Sırada', 'Park']);
+  assert.deepEqual(Object.values(KOVA_ADLARI), ['Ajansta', 'Sırada', 'Park']);
+  assert.equal(BILESIMLER.filter(sendenBekliyorMu).length + s.taslak, s.yer.liste);
   assert.ok([...Object.values(s.yer), ...Object.values(s.kova)].every(n => n > 0));
   // Şeritten bir gruba basınca yalnız o grubun satırları gelir
   for (const [kova, n] of Object.entries(s.kova) as Array<[keyof typeof s.kova, number]>)
@@ -176,7 +178,7 @@ test('her satır tek sekmede, tek grupta; kural sırayla; sekme ve grup sayılar
   assert.equal(new Set(Object.values(yerler).flat()).size, s.toplam);
   for (const x of BILESIMLER) {
     const bitmis = x.status === 'bitti' || x.status === 'sil';
-    assert.equal(satirYeri(x), x.handled ? 'kapandi' : x.sent ? 'gonder' : bitmis ? 'kapandi' : 'liste');
+    assert.equal(satirYeri(x), x.handled || (!x.sent && bitmis) ? 'kapandi' : x.bucket === 'kemal' || (!x.sent && !x.bucket && !x.takenBy) ? 'liste' : 'gonder');
     assert.equal(gonderiKovasi(x) !== null, satirYeri(x) === 'gonder');
   }
   const gonder = kumeler(BILESIMLER, 'gonder', SUZGEC);
@@ -187,9 +189,8 @@ test('her satır tek sekmede, tek grupta; kural sırayla; sekme ve grup sayılar
   const alt = gonder.find(k => k.anahtar === 'ajansta')!.alt!;
   assert.deepEqual(alt.map(k => k.anahtar), ['kol', 'kems', 'baska']);
   assert.equal(alt.reduce((n, k) => n + k.satirlar.length, 0), s.kova.ajansta);
-  // Durum süzgeci: Liste'de Bitti ve Silinsin hiç çıkmaz, ikisi birlikte bütün satırları verir
+  // Durum süzgeci: ikisi birlikte bütün satırları verir
   const suz = (g: 'liste' | 'kapandi', durum: string) => kumeler(BILESIMLER, g, { ...SUZGEC, durum }).reduce((n, k) => n + k.satirlar.length, 0);
-  assert.deepEqual([suz('liste', 'bitti'), suz('liste', 'sil')], [0, 0]);
   assert.equal(Object.keys(DURUM_ADLARI).reduce((n, d) => n + suz('liste', d) + suz('kapandi', d), 0), s.yer.liste + s.yer.kapandi);
   // Arama açıkken `toplam` şeritteki sayı kalır
   assert.deepEqual(kumeler([satir('A01', { sent: true }), satir('A02', { sent: true })], 'gonder', { ...SUZGEC, ara: 'a01' }).map(k => [k.satirlar.length, k.toplam]), [[1, 2]]);
@@ -208,6 +209,26 @@ test('Gönder her yerden Sırada\'ya; "Geri al" satırı tam eski yerine koyar',
   }
 });
 
+// 23 Aralık, Kemal: "Benden beklenmiyorsa listemde durmasın"
+test('Senin listen: ajansın açtığı satır `sent` yazmasa da girmez; Kemal\'i bekleyen `sent` yazmasa da sayılır', () => {
+  for (const bucket of ['kems', 'kol', 'park']) for (const sent of [undefined, false, true])
+    assert.deepEqual([satirYeri(satir('A01', { bucket, sent })), sendenBekliyorMu(satir('A01', { bucket, sent }))], ['gonder', false], `${bucket} ${sent}`);
+  assert.equal(satirYeri(satir('A01', { takenBy: 'illustrator' })), 'gonder');
+  for (const sent of [undefined, false, true]) {
+    const s = satir('A01', { bucket: 'kemal', sent });
+    assert.deepEqual([satirYeri(s), sendenBekliyorMu(s)], ['liste', true], String(sent));
+    // Not yazmak yerinden oynatmaz, Gönder listeden çıkarır; Bitti beklemeyi bitirir, ikinci basış geri getirir
+    assert.equal(sendenBekliyorMu(uygula(s, { comment: 'not' })), true);
+    assert.deepEqual([satirYeri(uygula(s, gonderDegisikligi(T('10:00')))), sendenBekliyorMu(uygula(s, gonderDegisikligi(T('10:00'))))], ['gonder', false]);
+    const b = uygula(s, durumDegisikligi(s, 'bitti', T('10:00')));
+    assert.deepEqual([satirYeri(b), sendenBekliyorMu(uygula(b, durumDegisikligi(b, 'bitti', T('10:01'))))], ['kapandi', true]);
+  }
+  // Kemal'in taslağı listede ayrı grupta durur, "senden bekleyen"e girmez
+  const l = [satir('A01'), satir('A02', { bucket: 'kemal' }), satir('A03', { bucket: 'kems' })];
+  assert.deepEqual(kumeler(l, 'liste', SUZGEC).map(k => [k.anahtar, kodlar(k)]), [['bekliyor', ['A02']], ['taslak', ['A01']]]);
+  assert.deepEqual([sayaclar(l).yer.liste, sayaclar(l).taslak], [2, 1]);
+});
+
 test('Bitti ve Sil Liste\'den Kapandı\'ya; aynı düğme, başka durum ya da "Geri al" Liste\'ye döndürür', () => {
   const s = satir('A01', { status: 'suruyor' });
   for (const d of ['bitti', 'sil'] as const) {
@@ -218,7 +239,7 @@ test('Bitti ve Sil Liste\'den Kapandı\'ya; aynı düğme, başka durum ya da "G
   const islenen = satir('A01', { status: 'bitti', sent: true, handled: true, takenBy: 'Kems' });
   assert.equal(satirYeri(uygula(islenen, durumDegisikligi(islenen, 'degis', T('10:00')))), 'liste');
   assert.equal(satirYeri(uygula(islenen, durumDegisikligi(islenen, 'sil', T('10:00')))), 'kapandi');
-  // Bitti deyip not yazarak gönderdi: işlenene kadar Gönderdiklerim'de
+  // Bitti deyip not yazarak gönderdi: işlenene kadar Ajansın işleri'nde
   assert.equal(satirYeri(uygula(satir('A01'), { status: 'bitti', comment: 'not' }, gonderDegisikligi(T('10:00')))), 'gonder');
 });
 
@@ -237,14 +258,13 @@ test('not yazılırken satır yerinde durur; yazısı ve konuşması güncel kal
   const once = [satir('A01'), satir('A02', { sent: true, bucket: 'kemal' })];
   const yeni = [once[0], { ...once[1], handled: true, handledBy: 'Kems', log: [{ who: 'Kems', text: 'oldu' }] }, satir('A03')];
   const t = yerleriTut(yeni, yerleriAl(once));
-  assert.deepEqual([t[0] === yeni[0], satirYeri(t[1]), t[1].log!.length, t.length], [true, 'gonder', 1, 3]);
+  assert.deepEqual([t[0] === yeni[0], satirYeri(t[1]), t[1].log!.length, t.length], [true, 'liste', 1, 3]);
   assert.equal(topla(sayaclar(t).yer), 3);
   assert.equal(yerleriTut(yeni, new Map()), yeni);
 });
 
-test('W (Onaydan) bölümü listede en sonda, adıyla; satırları sayaca öbürleri gibi girer', () => {
+test('W (Onaydan) satırları sayaca öbürleri gibi girer', () => {
   const l = [satir('W01', { kind: 'soru', desc: 'Örnek soru\n1) Bir\n2) İki' }), satir('V01', { kind: 'soru' }), satir('A01'), satir('W02', { kind: 'soru', sent: true })];
-  assert.deepEqual(kumeler(l, 'liste', SUZGEC).map(k => k.baslik).slice(-2), ['V · Ajanlardan gelen sorular', 'W · Onaydan (geçici)']);
   const s = sayaclar(l);
   assert.deepEqual([s.toplam, s.yer.gonder, s.kova.sirada], [4, 1, 1]);
   assert.equal(siradakiKod(l, 'W'), 'W03');
@@ -253,7 +273,7 @@ test('W (Onaydan) bölümü listede en sonda, adıyla; satırları sayaca öbür
 test('satırın kovası: Park ayrı, Ajansta yalnız üstlenen varsa', () => {
   const k = (d: Partial<YapilacakSatiri>) => gonderiKovasi(satir('A01', { sent: true, ...d }));
   assert.deepEqual([k({}), k({ bucket: 'kol', takenBy: 'Kol' }), k({ takenBy: 'Kems' }), k({ bucket: 'kemal', takenBy: 'Kol' }), k({ bucket: 'park' }), k({ bucket: 'park', handled: true }), k({ sent: false })],
-    ['sirada', 'ajansta', 'ajansta', 'bekliyor', 'park', null, null]);
+    ['sirada', 'ajansta', 'ajansta', null, 'park', null, null]);
   assert.equal(satirDurumu(satir('A01', { status: undefined })), 'acik');
 });
 

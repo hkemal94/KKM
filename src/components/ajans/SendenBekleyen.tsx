@@ -9,7 +9,7 @@ import { useYapilacakSatirlari } from './yapilacaklar/useSatirlar';
 
 /**
  * Senden bekleyen (22 Aralık, Kemal: "bu ne?"; eski panel ajansın iş dosyasını sayıyordu). Sayı Yapılacaklar'daki
- * "Senden bekliyor"la aynı işlevden (`sendenBekliyorMu`). Tablo okunamadıysa null, ekranda "—". Yalnız okur.
+ * "Senin listen"le aynı işlevden (`sendenBekliyorMu`). Tablo okunamadıysa null, ekranda "—". Yalnız okur.
  */
 function useSendenBekleyen() {
   const okuma = useYapilacakSatirlari();
@@ -17,7 +17,7 @@ function useSendenBekleyen() {
 }
 const USTU = 'hover:text-[#C23B40] dark:hover:text-[#F26B6F] cursor-pointer';
 
-/** Tek satır; basınca Yapılacaklar "Senden bekliyor" grubuyla açılır */
+/** Tek satır; basınca Yapılacaklar "Senin listen"le açılır */
 export const SendenBekleyen: React.FC<{ onAc: () => void }> = ({ onAc }) => {
   const { n, neden } = useSendenBekleyen();
   return (

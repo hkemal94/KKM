@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ImageOff, ImagePlus, RotateCw, X } from 'lucide-react';
 import {
   enYeniUstte, DURUM_ADLARI, DURUM_DUGMELERI, durumDegisikligi, FAZLAR, fazAdi, geriAlDegisikligi, gonderDegisikligi, gonderiKovasi, listeyeAlDegisikligi, NOT_SINIRI,
-  satirDurumu, satirKimligi, satirYeri, TUR_ADLARI, ustlenenAdi, type SatirDegisikligi, type YapilacakSatiri
+  satirDurumu, satirKimligi, satirYeri, sendenBekliyorMu, TUR_ADLARI, ustlenenAdi, type SatirDegisikligi, type YapilacakSatiri
 } from '../../../lib/yapilacaklar';
 import type { GorselIsi } from '../../../lib/yapilacaklarDurumu';
 import { compressImageBase64, compressPngKeepAlpha, dosyayiOku } from '../../../lib/imageCompressor';
@@ -141,14 +141,14 @@ export const YapilacakKarti = React.memo<Props>(({ satir: s, yuklenen, kol, onIs
 
       <div className="yt-gonder">
         {s.handled ? <small>İşlendi{s.handledBy ? ` · ${ustlenenAdi(s.handledBy)}` : ''}</small>
-          : yer === 'gonder' && <small>{kova === 'bekliyor' ? 'Cevabını bekliyor' : kova === 'park' ? 'Park' : s.takenBy ? `${ustlenenAdi(s.takenBy)} üstlendi` : 'Kol / Kems kutusunda'}</small>}
+          : yer === 'liste' ? <small>{sendenBekliyorMu(s) ? 'Cevabını bekliyor' : 'Göndermedin'}</small>
+          : yer === 'gonder' && <small>{kova === 'park' ? 'Park' : s.takenBy ? `${ustlenenAdi(s.takenBy)} üstlendi` : 'Kol / Kems kutusunda'}</small>}
         {!kol && (yer === 'liste' ? gonder('Gönder') : (
           <>
-            {kova === 'bekliyor' && gonder('Gönder')}
             {yer === 'gonder'
-              ? <button type="button" onClick={() => onIslem(s, geriAlDegisikligi())} className="geri">Geri al</button>
+              ? s.sent && <button type="button" onClick={() => onIslem(s, geriAlDegisikligi())} className="geri">Geri al</button>
               : <button type="button" onClick={() => onIslem(s, listeyeAlDegisikligi(s, new Date()))} className="geri">Listeye al</button>}
-            {(kova === 'park' || yer === 'kapandi') && gonder('Yeniden gönder', 'geri')}
+            {yer === 'gonder' && !s.sent ? gonder('Gönder') : (kova === 'park' || yer === 'kapandi') && gonder('Yeniden gönder', 'geri')}
           </>
         ))}
       </div>
