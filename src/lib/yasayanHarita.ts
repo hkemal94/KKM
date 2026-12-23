@@ -102,8 +102,9 @@ export const ESLEME: Record<string, KartEslemesi> = {
   // 7 Aralık (Kemal: dört dükkânın yerini ajans önersin): ajansın önerisi 5 Aralık'taki yerleri korur.
   // Künye: terzi, kasap, berber "eczanenin yanında"; üçü eczanenin güneybatısındaki öbekte, terzi
   // eczaneye en yakını (yaklaşık 130 m), kasap 140 m, berber 165 m. Fırın künyede meydan çevresinde
-  // (kahvehane, bakkal); aday yapılardan meydan tarafında kalan tek yapı (kuzeydoğu, meydana ~270 m; zayıf eşleşme).
-  ev_sokak_merkez_177458_sol_17: { ad: 'Çınar Fırını', gorsel: '/viki/harita-merkez-firin.jpg' },
+  // (kahvehane, bakkal): 23 Aralık'ta (Kemal) meydanın kuzeybatı kenarına, elle düzendeki dükkâna taşındı; 270 m
+  // kuzeydoğudaki eski yeri (ev_sokak_merkez_177458_sol_17) adsız kaldı.
+  yapi_merkez_firini: { ad: 'Çınar Fırını', gorsel: '/viki/harita-merkez-firin.jpg' },
   ev_ara_merkez_bcc326_sag_121: { ad: 'Terzi Nebahat', gorsel: '/viki/harita-merkez-terzi.jpg' },
   ev_sokak_merkez_c7ab40_sol_122: { ad: 'Çarşı Kasabı', gorsel: '/viki/harita-merkez-kasap.jpg' },
   ev_sokak_merkez_631b4f_sag_19: { ad: 'Berber Sinan', gorsel: '/viki/harita-merkez-berber.jpg' }
