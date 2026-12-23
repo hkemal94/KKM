@@ -4,14 +4,14 @@ import { bugunGunu } from './profilSayilari';
 import type { YapilacakSatiri } from './yapilacaklar';
 
 /**
- * Ana sayfa → Projeler kartlarının yazısı (23 Aralık, Kemal: kartlar eski ve yarıda kesilen yazı gösteriyordu).
+ * Ana sayfa → Projeler ve Oyunlar ekranındaki durum yazısı (23 Aralık, Kemal: kartlar eski ve yarıda kesilen yazı gösteriyordu).
  *
  * Tek kaynak: ajansın gizli deposunda, Yapılacaklar tablosunun yanındaki `proje-durumu.json`. Yalnız ajans yazar
  * (`araclar/yapilacaklar.py proje`), KKM okur. Dosyada kaydı olmayan oyunda oyunun yol haritasının başındaki
  * "Kısaca" ve "Sırada" satırları gösterilir; "Neredeyiz"e dönülmez.
  *
  * Eski bilgi güncel gibi durmaz: kayıt 7 günden eskiyse ya da dayandığı Yapılacaklar satırı kayıttan sonra
- * değiştiyse kart "güncellenecek" der. Saf iş; ağ yok.
+ * kapandıysa ya da durumu değiştiyse kart "güncellenecek" der. Saf iş; ağ yok.
  */
 export interface ProjeKaydi {
   depo: string; simdi: string; siradaki: string;
@@ -56,9 +56,12 @@ export function projeDurumunuCoz(ham: string): ProjeKaydi[] {
 const kisa = (depo: string) => (depoAdi(depo) || depo).toLowerCase().replace('dondumacikizlar', 'dondurmacikizlar');
 export const kaydiBul = (kayitlar: ProjeKaydi[], depo: string) => kayitlar.find(k => kisa(k.depo) === kisa(depo));
 
-/** Satırın son değiştiği an (ms): durum, gönderme, kapanış ya da konuşma; hiçbiri yazmıyorsa 0 */
+/**
+ * Satırın son ilerlediği an (ms): durum düğmesi, Gönder ya da kapanış; hiçbiri yazmıyorsa 0. Konuşma sayılmaz, yoksa
+ * her not kartı eski gösterir. Ajans satırı el değiştirdiğinde zamanı yazılmaz, o yüzden buradan görülmez.
+ */
 export const satirDegisti = (s: YapilacakSatiri): number =>
-  Math.max(0, ...[s.changedAt, s.sentAt, s.handledAt, ...(s.log || []).map(l => l.at)].map(t => Date.parse(t || '') || 0));
+  Math.max(0, ...[s.changedAt, s.sentAt, s.handledAt].map(t => Date.parse(t || '') || 0));
 
 const gunSayisi = (gun: string) => (/^\d{4}-\d{2}-\d{2}$/.test(gun) ? Date.parse(`${gun}T00:00:00Z`) / 86_400_000 : NaN);
 const yasGun = (gun: string, simdi: Date) => gunSayisi(bugunGunu(simdi)) - gunSayisi(gun);
@@ -84,6 +87,10 @@ const okunurGun = (gun: string, simdi: Date) => {
   const buYil = gun.slice(0, 4) === bugunGunu(simdi).slice(0, 4);
   return new Date(n * 86_400_000).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: 'UTC', ...(buYil ? {} : { year: 'numeric' }) });
 };
+
+/** Kartın altındaki küçük satır */
+export const kartTarihi = (k: ProjeKarti) =>
+  [k.tarih && `Son güncelleme: ${k.tarih}`, k.eski, k.yedek && 'oyunun yol haritasından'].filter(Boolean).join(' · ');
 
 /** Oyunun kartı: önce ajansın kaydı, yoksa yol haritasının başı; ikisi de yoksa null */
 export function projeKarti(kayit: ProjeKaydi | undefined, satirlar: YapilacakSatiri[] | null, ozet: DurumOzeti | null | undefined, simdi: Date): ProjeKarti | null {

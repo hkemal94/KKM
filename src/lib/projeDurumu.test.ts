@@ -28,8 +28,10 @@ test('7 gün güncel, 8 gün eski; tarihi olmayan kayıt da eski', () => {
   assert.equal(eskiNedeni(kayit({ guncelleme: '2030-05-13' }), null, new Date('2030-05-20T22:00:00Z')), '8 gün önce yazıldı');
 });
 
-test('bağlı satır sonra değiştiyse eski; başka satır ve önceki değişiklik sayılmaz', () => {
-  assert.equal(satirDegisti(satir({ changedAt: '2030-05-01T00:00:00Z', log: [{ who: 'a', text: 'b', at: '2030-05-02T00:00:00Z' }, { who: 'a', text: 'zamansız' }] })), Date.parse('2030-05-02T00:00:00Z'));
+test('bağlı satır sonra ilerlediyse eski; konuşma, başka satır ve önceki değişiklik sayılmaz', () => {
+  assert.equal(satirDegisti(satir({ changedAt: '2030-05-01T00:00:00Z', sentAt: '2030-05-02T00:00:00Z' })), Date.parse('2030-05-02T00:00:00Z'));
+  assert.equal(eskiNedeni(kayit(), [satir({ log: [{ who: 'a', text: 'not', at: '2030-05-20T08:00:00Z' }] })], SIMDI), '');
+  assert.equal(eskiNedeni(kayit(), [satir({ status: 'sil', changedAt: '2030-05-19T10:00:00Z' })], SIMDI), 'sonra iş ilerledi');
   const sonra = { handledAt: '2030-05-19T10:00:00Z' };
   assert.equal(eskiNedeni(kayit(), [satir(sonra)], SIMDI), 'sonra iş ilerledi');
   assert.equal(eskiNedeni(kayit(), [satir({ ...sonra, code: 'X02' })], SIMDI), '');

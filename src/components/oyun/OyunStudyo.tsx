@@ -34,6 +34,8 @@ import { yasayanGorseller } from '../../lib/silinenGorseller';
 import { EkranGoruntuleri } from './EkranGoruntuleri';
 import { OyunKapagi } from './OyunKapagi';
 import { OyunBugun } from './OyunBugun';
+import { Guncellenecek } from '../anasayfa/ProjeKartlari';
+import { useProjeKartlari } from '../ajans/useProjeKartlari';
 import { useYapilacakSatirlari } from '../ajans/yapilacaklar/useSatirlar';
 import { oyunBolumu, oyundaBekleyenler } from '../../lib/oyundaBekleyenler';
 import { yayiniOkuOnbellekli } from '../../lib/yayinHazirligi';
@@ -45,7 +47,7 @@ import { YOL_HARITASI_YOLLARI, oynaAdresi as oynanacakAdres } from '../../lib/de
 import { ayrilmayaIzinVar } from '../../lib/kaydedilmemis';
 import { DIRLIK_MADDESI } from '../../lib/dirlikStadi';
 import { DUGME_BOS, DUGME_LAC, IKINCIL, KART, YAZI } from '../anasayfa/stil';
-import { durumOzetiniOkuOnbellekli, kisaDurum, oyunKimliginiOku, type DurumOzeti } from '../../lib/oyunKimligi';
+import { durumOzetiniOkuOnbellekli, oyunKimliginiOku, type DurumOzeti } from '../../lib/oyunKimligi';
 
 /**
  * Oyun: fikir ve süreç (1 Ekim). Kemal: "Oyun ekranı 7 ekran ama bir işe
@@ -140,34 +142,29 @@ const FikirNotu: React.FC<{
 
 /**
  * Oyunlar listesindeki satır (15 Aralık "kompakt ve sade"; 22 Aralık, Kemal: Oyunlar planının 2. adımı):
- * ikon, ad, tek cümle, "Senden N iş", yayın çubuğu ve Oyna. Cümle ve yayın oyunun deposundan; `senden`
+ * ikon, ad, tek cümle, "Senden N iş", yayın çubuğu ve Oyna. Cümle ana sayfadaki Projeler'le aynı kayıttan (`useProjeKartlari`), yayın oyunun deposundan; `senden`
  * oyunun Bugün ekranındaki "Senden beklenen"le aynı sayı (tablo okunamadıysa ya da oyunun bölümü yoksa null).
  * Deposu olmayan oyunda KKM'deki aşama ve adım sayısı. Kayda bir şey yazılmaz.
  */
-const OyunKarti: React.FC<{ items: Item[]; oyunId: string; kayit?: Item; senden: number | null; onAc: () => void }> = ({ items, oyunId, kayit, senden, onAc }) => {
+const OyunKarti: React.FC<{ items: Item[]; oyunId: string; kayit?: Item; durum: ReturnType<ReturnType<typeof useProjeKartlari>>; senden: number | null; onAc: () => void }> = ({ items, oyunId, kayit, durum, senden, onAc }) => {
   const ad = oyunAdi(kayit);
   const depo = String((kayit?.metadata as { depo?: string } | undefined)?.depo || '').trim();
   // Onaylı uygulama ikonu (30 Kasım): depodan ya da addan; yoksa kapak
   const ikon = oyunIkonuBul(depo || undefined, ad);
   // Ad Kemal'in künyede yazdığı; boşsa yalnız ekranda ikonun adı görünür (kayda yazılmaz)
   const gorunenAd = ad || ikon?.ad || '';
-  const [durum, setDurum] = useState<string | undefined>(undefined);
   const [adres, setAdres] = useState<string | undefined>(undefined);
   useEffect(() => {
     let iptal = false;
-    setDurum(undefined);
     setAdres(undefined);
-    if (depo) {
-      void durumOzetiniOkuOnbellekli(depo).then(o => { if (!iptal) setDurum(kisaDurum(o)); });
-      void oyunKimliginiOku(depo).then(k => { if (!iptal) setAdres(k.oyunAdresi); });
-    }
+    if (depo) void oyunKimliginiOku(depo).then(k => { if (!iptal) setAdres(k.oyunAdresi); });
     return () => { iptal = true; };
   }, [depo]);
   const oynaAdresi = depo ? oynanacakAdres(depo, adres) : null;
   // Deposu olmayan oyun: KKM'deki süreç (aşama, tasarım adımları)
   const asama = depo ? null : projeAsamasi(items, oyunId);
   const dolu = depo ? 0 : ADIM_SIRASI.filter(id => bolumYapildi(gddBolumleri(items, oyunId).find(k => (k.metadata as any)?.bolumId === id))).length;
-  const durumYazisi = depo ? (durum === undefined ? '' : durum || 'Yol haritası okunamadı') : (asama ? asama.ad : 'Başlamadı');
+  const durumYazisi = depo ? durum.kart?.simdi || durum.kart?.siradaki || durum.yerine : (asama ? asama.ad : 'Başlamadı');
 
   return (
     <li className="min-w-0 flex items-center gap-2 lg:gap-5 pr-3 lg:pr-4 border-b last:border-b-0 border-[#E4DCCD] dark:border-[#3A3A3A] hover:bg-[#F3EFE8]/70 dark:hover:bg-[#2F2F2F]">
@@ -178,7 +175,7 @@ const OyunKarti: React.FC<{ items: Item[]; oyunId: string; kayit?: Item; senden:
         <span className="flex-1 min-w-0 lg:flex lg:items-center lg:gap-6">
           <span className="block lg:flex-1 min-w-0">
             <span className={`block text-[15px] font-bold leading-tight break-words ${gorunenAd ? YAZI : IKINCIL}`}>{gorunenAd || 'Adsız oyun · adı künyede yazılır'}</span>
-            <span className={`mt-0.5 text-[13px] leading-snug line-clamp-4 lg:line-clamp-2 ${IKINCIL}`} title={durumYazisi}>{durumYazisi || '\u00a0'}</span>
+            <span className={`block mt-0.5 text-[13px] leading-snug break-words ${IKINCIL}`}>{durumYazisi} {depo && durum.kart?.eski && <Guncellenecek />}</span>
           </span>
           <span className="mt-1.5 lg:mt-0 lg:w-[340px] shrink-0 flex items-center gap-3">
             {senden !== null && <span className={`shrink-0 lg:w-28 text-[12.5px] font-semibold whitespace-nowrap ${senden ? KIREMIT : IKINCIL}`}>{senden ? `Senden ${senden} iş` : 'Senden iş yok'}</span>}
@@ -234,6 +231,7 @@ export const OyunStudyo: React.FC<OyunStudyoProps> = (p) => {
   /** Oyun açılınca Görseller'in ilk alt bölümü (Dirlik Stadı bölümünden minigolfün "Planlar ve çizimler"i) */
   const [ilkGorsel, setIlkGorsel] = useState<GorselAlt | undefined>(undefined);
   const yapilacak = useYapilacakSatirlari();
+  const projeDurumu = useProjeKartlari(liste.map(o => depoOku(o.kayit)));
   /** Oyunun Kemal'de duran işi; Bugün ekranıyla aynı işlev. Üstteki "Senden iş" bunların toplamı. */
   const sendenler = useMemo(() => new Map(liste.map(o => {
     const bolum = oyunBolumu(depoOku(o.kayit), oyunAdi(o.kayit) || '');
@@ -309,7 +307,7 @@ export const OyunStudyo: React.FC<OyunStudyoProps> = (p) => {
       )}
       <ul className={`${KART} overflow-hidden`}>
         {liste.map(o => (
-          <OyunKarti key={o.id} items={items} oyunId={o.id} kayit={o.kayit} senden={sendenler.get(o.id) ?? null}
+          <OyunKarti key={o.id} items={items} oyunId={o.id} kayit={o.kayit} durum={projeDurumu(depoOku(o.kayit))} senden={sendenler.get(o.id) ?? null}
             onAc={() => { setOyunId(o.id); window.scrollTo({ top: 0 }); }} />
         ))}
       </ul>
