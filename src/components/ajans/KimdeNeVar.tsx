@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight, ChevronDown, ExternalLink, RefreshCw } from 'lucide-react';
 import { anahtariOku } from '../../lib/oyunAyarlari';
+import { istekTuruYazisi } from '../../lib/kemalIstekleri';
 import { AntigravityyeGonder } from './AntigravityyeGonder';
 import { durumAdi, kimdeAdi, type AjansIsi } from '../../lib/isler';
 import { DUGME_BOS, IKINCIL, KART, YAZI, neZaman } from '../anasayfa/stil';
@@ -125,7 +126,7 @@ const Kutu: React.FC<{ baslik: string; children: React.ReactNode }> = ({ baslik,
 export const KimdeNeVar: React.FC<Props> = ({ items, onAjans, onSatir, onSende }) => {
   const anahtar = anahtariOku();
   const [tur, setTur] = useState(0);
-  const { dosya, hata, tablo, veri, birlesen } = useIzleme(anahtar, items, tur);
+  const { dosya, hata, tablo, veri, birlesen, istekler } = useIzleme(anahtar, items, tur);
 
   if (!anahtar) {
     return (
@@ -151,12 +152,13 @@ export const KimdeNeVar: React.FC<Props> = ({ items, onAjans, onSatir, onSende }
     ))}</ul>
   );
 
+  const yenile = () => { ajansOnbelleginiTemizle(); setTur(t => t + 1); };
   const isli = veri?.ajanlar.filter(k => k.suan.length || k.sirada.length) || [];
   const bosta = veri?.ajanlar.filter(k => !k.suan.length && !k.sirada.length) || [];
   return (
     <div className="space-y-3">
-      <div className="flex items-center gap-3">
-        <div className="flex-1 min-w-0">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div className="flex-1 min-w-48">
           <h2 className={`text-[17px] font-bold leading-snug ${YAZI}`}>
             {!veri ? 'Ajanlar' : veri.calisan ? <>Şu an <span className={`tabular-nums ${KIREMIT}`}>{veri.calisan}</span> ajan çalışıyor</> : 'Şu an çalışan ajan yok'}
           </h2>
@@ -164,7 +166,10 @@ export const KimdeNeVar: React.FC<Props> = ({ items, onAjans, onSatir, onSende }
             <p className={`text-[12px] leading-snug ${IKINCIL}`}>Son güncelleme {saatYazisi(dosya.guncellendi)}{hata ? ' · yenilenemedi' : ''}</p>
           )}
         </div>
-        <button type="button" onClick={() => { ajansOnbelleginiTemizle(); setTur(t => t + 1); }} className={`${DUGME_BOS} shrink-0 min-h-11 lg:min-h-9`}><RefreshCw className="w-3.5 h-3.5" /> Yenile</button>
+        <div className="flex flex-wrap items-center gap-2">
+          <AntigravityyeGonder gorunum="kart" onGonderildi={yenile} />
+          <button type="button" onClick={yenile} className={`${DUGME_BOS} shrink-0 min-h-11 lg:min-h-9`}><RefreshCw className="w-3.5 h-3.5" /> Yenile</button>
+        </div>
       </div>
       <div className={`${KART} px-4`}><SendenBekleyen onAc={onSende} /></div>
       {dosya === undefined && !hata && <p className={`${KART} p-4 text-[13px] ${IKINCIL}`}>Okunuyor…</p>}
@@ -173,6 +178,17 @@ export const KimdeNeVar: React.FC<Props> = ({ items, onAjans, onSatir, onSende }
         <p className={`${KART} p-4 text-[13px] ${YAZI}`}>Okunamadı ({hata}). <button type="button" onClick={onAjans} className="underline cursor-pointer">Ajans bağlantısı</button></p>
       )}
       {!tablo.satirlar && 'neden' in tablo && veri && <p className={`text-[12px] ${IKINCIL}`}>{tablo.neden} Aşağıda yalnız ajansın iş listesi var.</p>}
+      {/* Ajan düğmesi, Antigravity ve eski notlar: Kems alınca buradan kalkar (23 Aralık'a kadar "Yapılacak ekle"nin altındaydı) */}
+      {istekler.length > 0 && (
+        <Kutu baslik={`Kems'in henüz almadıkları · ${istekler.length}`}>
+          <ul>{istekler.slice().reverse().map(i => (
+            <li key={i.id} className={`px-4 py-2 border-t ${CIZGI} text-[13px] leading-snug break-words ${YAZI}`}>
+              {i.metin}
+              <span className={`block text-[12px] ${IKINCIL}`}>{[istekTuruYazisi(i), i.tur !== 'antigravity' && i.ajan ? kimdeAdi(i.ajan) : '', Date.parse(i.tarih) ? neZaman(Date.parse(i.tarih)) : ''].filter(Boolean).join(' · ')}</span>
+            </li>
+          ))}</ul>
+        </Kutu>
+      )}
       {veri && (<>
         <div className="grid gap-3 lg:grid-cols-2 xl:grid-cols-3 items-start">
           {isli.map(k => <Kart key={k.kim} k={k} onSatir={onSatir} />)}

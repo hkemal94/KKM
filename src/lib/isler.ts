@@ -118,9 +118,6 @@ export const suAnMi = (i: AjansIsi) => i.durum === 'calisiyor' && i.kimde !== 'K
 /** Durumun ekrandaki adı; başlamamış "çalışıyor" sırada demektir */
 export const durumAdi = (i: AjansIsi) => (i.durum === 'calisiyor' && !suAnMi(i) ? 'Sırada' : DURUM_ADI[i.durum]);
 
-/** Tarih son `gun` gün içinde mi (tarih yoksa hayır) */
-export const sonGunlerde = (iso: string | undefined, gun: number) => !!iso && Date.now() - Date.parse(iso) < gun * 86_400_000;
-
 /**
  * Ekrandaki öbekler: ajansta olanlar ve bitenler. Kemal yazan açık iş buradan gösterilmez; Kemal'den
  * beklenenin tek yeri Yapılacaklar tablosu (22 Aralık).

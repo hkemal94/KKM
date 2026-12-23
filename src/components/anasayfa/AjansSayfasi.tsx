@@ -39,9 +39,8 @@ export const AjansSayfasi: React.FC<{
   /** Onay bekleyenler'deki iş sayısı (zilden) */
   onaySayisi?: number;
   onOnayaGit?: () => void;
-  onBekleyen: () => void;
   onMaddeAc?: (item: Item) => void;
-}> = ({ items, onUpdateItem, onDeleteItem, onAddItem, onaySayisi, onOnayaGit, onBekleyen, onMaddeAc }) => {
+}> = ({ items, onUpdateItem, onDeleteItem, onAddItem, onaySayisi, onOnayaGit, onMaddeAc }) => {
   const [anahtar, setAnahtar] = useState(anahtariOku);
   const [klasorler, setKlasorler] = useState<Record<string, KlasorDurumu>>({});
   const [tur, setTur] = useState(0);
@@ -90,7 +89,7 @@ export const AjansSayfasi: React.FC<{
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         <p className={`text-[13px] ${IKINCIL} min-w-0 flex-1`}>
-          KKM ile ajans arasındaki bağ. En üstte işler, onaylar ve boş künyeler; ajansın dosyaları ve teknik bilgi en altta, "Ayrıntı"da.
+          KKM ile ajans arasındaki bağ. En üstte onaylar ve boş künyeler; ajansın dosyaları ve teknik bilgi en altta, "Ayrıntı"da.
         </p>
         <button type="button" onClick={() => { ajansOnbelleginiTemizle(); setTur(t => t + 1); }} className={DUGME_BOS}><RefreshCw className="w-3.5 h-3.5" /> Yenile</button>
       </div>
@@ -98,7 +97,7 @@ export const AjansSayfasi: React.FC<{
       {/* Anahtar yoksa ajans okunamaz: kurulum en üstte; varsa Ayrıntı'da (2 Aralık) */}
       {!anahtar && anahtarKarti}
 
-      <OnayVeKunye onaySayisi={onaySayisi} onOnayaGit={onOnayaGit} onBekleyen={onBekleyen} eskiOneri={eskiOneri} kunye={kunye}
+      <OnayVeKunye onaySayisi={onaySayisi} onOnayaGit={onOnayaGit} eskiOneri={eskiOneri} kunye={kunye}
         onMaddeAc={onMaddeAc ? id => { const m = items.find(i => i.id === id); if (m) onMaddeAc(m); } : undefined} />
 
       <AjansKararlariKarti items={items} anahtar={anahtar} tur={tur} onUpdateItem={onUpdateItem} onDeleteItem={onDeleteItem} onAddItem={onAddItem} />

@@ -3,8 +3,6 @@ import type { Item } from '../../types';
 import { GomuluSayfa, SayfaBasi } from '../kabuk/SayfaBasi';
 import { SayfaRayi } from '../SayfaRayi';
 import { KimdeNeVar } from './KimdeNeVar';
-import { YapilacakEkle } from './YapilacakEkle';
-import { HaftalikOzet } from './HaftalikOzet';
 import { OzelGunler } from './OzelGunler';
 import { Yapilacaklar } from './yapilacaklar/Yapilacaklar';
 
@@ -12,11 +10,10 @@ import { Yapilacaklar } from './yapilacaklar/Yapilacaklar';
  * Ajans → İşler ve takvim (2 Kasım, yol haritası 3. adım; Kemal'in yerleşimi).
  * Üç bölüm: Kimde ne var · Takvim · Yol haritası. Takvim ve Yol haritası
  * Durum'dan buraya taşındı; çizimleri değişmedi.
- * 7. adım (2 Kasım): Kimde ne var'da "Yapılacak ekle" (22 Aralık'tan beri izleme kartlarının altında).
- * 3 Kasım: pazartesileri en üstte "Bu hafta" özeti (`HaftalikOzet`).
  * 22 Aralık: ilk sekme ve açılış "Yapılacaklar" (Kemal'in tablosu artık burada). "Senden beklenenler" sekmesi kalktı;
- * tek yeri Yapılacaklar'daki "Senden bekliyor". Öbür sekmeler Kemal onaylayınca
- * ayrı PR'la sadeleşir.
+ * tek yeri Yapılacaklar'daki "Senden bekliyor".
+ * 23 Aralık (Kemal): Yapılacaklar'ı tekrar eden "Yapılacak ekle" ve pazartesi "Bu hafta" özeti kalktı; yeni iş
+ * Yapılacaklar → "Yeni satır ekle".
  * 8 Aralık: "Özel günler" sekmesi (ortak liste `public/ozel-gunler.json`).
  */
 export type IslerSekmesi = 'yapilacaklar' | 'kimde' | 'takvim' | 'ozelgunler' | 'yolharitasi';
@@ -49,10 +46,9 @@ const BOLUMLER = [
 export const IslerVeTakvim: React.FC<Props> = ({ items, sekme, onSekme, satir, bekliyor, onSatirAcildi, onBekliyor, onSatirAc, takvim, yolHaritasi, onAjans }) => (
   <div className="space-y-5 animate-in fade-in duration-300">
     <SayfaBasi baslik="İşler ve takvim" />
-    <HaftalikOzet />
     <SayfaRayi baslik="İşler ve takvim" bolumler={BOLUMLER} aktifId={sekme} onSec={id => onSekme(id as IslerSekmesi)} />
     {sekme === 'yapilacaklar' && <Yapilacaklar items={items} onAjans={onAjans} satir={satir} bekliyor={bekliyor} onSatirAcildi={onSatirAcildi} onKimde={() => onSekme('kimde')} />}
-    {sekme === 'kimde' && <><KimdeNeVar items={items} onAjans={onAjans} onSatir={onSatirAc} onSende={onBekliyor} /><YapilacakEkle /></>}
+    {sekme === 'kimde' && <KimdeNeVar items={items} onAjans={onAjans} onSatir={onSatirAc} onSende={onBekliyor} />}
     {sekme === 'ozelgunler' && <OzelGunler />}
     <GomuluSayfa.Provider value={true}>
       {sekme === 'takvim' && takvim}

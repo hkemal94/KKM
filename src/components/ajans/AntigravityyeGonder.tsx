@@ -9,8 +9,8 @@ import {
 import { DUGME_BOS, DUGME_LAC, IKINCIL, YAZI } from '../anasayfa/stil';
 
 /**
- * "Antigravity'ye gönder" (9 Aralık, Kemal: araçlar arası entegrasyon). İşler ve takvim'de
- * Yapılacak ekle'nin yanında ve Kimde ne var'daki iş kartında. Küçük pencere: başlık (zorunlu),
+ * "Antigravity'ye gönder" (9 Aralık, Kemal: araçlar arası entegrasyon). Kimde ne var'ın
+ * başında ve oradaki iş kartında. Küçük pencere: başlık (zorunlu),
  * ne istendiği, tür, isteğe bağlı oyun. "Gönder" işi Antigravity'nin kutusuna yazar
  * (`lib/antigravityKutusu.ts`); istenirse Kems görsün diye `kkm/istekler.json`'a da kayıt düşer.
  * Yazma yalnız "Gönder"e basınca; KKM kayıtlarına hiçbir şey yazılmaz.
@@ -20,12 +20,14 @@ interface Props {
   baslik?: string;
   /** Düğmenin görünüşü: ana düğme (lacivert) ya da kart içi (çerçeveli) */
   gorunum?: 'ana' | 'kart';
+  /** İş kutuya yazılınca (liste yenilensin) */
+  onGonderildi?: () => void;
 }
 
 const ALAN = `w-full min-h-11 lg:min-h-9 px-3 rounded-lg text-[13px] bg-[#FAF8F5] dark:bg-[#262626] ${YAZI} border border-[#CFC5B4] dark:border-[#3A3A3A] focus:outline-hidden focus:border-[#F26B6F]`;
 const saatListesi = CALISMA_SAATLERI.map(h => `${String(h).padStart(2, '0')}:00`).join(' · ');
 
-export const AntigravityyeGonder: React.FC<Props> = ({ baslik: ilkBaslik = '', gorunum = 'ana' }) => {
+export const AntigravityyeGonder: React.FC<Props> = ({ baslik: ilkBaslik = '', gorunum = 'ana', onGonderildi }) => {
   const anahtar = anahtariOku();
   const [acik, setAcik] = useState(false);
   const [baslik, setBaslik] = useState(ilkBaslik);
@@ -60,6 +62,7 @@ export const AntigravityyeGonder: React.FC<Props> = ({ baslik: ilkBaslik = '', g
         }
       }
       setSonuc({ saat: r.calisma.saat, yarin: r.calisma.yarin, yol: r.yol, adres: r.adres, ...(uyari ? { uyari } : {}) });
+      onGonderildi?.();
     } catch (e) {
       setHata(`Gönderilemedi: ${e instanceof Error ? e.message : String(e)}`);
     } finally { setCalisiyor(false); }

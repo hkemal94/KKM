@@ -889,6 +889,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Tek başına sayfa: Kemal parolasını yazar, yükleme anahtarı kendi tarayıcısında oluşur, yedeğini indirir, dört değeri GitHub\'a kendisi girer; Oyunlar → DK Lite → Yayın\'da "Anahtarı oluştur"', not: 'Sayfa ağa kapalı; anahtar ve parola hiçbir yere gönderilmez, kaydedilmez. Kayıtlara bir şey yazılmaz.' },
   { id: 'harita-firin-meydan', paket: 'K', kimde: 'claude', nereden: 'Kemal, 23 Aralık: öneriye uyarım', bitti: true,
     ad: 'Harita: Çınar Fırını Merkez Meydanı\'nın kuzeybatı köşesinde; oradaki adsız ev dükkânlı ev oldu, eski yer adsız kaldı', not: 'Kayıtlara bir şey yazılmaz. Ad eşlemede, yapı elle düzende.' },
+  { id: 'yapilacaklar-tekrarlari', paket: 'K', kimde: 'claude', nereden: 'Kemal, 23 Aralık (P14): öneriye okeyim', bitti: true,
+    ad: 'Yapılacaklar\'ı tekrar eden beş yer kalktı: Yapılacak ekle kutusu, İş akışı\'nın üstündeki özet, pazartesi "Bu hafta" kartı, Ana sayfa "Ajansta çalışılan", Ajans bağlantısı "Senden bekleyen" satırı', not: 'Kayda bir şey yazılmaz. Altıncısı Yol haritası sekmesi, ayrı PR.' },
 ];
 
 /** Kemal'in ekrandan eklediği iş (kkm_ayar → isler) */
