@@ -1,4 +1,4 @@
-import { depoSayfasi, oyunAdresi } from './depoBelgesi';
+import { depoSayfasi, gecerliOyunAdresi } from './depoBelgesi';
 
 /**
  * Oyun sayfasındaki "Bağlantılar" (15 Aralık, Kemal; yayın hazırlığı planı 3c).
@@ -114,7 +114,7 @@ export function acikBaglantilar(depo: string, d: DepodanBaglantilar = {}): Parti
   const b = d.baglantilar || {};
   const kisa = depo.split('/')[1]?.toLowerCase() || '';
   if (depo) {
-    s.oyun = gecerli(b.oyun) || gecerli(oyunAdresi(depo));
+    s.oyun = gecerli(gecerliOyunAdresi(depo, gecerli(b.oyun)));
     s.github = gecerli(depoSayfasi(depo));
   }
   s.playConsole = GENEL_GIRIS.playConsole;

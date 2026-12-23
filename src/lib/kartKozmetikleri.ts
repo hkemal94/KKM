@@ -1,4 +1,4 @@
-import { hamAdres } from './depoBelgesi';
+import { DepoOkumaHatasi, dosyayiGetir } from './depoOkuma';
 import { base64, base64Coz, github } from './oyunAyarlari';
 
 /**
@@ -36,10 +36,12 @@ export function kartDeposuBul(depo: string, ad: string): string {
 
 /** Depodaki dosyayı okur; dosya yoksa (oyunun PR'ı birleşmeden) `yok` döner, çökmez */
 export async function kozmetikOku(depo: string): Promise<{ dosya: KozmetikDosyasi; ham: string } | 'yok'> {
-  const r = await fetch(hamAdres(depo, KOZMETIK_YOLU), { cache: 'no-cache' });
-  if (r.status === 404) return 'yok';
-  if (!r.ok) throw new Error(`GitHub ${r.status}`);
-  const ham = await r.text();
+  let ham: string;
+  try { ham = await (await dosyayiGetir(depo, KOZMETIK_YOLU)).text(); }
+  catch (e) {
+    if (e instanceof DepoOkumaHatasi && e.sorun === 'dosya-yok') return 'yok';
+    throw e;
+  }
   const dosya = JSON.parse(ham) as KozmetikDosyasi;
   if (!dosya || typeof dosya.gruplar !== 'object' || dosya.gruplar === null) throw new Error('Kozmetik dosyası tanınmadı');
   return { dosya, ham };

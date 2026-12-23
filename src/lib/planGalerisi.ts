@@ -1,4 +1,5 @@
-import { belgeyiOku, hamAdres } from './depoBelgesi';
+import { belgeyiOku } from './depoBelgesi';
+import { hamAdres } from './depoOkuma';
 
 /**
  * Oyunun plan ve çizim galerisi (19 Kasım, Kemal: "Bu minigolf planlarını

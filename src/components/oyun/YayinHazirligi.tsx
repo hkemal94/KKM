@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Check, ExternalLink, Hand, KeyRound, RefreshCw } from 'lucide-react';
 import { BolumBasligi } from '../kabuk/Parcalar';
 import { DUGME_BOS, IKINCIL, KART, YAZI } from '../anasayfa/stil';
+import { DepodaYok } from '../DepoGorsel';
 import { depoSayfasi } from '../../lib/depoBelgesi';
 import { anahtariOku } from '../../lib/oyunAyarlari';
 import { Ayrintilar, CIZGI, KIREMIT, Katla, type Ayrinti } from './OyunParcalari';
@@ -247,7 +248,7 @@ export const YayinHazirligiSekmesi: React.FC<{ depo: string; oyun: string; ekler
   return (
     <div className="space-y-3">
       {veri === undefined && <p className={`text-[14px] ${IKINCIL}`}>Okunuyor…</p>}
-      {veri === null && <p className={`${KART} px-4 py-3 text-[14px] ${IKINCIL}`}>Bu oyunda yayın hazırlığı dosyası henüz yok ({CIKIS_YOLU}). Oyun ajanının PR'ı birleşince burada {YAYIN_TOPLAM} madde görünür.</p>}
+      {veri === null && <p className={`${KART} px-4 py-3 text-[14px] ${IKINCIL}`}><DepodaYok depo={depo}>Bu oyunda yayın hazırlığı dosyası henüz yok ({CIKIS_YOLU}). Oyun ajanının PR'ı birleşince burada {YAYIN_TOPLAM} madde görünür.</DepodaYok></p>}
       {veri && s && <>
         <section className={`${KART} p-4 space-y-2.5`}>
           <div className="flex flex-wrap items-baseline gap-x-2">

@@ -1,4 +1,6 @@
 import { anahtariOku } from './oyunAyarlari';
+import { DepoOkumaHatasi, dosyayiGetir, hamAdres } from './depoOkuma';
+import { ESKI_YAYIN_YERI, ESKI_YAZIMLAR, OYUN_ADRESLERI } from './oyunAdresleri';
 
 /**
  * Oyunun deposundaki tasarım belgesi, canlı okunur (14 Ekim, Kemal:
@@ -25,38 +27,38 @@ export function depoAdi(girdi: string): string | null {
   return m ? `${m[1]}/${m[2]}` : null;
 }
 
-export const hamAdres = (depo: string, yol: string) => `https://raw.githubusercontent.com/${depo}/HEAD/${yol}`;
 export const depoSayfasi = (depo: string, yol?: string) => `https://github.com/${depo}${yol ? `/blob/HEAD/${yol}` : ''}`;
 
+const kisaAd = (depo: string) => { const k = depoAdi(depo)?.split('/')[1]?.toLowerCase(); return k ? ESKI_YAZIMLAR[k] ?? k : undefined; };
 /**
- * Oyunun oynandığı adres (19 Kasım, Kemal: oyun sayfasında "Oyna" düğmesi). Depo adından türetilir:
- * GitHub Pages adresi büyük-küçük harfe duyarlı olduğu için bilinen oyunlarda doğru yazım tablodan gelir
- * (19 Kasım'da hepsi açılıyordu). Kayda yazılmaz; depo boşsa ya da adı uymuyorsa null.
+ * Oyunun oynandığı adres (19 Kasım, Kemal: oyun sayfasında "Oyna" düğmesi). Bilinen oyunda tablodan
+ * (`oyunAdresleri.ts`), öbüründe depo adından türetilir. Kayda yazılmaz; depo boşsa ya da adı uymuyorsa null.
+ * Bilinen oyunun adresi, deponun kısa adıyla ("dk-lite"); tabloda yoksa null (adres tahmin edilmez).
  */
-const OYUN_ADRESLERI: Record<string, string> = {
-  minigolf: 'https://hkemal94.github.io/minigolf/',
-  'kart-oyunu': 'https://hkemal94.github.io/kart-oyunu/',
-  'dk-lite': 'https://hkemal94.github.io/DK-Lite/',
-  dondurmacikizlar: 'https://hkemal94.github.io/DondurmaciKizlar/',
-  dondumacikizlar: 'https://hkemal94.github.io/DondurmaciKizlar/',
-  theimperialkemskoy: 'https://hkemal94.github.io/TheImperialKemskoy/'
+export const bilinenOyunAdresi = (depoKisa: string): string | null => {
+  const k = depoKisa.toLowerCase();
+  return OYUN_ADRESLERI[ESKI_YAZIMLAR[k] ?? k] ?? null;
 };
-/** Bilinen oyunun adresi, deponun kısa adıyla ("dk-lite"); tabloda yoksa null (adres tahmin edilmez) */
-export const bilinenOyunAdresi = (depoKisa: string): string | null => OYUN_ADRESLERI[depoKisa.toLowerCase()] ?? null;
 export function oyunAdresi(depo: string): string | null {
   const ad = depoAdi(depo);
   if (!ad) return null;
   const [sahip, depoKisa] = ad.split('/');
-  return OYUN_ADRESLERI[depoKisa.toLowerCase()] || `https://${sahip.toLowerCase()}.github.io/${depoKisa}/`;
+  return bilinenOyunAdresi(depoKisa) || `https://${sahip.toLowerCase()}.github.io/${depoKisa}/`;
+}
+/** Deponun kendi yazdığı adres önce gelir; tablodaki oyun için eski yayın yerini (github.io) yazıyorsa tablo geçerli */
+export function gecerliOyunAdresi(depo: string, depodaki?: string | null): string | null {
+  const kisa = kisaAd(depo);
+  if (depodaki && !(kisa && bilinenOyunAdresi(kisa) && ESKI_YAYIN_YERI.test(depodaki))) return depodaki;
+  return oyunAdresi(depo);
 }
 
 /** Adresinde henüz yalnız "Yapım aşamasında" sayfası olan oyunlar; oynanacak sürüm gelince satır silinir */
 const YAPIM_ASAMASINDA = new Set(['theimperialkemskoy']);
 /** "Oyna" düğmesinin adresi (22 Aralık, Kemal): oynanacak sürümü olmayan oyunda null, düğme çıkmaz */
 export function oynaAdresi(depo: string, depodaki?: string | null): string | null {
-  const kisa = depoAdi(depo)?.split('/')[1]?.toLowerCase();
+  const kisa = kisaAd(depo);
   if (!kisa || YAPIM_ASAMASINDA.has(kisa)) return null;
-  return depodaki || oyunAdresi(depo);
+  return gecerliOyunAdresi(depo, depodaki);
 }
 
 /** Belgenin yanındaki göreli görsel yolunu ham adrese çevirir */
@@ -180,29 +182,22 @@ export function satirIci(metin: string): Parca[] {
   return cikti;
 }
 
-/**
- * Gizli depo (22 Ekim, Kems-Ajans gizlendi): bu tarayıcıda GitHub anahtarı
- * varsa okuma GitHub'ın kendisinden anahtarla yapılır; yoksa açık adresten.
- */
+/** Anahtar başlığı: ajansın klasör listesi gibi, dosya olmayan okumalar için. Dosya okuması `depoOkuma.ts`'ten geçer. */
 export const anahtarBasligi = (): Record<string, string> => {
   const a = anahtariOku();
   return a ? { Authorization: `Bearer ${a}` } : {};
 };
-const okumaIstegi = (depo: string, yol: string) => anahtariOku()
-  ? fetch(`https://api.github.com/repos/${depo}/contents/${yol}`, { cache: 'no-cache', headers: { Accept: 'application/vnd.github.raw+json', ...anahtarBasligi() } })
-  : fetch(hamAdres(depo, yol), { cache: 'no-cache' });
 
-/** Depodaki belgeyi okur; ilk bulunan yol döner */
+/** Depodaki belgeyi okur; ilk bulunan yol döner. Yalnız "dosya yok"ta sıradaki yol denenir */
 export async function belgeyiOku(depo: string, yollar: string[] = BELGE_YOLLARI): Promise<{ yol: string; metin: string }> {
-  let sonHata = '';
+  let son: unknown;
   for (const yol of yollar) {
     try {
-      const r = await okumaIstegi(depo, yol);
-      if (r.ok) return { yol, metin: await r.text() };
-      sonHata = `${r.status}`;
+      return { yol, metin: await (await dosyayiGetir(depo, yol)).text() };
     } catch (e) {
-      sonHata = e instanceof Error ? e.message : String(e);
+      son = e;
+      if (!(e instanceof DepoOkumaHatasi) || e.sorun !== 'dosya-yok') break;
     }
   }
-  throw new Error(sonHata || 'bulunamadı');
+  throw son ?? new Error('bulunamadı');
 }

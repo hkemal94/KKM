@@ -1,4 +1,5 @@
-import { anahtarBasligi, hamAdres } from './depoBelgesi';
+import { anahtarBasligi } from './depoBelgesi';
+import { hamAdres } from './depoOkuma';
 import { AJANS_DEPOSU } from './ajansDeposu';
 
 /**
@@ -16,7 +17,7 @@ import { AJANS_DEPOSU } from './ajansDeposu';
  */
 
 export type AssetTuru = 'gorsel' | 'model';
-export interface Asset { yol: string; ad: string; tur: AssetTuru; grup: string; adres: string; gizli: boolean }
+export interface Asset { yol: string; ad: string; tur: AssetTuru; grup: string; adres: string }
 
 const GORSEL = /\.(png|jpe?g|webp|gif|svg)$/i;
 const MODEL = /\.(glb|gltf)$/i;
@@ -43,8 +44,8 @@ function grupAdi(yol: string, kok: string): string {
   return parca.length ? parca.join(' / ') : 'genel';
 }
 
-/** `kok` altındaki görsel ve modeller; `gizli` ise dosyalar anahtarla okunur */
-export async function assetleriListele(depo: string, kok = 'public/', gizli = false): Promise<Asset[]> {
+/** `kok` altındaki görsel ve modeller. `adres` gösteren ekranda `DepoGorsel`den geçer (gizli depo anahtarla okunur) */
+export async function assetleriListele(depo: string, kok = 'public/'): Promise<Asset[]> {
   const agac = await agacOku(depo);
   return agac.tree
     .filter(d => d.type === 'blob' && d.path.startsWith(kok) && (GORSEL.test(d.path) || MODEL.test(d.path)))
@@ -56,7 +57,6 @@ export async function assetleriListele(depo: string, kok = 'public/', gizli = fa
       tur: (MODEL.test(d.path) ? 'model' : 'gorsel') as AssetTuru,
       grup: grupAdi(d.path, kok),
       adres: hamAdres(depo, d.path),
-      gizli,
     }))
     .sort((a, b) => a.grup.localeCompare(b.grup, 'tr') || a.ad.localeCompare(b.ad, 'tr'));
 }

@@ -19,6 +19,7 @@ import { AltSayfa, KIREMIT, SatirListesi, type SayfaSatiri } from './OyunParcala
 import { OyunIkonlari, oyunIkonuBul, KLASOR as IKON_KLASORU } from './OyunIkonlari';
 import { GddBolumu } from './GddBolumu';
 import { DepoBelgesi } from './DepoBelgesi';
+import { DepoErisimNotu } from '../DepoGorsel';
 import { OyunAyarlari } from './OyunAyarlari';
 import { YayinHazirligiSekmesi, YayinIlerlemesi } from './YayinHazirligi';
 import { OyunBaglantilari, useBaglantilar } from './OyunBaglantilari';
@@ -847,6 +848,7 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
         ))}
       </div>
 
+      <DepoErisimNotu depo={depo} />
       {sekme === 'bugun' && Bugun}
       {sekme === 'yayin' && Yayin}
       {sekme === 'gorsel' && Gorseller}

@@ -82,7 +82,7 @@ export const AjansSayfasi: React.FC<{
 
   const anahtarKarti = (
     <AnahtarKarti anahtar={anahtar} onDegis={setAnahtar}
-      baslik="Ajansın deposunu açan anahtar (GitHub)" depoNotu="Kems-Ajans deposu (oyuna da göndereceksen oyunun deposu da)" />
+      baslik="Ajansın deposunu açan anahtar (GitHub)" />
   );
 
   return (

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Check, ExternalLink, RefreshCw, Send } from 'lucide-react';
+import { DepodaYok, DepoGorsel } from '../DepoGorsel';
 import { DUGME_BOS, DUGME_LAC, IKINCIL, YAZI } from '../anasayfa/stil';
 import { depoSayfasi } from '../../lib/depoBelgesi';
 import { tarihYazisi } from '../../lib/ekranGoruntuleri';
@@ -22,7 +23,7 @@ type Acik = { adres: string; baslik: string; svg: boolean; satir: string };
 /** Kroki ya da oyun görüntüsü kutusu; altında küçük etiket şeridi */
 const GorselKutusu: React.FC<{ g?: { yol: string; adres: string }; etiket: string; ek?: string; bos: string; baslik: string; onAc: (a: Acik) => void }> = ({ g, etiket, ek, bos, baslik, onAc }) => {
   const icerik = g ? (
-    <img src={g.adres} alt={`${baslik} · ${etiket}`} loading="lazy" className="w-full h-full object-contain" />
+    <DepoGorsel src={g.adres} alt={`${baslik} · ${etiket}`} className="w-full h-full object-contain" />
   ) : (
     <span className={`px-2 text-center text-[11px] leading-snug ${IKINCIL}`}>{bos}</span>
   );
@@ -127,7 +128,7 @@ export const MinigolfBolumleri: React.FC<{ depo: string }> = ({ depo }) => {
 
       {turlar === undefined && <p className={`text-[14px] ${IKINCIL}`}>Okunuyor…</p>}
       {(turlar === null || (turlar && turlar.length === 0)) && (
-        <p className={`rounded-2xl border border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#FAF8F5] dark:bg-[#262626] px-4 py-3 text-[14px] ${IKINCIL}`}>Bölümler henüz hazır değil.</p>
+        <p className={`rounded-2xl border border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#FAF8F5] dark:bg-[#262626] px-4 py-3 text-[14px] ${IKINCIL}`}><DepodaYok depo={depo}>Bölümler henüz hazır değil.</DepodaYok></p>
       )}
 
       {(turlar || []).map(t => (

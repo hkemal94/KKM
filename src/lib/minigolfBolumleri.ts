@@ -1,4 +1,5 @@
-import { belgeyiOku, hamAdres } from './depoBelgesi';
+import { belgeyiOku } from './depoBelgesi';
+import { hamAdres } from './depoOkuma';
 
 /**
  * Minigolf bölümleri (9 Aralık, Kemal: oyun sayfasında kalıcı bir "Bölümler"
@@ -35,7 +36,7 @@ export interface BolumTuru { id: string; ad: string; delikler: BolumDeligi[] }
 const metin = (d: unknown) => (typeof d === 'string' ? d.trim() : '');
 
 /**
- * Görselin adresi: ana daldaki ham dosya. Çekim tarihi adrese eklenir; görsel
+ * Görselin adresi: ana daldaki dosya. Çekim tarihi adrese eklenir; görsel
  * yenilenince tarih değişir, tarayıcı eski çekimi önbellekten göstermez.
  */
 function gorsel(depo: string, ham: unknown, tarih?: string): { yol: string; adres: string } | undefined {

@@ -1,5 +1,6 @@
 import { AJANS_DEPOSU } from './ajansDeposu';
 import { anahtarBasligi, belgeyiOku } from './depoBelgesi';
+import { DepoOkumaHatasi } from './depoOkuma';
 import { gizliAdres } from './oyunAssetleri';
 
 /**
@@ -104,6 +105,7 @@ export const denemeyeBol = (metin: string): string[] => metin.split(/(\bDENEME\b
 export type OkumaHatasi = 'anahtar-yok' | 'ana-dalda-yok' | 'sinir' | 'hata';
 
 const hataTuru = (e: unknown): OkumaHatasi => {
+  if (e instanceof DepoOkumaHatasi && e.sorun === 'sinir') return 'sinir';
   const m = e instanceof Error ? e.message : String(e);
   if (/404/.test(m)) return 'ana-dalda-yok';
   if (/403/.test(m)) return 'sinir';
