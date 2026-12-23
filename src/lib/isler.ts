@@ -1,6 +1,7 @@
 import { base64Coz, dosyaYoksa, github } from './oyunAyarlari';
 import { AJANS_DEPOSU } from './ajansDeposu';
 import { ajansDosyasiOku, type OkumaSecenegi } from './ajansOkuma';
+import { haklariCoz, type AracHakki } from './aracHaklari';
 
 /**
  * Kimde ne var (2 Kasım, yol haritası 3. adım; 9. adımdan beri işlerin tek
@@ -50,7 +51,7 @@ export interface LimitUyarisi { uyari: string; tarih: string }
 /** Çalışma düzeni (22 Aralık, Kemal: "mesai modu"): mesaide ajanlar iş gelince, gecede zamanlayıcıyla çalışır. Kems yazar. */
 export type CalismaModu = 'mesai' | 'gece';
 
-export interface IsDosyasi { guncellendi: string; isler: AjansIsi[]; limit?: LimitUyarisi; /** Yazılmamışsa ya da tanınmıyorsa gece */ mod: CalismaModu }
+export interface IsDosyasi { guncellendi: string; isler: AjansIsi[]; limit?: LimitUyarisi; /** Araçların kalan hakkı (`limit.haklar`); eski dosyada boş */ haklar: AracHakki[]; /** Yazılmamışsa ya da tanınmıyorsa gece */ mod: CalismaModu }
 
 const DURUMLAR = new Set<IsDurumu>(['yeni', 'goruldu', 'calisiyor', 'bitti']);
 
@@ -64,7 +65,7 @@ export async function isleriOku(anahtar: string, secenek?: OkumaSecenegi): Promi
       .map(i => ({ ...i, durum: DURUMLAR.has(i.durum) ? i.durum : 'yeni', kimde: i.kimde || 'Kems' }));
     const limit = j.limit && typeof j.limit.uyari === 'string' && j.limit.uyari.trim() ? { uyari: j.limit.uyari, tarih: j.limit.tarih || '' } : undefined;
     const mod: CalismaModu = (j.mod as { ad?: unknown } | undefined)?.ad === 'mesai' ? 'mesai' : 'gece';
-    return { guncellendi: j.guncellendi || '', isler, mod, ...(limit ? { limit } : {}) };
+    return { guncellendi: j.guncellendi || '', isler, haklar: haklariCoz((j.limit as { haklar?: unknown } | null | undefined)?.haklar), mod, ...(limit ? { limit } : {}) };
   } catch (e) {
     return dosyaYoksa(anahtar, AJANS_DEPOSU, e, null);
   }

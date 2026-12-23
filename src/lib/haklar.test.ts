@@ -1,57 +1,47 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ARACLAR, hakAltYazisi, haklariCoz, hakSatirlari, hakkiYaz, type AracHakki, type HakGirdisi } from './haklar';
+import { haklariCoz, type AracHakki } from './aracHaklari';
+import { ARACLAR, genelUyarilar, hakAltYazisi, hakSatirlari } from './haklar';
 
 // Uydurma haklar
 const SIMDI = new Date(2027, 0, 10, 12, 0).getTime();
-const an = (gun: number) => new Date(2027, 0, gun, 9, 30).toISOString();
-const a = (id: string, d: Partial<AracHakki> = {}): AracHakki => ({ id, ad: id, kalan: null, yenilenme: null, okundu: null, kaynak: null, ...d });
-const g = (d: Partial<HakGirdisi> = {}): HakGirdisi => ({ kalan: '', yenilenme: '', bitti: false, kaynak: 'Kol', ...d });
+const an = (gun: number, saat = 9) => new Date(2027, 0, gun, saat, 30).toISOString();
+const a = (arac: string, d: Partial<AracHakki> = {}): AracHakki => ({ arac, kalan: null, yenilenme: null, guncellendi: null, kaynak: null, ...d });
 
-test('dosya yokken altı araç da "veri yok" satırıyla görünür', () => {
-  const l = hakSatirlari([], undefined, SIMDI);
-  assert.deepEqual(l.map(x => x.id), ARACLAR.map(x => x.id));
-  assert.ok(l.every(x => x.kalan === null && !x.bitti && !x.eski && hakAltYazisi(x, SIMDI) === ''));
+test('eski dosyada haklar yok: altı araç da "veri yok" satırıyla görünür', () => {
+  const l = hakSatirlari(haklariCoz(undefined), undefined, SIMDI);
+  assert.deepEqual(l.map(x => x.arac), ARACLAR);
+  assert.ok(l.every(x => x.kalan === null && !x.eski && !x.uyarilar.length && hakAltYazisi(x, SIMDI) === ''));
 });
 
 test('bozuk satır atlanır, bozuk alan boş kalır; tanınmayan araç sonda', () => {
-  const l = haklariCoz({ araclar: [null, { ad: 'x' }, { id: 'canva', kalan: 12, okundu: 'bozuk' }, { id: 'yeni', ad: 'Yeni araç', kalan: ' 3 ', bitti: 'evet' }] });
-  assert.deepEqual(l, [a('canva', { kalan: '12' }), a('yeni', { ad: 'Yeni araç', kalan: '3' })]);
-  assert.equal(hakSatirlari(l, undefined, SIMDI).at(-1)!.ad, 'Yeni araç');
-  assert.deepEqual([haklariCoz(null), haklariCoz({ araclar: 3 })], [[], []]);
+  const l = haklariCoz([null, { kalan: 'x' }, { arac: 'Canva', kalan: 12, guncellendi: 'bozuk' }, { arac: 'Yeni araç', kalan: ' 3 ' }]);
+  assert.deepEqual(l, [a('Canva', { kalan: '12' }), a('Yeni araç', { kalan: '3' })]);
+  assert.equal(hakSatirlari(l, undefined, SIMDI).at(-1)!.arac, 'Yeni araç');
+  assert.deepEqual(haklariCoz({ arac: 'Canva' }), []);
 });
 
-test('eskiyen sayı: 8 günden eski ya da yenilenme günü geçmiş', () => {
-  const eski = (d: Partial<AracHakki>) => hakSatirlari([a('canva', { kalan: '5', ...d })], undefined, SIMDI).find(x => x.id === 'canva')!.eski;
-  assert.deepEqual([eski({ okundu: an(3) }), eski({ okundu: an(1) })], [false, true]);
-  assert.deepEqual([eski({ okundu: an(8), yenilenme: '2027-01-09' }), eski({ okundu: an(9), yenilenme: '2027-01-09' }), eski({ okundu: an(8), yenilenme: '2027-02-01' }), eski({ okundu: an(8), yenilenme: 'her ay' })], [true, false, false, false]);
+test('eski: 7 günü geçti, tarihi yok ya da yenilenme zamanı geçti', () => {
+  const eski = (d: Partial<AracHakki>) => hakSatirlari([a('Canva', { kalan: '5', ...d })], undefined, SIMDI).find(x => x.arac === 'Canva')!.eski;
+  const tam = SIMDI - 7 * 86_400_000;
+  assert.deepEqual([eski({ guncellendi: new Date(tam).toISOString() }), eski({ guncellendi: new Date(tam - 1000).toISOString() }), eski({})], [false, true, true]);
+  assert.deepEqual([
+    eski({ guncellendi: an(8), yenilenme: '2027-01-09' }), eski({ guncellendi: an(9), yenilenme: '2027-01-09' }), eski({ guncellendi: an(8), yenilenme: 'her ay' }),
+    eski({ guncellendi: an(9), yenilenme: an(10, 11) }), eski({ guncellendi: an(9), yenilenme: an(10, 13) })
+  ], [true, false, false, true, false]);
 });
 
-test('biten üstte; limit uyarısındaki "hakkı doldu" satırı da bitmiş sayar, başka uyarı saymaz', () => {
+test('"hakkı doldu" satırı aracın satırına gider, üstteki kutuda tekrar etmez', () => {
   const uyari = 'Kullanım sınırı yaklaştı, Canva sırada.\nGemini örnek-model hakkı doldu (10.01 09:00); yarın yenilenir.\nFlowchart hakkı doldu (x)';
-  const l = hakSatirlari([a('flow', { kalan: '0', bitti: true }), a('gemini', { kalan: '10' })], uyari, SIMDI);
-  assert.deepEqual(l.filter(x => x.bitti).map(x => [x.id, x.uyari]), [['gemini', 'Gemini örnek-model hakkı doldu (10.01 09:00); yarın yenilenir.'], ['flow', undefined]]);
-  assert.deepEqual(l.slice(0, 2).map(x => x.id), ['gemini', 'flow']);
+  const l = hakSatirlari([a('Gemini', { kalan: '10' })], uyari, SIMDI);
+  assert.equal(l[0].arac, 'Gemini');
+  assert.deepEqual(l.filter(x => x.uyarilar.length).map(x => x.uyarilar), [['Gemini örnek-model hakkı doldu (10.01 09:00); yarın yenilenir.']]);
+  assert.equal(genelUyarilar(uyari), 'Kullanım sınırı yaklaştı, Canva sırada.\nFlowchart hakkı doldu (x)');
+  assert.equal(genelUyarilar(undefined), '');
 });
 
-test('yazma: dosya yoksa altı araçla açılır; okundu ve kaynak kendiliğinden dolar', () => {
-  const d = JSON.parse(hakkiYaz(null, 'canva', g({ kalan: ' 12 / 50 ', yenilenme: '2027-02-01' }), new Date(SIMDI)));
-  assert.equal(d.araclar.length, ARACLAR.length);
-  assert.deepEqual(d.araclar.find((x: AracHakki) => x.id === 'canva'), { id: 'canva', ad: 'Canva', kalan: '12 / 50', yenilenme: '2027-02-01', okundu: new Date(SIMDI).toISOString(), kaynak: 'Kol' });
-  assert.equal(d.araclar.find((x: AracHakki) => x.id === 'flow').kalan, null);
-});
-
-test('yazma: yalnız o aracın satırı değişir, tanınmayan alanlar durur; boş bırakınca veri yok; tanınmayan dosyaya yazılmaz', () => {
-  const ham = JSON.stringify({ ek: 1, araclar: [{ id: 'flow', ad: 'Flow', kalan: '7', not: 'dur' }, { id: 'canva', ad: 'Canva', kalan: '1', bitti: true, ozel: 'x' }] });
-  const d = JSON.parse(hakkiYaz(ham, 'canva', g({ kaynak: 'Kemal' }), new Date(SIMDI)));
-  assert.equal(d.ek, 1);
-  assert.deepEqual(d.araclar, [{ id: 'flow', ad: 'Flow', kalan: '7', not: 'dur' }, { id: 'canva', ad: 'Canva', kalan: null, ozel: 'x', yenilenme: null, okundu: null, kaynak: null }]);
-  assert.equal(JSON.parse(hakkiYaz(ham, 'gemini', g({ bitti: true }), new Date(SIMDI))).araclar[2].bitti, true);
-  assert.throws(() => hakkiYaz('{bozuk', 'canva', g()), /tanınmadı/);
-  assert.throws(() => hakkiYaz('{}', 'canva', g()), /tanınmadı/);
-});
-
-test('alt yazı: tarih okunur, kısa yazı aynen; kaynak ve okunduğu an', () => {
-  assert.equal(hakAltYazisi(a('canva', { yenilenme: '2027-02-01', okundu: an(10), kaynak: 'Kol' }), SIMDI), 'Yenilenme: 1 Şubat · Kol, 09:30');
-  assert.equal(hakAltYazisi(a('claude', { yenilenme: 'beş saatte bir', okundu: an(8), kaynak: 'Kemal' }), SIMDI), 'Yenilenme: beş saatte bir · Kemal, 8 Ocak 09:30');
+test('alt yazı: tarih okunur, kısa yazı aynen, bilinmeyen "veri yok"', () => {
+  assert.equal(hakAltYazisi(a('Canva', { yenilenme: '2027-02-01', guncellendi: an(10), kaynak: 'Kol' }), SIMDI), 'Yenilenme: 1 Şubat · Güncelleme: 09:30 (Kol)');
+  assert.equal(hakAltYazisi(a('Claude', { yenilenme: 'beş saatte bir', guncellendi: an(8) }), SIMDI), 'Yenilenme: beş saatte bir · Güncelleme: 8 Ocak 09:30');
+  assert.equal(hakAltYazisi(a('Flow', { kalan: '7' }), SIMDI), 'Yenilenme: veri yok · Güncelleme: veri yok');
 });
