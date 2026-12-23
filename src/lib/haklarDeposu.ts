@@ -1,7 +1,8 @@
 import { base64Coz, GithubHatasi } from './oyunAyarlari';
 import { ajansDosyasiOku, type OkumaSecenegi } from './ajansOkuma';
 import { ajansaDosyaYaz } from './tepsiAjansa';
-import { ARACLAR, haklariCoz, hakkiYaz, type AracHakki, type HakGirdisi } from './haklar';
+import { haklariCoz, type AracHakki } from './aracHaklari';
+import { ARACLAR, hakkiYaz, type HakGirdisi } from './haklar';
 
 /** `kkm/haklar.json` (ajansın gizli deposu): açılışta yalnız okunur, yazma yalnız "Kaydet"e basınca. KKM kayıtlarına dokunmaz. */
 export const HAKLAR_YOLU = 'kkm/haklar.json';
