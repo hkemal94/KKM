@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Check, ExternalLink, Hand, RefreshCw } from 'lucide-react';
+import { Check, ExternalLink, Hand, KeyRound, RefreshCw } from 'lucide-react';
 import { BolumBasligi } from '../kabuk/Parcalar';
 import { DUGME_BOS, IKINCIL, KART, YAZI } from '../anasayfa/stil';
 import { depoSayfasi } from '../../lib/depoBelgesi';
@@ -8,7 +8,7 @@ import { Ayrintilar, CIZGI, KIREMIT, Katla, type Ayrinti } from './OyunParcalari
 import { istekEkle } from '../../lib/kemalIstekleri';
 import { cikisSayimi, CIKIS_YOLU, type CikisDurumu } from '../../lib/cikisHazirlik';
 import {
-  YAYIN_GRUPLARI, YAYIN_TOPLAM, kanitBaglantisi, yaptimMetni, yayiniOkuOnbellekli, yayinSayimi,
+  YAYIN_GRUPLARI, YAYIN_TOPLAM, anahtarSayfasi, kanitBaglantisi, yaptimMetni, yayiniOkuOnbellekli, yayinSayimi,
   type YayinDurumu, type YayinHazirligi, type YayinMaddesi
 } from '../../lib/yayinHazirligi';
 
@@ -50,6 +50,8 @@ const UZUN_NOT = 90;
 const kemalinIsi = (kim: string) => /Kemal|Kol/.test(kim);
 /** Kemal'in bitmemiş payı: içinde adı geçen, yapılmamış maddeler (yalnız Kol'un işi olan girmez) */
 const kemalinPayi = (maddeler: YayinMaddesi[]) => maddeler.filter(m => m.durum !== 'yapildi' && /Kemal/.test(m.kim));
+/** İmzalı paket ve kapalı test anahtarı bekler: girilene kadar listenin başında durur */
+const anahtarOnde = (l: YayinMaddesi[], depo: string) => [...l].sort((a, b) => Number(!!anahtarSayfasi(depo, b)) - Number(!!anahtarSayfasi(depo, a)));
 
 /** "Yaptım" düğmesi ve hatası; aynı madde iki yerde görünür (Senin payın, Bütün liste), ikisi birlikte değişsin */
 function useYaptim(m: YayinMaddesi, depo: string, oyun: string, onGitti: () => void) {
@@ -81,6 +83,18 @@ function useYaptim(m: YayinMaddesi, depo: string, oyun: string, onGitti: () => v
   return { dugme, hata };
 }
 
+/** Yükleme anahtarı maddesinde, yalnız DK Lite: Kemal'in anahtarı kendi tarayıcısında oluşturduğu ayrı sayfa */
+const AnahtarBaglantisi: React.FC<{ m: YayinMaddesi; depo: string }> = ({ m, depo }) => {
+  const adres = anahtarSayfasi(depo, m);
+  if (!adres) return null;
+  return (
+    <a href={adres} target="_blank" rel="noopener noreferrer"
+      className="shrink-0 min-h-10 lg:min-h-8 inline-flex items-center gap-1 px-3 rounded-lg text-[12px] font-semibold bg-[#0E1C4F] text-[#F3EFE8] dark:bg-[#2C3C72] hover:opacity-90">
+      <KeyRound className="w-3 h-3" /> Anahtarı oluştur
+    </a>
+  );
+};
+
 /** Senin payın: ad ve düğme; ada basınca kim, not ve kanıt */
 const PaySatiri: React.FC<{ m: YayinMaddesi; depo: string; oyun: string; onGitti: () => void }> = ({ m, depo, oyun, onGitti }) => {
   const [acik, setAcik] = useState(false);
@@ -93,7 +107,7 @@ const PaySatiri: React.FC<{ m: YayinMaddesi; depo: string; oyun: string; onGitti
           className={`flex-1 min-w-0 min-h-10 text-left text-[14px] font-semibold leading-snug ${YAZI} hover:text-[#F26B6F] cursor-pointer`}>
           {m.ad}{m.durum === 'taslak' && <span className={`font-normal text-[12px] ${IKINCIL}`}> · taslak hazır</span>}
         </button>
-        {dugme}
+        <span className="shrink-0 flex flex-wrap justify-end gap-1.5 max-w-[60%]"><AnahtarBaglantisi m={m} depo={depo} />{dugme}</span>
       </div>
       {acik && (
         <div className={`pb-1.5 text-[12px] leading-snug break-words [overflow-wrap:anywhere] ${IKINCIL}`}>
@@ -137,6 +151,7 @@ const MaddeSatiri: React.FC<{ m: YayinMaddesi; depo: string; oyun: string; onGit
         </div>
         <div className="flex flex-col items-end gap-1 shrink-0">
           <DurumRozeti durum={m.durum} />
+          <AnahtarBaglantisi m={m} depo={depo} />
           {m.durum !== 'yapildi' && kemalinIsi(m.kim) && dugme}
         </div>
       </div>
@@ -241,7 +256,7 @@ export const YayinHazirligiSekmesi: React.FC<{ depo: string; oyun: string; ekler
           </div>
           <YayinCubugu yapildi={s.yapildi} taslak={s.taslak} toplam={s.toplam} />
         </section>
-        <SeninPayin l={kemalinPayi(veri.maddeler)} depo={depo} oyun={oyun} onGitti={onGitti} />
+        <SeninPayin l={anahtarOnde(kemalinPayi(veri.maddeler), depo)} depo={depo} oyun={oyun} onGitti={onGitti} />
       </>}
       <Ayrintilar liste={[
         ...(veri && s ? [{ id: 'liste', ad: 'Bütün liste', sag: `${s.yapildi}/${s.toplam}`, icerik: <ButunListe veri={veri} depo={depo} oyun={oyun} onGitti={onGitti} onYenile={() => setTur(t => t + 1)} /> }] : []),
