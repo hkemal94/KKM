@@ -885,6 +885,8 @@ export const YOL_HARITASI: YolIsi[] = [
     ad: 'Ajanlar ve otomasyonlar: Hak ve limit; her araç tek satır (kalan hak, yenilenme, kim ne zaman yazdı), biten üstte, 8 günden eskisi soluk, bilinmeyen "veri yok"', not: 'Satıra dokunup Kaydet\'e basınca ajansın kkm/haklar.json dosyasına yazılır; KKM kayıtlarına yazılmaz.' },
   { id: 'harita-uc-ad', paket: 'K', kimde: 'claude', nereden: 'Kemal, 23 Aralık (üç ad onaylı)', bitti: true,
     ad: 'Yaşayan harita: kartlarda "Çınar Fırını", "Çarşı Kasabı" (Merkez çarşısı) ve "Kordon Kahvesi" (Liman\'daki öbür kafe)', not: 'Yalnız kartın adı ve künye satırı; yapıların yeri, viki ve kayıtlar aynı. Tek seferlik düğme yok.' },
+  { id: 'dklite-yukleme-anahtari', paket: 'K', kimde: 'claude', nereden: 'Kemal, 23 Aralık: DK Lite yayına, imzalı paket ve kapalı test bunu bekliyor', bitti: true,
+    ad: 'Tek başına sayfa: Kemal parolasını yazar, yükleme anahtarı kendi tarayıcısında oluşur, yedeğini indirir, dört değeri GitHub\'a kendisi girer; Oyunlar → DK Lite → Yayın\'da "Anahtarı oluştur"', not: 'Sayfa ağa kapalı; anahtar ve parola hiçbir yere gönderilmez, kaydedilmez. Kayıtlara bir şey yazılmaz.' },
 ];
 
 /** Kemal'in ekrandan eklediği iş (kkm_ayar → isler) */
