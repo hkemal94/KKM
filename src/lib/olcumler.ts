@@ -56,7 +56,7 @@ const PARCA_ADLARI: Array<[RegExp, string]> = [
   [/Yazi|Kitap|Fanzin/i, 'Yazı'],
   [/Markalar|marka|KurumOzeti|Galeri/i, 'Markalar ve galeri'],
   [/Sosyal|sosyal|GonderiKarti/i, 'Sosyal medya'],
-  [/Durum|Takvim|takvim|YolHaritasi|Eksikler|Bosluklar/i, 'Durum'],
+  [/Durum|Takvim|takvim|Eksikler|Bosluklar/i, 'Durum'],
   [/firebase|firestore/i, 'Veritabanı bağlantısı'],
   [/Poppins|\.woff2?$|\.ttf$/i, 'Yazı tipleri'],
   [/^index/i, 'Uygulamanın çekirdeği']

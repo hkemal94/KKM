@@ -1,5 +1,5 @@
 import type { Item } from '../types';
-import { KKM_AYAR_TURU, kkmKaydi } from './yolHaritasi';
+import { KKM_AYAR_TURU, kkmKaydi } from './kkmAyari';
 
 /**
  * Onay bekleyenler'in ortak düğmeleri (2 Kasım, Kemal'in yeni yerleşimi,

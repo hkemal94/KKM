@@ -157,24 +157,6 @@ export function bosluklariCikar(items: Item[]): Bosluk[] {
   return cikti;
 }
 
-/**
- * Boşluklar yüzdesi (ana sayfa şeridi): takip edilen alanların kaçı dolu.
- * Aynı kurallar — ada kaydı, başlık, arşiv ve öneriler sayılmaz.
- */
-export function boslukOrani(items: Item[]): { toplam: number; bos: number } {
-  let toplam = 0;
-  for (const item of items) {
-    if (item.archived || item.isProposal) continue;
-    if (!WIKI_TYPES.includes(item.type as ItemType)) continue;
-    if (item.id === ADA_KIMLIGI) continue;
-    const anahtar = schemaKeyFor(item.type as ItemType);
-    if (!anahtar) continue;
-    toplam += semaAlanlari(anahtar).filter(s => !ATLANAN_ALAN.has(s.id) && !s.istegeBagli && !eksikSayilmaz(item, s.id)).length;
-    toplam += ((item.metadata?.wikiSections as WikiSection[] | undefined) || []).filter(b => b?.title?.trim()).length;
-  }
-  return { toplam, bos: bosluklariCikar(items).length };
-}
-
 /* --- bileşen -------------------------------------------------------- */
 
 interface BoslukSatiriProps {
