@@ -6,7 +6,7 @@ import type { Item, ItemType } from '../types';
  *   - Ay takvimi; yanında tarihsiz fikir kutusu (güne sürükleyince tarih alır).
  *   - Tek gönderi, çok kanal; her kanal ayrı "paylaşıldı" işaretlenir.
  *     TikTok ile YouTube 24 Aralık'ta ayrıldı (YouTube KKM'den zamanlanır,
- *     TikTok elle). Eski kayıttaki `tiktok` "ikisi birden" demekti: okurken
+ *     TikTok'u Kol zamanlar). Eski kayıttaki `tiktok` "ikisi birden" demekti: okurken
  *     ikiye açılır, kayda ancak Kemal o gönderide bir şey değiştirince
  *     `kanalAyri` işaretiyle yazılır.
  *   - Aşama: Fikir → Taslak → Onayda → Onaylandı → Paylaşıldı (3 Kasım,
@@ -25,6 +25,8 @@ import type { Item, ItemType } from '../types';
  *     gönderide özeti görüp onaylayınca. İlk platform YouTube; saati YouTube
  *     tutar. Zamanlananlar kayıtta değil, sunucunun defterinde
  *     (`src/sunucu/`, ortak dil `lib/yayin.ts`).
+ *   - TikTok'u Kol zamanlar (24 Aralık, Kemal): kartta "Kol'a ver"; durumu
+ *     kaydın `tiktok` alanında, kuralları `lib/tiktokKol.ts`.
  *
  * Kayıtlar: `sosyal_gonderi` ve `sosyal_seri`. Firestore iç içe dizi
  * kabul etmez; bütün diziler düz metin dizisi.
@@ -91,6 +93,26 @@ export const BAG_TURLERI: Array<{ ad: string; turler: ItemType[] }> = [
 
 // ---------------------------------------------------------------- kayıtlar
 
+/** Kartın TikTok · Kol bölümü. Kayıt birleştirilerek yazılır (`saveItem`): boşalan alan nesneden çıkarılmaz, boş değer alır. */
+export interface TiktokBilgisi {
+  /** videonun Drive bağlantısı */
+  video?: string;
+  /** içerik profilinin kimliği */
+  hesap?: string;
+  /** TikTok'un ticari içerik sorusu */
+  ticari?: '' | 'yok' | 'kendi' | 'isbirligi';
+  /** yapay zekâ etiketi */
+  yapay?: boolean;
+  /** ISO; Kemal "Kol'a ver"e bastı */
+  verildi?: string;
+  /** verildiği andaki alanların kısa izi (düz dizi) */
+  iz?: string[];
+  /** ISO; Kol TikTok Studio'da zamanladı */
+  zamanlandi?: string;
+  /** daha önce de verilmişti; TikTok'ta eskisi duruyor olabilir */
+  yeniden?: boolean;
+}
+
 export interface GonderiBilgisi {
   tarih: string;       // 'YYYY-MM-DD'; boşsa fikir kutusunda
   saat: string;        // 'HH:MM' ya da ''
@@ -105,6 +127,7 @@ export interface GonderiBilgisi {
   ilham: string;       // Pinterest bağlantısı
   canva: string;       // Canva tasarım bağlantısı
   kanalAyri: boolean;  // TikTok ile YouTube ayrı işaretlendi (24 Aralık sonrası)
+  tiktok?: TiktokBilgisi;
 }
 
 export const BOS_GONDERI: GonderiBilgisi = {

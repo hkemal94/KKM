@@ -11,12 +11,12 @@ import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, YAZI } from '../anasayfa/stil';
  * onayı. Video YouTube'a gizli yüklenir, kartın saatinde (İstanbul) herkese açılır; saati YouTube tutar. Sonuç burada
  * görünür, gönderinin kaydına yazılmaz: "Paylaşıldı"yı Kemal işaretler.
  */
-const KUTU = 'rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] bg-white dark:bg-[#2F2F2F] px-2.5 py-2.5 space-y-2.5';
-const ALAN = `w-full text-[13px] bg-[#FAF8F5] dark:bg-[#262626] ${YAZI} border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-lg px-2.5 py-2`;
-const UYARI = 'text-[12px] leading-snug text-[#B23A40] dark:text-[#F26B6F]';
-const BAG = 'inline-flex items-center gap-1 min-h-11 lg:min-h-0 text-[12px] font-semibold underline text-[#D6484C] dark:text-[#F26B6F]';
+export const KUTU = 'rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] bg-white dark:bg-[#2F2F2F] px-2.5 py-2.5 space-y-2.5';
+export const ALAN = `w-full text-[13px] bg-[#FAF8F5] dark:bg-[#262626] ${YAZI} border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-lg px-2.5 py-2`;
+export const UYARI = 'text-[12px] leading-snug text-[#B23A40] dark:text-[#F26B6F]';
+export const BAG = 'inline-flex items-center gap-1 min-h-11 lg:min-h-0 text-[12px] font-semibold underline text-[#D6484C] dark:text-[#F26B6F]';
 
-const EvetHayir: React.FC<{ soru: string; not: string; deger: boolean | null; onSec: (v: boolean) => void }> = ({ soru, not, deger, onSec }) => (
+export const EvetHayir: React.FC<{ soru: string; not: string; deger: boolean | null; onSec: (v: boolean) => void }> = ({ soru, not, deger, onSec }) => (
   <fieldset className="flex items-center gap-2">
     <legend className="contents"><span className="flex-1 min-w-0"><span className={`block text-[12.5px] ${YAZI}`}>{soru}</span><span className={`block text-[11px] leading-snug ${IKINCIL}`}>{not}</span></span></legend>
     {[true, false].map(v => (
