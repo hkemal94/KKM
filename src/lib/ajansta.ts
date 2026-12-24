@@ -8,6 +8,8 @@ import { kararlariOku, onerileriOku, type AjanOnerisi, type OneriKarari } from '
 import { TEPSI_YOLU } from './tepsiAjansa';
 import { bekleyenAdaylar } from './adaylar';
 import { onayKayitlari, type OnayKaydi } from './onaylar';
+import { kararlariOku as kararDosyasiniOku } from './ajansKararlari';
+import { kararAnahtari } from './onaySayisi';
 
 /**
  * Ajansta ve aşamalar (3 Kasım, Kemal: "Düzenle dediğim iş listede kalmasın,
@@ -79,6 +81,8 @@ export interface AjanstaVeri {
   kararlar: Record<string, OneriKarari>;
   /** Ajansa giden son tepsideki onay bilgileri (Düzenle notları); okunamazsa null */
   tepsiOnaylar: Record<string, { zaman?: number }> | null;
+  /** Ajansın bugünkü karar dosyasının anahtarı; dosya yoksa boş, okunamadıysa null */
+  kararAnahtari: string | null;
 }
 
 async function tepsiOnaylariniOku(anahtar: string): Promise<Record<string, { zaman?: number }> | null> {
@@ -91,10 +95,11 @@ async function tepsiOnaylariniOku(anahtar: string): Promise<Record<string, { zam
 }
 
 export async function ajanstaOku(anahtar: string): Promise<AjanstaVeri> {
-  const [istekler, dosya, oneriler, kararlar, tepsiOnaylar] = await Promise.all([
-    istekleriOku(anahtar), isleriOku(anahtar), onerileriOku(anahtar), kararlariOku(anahtar), tepsiOnaylariniOku(anahtar)
+  const [istekler, dosya, oneriler, kararlar, tepsiOnaylar, karar] = await Promise.all([
+    istekleriOku(anahtar), isleriOku(anahtar), onerileriOku(anahtar), kararlariOku(anahtar), tepsiOnaylariniOku(anahtar),
+    kararDosyasiniOku(anahtar).then(d => (d ? kararAnahtari(d) : '')).catch(() => null)
   ]);
-  return { istekler, isler: dosya?.isler || [], oneriler, kararlar, tepsiOnaylar };
+  return { istekler, isler: dosya?.isler || [], oneriler, kararlar, tepsiOnaylar, kararAnahtari: karar };
 }
 
 /** Ajansın dosyalarını okur (`tur` değişince yeniden); anahtar yoksa null */
@@ -162,7 +167,11 @@ export function takipListesi(items: Item[], veri: AjanstaVeri): TakipSatiri[] {
     let baslik: string | undefined;
     if (k.startsWith('oneri:')) baslik = adaylar.get(k.slice(6))?.title;
     else if (k.startsWith('is:')) baslik = k.split(':').slice(2).join(':') || undefined;
-    else if (k.startsWith('karar:')) baslik = 'Ajansın kararları';
+    else if (k.startsWith('karar:')) {
+      // Dosya yenilendiyse notun gösterdiği dosya yok: bekleyen istek değildir (24 Aralık; Ekim'den kalan not "1 istek" gösteriyordu)
+      const eskiDosya = veri.kararAnahtari !== null && veri.kararAnahtari !== k;
+      if (!eskiDosya || asamaBul(k, isler, oneriler).asama !== 'sirada') baslik = 'Ajansın kararları';
+    }
     if (!baslik) continue; // öneri silinmiş ya da işlenmiş
     ekle({ kaynak: k, tur: 'duzenle', baslik, not: notYazi(v), zaman: v.zaman, gitti: notGittiMi(k, v, veri.tepsiOnaylar) });
   }

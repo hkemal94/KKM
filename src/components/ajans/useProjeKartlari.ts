@@ -3,7 +3,6 @@ import { anahtariOku } from '../../lib/oyunAyarlari';
 import { durumOzetiniOku, type DurumOzeti } from '../../lib/oyunKimligi';
 import { kaydiBul, projeKarti, type ProjeKarti, type ProjeKaydi } from '../../lib/projeDurumu';
 import { projeDurumunuOku } from '../../lib/yapilacaklarDeposu';
-import { useYapilacakSatirlari } from './yapilacaklar/useSatirlar';
 
 /** Ajansın proje kayıtları; açılışta ve sekmeye her dönüşte okunur (değişmediyse inmez). undefined: okunuyor, null: okunamadı */
 function useProjeKayitlari(anahtar: string | null): ProjeKaydi[] | null | undefined {
@@ -31,7 +30,6 @@ function useProjeKayitlari(anahtar: string | null): ProjeKaydi[] | null | undefi
  */
 export function useProjeKartlari(depolar: string[]): (depo: string) => { kart: ProjeKarti | null; yerine: string } {
   const kayitlar = useProjeKayitlari(anahtariOku());
-  const { satirlar } = useYapilacakSatirlari();
   const [ozetler, setOzetler] = useState<Record<string, DurumOzeti | null>>({});
   const yedekler = kayitlar ? depolar.filter(d => d && !kaydiBul(kayitlar, d)).join('|') : '';
   useEffect(() => {
@@ -41,7 +39,7 @@ export function useProjeKartlari(depolar: string[]): (depo: string) => { kart: P
   }, [yedekler]);
   return depo => {
     const kayit = kayitlar ? kaydiBul(kayitlar, depo) : undefined;
-    const kart = kayitlar ? projeKarti(kayit, satirlar, ozetler[depo], new Date()) : null;
+    const kart = kayitlar ? projeKarti(kayit, ozetler[depo], new Date()) : null;
     const okunuyor = kayitlar === undefined || (!!kayitlar && !kayit && !(depo in ozetler));
     return { kart, yerine: kart ? '' : okunuyor ? 'Okunuyor…' : kayitlar === null ? 'Durum okunamadı' : 'Durum henüz yazılmadı' };
   };

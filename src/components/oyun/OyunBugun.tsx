@@ -7,11 +7,11 @@ import { ekranGoruntuleriniOku, tarihYazisi, type EkranGoruntusu } from '../../l
 import { denemeGirisleri, yatayOyunMu, type DenemeGirisi } from '../../lib/oyunDenemesi';
 import { oyunBolumu, oyundaBekleyenler } from '../../lib/oyundaBekleyenler';
 import { pulDurumu, pullariOku, pulOyunuKimligi } from '../../lib/pullar';
-import { depodaDahaYeni, kartTarihi, type ProjeKarti } from '../../lib/projeDurumu';
+import { depodaDahaYeni, type ProjeKarti } from '../../lib/projeDurumu';
 import { playDurumu, yayiniOkuOnbellekli, type YayinHazirligi } from '../../lib/yayinHazirligi';
 import { useYapilacakSatirlari, type SatirOkumasi } from '../ajans/yapilacaklar/useSatirlar';
 import { useProjeKartlari } from '../ajans/useProjeKartlari';
-import { Guncellenecek } from '../anasayfa/ProjeKartlari';
+import { SonGuncelleme } from '../anasayfa/ProjeKartlari';
 import { DUGME_BOS, IKINCIL, KART, YAZI } from '../anasayfa/stil';
 import { OyunDenemesi } from './OyunDenemesi';
 import { Ayrintilar, CIZGI, KIREMIT, type Ayrinti } from './OyunParcalari';
@@ -45,12 +45,12 @@ function useOyunIsleri(depo: string, ad: string): OyunIsleri {
 const Neredeyiz: React.FC<{ depo: string; asama?: string; kart: ProjeKarti | null; yerine: string; depoGunu: string }> = ({ depo, asama, kart: k, yerine, depoGunu }) => {
   return (
     <section className={`${KART} p-4 space-y-2.5`}>
-      <h2 className={BASLIK}>Neredeyiz {k?.eski && <Guncellenecek />}</h2>
+      <h2 className={BASLIK}>Neredeyiz</h2>
       {depo && !k
         ? <p className={`text-[13px] ${IKINCIL}`}>{yerine}</p>
-        : <p className={`text-[16px] lg:text-[18px] font-semibold leading-snug break-words ${YAZI}`}>{depo && k?.eski && <span className={`font-normal ${IKINCIL}`}>Son bilinen: </span>}{depo ? k?.simdi : asama || 'Başlamadı'}</p>}
+        : <p className={`text-[16px] lg:text-[18px] font-semibold leading-snug break-words ${YAZI}`}>{depo ? k?.simdi : asama || 'Başlamadı'}</p>}
       {depo && k?.siradaki && <p className={`text-[13px] leading-snug break-words ${IKINCIL}`}>Sırada: {k.siradaki}</p>}
-      {depo && k && <p className={`text-[12px] leading-snug ${IKINCIL}`}>{kartTarihi(k)}{depoGunu && ` · oyunun deposunda daha yeni iş var: ${depoGunu}`}</p>}
+      {depo && k && <p className={`text-[12px] leading-snug ${IKINCIL}`}><SonGuncelleme k={k} />{depoGunu && ` · oyunun deposunda daha yeni iş var: ${depoGunu}`}</p>}
       {depo && <YayinIlerlemesi depo={depo} />}
     </section>
   );

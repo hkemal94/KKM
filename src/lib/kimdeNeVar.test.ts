@@ -95,6 +95,15 @@ test('aynı iş bir kez: yalnız kesin bağ birleşir', () => {
   assert.equal(l.kart('Kems').ustlendi.length, 3); // C02 iki işe bağlı görünüyor, üçü ayrı
 });
 
+test('kaynağı satırın kodu olan iş varsa satır ayrıca görünmez, üstleneni boş olsa da', () => {
+  const l = izle([is('a', 'video-editoru', { kaynak: 'C01' }), is('b', 'video-editoru', { kaynak: 'C02' }), is('c', 'Kems', { kaynak: 'tablo C02' })],
+    [satir('C01', { ...kems, takenBy: '' }), satir('C02', kems), satir('C03', { ...kems, takenBy: '' })]);
+  assert.equal(l.kart('video-editoru').ustlendi.length, 2);
+  assert.equal(l.kart('Kems').ustlendi.length, 1);
+  assert.deepEqual(l.sahipsiz.map(i => i.satir!.code), ['C03']);
+  assert.deepEqual([...l.isliSatirlar].sort(), ['C01', 'C02']);
+});
+
 test('istekler: bağlı işi olan o işte, olmayan "Henüz üstlenilmedi"de, işi Kemal yazan Kems\'te', () => {
   const t = (kaynak: string, d: Partial<TakipSatiri>): TakipSatiri => ({ kaynak, tur: 'istek', baslik: 'Uydurma istek', zaman: 1, durum: { asama: 'sirada' }, ...d });
   const i = is('a', 'Kems', { kaynak: 'istek-1' });

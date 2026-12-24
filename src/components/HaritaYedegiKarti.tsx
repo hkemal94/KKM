@@ -44,6 +44,9 @@ import { AcilirBolum } from './kabuk/AcilirBolum';
  * yalnız izin bu oturumda verilmişse; pencere kendiliğinden açılmaz); kayda
  * hiçbir şey yazılmaz.
  *
+ * 24 Aralık: eski harita kaydı silinmişse buluttaki harita yedekleri kapalı "Eski haritanın yedekleri"nde durur; yenisi
+ * hiç alınmayacağı için "en son 24 Kasım" gecikmiş yedek gibi okunuyordu. Bugünkü harita yayının dosyalarındadır.
+ *
  * Uzamasın diye (1 Aralık, Kemal: "genel olarak bunu açılır kapanır yap"): iki
  * listede de yalnız en son yedek görünür, öbürleri "Tüm yedekler (n)" ile açılır;
  * uzun açıklama "Ayrıntılar"da. Açık / kapalı kayda yazılmaz.
@@ -335,19 +338,25 @@ export const HaritaYedegiKarti: React.FC<Props> = ({ items, settings }) => {
         </div>
       )}
 
-      {kuralYok && (
+      {kuralYok && kayitVar !== false && (
         <p className="mt-2 ml-7 text-[12px] text-[#6A5E4C] dark:text-[#B8B6B2]">
           Harita yedeğinin bulut kopyası veritabanı kuralı yayımlanınca açılır. O zamana kadar "Yedeği al" yalnız Drive'a yazar;
           buluta hiçbir şey (yarım bile) yazılmaz.
         </p>
       )}
-      {listeHatasi && (
+      {listeHatasi && kayitVar !== false && (
         <p className="mt-2 ml-7 text-[12px] text-[#D6484C] dark:text-[#F26B6F]">
           Buluttaki harita yedekleri okunamadı: {listeHatasi}. "Yedeği al" yine Drive'a yazar.
         </p>
       )}
 
-      {liste && (
+      {liste && kayitVar === false && liste.length > 0 && (
+        <AcilirBolum baslik={`Eski haritanın yedekleri (${liste.length})`} className={`mt-2.5 ml-7 ${ayrac} pt-1`}>
+          <p className={not}>Eski harita kullanılmıyor; yeni yedeği alınmaz, gerekmez. Bunlar yalnız saklanıyor.</p>
+          <ul className="divide-y divide-[#CFC5B4]/50 dark:divide-[#3A3A3A]">{liste.map(bulutSatiri)}</ul>
+        </AcilirBolum>
+      )}
+      {liste && kayitVar !== false && (
         <div className={`mt-2.5 ml-7 ${ayrac} pt-2`}>
           <p className={altBaslik}>Buluttaki harita yedekleri</p>
           {liste.length === 0 && <p className="mt-1 text-[12px] text-[#6A5E4C] dark:text-[#B8B6B2]">Bulutta henüz harita yedeği yok.</p>}

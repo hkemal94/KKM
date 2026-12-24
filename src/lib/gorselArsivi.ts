@@ -1,6 +1,7 @@
 import { github } from './oyunAyarlari';
 import { AJANS_DEPOSU } from './ajansDeposu';
-import type { GeceTuruDosyasi } from './geceTuru';
+import { AJAN_ADLARI, type GeceTuruDosyasi } from './geceTuru';
+import { disAracAdi } from './isler';
 
 /**
  * Görsel arşivi (5 Aralık, Kemal): gece turunun ve Mesai Modu'nun görselleri
@@ -11,7 +12,8 @@ import type { GeceTuruDosyasi } from './geceTuru';
  *   - Gece turu: `kkm/gece-turu.json` (`lib/geceTuru.ts`); görseller `gorselDali` dalında,
  *     küçük önizleme `onizleme` alanında (`araclar/onizleme.py`).
  *   - Mesai Modu: her mesai günü kendi dalında (`mesai-GG-AA-YYYY`); görseller
- *     `mesai/<ajan>/<dosya>`. Dizini yok: dalın dosya listesinden okunur. Aynı dalda
+ *     `mesai/<ajan>/<dosya>` ya da `mesai/<GG-AA>/<dosya>` (dal günlerce sürerse; gün klasörden gelir, ajan
+ *     bilinmez). Dizini yok: dalın dosya listesinden okunur. Aynı dalda
  *     `onizleme/<yol, .jpg>` varsa (onizleme.py'nin sözleşmesi) küçük yerde o iner.
  */
 
@@ -30,9 +32,27 @@ export interface ArsivGorseli {
   dal: string;
   yol: string;
   onizleme?: string;
+  /** Oyunun kendi görüntüsü; "Yapay zekâ taslağı" değildir (`ekranGoruntusuMu`) */
+  ekran?: true;
 }
 
 const GORSEL_UZANTISI = /\.(png|jpe?g|webp|gif)$/i;
+
+/**
+ * Ekran görüntüsü ya da oyun kaydı karesi mi (24 Aralık). Çizim ile görüntüyü dosyanın kendisi ayırmaz; yalnız yolun ve
+ * başlığın açıkça söylediği sayılır, emin olunmayan taslak kalır:
+ *   - "ekran görüntüsü", "ekran kaydı", "oyun kaydı" ya da "screenshot" yazıyor,
+ *   - telefon ekranının ölçüsü yazıyor ("390x844"),
+ *   - paketin sürümü yazıyor ("1.0.3"),
+ *   - Oyun Geliştiricisi'nin mesai klasöründe (yalnız oyunu çalıştırıp görüntü alır).
+ * Adında taslak, çizim, konsept, logo, ikon, simge, kapak ya da afiş geçen hiçbir zaman sayılmaz.
+ */
+export function ekranGoruntusuMu(yol: string, baslik = '', ajan = ''): boolean {
+  const ad = `${yol.split('/').pop() || ''} ${baslik}`.toLocaleLowerCase('tr').replace(/[-_\s]+/g, ' ');
+  if (/taslak|taslağ|taslag|çizim|cizim|konsept|logo|ikon|simge|kapa[kğg]|afiş|afis/.test(ad)) return false;
+  return /ekran (görüntü|goruntu|kayd|kayıt|kayit)|oyun (kayd|kayıt|kayit)|screenshot/.test(ad)
+    || /(^|\D)[34]\d\dx\d{3}(\D|$)/.test(ad) || /(^|[^\d.])\d+\.\d+\.\d+(\D|$)/.test(ad) || ajan === 'oyun-gelistiricisi';
+}
 
 /** Gece turunun görselleri, arşiv biçiminde */
 export function geceGorselleri(veri: GeceTuruDosyasi | null): ArsivGorseli[] {
@@ -47,7 +67,8 @@ export function geceGorselleri(veri: GeceTuruDosyasi | null): ArsivGorseli[] {
       not: (g.baslik || '').trim(),
       dal: veri.gorselDali,
       yol: g.yol,
-      ...(g.onizleme ? { onizleme: g.onizleme } : {})
+      ...(g.onizleme ? { onizleme: g.onizleme } : {}),
+      ...(ekranGoruntusuMu(g.yol, g.baslik, g.ajan) ? { ekran: true as const } : {})
     })));
 }
 
@@ -60,13 +81,23 @@ export function mesaiDaliTarihi(dal: string): string | null {
   return `${y}-${a}-${g}`;
 }
 
+/** Mesai klasörü günse ("24-12") o gün, yoksa null. Yılı dalın gününe en yakın olan: yılbaşını aşan dalda da doğru */
+export function klasorTarihi(klasor: string, dalTarihi: string): string | null {
+  const m = /^(\d{2})-(\d{2})$/.exec(klasor);
+  if (!m) return null;
+  const [, g, a] = m, yil = Number(dalTarihi.slice(0, 4));
+  const adaylar = [yil - 1, yil, yil + 1].map(y => `${y}-${a}-${g}`).filter(t => { const d = new Date(`${t}T00:00:00Z`); return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(t); });
+  const uzak = (t: string) => Math.abs(Date.parse(t) - Date.parse(dalTarihi));
+  return adaylar.sort((x, y) => uzak(x) - uzak(y))[0] ?? null;
+}
+
 /** Dosya adından okunur kısa not: "gonderi-h49-1.png" → "gonderi h49 1" */
 export const dosyaNotu = (yol: string) => (yol.split('/').pop() || '').replace(GORSEL_UZANTISI, '').replace(/[-_]+/g, ' ').trim();
 
 /** onizleme.py'nin yol sözleşmesi: `onizleme/<yol, uzantı .jpg>` */
 export const onizlemeYolu = (yol: string) => `onizleme/${yol.replace(GORSEL_UZANTISI, '.jpg')}`;
 
-/** Bir mesai dalının dosya listesinden görseller (yalnız `mesai/<ajan>/<dosya>`) */
+/** Bir mesai dalının dosya listesinden görseller (yalnız `mesai/<klasör>/<dosya>`); kadroda olmayan klasör adı ajan sayılmaz */
 export function mesaiGorselleri(dal: string, dosyalar: string[]): ArsivGorseli[] {
   const tarih = mesaiDaliTarihi(dal);
   if (!tarih) return [];
@@ -76,9 +107,12 @@ export function mesaiGorselleri(dal: string, dosyalar: string[]): ArsivGorseli[]
     .sort((a, b) => a.localeCompare(b, 'tr'))
     .map(yol => {
       const oniz = onizlemeYolu(yol);
+      const klasor = yol.split('/')[1];
+      const ajan = AJAN_ADLARI[klasor] || disAracAdi(klasor) ? klasor : '';
       return {
-        id: `${dal}:${yol}`, tarih, kaynak: 'mesai' as const, ajan: yol.split('/')[1], not: dosyaNotu(yol), dal, yol,
-        ...(kume.has(oniz) ? { onizleme: oniz } : {})
+        id: `${dal}:${yol}`, tarih: klasorTarihi(klasor, tarih) || tarih, kaynak: 'mesai' as const, ajan, not: dosyaNotu(yol), dal, yol,
+        ...(kume.has(oniz) ? { onizleme: oniz } : {}),
+        ...(ekranGoruntusuMu(yol, '', ajan) ? { ekran: true as const } : {})
       };
     });
 }

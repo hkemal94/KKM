@@ -43,6 +43,8 @@ export interface Icerik {
   guncellendi?: string;
   /** ISO hafta, "2026-W50" (6 Aralık; ajans yazar, takvim ve haftalık sayaç okur) */
   hafta?: string;
+  /** Paylaşılması planlanan gün, "2027-01-01" (ajans yazar); `tarih` satırın açıldığı gündür */
+  gun?: string;
   /** ajans deposunda resim yolu, ör. "icerik-onizleme/ic-abc.jpg" (6 Aralık) */
   onizleme?: string;
   /** çok sayfalı gönderide sayfaların resim yolları, sırayla (varsa `onizleme` yerine) */

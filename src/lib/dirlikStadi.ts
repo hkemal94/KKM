@@ -5,7 +5,7 @@ import { gizliAdres } from './oyunAssetleri';
 
 /**
  * Dirlik Stadı bölümü (19 Kasım, Kemal; plan: "KKM'de Imperial gibi ayrı bölüm,
- * tek çatı"). Ortak bina kütüphanesinde The Imperial Kemskoy'un yanında durur:
+ * tek çatı"). Ortak bina kütüphanesinde The Imperial Kemsköy'ün yanında durur:
  * çevrilebilir 3B kompleks modeli, ajansın adım adım planları (1–3), her adımda
  * Kemal'in kararları, viki maddesi ve minigolfün planları.
  *

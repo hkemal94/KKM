@@ -9,7 +9,8 @@ import { fazAdi, gonderiKovasi, sendenBekliyorMu, type YapilacakSatiri } from '.
  * - Şu an: yalnız başlama anı yazılı çalışan iş (`suAnMi`). Tablodaki "sürüyor" ve başlamamış "çalışıyor" üstlendiğidir.
  * - Üstlendiği: adı yazılı ama şu an çalışmadığı işler. "Sırada" değil: Sırada, henüz üstlenen olmayan tablo satırıdır
  *   (`yapilacaklar.ts` → `siradakiler`). Sıralaması: işte `oncelik` (1 acil, 2 sırada, 3 sonra), tabloda satırın fazı (1–3); önce 1, 2, 3, önceliksiz; eşitse eskisi.
- * - Aynı iş iki yerdeyse bir kez görünür. Yalnız kesin bağ sayılır (`isinSatiri`); emin olunamayan ayrı kalır.
+ * - Aynı iş iki yerdeyse bir kez görünür. Yalnız kesin bağ sayılır (`isinSatiri`); emin olunamayan ayrı kalır. `kaynak`ı satırın
+ *   kodu olan açık iş varsa satır ayrıca yazılmaz, tabloda üstlenen boş olsa da Sırada sayılmaz (`isliSatirlar`; 24 Aralık).
  * - Kemal'i bekleyen iş burada yok; tek yeri tablodaki "Senin listen". Kemal'in göndermediği ve Park'taki satırlar da girmez.
  */
 export type Oncelik = 1 | 2 | 3;
@@ -41,6 +42,8 @@ export interface Izleme {
   /** Şu an çalışan ajan sayısı (aynı ajanın iki işi bir sayılır; uzun süredir yanıt vermeyen sayılmaz) */
   calisan: number;
   sahipsiz: KisiIsi[];
+  /** İş listesinde açık işi olan tablo satırlarının kodları: bir ajan üstlenmiş demektir */
+  isliSatirlar: Set<string>;
 }
 
 const oncelikOku = (v: unknown): Oncelik | undefined => { const n = Number(v); return n === 1 || n === 2 || n === 3 ? n : undefined; };
@@ -72,13 +75,15 @@ function ayniIsMi(a: string, b: string): boolean {
   const ortak = [...x].filter(k => y.has(k)).length;
   return ortak > 0 && ortak * 2 >= x.size;
 }
+/** İşin `kaynak`ında yazan satır kodu ("K01" ya da "tablo K01") */
+const kaynakKodu = (is: Pick<AjansIsi, 'kaynak'>) => (is.kaynak || '').trim().replace(/^tablo[: ]\s*/i, '');
 /**
  * İşin tablodaki satırı; emin olunamazsa null (iki yerde ayrı görünür). Kesin olan: işin kaynağı satırın kodu ya da
  * metni kodla başlıyor ("W05: …"). Metin kodu yalnız kaynak gösteriyorsa ("tablo W05", "(Kemal 1 Ocak, W05)") iş o
  * satırdan doğmuş başka bir iş olabilir: başlıklar da benzemeli. Metinde birden çok kod varsa bakılmaz.
  */
 export function isinSatiri(is: Pick<AjansIsi, 'metin' | 'kaynak'>, kodla: Map<string, YapilacakSatiri>): YapilacakSatiri | null {
-  const kaynak = kodla.get((is.kaynak || '').trim().replace(/^tablo[: ]\s*/i, ''));
+  const kaynak = kodla.get(kaynakKodu(is));
   if (kaynak) return kaynak;
   const kodlar = new Set(is.metin.match(KOD) || []);
   if (kodlar.size !== 1) return null;
@@ -130,10 +135,10 @@ export function ajanIzleme(acikIsler: AjansIsi[], bitenler: AjansIsi[], satirlar
     const kod = isinSatiri(i, kodla)?.code;
     if (kod) kodunIsleri.set(kod, [...(kodunIsleri.get(kod) || []), i]);
   }
-  // Bir satıra birden çok iş bağlıysa hangisi olduğu belirsiz: hepsi ayrı kalır
+  // Bir satıra birden çok iş bağlıysa işler ayrı yazılır; satır yalnız `kaynak` onu gösteriyorsa düşer
   const satirin = new Map<string, YapilacakSatiri>();
   for (const [kod, l] of kodunIsleri) if (l.length === 1) satirin.set(l[0].id, kodla.get(kod)!);
-  const birlesen = new Set([...satirin.values()].map(s => s.code));
+  const isliSatirlar = new Set([...[...satirin.values()].map(s => s.code), ...isler.map(kaynakKodu).filter(k => kodla.has(k))]);
   const takipli = new Map(takip.filter(t => t.durum.is).map(t => [t.durum.is!.id, t]));
 
   const kisiler = new Map<string, KisiIsi[]>(KADRO.map(k => [k, []]));
@@ -157,7 +162,7 @@ export function ajanIzleme(acikIsler: AjansIsi[], bitenler: AjansIsi[], satirlar
     });
   }
   for (const s of tabloda) {
-    if (birlesen.has(s.code) || sendenBekliyorMu(s)) continue;
+    if (isliSatirlar.has(s.code) || sendenBekliyorMu(s)) continue;
     koy(s.takenBy ? kisiyeCevir(s.takenBy) : SAHIPSIZ, { ...satirdan(s), anahtar: `satir:${s.code}:${s.from || ''}`, kisa: s.title, metin: s.title });
   }
   for (const t of takip) {
@@ -175,7 +180,7 @@ export function ajanIzleme(acikIsler: AjansIsi[], bitenler: AjansIsi[], satirlar
     ...(son.has(kim) ? { sonBiten: son.get(kim) } : {})
   })).sort((a, b) => Number(b.suan.length > 0) - Number(a.suan.length > 0) || Number(b.ustlendi.length > 0) - Number(a.ustlendi.length > 0)
     || enOnce(a) - enOnce(b) || b.ustlendi.length - a.ustlendi.length || a.ad.localeCompare(b.ad, 'tr'));
-  return { ajanlar, calisan: ajanlar.filter(k => calisiyorMu(k, simdi)).length, sahipsiz };
+  return { ajanlar, calisan: ajanlar.filter(k => calisiyorMu(k, simdi)).length, sahipsiz, isliSatirlar };
 }
 
 // ------------------------------------------------------------------ saat

@@ -15,7 +15,7 @@ const ModelOnizleme = React.lazy(() => import('./ModelOnizleme'));
 
 /**
  * Dirlik Stadı bölümü (19 Kasım, Kemal; `lib/dirlikStadi.ts`). Bina
- * kütüphanesinde The Imperial Kemskoy'un yanında: kompleksin çevrilebilir
+ * kütüphanesinde The Imperial Kemsköy'ün yanında: kompleksin çevrilebilir
  * modeli, ajansın adım 1–3 planları (ajansın deposundan canlı), her adımda
  * Kemal'in kararları (soru dosyalarından olduğu gibi), viki maddesi ve
  * minigolfün planları. Yalnız gösterir; hiçbir kayda yazmaz.

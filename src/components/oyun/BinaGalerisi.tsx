@@ -15,7 +15,7 @@ const ModelOnizleme = React.lazy(() => import('./ModelOnizleme'));
 
 /**
  * Ortak bina kütüphanesi galerisi (4 Kasım). Binalar, sokak parçaları ve The
- * Imperial Kemskoy (kat planları ve iç görünümleriyle). Her kartta döndürülebilir
+ * Imperial Kemsköy (kat planları ve iç görünümleriyle). Her kartta döndürülebilir
  * 3B önizleme, yapı türü (tek haritanın Düzenle modundaki) ve "taslak" işareti; Kemal'in kararı için
  * Tamam · Düzelt · Sil (ajansın `kkm/asset-kararlari.json`'una yazılır).
  */
@@ -26,7 +26,7 @@ const GRUPLAR: Array<{ grup: ModelGrubu; baslik: string }> = [
   { grup: 'bitki', baslik: 'Bitkiler' },
   { grup: 'bahce', baslik: 'Bahçe' },
   { grup: 'deniz', baslik: 'Deniz ve liman' },
-  { grup: 'imperial', baslik: 'The Imperial Kemskoy' },
+  { grup: 'imperial', baslik: 'The Imperial Kemsköy' },
   { grup: 'dirlik', baslik: 'Dirlik Stadı' }
 ];
 

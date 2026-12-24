@@ -151,8 +151,8 @@ export const AjanBinasi: React.FC<Props> = ({ dosya, hata, izleme, tablo, ajanla
   const senden = tablo.satirlar ? sendenBekleyenler(tablo.satirlar) : null;
   const tabloBekle = !tablo.satirlar && 'neden' in tablo && tablo.neden.includes('okunuyor');
   const biten = izleme ? bugunBiten(izleme.biten, izleme) : null;
-  // Sırada, Yapılacaklar'daki Sırada'nın aynısı (henüz üstlenen yok); ajanların üstlendikleri ayrı sayılır
-  const sirada = tablo.satirlar ? siradakiler(tablo.satirlar) : null;
+  // Yapılacaklar'daki Sırada, iş listesinde bir ajanın üstlendiği satırlar hariç: onlar o ajanın işinde yazar, iki kez görünmez
+  const sirada = tablo.satirlar ? siradakiler(tablo.satirlar).filter(s => !izleme?.isliSatirlar.has(s.code)) : null;
   const ustlenilen = izleme ? odalar.reduce((t, o) => t + o.ustlendi, 0) : null;
   const ustlenenler = odalar.filter(o => o.ilkIs).sort((a, b) => a.oncelik - b.oncelik).slice(0, 5);
   /** Kems'in henüz iş listesine almadığı istek ve notlar; tabloda satırı yok */

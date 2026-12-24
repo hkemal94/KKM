@@ -13,7 +13,7 @@ import { DUGME_BOS, IKINCIL, KART, YAZI } from '../anasayfa/stil';
  *
  * - Küçük resimde önizleme iner (varsa), yalnız ekrana gelince; büyük hâl basınca.
  * - Her görselde tarih (gün başlığı), ajan, kısa not ve "Yapay zekâ taslağı
- *   (Kemal onaylamadı)" etiketi.
+ *   (Kemal onaylamadı)" etiketi; oyunun ekran görüntüsünde yerine "Ekran görüntüsü" (24 Aralık).
  * - Yalnız okur: kayda ve ajansın deposuna hiçbir şey yazılmaz.
  */
 
@@ -49,8 +49,9 @@ const ArsivResmi: React.FC<{ anahtar: string; g: ArsivGorseli; boy: 'kucuk' | 'b
   );
 };
 
-const Etiket: React.FC<{ className?: string }> = ({ className = '' }) => (
-  <span className={`inline-block px-1.5 py-0.5 rounded-md border border-[#F26B6F]/50 text-[10px] font-semibold leading-tight text-[#B5474B] dark:text-[#F26B6F] ${className}`}>{ETIKET_YAZISI}</span>
+const Etiket: React.FC<{ g: ArsivGorseli; className?: string }> = ({ g, className = '' }) => (g.ekran
+  ? <span className={`inline-block px-1.5 py-0.5 rounded-md border border-[#CFC5B4] dark:border-[#3A3A3A] text-[10px] font-semibold leading-tight ${IKINCIL} ${className}`}>Ekran görüntüsü</span>
+  : <span className={`inline-block px-1.5 py-0.5 rounded-md border border-[#F26B6F]/50 text-[10px] font-semibold leading-tight text-[#B5474B] dark:text-[#F26B6F] ${className}`}>{ETIKET_YAZISI}</span>
 );
 
 export const GorselArsivi: React.FC = () => {
@@ -133,7 +134,7 @@ export const GorselArsivi: React.FC = () => {
             </select>
             <span className={`ml-auto text-[11px] ${IKINCIL}`}>{suzulmus.length} görsel · {gunler.length} gün</span>
           </div>
-          <p className={`text-[12px] ${IKINCIL}`}>Hepsi yapay zekâ taslağı; sen onaylamadan hiçbir yere gitmez. Görsele basınca büyür.</p>
+          <p className={`text-[12px] ${IKINCIL}`}>Ekran görüntüsü yazmayanlar yapay zekâ taslağı; sen onaylamadan hiçbir yere gitmez. Görsele basınca büyür.</p>
           {mesaiHatasi && <p className={`text-[12px] ${IKINCIL}`}>Mesai Modu dalları okunamadı ({mesaiHatasi}); yalnız gece turu görünüyor.</p>}
           {!gunler.length && <p className={`${KART} p-3.5 text-[12px] ${IKINCIL}`}>Bu süzgeçte görsel yok.</p>}
           {gunler.map(gun => (
@@ -150,7 +151,7 @@ export const GorselArsivi: React.FC = () => {
                     <figcaption className="mt-1 space-y-0.5">
                       <div className={`text-[11px] font-semibold truncate ${YAZI}`}>{g.ajan ? ajanAdi(g.ajan) : 'Ajan yazılmamış'} <span className={`font-normal ${IKINCIL}`}>· {KAYNAK_ADI[g.kaynak]}</span></div>
                       {g.not && <div className={`text-[11px] leading-snug line-clamp-2 ${IKINCIL}`} title={g.not}>{g.not}</div>}
-                      <Etiket />
+                      <Etiket g={g} />
                     </figcaption>
                   </figure>
                 ))}
@@ -166,7 +167,7 @@ export const GorselArsivi: React.FC = () => {
             <div className="flex-1 min-w-0">
               <div className={`text-[13px] font-semibold truncate ${YAZI}`}>{buyukGorsel.not || 'Görsel'}</div>
               <div className={`text-[11px] ${IKINCIL}`}>{turGunuYazi(buyukGorsel.tarih)} · {buyukGorsel.ajan ? ajanAdi(buyukGorsel.ajan) : 'Ajan yazılmamış'} · {KAYNAK_ADI[buyukGorsel.kaynak]}</div>
-              <Etiket className="mt-1" />
+              <Etiket g={buyukGorsel} className="mt-1" />
             </div>
             <button type="button" onClick={() => setBuyuk(null)} className={`inline-flex items-center gap-1 min-h-11 px-3 rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] text-[12px] font-semibold ${YAZI} cursor-pointer`}>
               <X className="w-3.5 h-3.5" /> Kapat
