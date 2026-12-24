@@ -1,8 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, ExternalLink, ImageOff, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, ExternalLink, ImageOff, RotateCw, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { gorselAdresi } from '../../lib/geceTuru';
 import { asamaAdi, PLATFORM_ADI, TUR_ADI, type Icerik } from '../../lib/icerikProfilleri';
-import { onizlemeAdimi, onizlemeAdimiMi, sayfaGec, sayfaSirasi, taslakBaglantisi } from '../../lib/icerikOnizleme';
+import { onizlemeAdimi, onizlemeAdimiMi, sayfaGec, sayfaSirasi } from '../../lib/icerikOnizleme';
+import { onizlemeYollari } from '../../lib/icerikTakvimi';
+import { asilKaynaklar, gosterilecekBaglanti, onizlemeKaynaklari, resimHatasi, type GorselKaynagi } from '../../lib/gonderiGorseli';
+import { useGorunur } from '../../lib/gorunur';
+import { GonderiYazisiKutusu } from './GonderiYazisiKutusu';
 import { YakinlasanGorsel, type YakinlasanGorselTutamagi } from './YakinlasanGorsel';
 
 /**
@@ -14,58 +18,116 @@ import { YakinlasanGorsel, type YakinlasanGorselTutamagi } from './YakinlasanGor
  * 8 Aralık (Kemal: taslağı Canva'ya gitmeden görmek): büyük görünümün altında
  * kartın tam başlığı, türü, kanalları, aşaması ve tam açıklaması, "Taslağı aç";
  * telefonun geri hareketi pencereyi kapatır (`lib/icerikOnizleme.ts`).
+ * 24 Aralık (Kemal: "neden ta GitHub'a gidiyorum?"): büyük görünümde asıl (tam boy) dosya, yazıyı kopyalama ve
+ * görseli indirme; resim inmezse sebebi yazar. Görselin yerleri `lib/gonderiGorseli.ts`.
  */
 
-const RESIM_DALLARI = ['gece-turu-gorseller', 'main'];
+type ResimDurumu = { adres: string | null; hata: string | null; kaynak: GorselKaynagi | null };
+const BEKLIYOR: ResimDurumu = { adres: null, hata: null, kaynak: null };
 
-function useAjansResmi(anahtar: string, yol: string | undefined): { adres: string | null; hata: boolean } {
-  const [d, setD] = useState<{ adres: string | null; hata: boolean }>({ adres: null, hata: false });
+/** Kaynakları sırayla dener, ilk ineni verir. `acik` değilken hiçbir şey indirmez */
+function useAjansResmi(anahtar: string, kaynaklar: GorselKaynagi[], acik = true): ResimDurumu & { yenile: () => void } {
+  const [d, setD] = useState<ResimDurumu>(BEKLIYOR);
+  const [deneme, setDeneme] = useState(0);
+  const iz = JSON.stringify(kaynaklar);
   useEffect(() => {
-    setD({ adres: null, hata: false });
-    if (!yol) return;
-    if (/^https?:\/\//.test(yol)) { setD({ adres: yol, hata: false }); return; }
+    setD(BEKLIYOR);
+    const liste = JSON.parse(iz) as GorselKaynagi[];
+    if (!acik || !liste.length) return;
     let iptal = false;
-    RESIM_DALLARI.reduce<Promise<string>>(
-      (onceki, dal) => onceki.catch(() => gorselAdresi(anahtar, dal, yol)),
-      Promise.reject(new Error('dal yok')),
-    ).then(a => { if (!iptal) setD({ adres: a, hata: false }); }).catch(() => { if (!iptal) setD({ adres: null, hata: true }); });
+    void (async () => {
+      let sebep = '';
+      for (const k of liste) {
+        try {
+          const adres = await gorselAdresi(anahtar, k.dal, k.yol);
+          if (!iptal) setD({ adres, hata: null, kaynak: k });
+          return;
+        } catch (e) {
+          // "Bulunamadı" en zayıf sebep: başka yerde izin ya da bağlantı hatası çıktıysa o yazılır
+          if (!sebep || !/\(404\)/.test(String(e))) sebep = resimHatasi(e);
+        }
+        if (iptal) return;
+      }
+      if (!iptal) setD({ adres: null, hata: sebep, kaynak: null });
+    })();
     return () => { iptal = true; };
-  }, [anahtar, yol]);
-  return d;
+  }, [anahtar, iz, acik, deneme]);
+  return { ...d, yenile: () => setDeneme(n => n + 1) };
 }
 
-const Resim: React.FC<{ anahtar: string; yol: string; alt: string; className?: string }> = ({ anahtar, yol, alt, className = '' }) => {
-  const { adres, hata } = useAjansResmi(anahtar, yol);
-  if (adres) return <img src={adres} alt={alt} loading="lazy" className={`w-full h-full object-cover ${className}`} />;
+const DOSYA_BOZUK = 'Dosya indi ama resim olarak açılmadı.';
+const ZEMIN = 'w-full h-full flex items-center justify-center bg-[#F3EFE8] dark:bg-[#1C1C1C] text-[#6A5E4C] dark:text-[#B8B6B2]';
+const Donen = () => <span className="w-4 h-4 rounded-full border-2 border-current border-t-transparent animate-spin" aria-label="Resim yükleniyor" />;
+
+/** Küçük kare; resim ekrana yaklaşınca iner */
+const Resim: React.FC<{ anahtar: string; yol: string; alt: string }> = ({ anahtar, yol, alt }) => {
+  const kutu = useRef<HTMLSpanElement>(null);
+  const { adres, hata } = useAjansResmi(anahtar, onizlemeKaynaklari(yol), useGorunur(kutu));
+  if (adres) return <img src={adres} alt={alt} loading="lazy" className="w-full h-full object-cover" />;
+  return <span ref={kutu} title={hata || undefined} className={ZEMIN}>{hata ? <ImageOff className="w-4 h-4" aria-label={hata} /> : <Donen />}</span>;
+};
+
+/** Gönderinin bir sayfası: kendi oranında, kırpılmadan. İnmezse sebebi ve "Yeniden dene" */
+const Sayfa: React.FC<{ anahtar: string; kaynaklar: GorselKaynagi[]; alt: string; acik: boolean; onAc: () => void; onOran?: (oran: number) => void }> = ({ anahtar, kaynaklar, alt, acik, onAc, onOran }) => {
+  const { adres, hata, yenile } = useAjansResmi(anahtar, kaynaklar, acik);
+  const [bozuk, setBozuk] = useState<string | null>(null);
+  const sebep = hata || (adres && bozuk === adres ? DOSYA_BOZUK : null);
   return (
-    <span className={`w-full h-full flex items-center justify-center bg-[#F3EFE8] dark:bg-[#1C1C1C] text-[#6A5E4C] dark:text-[#B8B6B2] ${className}`}>
-      {hata ? <ImageOff className="w-4 h-4" aria-label="Resim okunamadı" /> : <span className="w-4 h-4 rounded-full border-2 border-current border-t-transparent animate-spin" aria-label="Resim yükleniyor" />}
-    </span>
+    <div className="snap-start shrink-0 w-full h-full">
+      {sebep ? (
+        <div className={`${ZEMIN} flex-col gap-2 p-4 text-center`} role="img" aria-label={`${alt}: ${sebep}`}>
+          <ImageOff className="w-5 h-5" aria-hidden />
+          <span className="text-[13px] leading-snug">{sebep}</span>
+          {hata && <button type="button" onClick={yenile} className="min-h-11 px-3 inline-flex items-center gap-1.5 text-[13px] font-semibold underline cursor-pointer"><RotateCw className="w-3.5 h-3.5" /> Yeniden dene</button>}
+        </div>
+      ) : (
+        <button type="button" onClick={onAc} aria-label={`${alt}: büyüt`} className="block w-full h-full cursor-zoom-in">
+          {adres
+            ? <img src={adres} alt={alt} className="w-full h-full object-contain" onError={() => setBozuk(adres)}
+                onLoad={e => { const r = e.currentTarget; if (r.naturalWidth && r.naturalHeight) onOran?.(r.naturalWidth / r.naturalHeight); }} />
+            : <span className={ZEMIN}><Donen /></span>}
+        </button>
+      )}
+    </div>
   );
 };
 
-/** Kartta: kare resim; çok sayfalıda yana kaydırılır, köşede "2/5". Dokununca büyür. */
-export const OnizlemeSeridi: React.FC<{ anahtar: string; yollar: string[]; baslik: string; onAc: (sira: number) => void }> = ({ anahtar, yollar, baslik, onAc }) => {
+/**
+ * Kartta gönderinin kendisi: kendi oranında, kırpılmadan (kutu ilk sayfanın oranını alır; 4:5'ten uzun görselin
+ * iki yanı boş kalır, kart uzamaz); çok sayfalıda yana
+ * kaydırılır ya da okla geçilir, köşede "2/5". Dokununca büyür. Yalnız ekrana yaklaşan sayfa iner.
+ */
+export const OnizlemeSeridi: React.FC<{ anahtar: string; icerik: Icerik; onAc: (sira: number) => void; className?: string }> = ({ anahtar, icerik, onAc, className = '' }) => {
+  const yollar = onizlemeYollari(icerik);
+  const asil = asilKaynaklar(icerik);
   const [sira, setSira] = useState(0);
+  /** Şimdiye kadar gelinen en ileri sayfa: inmiş sayfa geri dönünce yeniden istenmez */
+  const [enIleri, setEnIleri] = useState(0);
+  const [oran, setOran] = useState(4 / 5);
   const serit = useRef<HTMLDivElement>(null);
+  const gorunur = useGorunur(serit);
   if (!yollar.length) return null;
+  const git = (yon: 1 | -1) => { const el = serit.current; el?.scrollTo({ left: (sira + yon) * el.clientWidth, behavior: 'smooth' }); };
+  const ok = (yon: 1 | -1) => (
+    <button type="button" onClick={() => git(yon)} aria-label={`${icerik.baslik}: ${yon === 1 ? 'sonraki' : 'önceki'} sayfa`}
+      className={`absolute top-1/2 -translate-y-1/2 ${yon === 1 ? 'right-1' : 'left-1'} w-11 h-11 hidden sm:flex items-center justify-center cursor-pointer`}>
+      <span className="w-8 h-8 rounded-full flex items-center justify-center bg-[#FAF8F5]/90 dark:bg-[#1C1C1C]/85 text-[#0E1C4F] dark:text-[#ECECEA]">{yon === 1 ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}</span>
+    </button>
+  );
   return (
-    <div className="relative max-w-[260px]">
-      <div ref={serit} className="flex overflow-x-auto snap-x snap-mandatory rounded-lg [scrollbar-width:none]"
-        onScroll={e => { const el = e.currentTarget; setSira(Math.round(el.scrollLeft / Math.max(1, el.clientWidth))); }}>
+    <div className={`relative overflow-hidden bg-[#F3EFE8] dark:bg-[#1C1C1C] ${className}`}>
+      <div ref={serit} style={{ aspectRatio: oran }} className="flex overflow-x-auto snap-x snap-mandatory [scrollbar-width:none]"
+        onScroll={e => { const el = e.currentTarget; const n = sayfaSirasi(Math.round(el.scrollLeft / Math.max(1, el.clientWidth)), yollar.length); setSira(n); setEnIleri(e0 => Math.max(e0, n)); }}>
         {yollar.map((y, i) => (
-          <button key={y} type="button" onClick={() => onAc(i)} aria-label={`${baslik}: ${i + 1}. sayfayı büyüt`}
-            className="snap-start shrink-0 w-full aspect-square cursor-zoom-in">
-            <Resim anahtar={anahtar} yol={y} alt={`${baslik} (${i + 1}/${yollar.length})`} />
-          </button>
+          <Sayfa key={y} anahtar={anahtar} kaynaklar={[...onizlemeKaynaklari(y), ...(asil[i] ? [asil[i]!] : [])]} acik={gorunur && i <= enIleri + 1}
+            alt={yollar.length > 1 ? `${icerik.baslik} (${i + 1}/${yollar.length})` : icerik.baslik} onAc={() => onAc(i)} onOran={i === 0 ? o => setOran(Math.max(o, 4 / 5)) : undefined} />
         ))}
       </div>
       {yollar.length > 1 && (
         <>
-          <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full bg-[#0E1C4F]/80 dark:bg-[#1C1C1C]/80 text-[#F3EFE8] text-[10.5px] font-semibold tabular-nums">{Math.min(sira, yollar.length - 1) + 1}/{yollar.length}</span>
-          <span className="absolute bottom-1.5 inset-x-0 flex justify-center gap-1 pointer-events-none">
-            {yollar.map((y, i) => <span key={y} className={`w-1.5 h-1.5 rounded-full ${i === sira ? 'bg-[#F3EFE8]' : 'bg-[#F3EFE8]/45'}`} />)}
-          </span>
+          <span className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-[#0E1C4F]/80 dark:bg-[#1C1C1C]/85 text-[#F3EFE8] text-[12px] font-semibold tabular-nums pointer-events-none">{sira + 1}/{yollar.length}</span>
+          {sira > 0 && ok(-1)}
+          {sira < yollar.length - 1 && ok(1)}
         </>
       )}
     </div>
@@ -92,8 +154,16 @@ export const OnizlemeBuyuk: React.FC<{ anahtar: string; yollar: string[]; baslik
   gecRef.current = gec;
   const kapatRef = useRef(onKapat);
   kapatRef.current = onKapat;
-  const { adres, hata } = useAjansResmi(anahtar, yollar[sira]);
-  const baglanti = taslakBaglantisi(icerik?.baglanti);
+  // Önce hemen görünen önizleme, asıl dosya inince o; asıl dosya inmezse önizleme kalır
+  const asilYeri = icerik ? asilKaynaklar(icerik)[sira] ?? null : null;
+  const onizleme = useAjansResmi(anahtar, onizlemeKaynaklari(yollar[sira]));
+  const asil = useAjansResmi(anahtar, asilYeri ? [asilYeri] : []);
+  const [bozuk, setBozuk] = useState<string | null>(null);
+  const resim = [asil, onizleme].find(r => r.adres && r.adres !== bozuk);
+  const adres = resim?.adres ?? null;
+  const bekliyor = !(onizleme.adres || onizleme.hata) || (!!asilYeri && !(asil.adres || asil.hata));
+  const hata = bekliyor ? null : onizleme.hata || DOSYA_BOZUK;
+  const baglanti = icerik ? gosterilecekBaglanti(icerik) : null;
 
   /** Kapatma tek yoldan: geçmişte pencerenin adımı varsa geri gidilir, kapanışı geri olayı yapar */
   const kapat = () => {
@@ -128,18 +198,24 @@ export const OnizlemeBuyuk: React.FC<{ anahtar: string; yollar: string[]; baslik
     </button>
   );
   const taslakDugmesi = baglanti && (
-    <a href={baglanti} target="_blank" rel="noreferrer" title="Taslağı Canva'da düzenlemek için aç"
+    <a href={baglanti} target="_blank" rel="noreferrer" title="Taslağı yeni sekmede aç"
       className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-full bg-[#F3EFE8] text-[#0E1C4F] dark:text-[#1C1C1C] text-[12.5px] font-semibold hover:bg-[#F26B6F] shrink-0">
       Taslağı aç <ExternalLink className="w-3.5 h-3.5" />
     </a>
   );
+  const indirDugmesi = resim?.adres && (
+    <a href={resim.adres} download={resim.kaynak?.yol.split('/').pop() || 'gorsel.jpg'} title={resim === asil ? 'Tam boy dosya' : 'Küçük önizleme'}
+      className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-full border border-[#F3EFE8]/40 text-[12.5px] font-semibold hover:border-[#F26B6F] shrink-0">
+      <Download className="w-3.5 h-3.5" /> {resim === asil ? 'Görseli indir' : 'Önizlemeyi indir'}
+    </a>
+  );
 
   return (
-    <div className="fixed inset-0 z-[60] flex flex-col bg-[#0E1C4F]/95 dark:bg-[#1C1C1C]/95 backdrop-blur-md text-[#F3EFE8]"
+    <div className="m-0! fixed inset-0 z-[60] flex flex-col bg-[#0E1C4F]/95 dark:bg-[#1C1C1C]/95 backdrop-blur-md text-[#F3EFE8]"
       role="dialog" aria-modal="true" aria-label={`${baslik} büyük görünüm`}>
       <div className="flex items-center gap-2 px-3 sm:px-5 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2">
         <div className="min-w-0 flex-1">
-          <span className="block text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-[#F3EFE8]/60">Taslak önizleme</span>
+          <span className="block text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-[#F3EFE8]/60">{icerik?.asama === 'hazir' ? 'Paylaşıma hazır' : 'Taslak önizleme'}</span>
           <span className="block text-[14px] font-semibold truncate">{baslik}{coklu && <span className="ml-2 text-[11px] font-normal tabular-nums text-[#F3EFE8]/60">{sira + 1} / {yollar.length}</span>}</span>
         </div>
         <button type="button" onClick={() => gorsel.current?.yakinlastir(1 / 1.4)} disabled={olcek <= 1} aria-label="Uzaklaştır" className={`${yuvarlak} hidden sm:inline-flex`}><ZoomOut className="w-5 h-5" /></button>
@@ -149,10 +225,10 @@ export const OnizlemeBuyuk: React.FC<{ anahtar: string; yollar: string[]; baslik
       <div className="flex-1 min-h-0 flex items-center gap-2 px-2 sm:px-4">
         {coklu && <span className="hidden sm:inline-flex">{ok(-1)}</span>}
         {adres ? (
-          <YakinlasanGorsel ref={gorsel} adres={adres} alt={`${baslik} (${sira + 1}/${yollar.length})`} onKaydir={gec} onBosTik={kapat} onOlcek={setOlcek}
+          <YakinlasanGorsel ref={gorsel} adres={adres} alt={`${baslik} (${sira + 1}/${yollar.length})`} onKaydir={gec} onBosTik={kapat} onOlcek={setOlcek} onHata={() => setBozuk(adres)}
             className="flex-1 h-full min-w-0" />
         ) : (
-          <div className="flex-1 h-full flex items-center justify-center text-[13px] text-[#F3EFE8]/70" onClick={kapat}>{hata ? 'Resim okunamadı.' : 'Resim yükleniyor…'}</div>
+          <div className="flex-1 h-full flex items-center justify-center text-[13px] text-[#F3EFE8]/70" onClick={kapat}>{hata || 'Resim yükleniyor…'}</div>
         )}
         {coklu && <span className="hidden sm:inline-flex">{ok(1)}</span>}
       </div>
@@ -178,8 +254,9 @@ export const OnizlemeBuyuk: React.FC<{ anahtar: string; yollar: string[]; baslik
             </div>
             {taslakDugmesi}
           </div>
+          {indirDugmesi}
           {icerik.ozet
-            ? <p className="text-[13px] leading-relaxed whitespace-pre-line break-words text-[#F3EFE8]/90">{icerik.ozet}</p>
+            ? <GonderiYazisiKutusu ozet={icerik.ozet} koyu />
             : <p className="text-[12px] text-[#F3EFE8]/55">Açıklama yok.</p>}
         </div>
       ) : <div className="pb-[max(0.5rem,env(safe-area-inset-bottom))]" />}

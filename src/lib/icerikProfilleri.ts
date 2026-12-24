@@ -4,7 +4,7 @@ import { ajansaDosyaYaz } from './tepsiAjansa';
 import { istekEkle } from './kemalIstekleri';
 import { asamaYaz, type Asama } from './icerikAsamalari';
 
-export { ASAMALAR, AKIS, akisKomsulari, asamaAdi, beklemeyeAlinabilir, videoListeleri, type Asama } from './icerikAsamalari';
+export { ASAMALAR, AKIS, akisKomsulari, asamaAdi, beklemeyeAlinabilir, varsayilanAsama, videoListeleri, type Asama } from './icerikAsamalari';
 
 /**
  * İçerik → Profiller (12 Kasım, Kemal: "kanallar öncesi markalar veya profil

@@ -21,6 +21,9 @@ export const AKIS: Asama[] = ['fikir', 'taslak', 'hazir', 'paylasildi'];
 
 export const asamaAdi = (a: Asama): string => ASAMALAR.find(x => x.id === a)?.ad || a;
 
+/** Açılışta görünen aşama: hazır gönderi varsa Hazır, yoksa Fikir (24 Aralık) */
+export const varsayilanAsama = (satirlar: Array<{ asama: Asama }>): Asama => (satirlar.some(s => s.asama === 'hazir') ? 'hazir' : 'fikir');
+
 /** Akışta önceki ve sonraki aşama; Beklemede'nin ikisi de yok */
 export function akisKomsulari(a: Asama): { onceki?: Asama; sonraki?: Asama } {
   const i = AKIS.indexOf(a);

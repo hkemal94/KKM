@@ -27,12 +27,6 @@ export function sayfaGec(sira: number, yon: 1 | -1, sayfaSayisi: number): number
   return (sira + yon + sayfaSayisi) % sayfaSayisi;
 }
 
-/** "Taslağı aç" yalnız web adresine gider (Canva ya da Drive); başka yazı bağlantı sayılmaz */
-export function taslakBaglantisi(baglanti: string | undefined): string | null {
-  const b = (baglanti || '').trim();
-  return /^https?:\/\/\S+$/i.test(b) ? b : null;
-}
-
 /**
  * Telefonun geri hareketi büyük görünümü kapatsın: pencere açılınca geçmişe
  * bu işaretli bir adım eklenir, geri gelince pencere kapanır.
