@@ -75,7 +75,7 @@ const Adimlar: React.FC<{
               </span>
               {d.dolu
                 ? <Check aria-label="dolu" className="w-4 h-4 shrink-0 text-[#336659] dark:text-[#7FBFAE]" />
-                : <span className={`shrink-0 text-[12px] font-semibold ${sakin ? IKINCIL : KIREMIT}`}>{d.yazi}</span>}
+                : <span className={`shrink-0 text-[12px] font-semibold ${d.bosluk && !sakin ? KIREMIT : IKINCIL}`}>{d.yazi}</span>}
               <ChevronDown className={`w-4 h-4 shrink-0 ${acik === d.id ? 'rotate-180' : ''} ${IKINCIL}`} />
             </button>
             {acik === d.id && <div className={`px-3 pt-2 pb-3 border-t ${CIZGI} bg-[#F3EFE8]/60 dark:bg-[#1C1C1C]/60`}>{ciz(d.id)}</div>}

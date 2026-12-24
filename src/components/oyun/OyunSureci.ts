@@ -174,7 +174,7 @@ export const GDD_SECIMLERI: Record<string, GddSecimi[]> = {
     { id: 'kamera', etiket: 'Kamera', secenekler: ['Üstten', 'İzometrik', '2D yandan', 'Birinci şahıs', 'Menü / kart tabanlı'] }
   ],
   gorsel: [
-    { id: 'stil', etiket: 'Görsel stil', secenekler: ['Piksel sanat', 'El çizimi 2D', 'Düşük poligon 3D', 'Gerçekçi 3D', 'Kâğıt / kolaj'] },
+    { id: 'stil', etiket: 'Görsel stil', secenekler: ['Piksel sanat', 'El çizimi 2D', 'Kalem ve suluboya', 'Düşük poligon 3D', 'Gerçekçi 3D', 'Kâğıt / kolaj'] },
     { id: 'palet', etiket: 'Palet', secenekler: ['Marka paleti (lacivert, kiremit, krem)', 'Kendi paleti'] }
   ],
   ses: [
@@ -324,12 +324,16 @@ export const FAZ_ADIMLARI: Record<string, string[]> = {
   gdd: ADIM_SIRASI.filter(id => !['kunye', 'ozet', 'dunya', 'gorsel'].includes(id))
 };
 
-/** Adım ne kadar dolu: seçim sorusu varsa cevapsız soru sayısı, yoksa yazı var mı. `ozet`: seçilenler, yoksa yazının başı */
-export function adimDurumu(kayit: Item | undefined, bolumId: string): { dolu: boolean; yazi: string; ozet: string } {
+/**
+ * Adım ne kadar dolu: seçim sorusu varsa cevapsız soru sayısı, yoksa yazı var mı. `ozet`: seçilenler, yoksa yazının başı.
+ * Notu yazılı adıma "boş" denmez: karar notta olabilir, eksik olan yalnız işaret ("notu var · 2 işaretsiz"; `bosluk` false).
+ */
+export function adimDurumu(kayit: Item | undefined, bolumId: string): { dolu: boolean; bosluk: boolean; yazi: string; ozet: string } {
   const notlar = kayit?.notes || '';
   const secimler = GDD_SECIMLERI[bolumId] || [];
   const eksik = secimler.filter(s => !secilenler(notlar, s).length).length;
   const ozet = secimler.flatMap(s => secilenler(notlar, s)).join(' · ') || serbestYazi(notlar).split('\n')[0];
-  if (!bolumYapildi(kayit)) return { dolu: false, yazi: 'boş', ozet: '' };
-  return eksik ? { dolu: false, yazi: `${eksik} seçim boş`, ozet } : { dolu: true, yazi: 'dolu', ozet };
+  if (!bolumYapildi(kayit)) return { dolu: false, bosluk: true, yazi: 'boş', ozet: '' };
+  if (!eksik) return { dolu: true, bosluk: false, yazi: 'dolu', ozet };
+  return serbestYazi(notlar) ? { dolu: false, bosluk: false, yazi: `notu var · ${eksik} işaretsiz`, ozet } : { dolu: false, bosluk: true, yazi: `${eksik} seçim boş`, ozet };
 }
