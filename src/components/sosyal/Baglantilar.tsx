@@ -37,7 +37,7 @@ export const Baglantilar: React.FC = () => {
   const [bekle, setBekle] = useState(false);
   const [kopyalandi, setKopyalandi] = useState(false);
   const kanallar = durum?.youtube.kanallar || [];
-  const youtube = sorun ? sorun.yazi : !durum ? 'okunuyor…' : durum.kasaSorunu || (!durum.youtube.ayarVar ? 'ayarı girilmedi' : kanallar.length ? `bağlı · ${kanallar.map(k => k.ad).join(', ')}` : 'bağlı değil');
+  const youtube = sorun ? sorun.yazi : !durum ? 'okunuyor…' : durum.kasaSorunu || (!durum.youtube.ayarVar ? 'yükleme bağlantısı kurulmadı' : kanallar.length ? `bağlı · ${kanallar.map(k => k.ad).join(', ')}` : 'bağlı değil');
   const baglanir = !!durum && !durum.kasaSorunu && durum.youtube.ayarVar;
   const bagla = async () => {
     setBekle(true); setHata('');
