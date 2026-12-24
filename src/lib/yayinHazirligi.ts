@@ -6,7 +6,7 @@ import { CIKIS_YOLU, cikisiCoz, type CikisDenetimi, type CikisDurumu, type Cikis
 
 /**
  * Yayın hazırlığı (15 Aralık, Kemal onayladı; plan: ajansın
- * `oneriler/2026-12-15-kkm-yayin-hazirligi-plani.md`). Bütün oyunlar aynı 25
+ * `oneriler/2026-12-15-kkm-yayin-hazirligi-plani.md`). Bütün oyunlar aynı 26
  * maddeyi görür; maddelerin adı, sırası, grubu ve kimin işi olduğu yalnız
  * burada yazılır. Her oyunun durumu kendi deposunda, bugünkü çıkış dosyasının
  * (`docs/cikis-hazirlik.json`) içinde, `yayin` alanında durur; ajans öneri
@@ -32,7 +32,7 @@ export type YayinSirasi = 'Kemal' | 'Kol' | 'Ajans' | 'sonra';
 
 export interface YayinTanimi {
   id: string;
-  /** 1'den 25'e sıra */
+  /** Kalıcı madde numarası; ekrandaki yeri listedeki sırasıdır */
   no: number;
   grup: string;
   ad: string;
@@ -54,7 +54,7 @@ export const YAYIN_GRUPLARI: { id: string; ad: string }[] = [
 
 const t = (no: number, id: string, grup: string, ad: string, kim: string, kanitIpucu: string): YayinTanimi => ({ id, no, grup, ad, kim, kanitIpucu });
 
-/** Ortak 25 madde (plan, 2. bölüm). Sıra ve kimlikler değişmez; ajans dosyada bu kimlikleri yazar. */
+/** Ortak 25 madde (plan, 2. bölüm) ve 24 Aralık'ta eklenen 26. Numara ve kimlikler değişmez; ajans dosyada bu kimlikleri yazar. */
 export const YAYIN_MADDELERI: YayinTanimi[] = [
   t(1, 'play-hesabi', 'hesaplar', 'Play geliştirici hesabı onaylı', 'Kemal', 'uygulama oluşturulabiliyor'),
   t(2, 'tacir-beyani', 'hesaplar', 'Tacir (satıcı) beyanı', 'Kemal', 'kapali-test.md'),
@@ -76,6 +76,8 @@ export const YAYIN_MADDELERI: YayinTanimi[] = [
   t(18, 'yas-derecelendirmesi', 'formlar', 'Yaş derecelendirmesi', 'Ajans taslak', 'yas-derecelendirmesi.md'),
   t(19, 'icerik-beyanlari', 'formlar', 'Uygulama içeriği beyanları', 'Ajans taslak', 'play-console-beyanlari.md'),
   t(20, 'android-paketi', 'paket', 'Android paketi üretiliyor', 'Ajans', 'android-paketi.md'),
+  // Kemal, 24 Aralık: simülatör yeşil olmadan imzalı paket üretilmez, hiçbir paket testçiye gitmez.
+  t(26, 'acilis-denemesi', 'paket', 'Simülatör açılış denemesi (Android 13–16)', 'Ajans', '"Android paketi" iş akışı'),
   t(21, 'yukleme-anahtari', 'paket', 'Yükleme anahtarı ve sırlar', 'Kemal', 'paket özeti "İmzalı"'),
   t(22, 'play-uygulama', 'yayin', 'Uygulama Play\'de oluşturuldu, bilgiler girildi', 'Kemal', ''),
   t(23, 'kapali-test', 'yayin', 'Kapalı test: en az 12 kişi, 14 gün', 'Kemal', ''),
@@ -192,7 +194,7 @@ function yeniMaddeler(yayin: unknown): Map<string, Record<string, unknown>> {
 }
 
 /**
- * Ham JSON'u 25 maddelik yayın hazırlığına çevirir. Ne `yayin` ne `gruplar`
+ * Ham JSON'u 26 maddelik yayın hazırlığına çevirir. Ne `yayin` ne `gruplar`
  * varsa null. Dosyada olmayan madde "bilinmiyor"dur; taslak hiçbir zaman
  * "yapıldı" sayılmaz.
  */
@@ -205,14 +207,14 @@ export function yayiniCoz(ham: unknown): YayinHazirligi | null {
   const cevrilen = eski ? eskidenCevir(eski) : new Map<string, { durum: YayinDurumu; not: string }>();
   const yeni = yeniMaddeler(h.yayin);
   const asamalar = new Map([...yeni].map(([id, y]) => [id, yazi(y.asama)] as const));
-  const ham25 = YAYIN_MADDELERI.map((tanim): YayinMaddesi => {
+  const hamListe = YAYIN_MADDELERI.map((tanim): YayinMaddesi => {
     const y = yeni.get(tanim.id);
     if (y) return { ...tanim, durum: durumuCoz(y.durum), sira: sirayiCoz(y.sira), not: yazi(y.not), kanit: yazi(y.kanit), tarih: yazi(y.tarih), eskidenCevrildi: false };
     const e = cevrilen.get(tanim.id);
     if (e) return { ...tanim, durum: e.durum, not: e.not, kanit: '', tarih: '', eskidenCevrildi: true };
     return { ...tanim, durum: 'bilinmiyor', not: '', kanit: '', tarih: '', eskidenCevrildi: false };
   });
-  const maddeler = ham25.map(m => (suruyorMu(m, ham25, asamalar.get(m.id)) ? { ...m, suruyor: true } : m));
+  const maddeler = hamListe.map(m => (suruyorMu(m, hamListe, asamalar.get(m.id)) ? { ...m, suruyor: true } : m));
   const veriler = (Array.isArray(h.veriler) ? h.veriler : []).map(yazi).filter(Boolean);
   const baglantilar: Record<string, string> = {};
   const hamBag = yeniVar ? (h.yayin as Record<string, unknown>).baglantilar : null;

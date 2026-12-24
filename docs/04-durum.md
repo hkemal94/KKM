@@ -14,7 +14,8 @@ burası "şu an neredeyiz"i söyler. Kısa tutulur.
 
 - Kemal, 24 Aralık: "yapılmış ama eksik görünen var mı?" Vardı: Oyunlar → oyun → Yayın, adında Kemal geçen her bitmemiş maddeyi "Senin payın"a koyuyordu; ajansı, Kol'u ya da önceki adımı bekleyenler de oradaydı.
 - Oyunun dosyasında madde başına yeni, isteğe bağlı `sira` alanı: Kemal, Kol, Ajans ya da sonra. "Senin payın" yalnız sırası Kemal'de olanı gösterir; Bütün liste'de bitmemiş maddenin yanında "sıra sende / Kol'da / ajansta / sırası gelmedi" yazar. Alan yoksa eski kural geçerli.
-- Yeni durum "gerekmiyor" (`gerekmiyor`): o sürümde yapılmayacak iş. Toplama girmez (Cards Club'da reklamsız kapalı test: 25 yerine 22 madde üzerinden sayılır), "Yaptım" düğmesi çıkmaz.
+- Yeni durum "gerekmiyor" (`gerekmiyor`): o sürümde yapılmayacak iş. Toplama girmez (Cards Club'da reklamsız kapalı test: üç reklam maddesi sayılmaz), "Yaptım" düğmesi çıkmaz.
+- 26. madde "Simülatör açılış denemesi (Android 13–16)", Paket bölümünde (Kemal, 24 Aralık: hiçbir oyun paketi simülatörde açılmadan testçilere gitmez).
 - Durumları her oyunun kendi deposundaki öneri değiştirir; önce bu birleşmeli, yoksa "gerekmiyor" eski ekranda "bilinmiyor" görünür. Görüntüler: `docs/gorseller/yayin-listesi-sira/`.
 
 ## 24 Aralık: Yükleme anahtarı sayfası her oyunda (K, `anahtar-her-oyun`)

@@ -3,7 +3,7 @@
  * önce tamamlanacak maddeleri (menüler, sesler, titreşim, erişilebilirlik,
  * kayıt, dil, hukuki sayfalar, mağaza). Oyun ajanı her oyunun deposunda
  * `docs/cikis-hazirlik.json`'u yazar; KKM yalnız okur, hiçbir yere yazmaz.
- * 15 Aralık: dosyayı `lib/yayinHazirligi.ts` okur (25 maddelik Yayın sekmesi); bu
+ * 15 Aralık: dosyayı `lib/yayinHazirligi.ts` okur (26 maddelik Yayın sekmesi); bu
  * eski gruplar orada 5. maddenin ayrıntısı ve eski biçimin çevirisi olarak durur.
  *
  * Biçim: { oyun, denetim, gruplar: [{ id, ad, maddeler: [{ id, ad, durum: var|yarim|yok, not }] }], veriler: [yazı] }

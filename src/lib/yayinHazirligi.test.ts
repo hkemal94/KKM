@@ -1,4 +1,4 @@
-// Yayın hazırlığı (25 madde): `npm test`
+// Yayın hazırlığı (26 madde): `npm test`
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -7,10 +7,10 @@ import { YAYIN_GRUPLARI, YAYIN_MADDELERI, kemalinSirasi, kanitBaglantisi, playDu
 const ornek = (ad: string) => JSON.parse(readFileSync(new URL(`./testVerisi/${ad}.json`, import.meta.url), 'utf-8'));
 const madde = (d: ReturnType<typeof yayiniCoz>, id: string) => d!.maddeler.find(m => m.id === id)!;
 
-test('yayin: tanım 25 madde, 1..25 sıralı, kimlikler tekil, her madde bir grupta', () => {
-  assert.equal(YAYIN_MADDELERI.length, 25);
-  assert.deepEqual(YAYIN_MADDELERI.map(m => m.no), Array.from({ length: 25 }, (_, i) => i + 1));
-  assert.equal(new Set(YAYIN_MADDELERI.map(m => m.id)).size, 25);
+test('yayin: tanım 26 madde, 1..26 eksiksiz, kimlikler tekil, her madde bir grupta', () => {
+  assert.equal(YAYIN_MADDELERI.length, 26);
+  assert.deepEqual(YAYIN_MADDELERI.map(m => m.no).sort((a, b) => a - b), Array.from({ length: 26 }, (_, i) => i + 1));
+  assert.equal(new Set(YAYIN_MADDELERI.map(m => m.id)).size, 26);
   const gruplar = new Set(YAYIN_GRUPLARI.map(g => g.id));
   for (const m of YAYIN_MADDELERI) assert.ok(gruplar.has(m.grup), m.id);
 });
@@ -18,7 +18,7 @@ test('yayin: tanım 25 madde, 1..25 sıralı, kimlikler tekil, her madde bir gru
 test('yayin: yeni biçim okunur; yazılmayan madde bilinmiyor, bilinmeyen kimlik atlanır', () => {
   const d = yayiniCoz(ornek('yayin-ornek'))!;
   assert.equal(d.bicim, 'yeni');
-  assert.equal(d.maddeler.length, 25);
+  assert.equal(d.maddeler.length, 26);
   assert.equal(madde(d, 'tacir-beyani').durum, 'yapildi');
   assert.equal(madde(d, 'tacir-beyani').kanit, 'docs/magaza/kapali-test.md');
   assert.equal(madde(d, 'tacir-beyani').tarih, '2026-12-10');
@@ -32,8 +32,8 @@ test('yayin: yeni biçim okunur; yazılmayan madde bilinmiyor, bilinmeyen kimlik
   assert.equal(madde(d, 'oyun-ici').durum, 'taslak');
   assert.equal(madde(d, 'oyun-ici').eskidenCevrildi, false);
   const s = yayinSayimi(d.maddeler);
-  assert.deepEqual([s.yapildi, s.taslak, s.yapilmadi, s.toplam], [4, 3, 1, 25]);
-  assert.equal(s.bilinmiyor, 17);
+  assert.deepEqual([s.yapildi, s.taslak, s.yapilmadi, s.toplam], [4, 3, 1, 26]);
+  assert.equal(s.bilinmiyor, 18);
   assert.deepEqual(d.veriler, ['Yerel kayıt']);
 });
 
@@ -55,7 +55,7 @@ test('yayin: eski biçim (DK Lite, 11 Aralık) çevrilir', () => {
   assert.equal(madde(d, 'kapali-test').durum, 'taslak');
   assert.equal(madde(d, 'play-hesabi').durum, 'bilinmiyor');
   const s = yayinSayimi(d.maddeler);
-  assert.equal(s.toplam, 25);
+  assert.equal(s.toplam, 26);
   assert.equal(s.yapildi, 1);
   assert.equal(s.taslak, 10); // oyun içi, hukuki, lisanslar, metin, ekran görüntüleri, kategori, üç form, kapalı test
   assert.ok(d.eski && d.eski.gruplar.length === 8);
@@ -73,7 +73,7 @@ test('yayin: bozuk dosya çökmez', () => {
   assert.equal(yayiniCoz('x'), null);
   assert.equal(yayiniCoz({ oyun: 'x' }), null);
   const d = yayiniCoz({ yayin: { maddeler: 'bozuk' } })!;
-  assert.equal(yayinSayimi(d.maddeler).bilinmiyor, 25);
+  assert.equal(yayinSayimi(d.maddeler).bilinmiyor, 26);
 });
 
 test('yayin: kanıt bağlantısı', () => {
@@ -125,7 +125,7 @@ test('yayin: gerekmeyen madde toplama girmez; "Senin payın" yalnız sırası Ke
     'ikon': { durum: 'yapilmadi' } // sıra yok, sahibi ajans
   } } })!;
   const s = yayinSayimi(d.maddeler);
-  assert.deepEqual([s.gerekmiyor, s.toplam], [1, 24]);
+  assert.deepEqual([s.gerekmiyor, s.toplam], [1, 25]);
   const pay = d.maddeler.filter(m => m.durum !== 'bilinmiyor' && kemalinSirasi(m)).map(m => m.id);
   assert.deepEqual(pay, ['android-paketi', 'yukleme-anahtari', 'play-uygulama']);
   assert.equal(madde(d, 'play-uygulama').sira, undefined);
