@@ -7,9 +7,13 @@ import { auth } from './firebase';
 export class SunucuHatasi extends Error {
   constructor(readonly kod: string, yazi: string, readonly govde: Record<string, unknown> = {}) { super(yazi); }
 }
-/** Bağlı değilken ve kurulum bitmeden ekranda yazan */
+/** Kurulum bitmeden sunucunun verdiği kod */
 export const SAHIP_AYARI_YOK = 'sahip-ayari-yok';
-export const SAHIP_AYARI_YAZISI = 'Sahip ayarı girilmedi';
+/** Sahip kapısının kodları (`src/sunucu/kimlik.ts`); yazıları ekrana olduğu gibi çıkar */
+const KAPI_KODLARI = [SAHIP_AYARI_YOK, 'giris-yok', 'giris-gecersiz', 'sahip-degil', 'kimlik-okunamadi'];
+/** İstek kapıda kaldıysa sebebin sade yazısı; başka hatada undefined */
+export const kapiYazisi = (h: unknown): string | undefined =>
+  h instanceof SunucuHatasi && KAPI_KODLARI.includes(h.kod) ? h.message : undefined;
 
 export async function sahipliIstek<T>(yol: `/api/${string}`, govde?: unknown): Promise<T> {
   await auth.authStateReady();
