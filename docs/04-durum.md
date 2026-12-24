@@ -15,6 +15,17 @@ burası "şu an neredeyiz"i söyler. Kısa tutulur.
 - Sosyal medya → Bağlantılar'da YouTube satırı "ayarı girilmedi" yerine "yükleme bağlantısı kurulmadı" der. Sayılar ayrı anahtarla gelir ve İçerik → Profiller'de görünür; bu satır yalnız zamanlı yüklemeyi anlatır.
 - Kayıt değişmedi, basılacak düğme yok.
 
+## 24 Aralık: "Senden bekleyen" sessizce 0 demez; harita yedeği uyarısı (K, `senin-listen-sayaci`)
+
+- **Senin adımın olanlar:** iş Kol'un ya da bir ajanın üstündeyken Kemal'in yapacağı bir adım varsa satır Senin listen'de ayrı grupta durur, adımın cümlesi satırda yazar. Tabloda isteğe bağlı `kemalAdimi` alanından gelir (yazan Kems); alan boşsa hiçbir satır fazladan görünmez.
+- Bu satırda Gönder ya da Bitti "adımımı yaptım" demektir: işaret kalkar, iş kapanmaz, Sırada'ya döner. Geri al işareti de geri getirir.
+- "Senden bekleyen" sayısı bu satırları da sayar; ana sayfa, zil, Kimde ne var, ajanların binası ve Oyunlar aynı işlevden okur (`sendenBekliyorMu`, `sendenOku`).
+- **Okunamayan tablo:** zil hiçbir şey yazmıyor, "Bildirim yok" diyordu; artık "—" ve sebebi yazar. Tarayıcıda kalan eski hâldeki 0 da "—" görünür, sıfırdan büyükse yanında "(son bilinen)" yazar.
+- Bütün gün açık kalan sekmeye dönünce sayı yeniden okunur; önceden sayfa açılışındaki sayı kalıyordu.
+- **Harita yedeği:** eski harita kaydının durup durmadığı okunurken ya da okunamazken de eski yedekler kapalı bölümde; "en son 24 Kasım" gecikme gibi öne çıkmaz.
+- **Aylık yedek:** bu tarayıcı yedeği bilmiyorsa "Henüz yedek alınmadı" değil "Bu tarayıcıda yedek bilgisi yok" yazar; yedek başka cihazdan alınmış olabilir.
+- Kayda (Firestore) yazılmaz, basılacak düğme yok. Görüntüler (uydurma veriyle): `docs/gorseller/senin-listen-sayaci/`.
+
 ## 24 Aralık: Projeler kartı, görsel arşivi ve küçük düzeltmeler (K, `projeler-karti-ve-arsiv`)
 
 - **Projeler (ana sayfa):** her oyunda aynı düzen: Şu an, Sırada, Son güncelleme (gün ve İstanbul saati). Oyunlar alt alta, yayına yakın olan üstte (`projeOyunlari.ts` → `YAYIN_SIRASI`, tek yer). Simge oyunun onaylı uygulama ikonu; DK Lite ile Dondurmacı Kızlar depolarındaki logo aynı külah olduğu için kart ikisini aynı gösteriyordu.

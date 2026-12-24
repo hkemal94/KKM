@@ -338,13 +338,13 @@ export const HaritaYedegiKarti: React.FC<Props> = ({ items, settings }) => {
         </div>
       )}
 
-      {kuralYok && kayitVar !== false && (
+      {kuralYok && kayitVar === true && (
         <p className="mt-2 ml-7 text-[12px] text-[#6A5E4C] dark:text-[#B8B6B2]">
           Harita yedeğinin bulut kopyası veritabanı kuralı yayımlanınca açılır. O zamana kadar "Yedeği al" yalnız Drive'a yazar;
           buluta hiçbir şey (yarım bile) yazılmaz.
         </p>
       )}
-      {listeHatasi && kayitVar !== false && (
+      {listeHatasi && kayitVar === true && (
         <p className="mt-2 ml-7 text-[12px] text-[#D6484C] dark:text-[#F26B6F]">
           Buluttaki harita yedekleri okunamadı: {listeHatasi}. "Yedeği al" yine Drive'a yazar.
         </p>
@@ -356,7 +356,13 @@ export const HaritaYedegiKarti: React.FC<Props> = ({ items, settings }) => {
           <ul className="divide-y divide-[#CFC5B4]/50 dark:divide-[#3A3A3A]">{liste.map(bulutSatiri)}</ul>
         </AcilirBolum>
       )}
-      {liste && kayitVar !== false && (
+      {/* Kaydın durup durmadığı okunurken ya da okunamadıysa: tarih gecikmiş yedek gibi öne çıkmaz */}
+      {liste && kayitVar === null && liste.length > 0 && (
+        <AcilirBolum baslik={`Buluttaki harita yedekleri (${liste.length})`} className={`mt-2.5 ml-7 ${ayrac} pt-1`}>
+          <ul className="divide-y divide-[#CFC5B4]/50 dark:divide-[#3A3A3A]">{liste.map(bulutSatiri)}</ul>
+        </AcilirBolum>
+      )}
+      {liste && kayitVar === true && (
         <div className={`mt-2.5 ml-7 ${ayrac} pt-2`}>
           <p className={altBaslik}>Buluttaki harita yedekleri</p>
           {liste.length === 0 && <p className="mt-1 text-[12px] text-[#6A5E4C] dark:text-[#B8B6B2]">Bulutta henüz harita yedeği yok.</p>}
@@ -405,6 +411,7 @@ export const HaritaYedegiKarti: React.FC<Props> = ({ items, settings }) => {
         <p className={not}>
           {kayitVar === false
             ? 'Eski harita kaydı silindi: ayrıca harita yedeği alınmaz; eski harita yedekleri listede durur.'
+            : kayitVar === null ? 'Eski harita kaydının bulutta durup durmadığı okunamadı ya da okunuyor; duruyorsa onun yedeği de alınır.'
             : `Eski harita kaydı bulutta duruyor: onun yedeği de alınır (bulutta en çok ${EN_COK_YEDEK}). Geri yükleme yok: eski harita silindi (kodu git geçmişinde).`}
         </p>
         <p className={not}>KKM Drive'da hiçbir yedeği silmez; eskileri sen silebilirsin ("Klasörü aç").</p>

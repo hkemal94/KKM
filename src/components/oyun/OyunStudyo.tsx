@@ -235,7 +235,7 @@ export const OyunStudyo: React.FC<OyunStudyoProps> = (p) => {
   /** Oyunun Kemal'de duran işi; Bugün ekranıyla aynı işlev. Üstteki "Senden iş" bunların toplamı. */
   const sendenler = useMemo(() => new Map(liste.map(o => {
     const bolum = oyunBolumu(depoOku(o.kayit), oyunAdi(o.kayit) || '');
-    return [o.id, yapilacak.satirlar && bolum ? oyundaBekleyenler(yapilacak.satirlar, bolum).length : null] as const;
+    return [o.id, yapilacak.satirlar && bolum ? oyundaBekleyenler(yapilacak.satirlar, bolum).length || (yapilacak.eski ? null : 0) : null] as const;
   })), [liste, yapilacak]);
   const depolar = useMemo(() => liste.map(o => depoOku(o.kayit)).filter(Boolean).join('|'), [liste]);
   const [yayinda, setYayinda] = useState<number | null>(null);
@@ -297,7 +297,7 @@ export const OyunStudyo: React.FC<OyunStudyoProps> = (p) => {
         ['Oyun', liste.length],
         ['Oynanıyor', liste.filter(o => { const d = depoOku(o.kayit); return d && oynanacakAdres(d); }).length],
         ['Yayında', yayinda],
-        ['Senden iş', yapilacak.satirlar ? [...sendenler.values()].reduce<number>((t, n) => t + (n ?? 0), 0) : null, true]
+        ['Senden iş', yapilacak.satirlar ? [...sendenler.values()].reduce<number>((t, n) => t + (n ?? 0), 0) || (yapilacak.eski ? null : 0) : null, true]
       ]} />
       {!yapilacak.satirlar && 'neden' in yapilacak && (
         <div className={`flex flex-wrap items-center gap-2 text-[12.5px] ${IKINCIL}`}>

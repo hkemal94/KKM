@@ -12,7 +12,7 @@ test('gecenGun ve sonYedekYazisi', () => {
   assert.equal(sonYedekYazisi({ zaman: simdi - 1000, kaynak: 'drive' }, simdi), 'Bugün yedek alındı');
   assert.equal(sonYedekYazisi({ zaman: simdi - 40 * GUN, kaynak: 'drive' }, simdi), 'Son yedek 40 gün önce');
   assert.equal(sonYedekYazisi({ zaman: null, kaynak: 'drive' }, simdi), "Drive'da henüz tam yedek yok");
-  assert.equal(sonYedekYazisi({ zaman: null, kaynak: 'tarayici' }, simdi), 'Henüz yedek alınmadı');
+  assert.equal(sonYedekYazisi({ zaman: null, kaynak: 'tarayici' }, simdi), 'Bu tarayıcıda yedek bilgisi yok');
 });
 
 test('driveSonYedegi: Drive bilgisi tarayıcınınkinin yerine geçer', () => {

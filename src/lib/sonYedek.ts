@@ -51,9 +51,10 @@ export const useSonYedek = (): SonYedek => useSyncExternalStore(abone, oku, oku)
 export const gecenGun = (zaman: number | null, simdi = Date.now()): number | null =>
   zaman === null ? null : Math.max(0, Math.floor((simdi - zaman) / 86_400_000));
 
-/** "Bugün yedek alındı", "Son yedek 3 gün önce", "Henüz yedek alınmadı" (saf iş) */
+/** "Bugün yedek alındı", "Son yedek 3 gün önce", "Bu tarayıcıda yedek bilgisi yok" (saf iş).
+ * Yalnız tarayıcının hafızasına bakıp "yedek alınmadı" denmez: yedek başka cihazdan alınmış olabilir (24 Aralık). */
 export const sonYedekYazisi = (s: SonYedek, simdi = Date.now()) => {
   const gun = gecenGun(s.zaman, simdi);
-  if (gun === null) return s.kaynak === 'drive' ? "Drive'da henüz tam yedek yok" : 'Henüz yedek alınmadı';
+  if (gun === null) return s.kaynak === 'drive' ? "Drive'da henüz tam yedek yok" : 'Bu tarayıcıda yedek bilgisi yok';
   return gun === 0 ? 'Bugün yedek alındı' : `Son yedek ${gun} gün önce`;
 };

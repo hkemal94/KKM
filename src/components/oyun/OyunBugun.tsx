@@ -38,7 +38,9 @@ function useOyunIsleri(depo: string, ad: string): OyunIsleri {
   return useMemo((): OyunIsleri => {
     if (!t.satirlar) return t;
     const bolum = oyunBolumu(depo, ad);
-    return bolum ? { satirlar: oyundaBekleyenler(t.satirlar, bolum) } : { satirlar: null, neden: "Yapılacaklar'da bu oyunun bölümü yok." };
+    if (!bolum) return { satirlar: null, neden: "Yapılacaklar'da bu oyunun bölümü yok." };
+    const l = oyundaBekleyenler(t.satirlar, bolum);
+    return t.eski && !l.length ? { satirlar: null, neden: t.eski } : { satirlar: l, eski: t.eski }; // eski hâldeki 0 "iş yok" değildir
   }, [t, depo, ad]);
 }
 
@@ -63,7 +65,7 @@ const SendenBeklenen: React.FC<{ isler: OyunIsleri; onSatir: (kod: string) => vo
   return (
     <section className={`${KART} pt-1.5 overflow-hidden lg:flex-1`}>
       <div className="px-4 flex items-center gap-2">
-        <h2 className={`flex-1 ${BASLIK}`}>Senden beklenen{l && <> · <span className={`tabular-nums ${l.length ? KIREMIT : IKINCIL}`}>{l.length}</span></>}</h2>
+        <h2 className={`flex-1 ${BASLIK}`}>Senden beklenen{l && <> · <span className={`tabular-nums ${l.length ? KIREMIT : IKINCIL}`}>{l.length}</span>{'eski' in isler && isler.eski && ' (son bilinen)'}</>}</h2>
         <button type="button" onClick={onTablo} className={`min-h-11 lg:min-h-9 inline-flex items-center gap-1 text-[12px] ${IKINCIL} hover:text-[#F26B6F] cursor-pointer`}>Yapılacaklar <ArrowRight className="w-3.5 h-3.5" /></button>
       </div>
       {!l && (

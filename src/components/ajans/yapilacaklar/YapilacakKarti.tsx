@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ImageOff, RotateCw, X } from 'lucide-react';
 import {
-  enYeniUstte, DURUM_ADLARI, DURUM_DUGMELERI, durumDegisikligi, FAZLAR, fazAdi, geriAlDegisikligi, gonderDegisikligi, gonderiKovasi, listeyeAlDegisikligi, NOT_SINIRI,
-  satirDurumu, satirKimligi, satirYeri, sendenBekliyorMu, TUR_ADLARI, ustlenenAdi, type SatirDegisikligi, type YapilacakSatiri
+  enYeniUstte, DURUM_ADLARI, DURUM_DUGMELERI, durumDegisikligi, FAZLAR, fazAdi, geriAlDegisikligi, gonderDegisikligi, gonderiKovasi, kemalAdimi, listeyeAlDegisikligi, NOT_SINIRI,
+  satirDurumu, satirKimligi, satirYeri, sendenBekliyorMu, TUR_ADLARI, ustlenenAdi, yalnizAdimMi, type SatirDegisikligi, type YapilacakSatiri
 } from '../../../lib/yapilacaklar';
 import type { GorselIsi } from '../../../lib/yapilacaklarDurumu';
 import { compressImageBase64, compressPngKeepAlpha, dosyayiOku } from '../../../lib/imageCompressor';
@@ -78,7 +78,7 @@ export const YapilacakKarti = React.memo<Props>(({ satir: s, yuklenen, kol, onIs
   const kimlik = satirKimligi(s);
   const durum = satirDurumu(s);
   const yer = satirYeri(s), kova = gonderiKovasi(s);
-  const gonder = (ad: string, sinif?: string) => <button type="button" onClick={() => onIslem(s, gonderDegisikligi(new Date()))} className={sinif}>{ad}</button>;
+  const gonder = (ad: string, sinif?: string) => <button type="button" onClick={() => onIslem(s, gonderDegisikligi(new Date(), s))} className={sinif}>{ad}</button>;
   const resimler = Array.isArray(s.images) ? s.images : [];
   const konusma = enYeniUstte(s.log);
 
@@ -95,6 +95,7 @@ export const YapilacakKarti = React.memo<Props>(({ satir: s, yuklenen, kol, onIs
       <div>
         <div className="yt-baslik">{s.title}</div>
         {s.desc && <div className="yt-tarif">{s.desc}</div>}
+        {!s.handled && kemalAdimi(s) && <p className="yt-adim"><b>Senin adımın:</b> {kemalAdimi(s)}</p>}
         <div className="yt-etiketler">
           <span className="yt-etiket durum">{DURUM_ADLARI[durum]}</span>
           {s.kind && <span className={`yt-etiket ${s.kind}`}>{TUR_ADLARI[s.kind] || s.kind}</span>}
@@ -141,7 +142,7 @@ export const YapilacakKarti = React.memo<Props>(({ satir: s, yuklenen, kol, onIs
 
       <div className="yt-gonder">
         {s.handled ? <small>İşlendi{s.handledBy ? ` · ${ustlenenAdi(s.handledBy)}` : ''}</small>
-          : yer === 'liste' ? <small>{sendenBekliyorMu(s) ? 'Cevabını bekliyor' : 'Göndermedin'}</small>
+          : yer === 'liste' ? <small>{!sendenBekliyorMu(s) ? 'Göndermedin' : !yalnizAdimMi(s) ? 'Cevabını bekliyor' : s.takenBy ? `${ustlenenAdi(s.takenBy)} adımını bekliyor` : 'Adımını bekliyor'}</small>
           : yer === 'gonder' && <small>{kova === 'park' ? 'Park' : s.takenBy ? `${ustlenenAdi(s.takenBy)} üstlendi` : 'Kol / Kems kutusunda'}</small>}
         {!kol && (yer === 'liste' ? gonder('Gönder') : (
           <>
