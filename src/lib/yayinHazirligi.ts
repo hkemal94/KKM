@@ -6,7 +6,7 @@ import { CIKIS_YOLU, cikisiCoz, type CikisDenetimi, type CikisDurumu, type Cikis
 
 /**
  * Yayın hazırlığı (15 Aralık, Kemal onayladı; plan: ajansın
- * `oneriler/2026-12-15-kkm-yayin-hazirligi-plani.md`). Bütün oyunlar aynı 25
+ * `oneriler/2026-12-15-kkm-yayin-hazirligi-plani.md`). Bütün oyunlar aynı 26
  * maddeyi görür; maddelerin adı, sırası, grubu ve kimin işi olduğu yalnız
  * burada yazılır. Her oyunun durumu kendi deposunda, bugünkü çıkış dosyasının
  * (`docs/cikis-hazirlik.json`) içinde, `yayin` alanında durur; ajans öneri
@@ -16,20 +16,23 @@ import { CIKIS_YOLU, cikisiCoz, type CikisDenetimi, type CikisDurumu, type Cikis
  * Dosyanın yeni biçimi (eski alanlar `gruplar`, `veriler` durabilir):
  * {
  *   "oyun": "DK Lite", "denetim": "2026-12-15",
- *   "yayin": { "maddeler": { "<madde kimliği>": { "durum": "yapildi|taslak|yapilmadi|bilinmiyor",
- *     "asama": "suruyor", "not": "…", "kanit": "docs/… ya da https://…", "tarih": "2026-12-15" } },
+ *   "yayin": { "maddeler": { "<madde kimliği>": { "durum": "yapildi|taslak|yapilmadi|gerekmiyor|bilinmiyor",
+ *     "asama": "suruyor", "sira": "Kemal|Kol|Ajans|sonra", "not": "…", "kanit": "docs/… ya da https://…", "tarih": "2026-12-15" } },
  *     "baglantilar": { "magaza": "https://play.google.com/store/…", "gizlilik": "https://…" } },
  *   "gruplar": [ … oyun içi ayrıntı, eski biçim … ], "veriler": [ … ]
  * }
  * `asama` isteğe bağlı: bitmemiş ama süren iş (14 günü dolmamış kapalı test); durum "taslak" kalır, sayıya girmez.
+ * `gerekmiyor`: bu sürümde yapılmayacak iş (ör. reklamsız oyunda reklam birimleri); toplama girmez, nedeni `not`ta yazar.
+ * `sira` isteğe bağlı: iş şu an kimde; "sonra" = önce başka maddeler bitmeli. Yazılmamışsa maddenin sahibine (`kim`) bakılır.
  * `yayin` yoksa (eski biçim) eski maddelerden bilinenler çevrilir, gerisi "bilinmiyor".
  */
 
-export type YayinDurumu = 'yapildi' | 'taslak' | 'yapilmadi' | 'bilinmiyor';
+export type YayinDurumu = 'yapildi' | 'taslak' | 'yapilmadi' | 'gerekmiyor' | 'bilinmiyor';
+export type YayinSirasi = 'Kemal' | 'Kol' | 'Ajans' | 'sonra';
 
 export interface YayinTanimi {
   id: string;
-  /** 1'den 25'e sıra */
+  /** Kalıcı madde numarası; ekrandaki yeri listedeki sırasıdır */
   no: number;
   grup: string;
   ad: string;
@@ -51,7 +54,7 @@ export const YAYIN_GRUPLARI: { id: string; ad: string }[] = [
 
 const t = (no: number, id: string, grup: string, ad: string, kim: string, kanitIpucu: string): YayinTanimi => ({ id, no, grup, ad, kim, kanitIpucu });
 
-/** Ortak 25 madde (plan, 2. bölüm). Sıra ve kimlikler değişmez; ajans dosyada bu kimlikleri yazar. */
+/** Ortak 25 madde (plan, 2. bölüm) ve 24 Aralık'ta eklenen 26. Numara ve kimlikler değişmez; ajans dosyada bu kimlikleri yazar. */
 export const YAYIN_MADDELERI: YayinTanimi[] = [
   t(1, 'play-hesabi', 'hesaplar', 'Play geliştirici hesabı onaylı', 'Kemal', 'uygulama oluşturulabiliyor'),
   t(2, 'tacir-beyani', 'hesaplar', 'Tacir (satıcı) beyanı', 'Kemal', 'kapali-test.md'),
@@ -73,6 +76,8 @@ export const YAYIN_MADDELERI: YayinTanimi[] = [
   t(18, 'yas-derecelendirmesi', 'formlar', 'Yaş derecelendirmesi', 'Ajans taslak', 'yas-derecelendirmesi.md'),
   t(19, 'icerik-beyanlari', 'formlar', 'Uygulama içeriği beyanları', 'Ajans taslak', 'play-console-beyanlari.md'),
   t(20, 'android-paketi', 'paket', 'Android paketi üretiliyor', 'Ajans', 'android-paketi.md'),
+  // Kemal, 24 Aralık: simülatör yeşil olmadan imzalı paket üretilmez, hiçbir paket testçiye gitmez.
+  t(26, 'acilis-denemesi', 'paket', 'Simülatör açılış denemesi (Android 13–16)', 'Ajans', '"Android paketi" iş akışı'),
   t(21, 'yukleme-anahtari', 'paket', 'Yükleme anahtarı ve sırlar', 'Kemal', 'paket özeti "İmzalı"'),
   t(22, 'play-uygulama', 'yayin', 'Uygulama Play\'de oluşturuldu, bilgiler girildi', 'Kemal', ''),
   t(23, 'kapali-test', 'yayin', 'Kapalı test: en az 12 kişi, 14 gün', 'Kemal', ''),
@@ -85,6 +90,8 @@ export interface YayinMaddesi extends YayinTanimi {
   durum: YayinDurumu;
   /** Bitmedi ama sürüyor (`suruyorMu`) */
   suruyor?: boolean;
+  /** İş şu an kimde; dosyada yazmıyorsa yok */
+  sira?: YayinSirasi;
   not: string;
   /** Depodaki dosya yolu ya da https adresi; yoksa boş */
   kanit: string;
@@ -106,7 +113,9 @@ export interface YayinHazirligi {
   baglantilar: Record<string, string>;
 }
 
-export interface YayinSayimi { yapildi: number; taslak: number; yapilmadi: number; bilinmiyor: number; toplam: number }
+export interface YayinSayimi { yapildi: number; taslak: number; yapilmadi: number; gerekmiyor: number; bilinmiyor: number;
+  /** Gerekmeyenler dışındaki madde sayısı */
+  toplam: number }
 
 const yazi = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 
@@ -116,8 +125,17 @@ export function durumuCoz(v: unknown): YayinDurumu {
   if (s === 'yapildi' || s === 'yapıldı' || s === 'var') return 'yapildi';
   if (s === 'taslak' || s === 'yarim' || s === 'yarım') return 'taslak';
   if (s === 'yapilmadi' || s === 'yapılmadı' || s === 'yok') return 'yapilmadi';
+  if (s === 'gerekmiyor') return 'gerekmiyor';
   return 'bilinmiyor';
 }
+
+const SIRALAR: Record<string, YayinSirasi> = { kemal: 'Kemal', kol: 'Kol', ajans: 'Ajans', sonra: 'sonra' };
+/** Tanınmayan yazı yok sayılır (maddenin sahibine bakılır) */
+const sirayiCoz = (v: unknown): YayinSirasi | undefined => SIRALAR[yazi(v).toLocaleLowerCase('tr')];
+
+/** Kemal'in şu an yapabileceği iş mi: dosyada sıra yazıyorsa o, yazmıyorsa sahibi arasında Kemal varsa evet */
+export const kemalinSirasi = (m: Pick<YayinMaddesi, 'durum' | 'kim' | 'sira'>) =>
+  m.durum !== 'yapildi' && m.durum !== 'gerekmiyor' && (m.sira ? m.sira === 'Kemal' : /Kemal/.test(m.kim));
 
 const eskidenDurum = (d: CikisDurumu): YayinDurumu => (d === 'var' ? 'yapildi' : d === 'yarim' ? 'taslak' : 'yapilmadi');
 
@@ -176,7 +194,7 @@ function yeniMaddeler(yayin: unknown): Map<string, Record<string, unknown>> {
 }
 
 /**
- * Ham JSON'u 25 maddelik yayın hazırlığına çevirir. Ne `yayin` ne `gruplar`
+ * Ham JSON'u 26 maddelik yayın hazırlığına çevirir. Ne `yayin` ne `gruplar`
  * varsa null. Dosyada olmayan madde "bilinmiyor"dur; taslak hiçbir zaman
  * "yapıldı" sayılmaz.
  */
@@ -189,14 +207,14 @@ export function yayiniCoz(ham: unknown): YayinHazirligi | null {
   const cevrilen = eski ? eskidenCevir(eski) : new Map<string, { durum: YayinDurumu; not: string }>();
   const yeni = yeniMaddeler(h.yayin);
   const asamalar = new Map([...yeni].map(([id, y]) => [id, yazi(y.asama)] as const));
-  const ham25 = YAYIN_MADDELERI.map((tanim): YayinMaddesi => {
+  const hamListe = YAYIN_MADDELERI.map((tanim): YayinMaddesi => {
     const y = yeni.get(tanim.id);
-    if (y) return { ...tanim, durum: durumuCoz(y.durum), not: yazi(y.not), kanit: yazi(y.kanit), tarih: yazi(y.tarih), eskidenCevrildi: false };
+    if (y) return { ...tanim, durum: durumuCoz(y.durum), sira: sirayiCoz(y.sira), not: yazi(y.not), kanit: yazi(y.kanit), tarih: yazi(y.tarih), eskidenCevrildi: false };
     const e = cevrilen.get(tanim.id);
     if (e) return { ...tanim, durum: e.durum, not: e.not, kanit: '', tarih: '', eskidenCevrildi: true };
     return { ...tanim, durum: 'bilinmiyor', not: '', kanit: '', tarih: '', eskidenCevrildi: false };
   });
-  const maddeler = ham25.map(m => (suruyorMu(m, ham25, asamalar.get(m.id)) ? { ...m, suruyor: true } : m));
+  const maddeler = hamListe.map(m => (suruyorMu(m, hamListe, asamalar.get(m.id)) ? { ...m, suruyor: true } : m));
   const veriler = (Array.isArray(h.veriler) ? h.veriler : []).map(yazi).filter(Boolean);
   const baglantilar: Record<string, string> = {};
   const hamBag = yeniVar ? (h.yayin as Record<string, unknown>).baglantilar : null;
@@ -207,8 +225,8 @@ export function yayiniCoz(ham: unknown): YayinHazirligi | null {
 }
 
 export function yayinSayimi(maddeler: { durum: YayinDurumu }[]): YayinSayimi {
-  const s: YayinSayimi = { yapildi: 0, taslak: 0, yapilmadi: 0, bilinmiyor: 0, toplam: 0 };
-  for (const m of maddeler) { s[m.durum]++; s.toplam++; }
+  const s: YayinSayimi = { yapildi: 0, taslak: 0, yapilmadi: 0, gerekmiyor: 0, bilinmiyor: 0, toplam: 0 };
+  for (const m of maddeler) { s[m.durum]++; if (m.durum !== 'gerekmiyor') s.toplam++; }
   return s;
 }
 

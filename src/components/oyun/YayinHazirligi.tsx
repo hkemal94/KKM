@@ -9,15 +9,15 @@ import { Ayrintilar, CIZGI, KIREMIT, Katla, type Ayrinti } from './OyunParcalari
 import { istekEkle } from '../../lib/kemalIstekleri';
 import { cikisSayimi, CIKIS_YOLU, type CikisDurumu } from '../../lib/cikisHazirlik';
 import {
-  YAYIN_GRUPLARI, YAYIN_TOPLAM, anahtarSayfasi, kanitBaglantisi, yaptimMetni, yayiniOkuOnbellekli, yayinOkunamadi, yayinSayimi,
-  type YayinDurumu, type YayinHazirligi, type YayinMaddesi
+  YAYIN_GRUPLARI, YAYIN_TOPLAM, anahtarSayfasi, kanitBaglantisi, kemalinSirasi, yaptimMetni, yayiniOkuOnbellekli, yayinOkunamadi, yayinSayimi,
+  type YayinDurumu, type YayinHazirligi, type YayinMaddesi, type YayinSirasi
 } from '../../lib/yayinHazirligi';
 
 /**
  * Yayın sekmesi (15 Aralık, Kemal; eski "Çıkışa hazırlık" bununla birleşti):
- * bütün oyunların ortak 25 maddesi (`lib/yayinHazirligi.ts`), durumu oyunun
+ * bütün oyunların ortak 26 maddesi (`lib/yayinHazirligi.ts`), durumu oyunun
  * deposundaki `docs/cikis-hazirlik.json`'dan. Her satırda durum, kim, kanıt.
- * 22 Aralık (Kemal, Oyunlar planı 3. adım): üstte sayı ve yalnız Kemal'in bitmemiş payı; 25 maddenin tamamı,
+ * 22 Aralık (Kemal, Oyunlar planı 3. adım): üstte sayı ve yalnız Kemal'in bitmemiş payı; 26 maddenin tamamı,
  * mağaza rehberi ve oyun belgeleri altta kapalı.
  * "Yaptım" ajansa istek düşer (`kkm/istekler.json`); kayda ve depoya bir şey
  * yazılmaz, madde ajans dosyayı güncelleyince değişir.
@@ -27,8 +27,11 @@ const DURUM: Record<YayinDurumu, { yazi: string; renk: string; zemin: string }> 
   yapildi: { yazi: 'yapıldı', renk: '#336659', zemin: 'bg-[#336659]/15 text-[#336659] dark:text-[#7FBFAE]' },
   taslak: { yazi: 'taslak', renk: '#C98A1B', zemin: 'bg-[#E0A63A]/20 text-[#8F6210] dark:text-[#E8BE6A]' },
   yapilmadi: { yazi: 'yapılmadı', renk: '#A39C92', zemin: 'bg-[#A39C92]/20 text-[#6B655C] dark:text-[#C9C2B8]' },
+  gerekmiyor: { yazi: 'gerekmiyor', renk: '#CFC5B4', zemin: 'border border-[#CFC5B4] dark:border-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2]' },
   bilinmiyor: { yazi: 'bilinmiyor', renk: '#CFC5B4', zemin: 'border border-dashed border-[#CFC5B4] dark:border-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2]' }
 };
+/** Bütün liste'de bitmemiş maddenin yanında yazan sıra */
+const SIRA: Record<YayinSirasi, string> = { Kemal: 'sıra sende', Kol: 'sıra Kol\'da', Ajans: 'sıra ajansta', sonra: 'sırası gelmedi' };
 const ESKI_DURUM: Record<CikisDurumu, YayinDurumu> = { var: 'yapildi', yarim: 'taslak', yok: 'yapilmadi' };
 
 const DurumRozeti: React.FC<{ durum: YayinDurumu; yazi?: string }> = ({ durum, yazi }) => (
@@ -49,8 +52,8 @@ const gonderilenler = new Set<string>();
 const UZUN_NOT = 90;
 /** "Yaptım" yalnız Kemal'in (ya da Kol'un) payı olan maddede: ajansın işini Kemal yapmaz */
 const kemalinIsi = (kim: string) => /Kemal|Kol/.test(kim);
-/** Kemal'in bitmemiş payı: içinde adı geçen, yapılmamış maddeler (yalnız Kol'un işi olan girmez) */
-const kemalinPayi = (maddeler: YayinMaddesi[]) => maddeler.filter(m => m.durum !== 'yapildi' && /Kemal/.test(m.kim));
+/** Kemal'in payı: yalnız sırası şu an Kemal'de olan maddeler (24 Aralık) */
+const kemalinPayi = (maddeler: YayinMaddesi[]) => maddeler.filter(kemalinSirasi);
 /** İmzalı paket ve kapalı test anahtarı bekler: girilene kadar listenin başında durur */
 const anahtarOnde = (l: YayinMaddesi[], depo: string) => [...l].sort((a, b) => Number(!!anahtarSayfasi(depo, b)) - Number(!!anahtarSayfasi(depo, a)));
 
@@ -135,6 +138,7 @@ const MaddeSatiri: React.FC<{ m: YayinMaddesi; depo: string; oyun: string; onGit
           <div className={`text-[14px] font-semibold leading-snug ${YAZI}`}>{m.ad}</div>
           <div className={`mt-0.5 text-[12px] leading-snug flex flex-wrap gap-x-2 ${IKINCIL}`}>
             <span>{m.kim}</span>
+            {m.sira && m.durum !== 'yapildi' && m.durum !== 'gerekmiyor' && <span className={m.sira === 'Kemal' ? `font-semibold ${KIREMIT}` : 'font-semibold'}>{SIRA[m.sira]}</span>}
             {baglanti
               ? <a href={baglanti} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 font-semibold text-[#0E1C4F] dark:text-[#ECECEA] underline decoration-dotted hover:text-[#F26B6F] break-all">kanıt <ExternalLink className="w-3 h-3" /></a>
               : m.kanit ? <span className="break-all">kanıt: {m.kanit}</span>
@@ -153,7 +157,7 @@ const MaddeSatiri: React.FC<{ m: YayinMaddesi; depo: string; oyun: string; onGit
         <div className="flex flex-col items-end gap-1 shrink-0">
           <DurumRozeti durum={m.durum} yazi={m.suruyor ? 'sürüyor' : undefined} />
           <AnahtarBaglantisi m={m} depo={depo} />
-          {m.durum !== 'yapildi' && kemalinIsi(m.kim) && dugme}
+          {m.durum !== 'yapildi' && m.durum !== 'gerekmiyor' && kemalinIsi(m.kim) && dugme}
         </div>
       </div>
     </li>
@@ -168,7 +172,7 @@ const SeninPayin: React.FC<{ l: YayinMaddesi[]; depo: string; oyun: string; onGi
   return (
     <section className={`${KART} pt-3 overflow-hidden`}>
       <h2 className={`px-4 pb-1 text-[15px] font-bold ${YAZI}`}>Senin payın · <span className={`tabular-nums ${l.length ? KIREMIT : IKINCIL}`}>{l.length}</span></h2>
-      {l.length === 0 && <p className={`px-4 pb-4 text-[13px] ${IKINCIL}`}>Yayın listesinde senin payın kalmadı.</p>}
+      {l.length === 0 && <p className={`px-4 pb-4 text-[13px] ${IKINCIL}`}>Yayın listesinde şu an senden beklenen bir şey yok.</p>}
       <ul>{gorunen.map(m => <PaySatiri key={m.id} m={m} depo={depo} oyun={oyun} onGitti={onGitti} />)}</ul>
       {l.length > ILK_PAY + 1 && (
         <button type="button" onClick={() => setHepsi(h => !h)} aria-expanded={hepsi}
@@ -178,7 +182,7 @@ const SeninPayin: React.FC<{ l: YayinMaddesi[]; depo: string; oyun: string; onGi
   );
 };
 
-/** 25 maddenin tamamı, grup grup; altında eski liste ve oyunun topladığı veri */
+/** 26 maddenin tamamı, grup grup; altında eski liste ve oyunun topladığı veri */
 const ButunListe: React.FC<{ veri: YayinHazirligi; depo: string; oyun: string; onGitti: () => void; onYenile: () => void }> = ({ veri, depo, oyun, onGitti, onYenile }) => (
   <div className="space-y-3">
     <div className="flex flex-wrap items-center gap-2">
@@ -187,7 +191,7 @@ const ButunListe: React.FC<{ veri: YayinHazirligi; depo: string; oyun: string; o
       <a href={depoSayfasi(depo, CIKIS_YOLU)} target="_blank" rel="noreferrer" className={DUGME_BOS}><ExternalLink className="w-3.5 h-3.5" /> Depoda aç</a>
     </div>
     {veri.bicim === 'eski' && (
-      <p className={`text-[12px] leading-snug ${IKINCIL}`}>Dosya eski biçimde: eşleşen maddeler eski listeden çevrildi, gerisi "bilinmiyor". Ajans dosyayı 25 maddeye göre güncelleyince dolar.</p>
+      <p className={`text-[12px] leading-snug ${IKINCIL}`}>Dosya eski biçimde: eşleşen maddeler eski listeden çevrildi, gerisi "bilinmiyor". Ajans dosyayı 26 maddeye göre güncelleyince dolar.</p>
     )}
     <div className="grid gap-3 grid-cols-1 lg:grid-cols-2 items-start">
       {YAYIN_GRUPLARI.map(g => {
@@ -253,7 +257,7 @@ export const YayinHazirligiSekmesi: React.FC<{ depo: string; oyun: string; ekler
         <section className={`${KART} p-4 space-y-2.5`}>
           <div className="flex flex-wrap items-baseline gap-x-2">
             <span className={`text-[22px] font-bold tabular-nums ${YAZI}`}>{s.yapildi}<span className={`text-[14px] font-semibold ${IKINCIL}`}>/{s.toplam} yapıldı</span></span>
-            <span className={`text-[13px] ${IKINCIL}`}>{(['taslak', 'yapilmadi', 'bilinmiyor'] as const).filter(d => s[d] > 0).map(d => `${s[d]} ${DURUM[d].yazi}`).join(' · ')}</span>
+            <span className={`text-[13px] ${IKINCIL}`}>{(['taslak', 'yapilmadi', 'gerekmiyor', 'bilinmiyor'] as const).filter(d => s[d] > 0).map(d => `${s[d]} ${DURUM[d].yazi}`).join(' · ')}</span>
           </div>
           <YayinCubugu yapildi={s.yapildi} taslak={s.taslak} toplam={s.toplam} />
         </section>
@@ -271,7 +275,7 @@ export default YayinHazirligiSekmesi;
 
 /**
  * Oyunlar listesindeki kartın yayın satırı (15 Aralık, Kemal: Oyunlar ana sayfası sadeleşir):
- * "Yayın x/25" ve aynı renklerle ilerleme çubuğu. Dosya yoksa "Yayın listesi yok" yazar.
+ * "Yayın x/toplam" ve aynı renklerle ilerleme çubuğu. Dosya yoksa "Yayın listesi yok" yazar.
  */
 export const YayinIlerlemesi: React.FC<{ depo: string }> = ({ depo }) => {
   const [veri, setVeri] = useState<YayinHazirligi | null | undefined>(undefined);
@@ -286,7 +290,7 @@ export const YayinIlerlemesi: React.FC<{ depo: string }> = ({ depo }) => {
   const s = yayinSayimi(veri.maddeler);
   return (
     <span className="flex items-center gap-2 min-w-0"
-      title={`Yayın hazırlığı: ${s.yapildi} yapıldı, ${s.taslak} taslak, ${s.yapilmadi} yapılmadı, ${s.bilinmiyor} bilinmiyor`}>
+      title={`Yayın hazırlığı: ${s.yapildi} yapıldı, ${s.taslak} taslak, ${s.yapilmadi} yapılmadı, ${s.gerekmiyor ? `${s.gerekmiyor} gerekmiyor, ` : ''}${s.bilinmiyor} bilinmiyor`}>
       <span className="flex-1 min-w-0"><YayinCubugu yapildi={s.yapildi} taslak={s.taslak} toplam={s.toplam} /></span>
       <span className={`text-[12px] font-semibold tabular-nums shrink-0 whitespace-nowrap ${YAZI}`}>Yayın: {s.yapildi}/{s.toplam}</span>
     </span>
