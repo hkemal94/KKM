@@ -9,7 +9,7 @@ export interface DenemeGirisi { ad: string; alt?: string; adres: string }
 /** Oyunun ana ekranı dışında hazır girişler; ekrandaki sırayla. `ek` boşsa ana ekran. Başka oyuna buradan eklenir. */
 const GIRISLER: Record<string, Array<{ ad: string; alt?: string; ek: string }>> = {
   minigolf: [
-    { ad: 'Imperial 17 (taslak)', alt: 'Deneme deliği doğrudan açılır', ek: '?imperialOnizleme=1' },
+    { ad: 'Imperial denemeleri (taslak)', alt: '17. delikle açılır, öbürleri alttaki listede', ek: '?imperialOnizleme=1' },
     { ad: 'Stadyum turu', alt: 'Oyunun ana ekranından başlar', ek: '' }
   ]
 };

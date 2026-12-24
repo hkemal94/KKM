@@ -9,7 +9,7 @@ import { Ayrintilar, CIZGI, KIREMIT, Katla, type Ayrinti } from './OyunParcalari
 import { istekEkle } from '../../lib/kemalIstekleri';
 import { cikisSayimi, CIKIS_YOLU, type CikisDurumu } from '../../lib/cikisHazirlik';
 import {
-  YAYIN_GRUPLARI, YAYIN_TOPLAM, anahtarSayfasi, kanitBaglantisi, yaptimMetni, yayiniOkuOnbellekli, yayinSayimi,
+  YAYIN_GRUPLARI, YAYIN_TOPLAM, anahtarSayfasi, kanitBaglantisi, yaptimMetni, yayiniOkuOnbellekli, yayinOkunamadi, yayinSayimi,
   type YayinDurumu, type YayinHazirligi, type YayinMaddesi
 } from '../../lib/yayinHazirligi';
 
@@ -106,7 +106,7 @@ const PaySatiri: React.FC<{ m: YayinMaddesi; depo: string; oyun: string; onGitti
       <div className="flex items-center gap-2 min-h-10">
         <button type="button" onClick={() => setAcik(a => !a)} aria-expanded={acik} title="Ayrıntı"
           className={`flex-1 min-w-0 min-h-10 text-left text-[14px] font-semibold leading-snug ${YAZI} hover:text-[#F26B6F] cursor-pointer`}>
-          {m.ad}{m.durum === 'taslak' && <span className={`font-normal text-[12px] ${IKINCIL}`}> · taslak hazır</span>}
+          {m.ad}{m.durum === 'taslak' && <span className={`font-normal text-[12px] ${IKINCIL}`}> · {m.suruyor ? 'sürüyor' : 'taslak hazır'}</span>}
         </button>
         <span className="shrink-0 flex flex-wrap justify-end gap-1.5 max-w-[60%]"><AnahtarBaglantisi m={m} depo={depo} />{dugme}</span>
       </div>
@@ -151,7 +151,7 @@ const MaddeSatiri: React.FC<{ m: YayinMaddesi; depo: string; oyun: string; onGit
           {hata && <div className="mt-0.5 text-[12px] text-[#B23A40] dark:text-[#F26B6F]">{hata}</div>}
         </div>
         <div className="flex flex-col items-end gap-1 shrink-0">
-          <DurumRozeti durum={m.durum} />
+          <DurumRozeti durum={m.durum} yazi={m.suruyor ? 'sürüyor' : undefined} />
           <AnahtarBaglantisi m={m} depo={depo} />
           {m.durum !== 'yapildi' && kemalinIsi(m.kim) && dugme}
         </div>
@@ -248,7 +248,7 @@ export const YayinHazirligiSekmesi: React.FC<{ depo: string; oyun: string; ekler
   return (
     <div className="space-y-3">
       {veri === undefined && <p className={`text-[14px] ${IKINCIL}`}>Okunuyor…</p>}
-      {veri === null && <p className={`${KART} px-4 py-3 text-[14px] ${IKINCIL}`}><DepodaYok depo={depo}>Bu oyunda yayın hazırlığı dosyası henüz yok ({CIKIS_YOLU}). Oyun ajanının PR'ı birleşince burada {YAYIN_TOPLAM} madde görünür.</DepodaYok></p>}
+      {veri === null && <p className={`${KART} px-4 py-3 text-[14px] ${IKINCIL}`}><DepodaYok depo={depo}>{yayinOkunamadi(depo) ? 'Yayın listesi okunamadı; biraz sonra yeniden aç.' : `Bu oyunda yayın hazırlığı dosyası henüz yok (${CIKIS_YOLU}). Oyun ajanının PR'ı birleşince burada ${YAYIN_TOPLAM} madde görünür.`}</DepodaYok></p>}
       {veri && s && <>
         <section className={`${KART} p-4 space-y-2.5`}>
           <div className="flex flex-wrap items-baseline gap-x-2">
@@ -282,7 +282,7 @@ export const YayinIlerlemesi: React.FC<{ depo: string }> = ({ depo }) => {
     return () => { iptal = true; };
   }, [depo]);
   if (veri === undefined) return <span className="block h-2 rounded-full bg-[#E4DCCD] dark:bg-[#3A3A3A] animate-pulse" />;
-  if (veri === null) return <span className={`block text-[12px] ${IKINCIL}`}>Yayın listesi yok</span>;
+  if (veri === null) return <span className={`block text-[12px] ${IKINCIL}`}>{yayinOkunamadi(depo) ? 'Yayın listesi okunamadı' : 'Yayın listesi yok'}</span>;
   const s = yayinSayimi(veri.maddeler);
   return (
     <span className="flex items-center gap-2 min-w-0"

@@ -7,7 +7,7 @@ import { ekranGoruntuleriniOku, tarihYazisi, type EkranGoruntusu } from '../../l
 import { denemeGirisleri, yatayOyunMu, type DenemeGirisi } from '../../lib/oyunDenemesi';
 import { oyunBolumu, oyundaBekleyenler } from '../../lib/oyundaBekleyenler';
 import { pulDurumu, pullariOku, pulOyunuKimligi } from '../../lib/pullar';
-import { kartTarihi } from '../../lib/projeDurumu';
+import { depodaDahaYeni, kartTarihi, type ProjeKarti } from '../../lib/projeDurumu';
 import { playDurumu, yayiniOkuOnbellekli, type YayinHazirligi } from '../../lib/yayinHazirligi';
 import { useYapilacakSatirlari, type SatirOkumasi } from '../ajans/yapilacaklar/useSatirlar';
 import { useProjeKartlari } from '../ajans/useProjeKartlari';
@@ -19,7 +19,7 @@ import { YayinIlerlemesi } from './YayinHazirligi';
 
 /**
  * Oyunu açınca gelen "Bugün" ekranı (22 Aralık, Kemal: "Öneriler cidden çok iyi bunlarla ilerleyebiliriz";
- * eski "Özet" sekmesinin yerine). Üç şey: neredeyiz, senden beklenen, dene; altta kapalı Son değişenler, Sırada, Pullar. Künye, bağlantılar ve belgeler Dosyalar'da (`OyunDosyalari`).
+ * eski "Özet" sekmesinin yerine). Üç şey: neredeyiz, senden beklenen, dene; altta kapalı Son değişenler, Pullar (kartta sıradaki iş yoksa Sırada). Künye, bağlantılar ve belgeler Dosyalar'da (`OyunDosyalari`).
  *
  * - Neredeyiz: ana sayfadaki Projeler'le aynı kayıt (`useProjeKartlari`); kaydı yoksa oyunun yol haritasının başındaki "Kısaca" ve "Sırada".
  * - Senden beklenen: Yapılacaklar tablosunda bu oyunun Kemal'de duran satırları (`lib/oyundaBekleyenler.ts`).
@@ -42,16 +42,15 @@ function useOyunIsleri(depo: string, ad: string): OyunIsleri {
   }, [t, depo, ad]);
 }
 
-const Neredeyiz: React.FC<{ depo: string; asama?: string }> = ({ depo, asama }) => {
-  const { kart: k, yerine } = useProjeKartlari([depo])(depo);
+const Neredeyiz: React.FC<{ depo: string; asama?: string; kart: ProjeKarti | null; yerine: string; depoGunu: string }> = ({ depo, asama, kart: k, yerine, depoGunu }) => {
   return (
     <section className={`${KART} p-4 space-y-2.5`}>
       <h2 className={BASLIK}>Neredeyiz {k?.eski && <Guncellenecek />}</h2>
       {depo && !k
         ? <p className={`text-[13px] ${IKINCIL}`}>{yerine}</p>
-        : <p className={`text-[16px] lg:text-[18px] font-semibold leading-snug break-words ${YAZI}`}>{depo ? k?.simdi : asama || 'Başlamadı'}</p>}
+        : <p className={`text-[16px] lg:text-[18px] font-semibold leading-snug break-words ${YAZI}`}>{depo && k?.eski && <span className={`font-normal ${IKINCIL}`}>Son bilinen: </span>}{depo ? k?.simdi : asama || 'Başlamadı'}</p>}
       {depo && k?.siradaki && <p className={`text-[13px] leading-snug break-words ${IKINCIL}`}>Sırada: {k.siradaki}</p>}
-      {depo && k && <p className={`text-[12px] leading-snug ${IKINCIL}`}>{kartTarihi(k)}</p>}
+      {depo && k && <p className={`text-[12px] leading-snug ${IKINCIL}`}>{kartTarihi(k)}{depoGunu && ` · oyunun deposunda daha yeni iş var: ${depoGunu}`}</p>}
       {depo && <YayinIlerlemesi depo={depo} />}
     </section>
   );
@@ -188,6 +187,7 @@ export const OyunBugun: React.FC<{
   const icinde = !!oynanan && window.matchMedia('(min-width: 1024px)').matches;
   const dikOyun = icinde && !yatayOyunMu(depo);
   const isler = useOyunIsleri(depo, ad);
+  const { kart, yerine } = useProjeKartlari([depo])(depo);
   useEffect(() => {
     let iptal = false;
     setOzet(undefined);
@@ -203,14 +203,15 @@ export const OyunBugun: React.FC<{
   const sayili = (id: string, baslik: string, l: string[]): Ayrinti[] => (l.length ? [{ id, ad: baslik, sag: String(l.length), icerik: <Maddeler l={l} /> }] : []);
   const ayrintilar: Ayrinti[] = [
     ...sayili('degisen', 'Son değişenler', ozet?.neredeyiz || []),
-    ...sayili('sirada', 'Sırada', ozet?.siradaki || []),
+    // Kartta "Sırada" yazıyorsa yol haritasının listesi tekrar edilmez: haftalar eski kalabiliyordu (24 Aralık)
+    ...sayili('sirada', 'Sırada', kart?.siradaki ? [] : ozet?.siradaki || []),
     ...(pullar.length ? [{ id: 'pullar', ad: 'Pullar', sag: pullar[0].length <= 24 ? pullar[0] : undefined, icerik: <Maddeler l={pullar} /> }] : [])
   ];
 
   return (
     <div className={`grid gap-3 lg:gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(320px,400px)] ${dikOyun ? 'lg:grid-rows-[auto_1fr]' : ''}`}>
       <div className="min-w-0 flex flex-col gap-3 lg:gap-4">
-        <Neredeyiz depo={depo} asama={asama} />
+        <Neredeyiz depo={depo} asama={asama} kart={kart} yerine={yerine} depoGunu={depodaDahaYeni(kart, ozet, new Date())} />
         <SendenBeklenen isler={isler} onSatir={kod => onGit('isler', kod)} onTablo={() => onGit('isler')} onAjans={() => onGit('ajans')} />
       </div>
       <Dene depo={depo} ad={ad} oynaAdresi={oynaAdresi} onGorseller={onGorseller} onKunye={onKunye} oynanan={oynanan} icinde={icinde} onOyna={setOynanan} />

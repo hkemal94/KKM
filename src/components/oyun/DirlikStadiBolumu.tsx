@@ -22,7 +22,7 @@ const ModelOnizleme = React.lazy(() => import('./ModelOnizleme'));
  */
 
 const HATA_YAZISI: Record<OkumaHatasi, string> = {
-  'anahtar-yok': 'Bu tarayıcıda GitHub anahtarı yok; ajansın planları okunamıyor (Eksikler ve ayarlar).',
+  'anahtar-yok': 'Bu tarayıcıda GitHub anahtarı yok; ajansın planları okunamıyor (Ajanlar ve otomasyonlar → Ajans bağlantısı).',
   'ana-dalda-yok': `Planlar ajansın ana dalında henüz yok (${PLAN_KLASORU}). Kems ana dala alınca burada görünür.`,
   sinir: 'GitHub şu an okumaya izin vermiyor (saatlik sınır); biraz sonra yenile.',
   hata: 'Planlar okunamadı; biraz sonra yenile.'

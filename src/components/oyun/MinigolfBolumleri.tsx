@@ -63,7 +63,7 @@ const DelikKarti: React.FC<{ tur: BolumTuru; d: BolumDeligi; onAc: (a: Acik) => 
     const temiz = not.trim();
     if (!temiz || durum === 'gidiyor') return;
     const anahtar = anahtariOku();
-    if (!anahtar) { setHata('Bu tarayıcıda GitHub anahtarı yok (Eksikler ve ayarlar).'); return; }
+    if (!anahtar) { setHata('Bu tarayıcıda GitHub anahtarı yok (Ajanlar ve otomasyonlar → Ajans bağlantısı).'); return; }
     setDurum('gidiyor'); setHata('');
     try {
       await istekEkle(anahtar, { tur: 'istek', metin: delikNotu(tur.ad, d.no, temiz), ekran: 'Oyunlar · Minigolf · Bölümler', ajan: 'oyun-gelistiricisi' });

@@ -2,9 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { denemeGirisleri, yatayOyunMu } from './oyunDenemesi';
 
-test('Minigolf: önce Imperial 17 taslağı, sonra ana ekran (Kemal, 22 Aralık)', () => {
+test('Minigolf: önce Imperial denemeleri, sonra ana ekran (Kemal, 22 Aralık)', () => {
   const g = denemeGirisleri('hkemal94/minigolf');
-  assert.deepEqual(g.map(x => x.ad), ['Imperial 17 (taslak)', 'Stadyum turu']);
+  assert.deepEqual(g.map(x => x.ad), ['Imperial denemeleri (taslak)', 'Stadyum turu']);
   assert.deepEqual(g.map(x => x.adres), ['https://hkemal94.github.io/minigolf/?imperialOnizleme=1', 'https://hkemal94.github.io/minigolf/']);
 });
 
