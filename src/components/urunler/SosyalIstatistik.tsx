@@ -4,19 +4,20 @@ import {
   anahtarUyarisi, bitisYazisi, kisaTarih, SOSYAL_ADI, SOSYAL_ADI_DAN, SOSYAL_PLATFORMLAR, sayiYaz,
   type SosyalCevap, type SosyalGonderi, type SosyalPlatform
 } from '../../lib/sosyalIstatistik';
+import { SAHIP_AYARI_YAZISI, SAHIP_AYARI_YOK, SunucuHatasi, sahipliIstek } from '../../lib/sahipliIstek';
 import { ETIKET, IKINCIL, YAZI } from '../anasayfa/stil';
 
 /**
  * Instagram ve Threads istatistiği, yalnız okuma (6 Aralık, Kemal).
  * Sayfa açılınca sunucudan canlı okunur (`/api/sosyal/…`); hiçbir kayda
- * yazılmaz, paylaşım elle kalır. Gelmeyen sayı "veri yok".
+ * yazılmaz. Uç yalnız sahibe açık (24 Aralık). Gelmeyen sayı "veri yok".
  *
  *   SosyalIstatistikKutusu — İçerik → Profiller → Kems Company kartında, iki hesap yan yana
  *   SosyalOzeti            — Ana sayfadaki küçük kutunun içi
  */
 
-/** undefined: okunuyor · 'hata': sunucuya ulaşılamadı */
-export type SosyalDurum = SosyalCevap | 'hata' | undefined;
+/** undefined: okunuyor · 'hata': sunucuya ulaşılamadı · 'sahip-yok': KKM_SAHIP_UID girilmedi */
+export type SosyalDurum = SosyalCevap | 'hata' | 'sahip-yok' | undefined;
 
 function cevapCoz(ham: unknown): SosyalCevap {
   const c = (ham && typeof ham === 'object' ? ham : {}) as Partial<SosyalCevap>;
@@ -35,10 +36,9 @@ export function useSosyalIstatistik(): Record<SosyalPlatform, SosyalDurum> {
   useEffect(() => {
     let iptal = false;
     for (const p of SOSYAL_PLATFORMLAR) {
-      fetch(`/api/sosyal/${p}`)
-        .then(async y => { if (!y.ok) throw new Error(String(y.status)); return cevapCoz(await y.json()); })
-        .then(c => { if (!iptal) setDurum(d => ({ ...d, [p]: c })); })
-        .catch(() => { if (!iptal) setDurum(d => ({ ...d, [p]: 'hata' })); });
+      sahipliIstek<unknown>(`/api/sosyal/${p}`)
+        .then(c => { if (!iptal) setDurum(d => ({ ...d, [p]: cevapCoz(c) })); })
+        .catch(h => { if (!iptal) setDurum(d => ({ ...d, [p]: h instanceof SunucuHatasi && h.kod === SAHIP_AYARI_YOK ? 'sahip-yok' : 'hata' })); });
     }
     return () => { iptal = true; };
   }, []);
@@ -49,6 +49,7 @@ export function useSosyalIstatistik(): Record<SosyalPlatform, SosyalDurum> {
 function durumYazisi(p: SosyalPlatform, d: SosyalDurum): string | null {
   if (d === undefined) return 'Okunuyor…';
   if (d === 'hata') return `${SOSYAL_ADI_DAN[p]} okunamadı (sunucuya ulaşılamadı)`;
+  if (d === 'sahip-yok') return SAHIP_AYARI_YAZISI;
   if (!d.bagli) return `${SOSYAL_ADI[p]} bağlı değil`;
   return null;
 }

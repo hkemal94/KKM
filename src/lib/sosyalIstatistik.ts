@@ -1,6 +1,6 @@
 /**
  * Instagram ve Threads istatistiği, yalnız okuma (6 Aralık, Kemal: "KKM'de
- * yalnız okunsun; paylaşım elle kalır"). Bu dosya saf: sunucunun Meta'dan
+ * yalnız okunsun"; paylaşım 24 Aralık'tan beri `lib/yayin.ts`). Bu dosya saf: sunucunun Meta'dan
  * aldığı ham cevabı ekrandaki biçime çevirir, anahtarın kalan gününü hesaplar.
  * Ağ işi `sosyalCekici.ts`'te (yalnız sunucu), ekran `urunler/SosyalIstatistik.tsx`.
  *

@@ -10,6 +10,7 @@ import {
 import { GonderiKarti } from './GonderiKarti';
 import { SeriListesi } from './Seriler';
 import { GonderiListesi } from './GonderiListesi';
+import { Baglantilar } from './Baglantilar';
 import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/stil';
 
 /**
@@ -21,7 +22,8 @@ import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/s
  * 3 Kasım: Gönderiler sekmesi; her gönderi bir kart, ajansın taslakları üstte
  * (`GonderiListesi`).
  * Hiçbir şey kendiliğinden kaydolmaz: seri boş yerleri yalnız görünür,
- * gönderi Kemal basınca açılır. Paylaşımı Kemal yapar.
+ * gönderi Kemal basınca açılır. 24 Aralık: Bağlantılar; YouTube'a zamanlama
+ * gönderi kartında, Kemal'in onayıyla.
  */
 
 type YeniKayit = Omit<Item, 'id' | 'createdAt' | 'updatedAt' | 'userId'>;
@@ -189,7 +191,7 @@ export const Sosyal: React.FC<Props> = ({ items, onAddItem, onUpdateItem, onDele
       </div>
 
       {gorunum === 'gonderi' ? (
-        <GonderiListesi items={items} onAddItem={onAddItem} onAc={setAcikId} onYeni={() => yeni({})} />
+        <><Baglantilar /><GonderiListesi items={items} onAddItem={onAddItem} onAc={setAcikId} onYeni={() => yeni({})} /></>
       ) : masaSeri ? (
         <SeriListesi
           items={items}

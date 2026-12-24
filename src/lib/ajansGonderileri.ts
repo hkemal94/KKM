@@ -19,7 +19,7 @@ export const GONDERILER_YOLU = 'kkm/gonderiler.json';
 
 export interface AjansGonderisi {
   id: string;
-  /** instagram · x · tiktok */
+  /** instagram · x · tiktok · youtube */
   kanal: string;
   metin: string;
   etiketler: string[];
@@ -31,11 +31,11 @@ export interface AjansGonderisi {
   durum: string;
 }
 
-/** Ajansın kanal adı → KKM'deki kanal (TikTok, YouTube Shorts ile tek kanal) */
+/** Ajansın kanal adı → KKM'deki kanal (TikTok ve YouTube 24 Aralık'tan beri ayrı) */
 const KANAL_ESI: Record<string, string> = {
   instagram: 'instagram', ig: 'instagram',
   x: 'x', twitter: 'x', threads: 'x',
-  tiktok: 'tiktok', youtube: 'tiktok', shorts: 'tiktok'
+  tiktok: 'tiktok', youtube: 'youtube', shorts: 'youtube'
 };
 export const kanalEsi = (k: string) => KANAL_ESI[k.trim().toLowerCase()] || '';
 

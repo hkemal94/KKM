@@ -4,6 +4,10 @@ import dotenv from "dotenv";
 import { anahtarDurumu, istanbulBugun, SOSYAL_ADI_DAN, SOSYAL_PLATFORMLAR, type SosyalCevap, type SosyalPlatform } from "./src/lib/sosyalIstatistik";
 import { OKUYUCULAR } from "./src/lib/sosyalCekici";
 import { youtubeOku, type YoutubeCevabi } from "./src/lib/youtubeSayilari";
+import { googleAnahtarlari, sahipKapisi } from "./src/sunucu/kimlik";
+import { firestoreKasasi, hizmetHesabi } from "./src/sunucu/kasa";
+import { yayinYollari } from "./src/sunucu/yayinYollari";
+import firebaseAyari from "./firebase-applet-config.json";
 
 dotenv.config();
 
@@ -36,6 +40,21 @@ app.get(/^\/__\/auth\//, async (req, res) => {
     res.status(502).send("Giriş sayfasına ulaşılamadı");
   }
 });
+
+/**
+ * Sahip kapısı (24 Aralık): sosyal medya ve paylaşım uçları yalnız KKM sahibine açık. Sahip
+ * `KKM_SAHIP_UID` ortam değişkeninde; girilmemişse kapı kapalıdır.
+ */
+const sahip = sahipKapisi({ proje: firebaseAyari.projectId, anahtar: googleAnahtarlari(), sahip: () => process.env.KKM_SAHIP_UID });
+
+/** Paylaşım (24 Aralık): bağlantılar ve YouTube'a zamanlama; `src/sunucu/yayinYollari.ts` */
+app.use("/api/yayin", yayinYollari({
+  kapi: sahip,
+  kasa: firestoreKasasi({ proje: firebaseAyari.projectId, veritabani: firebaseAyari.firestoreDatabaseId, belirtec: hizmetHesabi() }),
+  // Google'daki geri dönüş adresi bununla birebir aynı olmalı; gelen istekteki adrese güvenilmez
+  adres: (process.env.KKM_ADRESI || "https://kemskomutamerkezi.cloud.run").replace(/\/+$/, ""),
+  oauth: () => ({ istemci: process.env.YOUTUBE_OAUTH_ISTEMCI, gizli: process.env.YOUTUBE_OAUTH_GIZLI }),
+}));
 
 // API Routes
 app.get("/api/health", (_req, res) => {
@@ -120,7 +139,7 @@ const SOSYAL_DEGISKEN: Record<SosyalPlatform, { anahtar: string; tarih: string }
   threads: { anahtar: "THREADS_TOKEN", tarih: "THREADS_TOKEN_TARIH" },
 };
 
-app.get("/api/sosyal/:platform", async (req, res) => {
+app.get("/api/sosyal/:platform", sahip, async (req, res) => {
   const platform = req.params.platform as SosyalPlatform;
   if (!SOSYAL_PLATFORMLAR.includes(platform)) return res.status(404).json({ error: "Bilinmeyen platform." });
   const d = SOSYAL_DEGISKEN[platform];
@@ -158,7 +177,7 @@ app.get("/api/sosyal/:platform", async (req, res) => {
 const YOUTUBE_ONBELLEK_MS = 30 * 60_000;
 let youtubeSon: { zaman: number; cevap: YoutubeCevabi } | null = null;
 let youtubeSuren: Promise<YoutubeCevabi> | null = null;
-app.get("/api/youtube", async (_req, res) => {
+app.get("/api/youtube", sahip, async (_req, res) => {
   res.set("Cache-Control", "no-store");
   const anahtar = process.env.YOUTUBE_API_KEY;
   if (!anahtar?.trim()) return res.json({ bagli: false, kanallar: [] } satisfies YoutubeCevabi);
