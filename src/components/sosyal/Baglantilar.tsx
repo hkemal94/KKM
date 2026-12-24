@@ -67,7 +67,7 @@ export const Baglantilar: React.FC = () => {
                 {p.id === 'youtube' && baglanir && <button type="button" onClick={() => void bagla()} disabled={bekle} className={kanallar.length ? DUGME_BOS : DUGME_LAC}>{bekle ? 'Açılıyor…' : kanallar.length ? 'Kanal ekle' : 'Bağla'}</button>}
               </div>
               {p.id === 'youtube' && kanallar.length > 0 && <ul className="pl-3 border-l-2 border-[#CFC5B4] dark:border-[#3A3A3A]">{kanallar.map(k => <Kanal key={k.id} k={k} onHata={setHata} />)}</ul>}
-              {p.id === 'youtube' && baglanir && <p className={`pb-1 text-[11px] leading-snug ${IKINCIL}`}>Google'ın ekranı açılır; her kanalı sahibi kendi hesabıyla bağlar.</p>}
+              {p.id === 'youtube' && baglanir && <p className={`pb-1 text-[11px] leading-snug ${IKINCIL}`}>Google'ın ekranı açılır; yönettiğin kanallardan bağlanacak olanı orada seç.</p>}
             </li>
           ))}
         </ul>
