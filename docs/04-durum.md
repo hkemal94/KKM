@@ -10,6 +10,11 @@
 Bu belge sık değişir. Brief "bu proje nedir"i anlatır ve aylarca durur;
 burası "şu an neredeyiz"i söyler. Kısa tutulur.
 
+## 24 Aralık: YouTube bağlantısının yazısı (K, `youtube-etiketi`)
+
+- Sosyal medya → Bağlantılar'da YouTube satırı "ayarı girilmedi" yerine "yükleme bağlantısı kurulmadı" der. Sayılar ayrı anahtarla gelir ve İçerik → Profiller'de görünür; bu satır yalnız zamanlı yüklemeyi anlatır.
+- Kayıt değişmedi, basılacak düğme yok.
+
 ## 24 Aralık: Projeler kartı, görsel arşivi ve küçük düzeltmeler (K, `projeler-karti-ve-arsiv`)
 
 - **Projeler (ana sayfa):** her oyunda aynı düzen: Şu an, Sırada, Son güncelleme (gün ve İstanbul saati). Oyunlar alt alta, yayına yakın olan üstte (`projeOyunlari.ts` → `YAYIN_SIRASI`, tek yer). Simge oyunun onaylı uygulama ikonu; DK Lite ile Dondurmacı Kızlar depolarındaki logo aynı külah olduğu için kart ikisini aynı gösteriyordu.
