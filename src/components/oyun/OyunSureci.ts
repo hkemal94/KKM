@@ -174,7 +174,7 @@ export const GDD_SECIMLERI: Record<string, GddSecimi[]> = {
     { id: 'kamera', etiket: 'Kamera', secenekler: ['Üstten', 'İzometrik', '2D yandan', 'Birinci şahıs', 'Menü / kart tabanlı'] }
   ],
   gorsel: [
-    { id: 'stil', etiket: 'Görsel stil', secenekler: ['Piksel sanat', 'El çizimi 2D', 'Düşük poligon 3D', 'Gerçekçi 3D', 'Kâğıt / kolaj'] },
+    { id: 'stil', etiket: 'Görsel stil', secenekler: ['Piksel sanat', 'El çizimi 2D', 'Kalem ve suluboya', 'Düşük poligon 3D', 'Gerçekçi 3D', 'Kâğıt / kolaj'] },
     { id: 'palet', etiket: 'Palet', secenekler: ['Marka paleti (lacivert, kiremit, krem)', 'Kendi paleti'] }
   ],
   ses: [
@@ -304,4 +304,36 @@ export function kunyeDegeri(belgeler: Item[], satir: { bolumId: string; secimId:
   const k = belgeler.find(b => (b.metadata as any)?.bolumId === satir.bolumId);
   const s = (GDD_SECIMLERI[satir.bolumId] || []).find(x => x.id === satir.secimId);
   return k && s ? secilenler(k.notes || '', s).join(', ') : '';
+}
+
+/**
+ * Süreç ekranı (24 Aralık, `SurecEkrani`): fazın tek cümlelik açıklaması ve içinde duran tasarım adımları.
+ * Konsept oyunun ne olduğunu soran dört adım; kalan dokuzu Tasarım belgesi'nde.
+ */
+export const FAZ_CUMLESI: Record<string, string> = {
+  konsept: 'Oyunun ne olduğu: kim oynuyor, ne yapıyor, neye benziyor.',
+  gdd: 'Oyunun kuralları yazılır; yapan herkes aynı oyunu anlar.',
+  dikey: 'Oyunun küçük ama gerçekten oynanan ilk parçası.',
+  uretim: 'Oyunun geri kalanı yapılır; yeni kural eklenmez.',
+  alfa: 'Oyunda her şey çalışır; bazı bölümler ve çizimler eksik olabilir.',
+  beta: 'İçerik tamam; yalnız hatalar ve zorluk ayarı kalır.',
+  yayin: 'Oyun mağazaya çıkar; yayın listesi burada.'
+};
+export const FAZ_ADIMLARI: Record<string, string[]> = {
+  konsept: ['kunye', 'ozet', 'dunya', 'gorsel'],
+  gdd: ADIM_SIRASI.filter(id => !['kunye', 'ozet', 'dunya', 'gorsel'].includes(id))
+};
+
+/**
+ * Adım ne kadar dolu: seçim sorusu varsa cevapsız soru sayısı, yoksa yazı var mı. `ozet`: seçilenler, yoksa yazının başı.
+ * Notu yazılı adıma "boş" denmez: karar notta olabilir, eksik olan yalnız işaret ("notu var · 2 işaretsiz"; `bosluk` false).
+ */
+export function adimDurumu(kayit: Item | undefined, bolumId: string): { dolu: boolean; bosluk: boolean; yazi: string; ozet: string } {
+  const notlar = kayit?.notes || '';
+  const secimler = GDD_SECIMLERI[bolumId] || [];
+  const eksik = secimler.filter(s => !secilenler(notlar, s).length).length;
+  const ozet = secimler.flatMap(s => secilenler(notlar, s)).join(' · ') || serbestYazi(notlar).split('\n')[0];
+  if (!bolumYapildi(kayit)) return { dolu: false, bosluk: true, yazi: 'boş', ozet: '' };
+  if (!eksik) return { dolu: true, bosluk: false, yazi: 'dolu', ozet };
+  return serbestYazi(notlar) ? { dolu: false, bosluk: false, yazi: `notu var · ${eksik} işaretsiz`, ozet } : { dolu: false, bosluk: true, yazi: `${eksik} seçim boş`, ozet };
 }

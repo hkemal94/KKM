@@ -35,6 +35,8 @@ import { yasayanGorseller } from '../../lib/silinenGorseller';
 import { EkranGoruntuleri } from './EkranGoruntuleri';
 import { OyunKapagi } from './OyunKapagi';
 import { OyunBugun } from './OyunBugun';
+import { SurecEkrani } from './SurecEkrani';
+import { sureciOku, type Surec as SurecDosyasi } from '../../lib/surecDosyasi';
 import { useProjeKartlari } from '../ajans/useProjeKartlari';
 import { useYapilacakSatirlari } from '../ajans/yapilacaklar/useSatirlar';
 import { oyunBolumu, oyundaBekleyenler } from '../../lib/oyundaBekleyenler';
@@ -55,6 +57,8 @@ import { oyunKimliginiOku } from '../../lib/oyunKimligi';
  * oluşturmuyor". 15 Aralık (Kemal, yayın hazırlığı planı 4. adım): 9 sekme
  * (Minigolf'te 11) beşe indi, aynı bilginin kopyaları tek yerde toplandı:
  *
+ *   Süreç     — 24 Aralık (Kemal; `SurecEkrani`): yedi faz alt alta. Yalnız deposunda docs/surec.json olan oyunda; Bugün, Yayın
+ *               ve Eski süreç'in yerine geçer (hepsinin içeriği fazların içinde). Öbür oyunlarda aşağıdaki sekmeler.
  *   Bugün     — 22 Aralık (Kemal; eski Özet'in yerine, `OyunBugun`): neredeyiz, senden
  *               beklenen, dene; son değişenler, sırada, pullar altta kapalı
  *   Yayın     — Kemal'in bitmemiş payı üstte; ortak 26 madde (`YayinHazirligi`), mağaza rehberi ve
@@ -363,6 +367,14 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
     return () => { iptal = true; };
   }, [depo]);
   const oynaAdresi = depo ? oynanacakAdres(depo, depodakiAdres) : null;
+  /** Oyunun deposundaki docs/surec.json; undefined: okunuyor, null: yok (Bugün ve Yayın sekmeleri kalır) */
+  const [surec, setSurec] = useState<SurecDosyasi | null | undefined>(depo ? undefined : null);
+  useEffect(() => {
+    let iptal = false;
+    setSurec(depo ? undefined : null);
+    if (depo) void sureciOku(depo).then(s => { if (!iptal) setSurec(s); });
+    return () => { iptal = true; };
+  }, [depo]);
   /** Ayarlar sekmesi yalnız deposunda ayar dosyası olan oyunda (22 Aralık, Kemal) */
   const [ayarVar, setAyarVar] = useState(false);
   useEffect(() => {
@@ -387,8 +399,8 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
   const [dahaAcik, setDahaAcik] = useState(false);
 
   useEffect(() => {
-    if (!depo && sekme === 'yayin') setSekme('bugun');
-  }, [depo, sekme]);
+    if ((!depo || surec) && sekme === 'yayin') setSekme('bugun');
+  }, [depo, surec, sekme]);
   const [pdfDurumu, setPdfDurumu] = useState<'' | 'hazirlaniyor' | 'hata'>('');
   const [yeniIs, setYeniIs] = useState<string | null>(null);
   const [yeniBaslik, setYeniBaslik] = useState('');
@@ -466,16 +478,17 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
     }
   };
 
-  const bolum = (id: string) => {
+  const bolum = (id: string, gomulu = false) => {
     const b = GDD_BOLUMLERI.find(x => x.id === id)!;
-    return <GddBolumu key={id} bolum={b} kayit={kayitBul(id)} onAc={notlar => belgeAc(b, notlar)} onYaz={belgeYaz} />;
+    return <GddBolumu key={id} bolum={b} kayit={kayitBul(id)} onAc={notlar => belgeAc(b, notlar)} onYaz={belgeYaz} gomulu={gomulu} />;
   };
 
   // ------------------------------------------------------------ sekmeler
 
-  /** Künyenin boş satırı: Dosyalar'da o adıma gider (deposu olan oyunda Eski süreç açılır) */
+  /** Künyenin boş satırı: o adıma gider (Süreç'te kendi fazında; süreci olmayan oyunda Dosyalar'da, deposu olanda Eski süreç açılır) */
   const adimaGit = (bolumId: string) => {
     setSeciliAdim(bolumId);
+    if (surec) { setDosya(null); setSekme('bugun'); window.scrollTo({ top: 0 }); return; }
     setDosya(depo ? 'surec' : null);
     setSekme('dosya');
     window.scrollTo({ top: 0 });
@@ -535,6 +548,60 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
 
   const odakBolum = odak ? GDD_BOLUMLERI.find(x => x.id === odak)! : null;
   const odakSira = odak ? ADIM_SIRASI.indexOf(odak) : -1;
+  /** Stüdyo aşaması ve Kemal'in eklediği işler */
+  const YapimIsleri = (
+    <section className="space-y-2">
+      <BolumBasligi baslik="Yapım aşaması ve işler" sayi={isler.length} renk="lacivert" />
+      {/* Ne işe yaradığı (7 Ekim, Kemal: "ne iş yapıyor anlayamıyorum"); 15 Aralık: açılır */}
+      <details className={`${KART} px-4 py-2.5 text-[13px] leading-relaxed ${IKINCIL}`}>
+        <summary className={`cursor-pointer font-semibold ${YAZI}`}>Bu bölüm ne işe yarar? · Şu an: {suAn ? suAn.ad : 'başlamadı'}</summary>
+        <div className="mt-1.5 space-y-1.5">
+          <p>Oyunun yapılacaklar listesi; işler, oyunun yapımında hangi aşamaya ait olduklarına göre dizilir.</p>
+          <p>Aşamanın yanındaki <b className={YAZI}>+</b> ile iş eklersin (ör. "ilk bölümün haritası"). İş ilerleyince oklarla sonraki aşamaya taşırsın; bitince silersin.</p>
+          <p>Künyedeki <b className={YAZI}>Durum</b> buradan hesaplanır: ilk iki aşama yukarıdaki tasarım adımlarından, sonrakiler en geride kalan işten. Her aşamanın altındaki satır, o aşamadan çıkmak için neyin bitmiş olması gerektiğini söyler.</p>
+        </div>
+      </details>
+      <div className="space-y-2">
+        {ASAMALAR.map((a, i) => {
+          const bunlar = isler.filter(x => String((x.metadata as any)?.asama || 'konsept') === a.id);
+          const aktif = suAn?.id === a.id;
+          return (
+            <div key={a.id} className={`${KART} overflow-hidden ${aktif ? 'ring-2 ring-[#F26B6F]/60' : ''}`}>
+              <div className="flex items-center gap-3 pl-4 pr-1 py-1.5">
+                <span className={`text-[12px] font-bold tabular-nums ${IKINCIL}`}>{String(i + 1).padStart(2, '0')}</span>
+                <div className="flex-1 min-w-0">
+                  <div className={`text-[14px] font-semibold ${YAZI}`}>{a.ad} <span className={`text-[12px] font-normal ${IKINCIL}`}>{a.terim}</span></div>
+                  <div className={`text-[12px] leading-snug ${IKINCIL}`}>{a.cikti}</div>
+                </div>
+                <span className={`text-[13px] tabular-nums font-bold ${bunlar.length ? 'text-[#D6484C] dark:text-[#F26B6F]' : IKINCIL}`}>{bunlar.length}</span>
+                <button type="button" onClick={() => { setYeniIs(a.id); setYeniBaslik(''); }} aria-label={`${a.ad} aşamasına iş ekle`} className={`w-11 h-11 rounded-full flex items-center justify-center ${IKINCIL} hover:text-[#F26B6F] cursor-pointer`}><Plus className="w-4 h-4" /></button>
+              </div>
+              {yeniIs === a.id && (
+                <form onSubmit={e => { e.preventDefault(); void isEkle(a.id); }} className="px-4 pb-3 flex items-center gap-2">
+                  <input autoFocus value={yeniBaslik} onChange={e => setYeniBaslik(e.target.value)} placeholder="İşin adı"
+                    className="flex-1 min-w-0 text-[14px] bg-[#F3EFE8] dark:bg-[#1C1C1C] text-[#0E1C4F] dark:text-[#ECECEA] rounded-lg p-2.5 focus:outline-hidden" />
+                  <button type="submit" disabled={!yeniBaslik.trim()} className={DUGME_LAC}>Ekle</button>
+                  <button type="button" onClick={() => setYeniIs(null)} aria-label="Vazgeç" className={`w-11 h-11 flex items-center justify-center ${IKINCIL} cursor-pointer`}><X className="w-4 h-4" /></button>
+                </form>
+              )}
+              {bunlar.length > 0 && (
+                <ul className="border-t border-[#E4DCCD] dark:border-[#3A3A3A]">
+                  {bunlar.map(is => (
+                    <li key={is.id} className="flex items-center gap-1 pl-4 pr-1 border-b last:border-b-0 border-[#E4DCCD]/70 dark:border-[#3A3A3A]">
+                      <span className={`flex-1 min-w-0 text-[13px] truncate ${YAZI}`}>{is.title}</span>
+                      <button type="button" onClick={() => void tasi(is, -1)} aria-label="Bir aşama geri" className={`w-11 h-11 flex items-center justify-center ${IKINCIL} hover:text-[#F26B6F] cursor-pointer`}><ChevronLeft className="w-4 h-4" /></button>
+                      <button type="button" onClick={() => void tasi(is, 1)} aria-label="Bir aşama ileri" className={`w-11 h-11 flex items-center justify-center ${IKINCIL} hover:text-[#F26B6F] cursor-pointer`}><ChevronRight className="w-4 h-4" /></button>
+                      {onDeleteItem && <button type="button" onClick={() => void onDeleteItem(is.id)} aria-label="Sil" className={`w-11 h-11 flex items-center justify-center ${IKINCIL} hover:text-[#F26B6F] cursor-pointer`}><Trash2 className="w-4 h-4" /></button>}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
   /** KKM'deki tasarım adımları (13 adım, bütün tasarım bölümleri tek yerde) ve yapım işleri */
   const Surec = (
     <div className="space-y-4">
@@ -594,58 +661,7 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
         </ol>
       </section>
 
-      {/* Stüdyo aşaması ve işler */}
-      <section className="space-y-2">
-        <BolumBasligi baslik="Yapım aşaması ve işler" sayi={isler.length} renk="lacivert" />
-        {/* Ne işe yaradığı (7 Ekim, Kemal: "ne iş yapıyor anlayamıyorum"); 15 Aralık: açılır */}
-        <details className={`${KART} px-4 py-2.5 text-[13px] leading-relaxed ${IKINCIL}`}>
-          <summary className={`cursor-pointer font-semibold ${YAZI}`}>Bu bölüm ne işe yarar? · Şu an: {suAn ? suAn.ad : 'başlamadı'}</summary>
-          <div className="mt-1.5 space-y-1.5">
-            <p>Oyunun yapılacaklar listesi; işler, oyunun yapımında hangi aşamaya ait olduklarına göre dizilir.</p>
-            <p>Aşamanın yanındaki <b className={YAZI}>+</b> ile iş eklersin (ör. "ilk bölümün haritası"). İş ilerleyince oklarla sonraki aşamaya taşırsın; bitince silersin.</p>
-            <p>Künyedeki <b className={YAZI}>Durum</b> buradan hesaplanır: ilk iki aşama yukarıdaki tasarım adımlarından, sonrakiler en geride kalan işten. Her aşamanın altındaki satır, o aşamadan çıkmak için neyin bitmiş olması gerektiğini söyler.</p>
-          </div>
-        </details>
-        <div className="space-y-2">
-          {ASAMALAR.map((a, i) => {
-            const bunlar = isler.filter(x => String((x.metadata as any)?.asama || 'konsept') === a.id);
-            const aktif = suAn?.id === a.id;
-            return (
-              <div key={a.id} className={`${KART} overflow-hidden ${aktif ? 'ring-2 ring-[#F26B6F]/60' : ''}`}>
-                <div className="flex items-center gap-3 pl-4 pr-1 py-1.5">
-                  <span className={`text-[12px] font-bold tabular-nums ${IKINCIL}`}>{String(i + 1).padStart(2, '0')}</span>
-                  <div className="flex-1 min-w-0">
-                    <div className={`text-[14px] font-semibold ${YAZI}`}>{a.ad} <span className={`text-[12px] font-normal ${IKINCIL}`}>{a.terim}</span></div>
-                    <div className={`text-[12px] leading-snug ${IKINCIL}`}>{a.cikti}</div>
-                  </div>
-                  <span className={`text-[13px] tabular-nums font-bold ${bunlar.length ? 'text-[#D6484C] dark:text-[#F26B6F]' : IKINCIL}`}>{bunlar.length}</span>
-                  <button type="button" onClick={() => { setYeniIs(a.id); setYeniBaslik(''); }} aria-label={`${a.ad} aşamasına iş ekle`} className={`w-11 h-11 rounded-full flex items-center justify-center ${IKINCIL} hover:text-[#F26B6F] cursor-pointer`}><Plus className="w-4 h-4" /></button>
-                </div>
-                {yeniIs === a.id && (
-                  <form onSubmit={e => { e.preventDefault(); void isEkle(a.id); }} className="px-4 pb-3 flex items-center gap-2">
-                    <input autoFocus value={yeniBaslik} onChange={e => setYeniBaslik(e.target.value)} placeholder="İşin adı"
-                      className="flex-1 min-w-0 text-[14px] bg-[#F3EFE8] dark:bg-[#1C1C1C] text-[#0E1C4F] dark:text-[#ECECEA] rounded-lg p-2.5 focus:outline-hidden" />
-                    <button type="submit" disabled={!yeniBaslik.trim()} className={DUGME_LAC}>Ekle</button>
-                    <button type="button" onClick={() => setYeniIs(null)} aria-label="Vazgeç" className={`w-11 h-11 flex items-center justify-center ${IKINCIL} cursor-pointer`}><X className="w-4 h-4" /></button>
-                  </form>
-                )}
-                {bunlar.length > 0 && (
-                  <ul className="border-t border-[#E4DCCD] dark:border-[#3A3A3A]">
-                    {bunlar.map(is => (
-                      <li key={is.id} className="flex items-center gap-1 pl-4 pr-1 border-b last:border-b-0 border-[#E4DCCD]/70 dark:border-[#3A3A3A]">
-                        <span className={`flex-1 min-w-0 text-[13px] truncate ${YAZI}`}>{is.title}</span>
-                        <button type="button" onClick={() => void tasi(is, -1)} aria-label="Bir aşama geri" className={`w-11 h-11 flex items-center justify-center ${IKINCIL} hover:text-[#F26B6F] cursor-pointer`}><ChevronLeft className="w-4 h-4" /></button>
-                        <button type="button" onClick={() => void tasi(is, 1)} aria-label="Bir aşama ileri" className={`w-11 h-11 flex items-center justify-center ${IKINCIL} hover:text-[#F26B6F] cursor-pointer`}><ChevronRight className="w-4 h-4" /></button>
-                        {onDeleteItem && <button type="button" onClick={() => void onDeleteItem(is.id)} aria-label="Sil" className={`w-11 h-11 flex items-center justify-center ${IKINCIL} hover:text-[#F26B6F] cursor-pointer`}><Trash2 className="w-4 h-4" /></button>}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </section>
+      {YapimIsleri}
     </div>
   );
 
@@ -705,7 +721,9 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
     { id: 'fikir', ad: 'Fikir notları', sag: fikirler.length, simge: Lightbulb },
     { id: 'baglanti', ad: 'Bağlantılar', sag: `${baglantilar.dolu}/${baglantilar.satirlar.length}`, simge: Link2 },
     { id: 'kunye', ad: 'Künye ve tanıtım', alt: 'Ad, özet, açıklama, depo', sag: bosKunye ? `${bosKunye} boş` : undefined, simge: IdCard },
-    ...(depo ? [{ id: 'surec' as const, ad: 'Eski süreç', alt: "KKM'deki adımlar ve işler", sag: `${yapilan}/${ADIM_SIRASI.length}`, simge: Archive }] : [])
+    // Süreç ekranı olan oyunda adımlar fazların içinde; burada yalnız Kemal'in eskiden eklediği işler kalır (varsa)
+    ...(depo && !surec ? [{ id: 'surec' as const, ad: 'Eski süreç', alt: "KKM'deki adımlar ve işler", sag: `${yapilan}/${ADIM_SIRASI.length}`, simge: Archive }] : []),
+    ...(surec && isler.length ? [{ id: 'surec' as const, ad: 'Eski yapım işleri', alt: "KKM'de eklediğin işler", sag: isler.length, simge: Archive }] : [])
   ];
   const acikDosya = dosyalar.find(d => d.id === dosya);
   const dosyaIcerigi: Record<Dosya, () => React.ReactNode> = {
@@ -724,7 +742,7 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
         <div className="min-w-0 order-1 lg:order-2">{KunyeKarti}</div>
       </div>
     ),
-    surec: () => <>
+    surec: () => surec ? YapimIsleri : <>
       <p className={`text-[13px] leading-relaxed ${IKINCIL}`}>Oyunun deposu açılmadan önce KKM'de tutulan adımlar ve işler. Hiçbiri silinmedi, buradan düzenlenebilir; oyunun asıl belgesi ve yol haritası depoda.</p>
       {Surec}
     </>
@@ -782,8 +800,8 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
   ) : null;
 
   const sekmeler: Array<{ id: Sekme; label: string }> = [
-    { id: 'bugun', label: 'Bugün' },
-    ...(depo ? [{ id: 'yayin' as const, label: 'Yayın' }] : []),
+    { id: 'bugun', label: surec ? 'Süreç' : surec === undefined ? '…' : 'Bugün' },
+    ...(depo && !surec ? [{ id: 'yayin' as const, label: 'Yayın' }] : []),
     { id: 'gorsel', label: 'Görseller' },
     { id: 'dosya', label: 'Dosyalar' }
   ];
@@ -839,7 +857,13 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
       </div>
 
       <DepoErisimNotu depo={depo} />
-      {sekme === 'bugun' && Bugun}
+      {sekme === 'bugun' && surec === undefined && <p className={`text-[14px] ${IKINCIL}`}>Okunuyor…</p>}
+      {sekme === 'bugun' && surec === null && Bugun}
+      {sekme === 'bugun' && surec && (
+        <SurecEkrani surec={surec} items={items} oyunId={oyunId} depo={depo} ad={oyunAdi(oyunKaydi) || ''} oynaAdresi={oynaAdresi}
+          kayitBul={kayitBul} adimCiz={id => bolum(id, true)} ilkAdim={seciliAdim} yayin={Yayin}
+          onGorseller={() => { sekmeSec('gorsel'); }} onKunye={() => { sekmeSec('dosya'); setDosya('kunye'); }} onGit={(h, a) => onGit?.(h, a)} />
+      )}
       {sekme === 'yayin' && Yayin}
       {sekme === 'gorsel' && Gorseller}
       {sekme === 'dosya' && Dosyalar}
