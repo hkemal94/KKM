@@ -56,7 +56,7 @@ kanıtı olsun diye her yerde tek tip yazılır.
 |---|---|---|
 | Derin Çam Yeşili | `#336659` | Nostaljik, asil. Kolej kültürünü tamamlar. |
 | Şehir Grisi | `#525252` | Nötr dengeleyici. Sweatshirt, rahat parçalar. |
-| Sessiz Bej | `#BBA591` | Kasket, loafer, zamansız parçalar. Kems Company, Dirlik SK ve Küçükçetmi Sürek Kulübü'nün üçünde kullanılır (Kemal, 10 Aralık 2026). |
+| Sessiz Bej | `#BBA591` | Yalnız zemin; yazıda kullanılmaz. Genel renk: Düzada dahil her markada serbest (Kemal, 14 Aralık 2026; 10 Aralık'taki üç marka sınırı kalktı). |
 
 **Koyu ton** (Kemal, 22 Aralık 2026): kömür ve Kems grisi. Koyu tema, koyu
 zemin ya da koyu kart gereken yerde bunlar kullanılır:
@@ -97,7 +97,8 @@ renkleri de markanınki oldu (28 Eylül gece, K paketi): #1B2A4A → #0E1C4F,
 - **DK Lite logosu** — Dondurmacı Kızlar'ın külahlı logosu + sağ altında oyunun giriş ekranındaki **sarı "Lite" etiketi**
   (Kemal, 14 Aralık 2026; `docs/marka/dk-lite_lite-rozet.png`, şeffaf; sarı `#FFC928` yuvarlak köşeli zemin, koyu mor `#4E2470`
   ince kenar ve yazı, Poppins Bold "Lite", altında koyu mor yumuşak gölge). Tek renk ve ters sürümde sarı zemin düşer, kenar ve
-  yazı kalır. Eski Lobster yazılı, krem dolgulu, kırmızı konturlu rozet kullanılmaz. Kit: Kems Ajans `marka-kiti/dk-lite/`. **Dondurmacı Kızlar**'ın ana logosu yazı (wordmark) logosudur; küçük yerlerde (ikon, favicon, küçük boyut) külahlı logo serbesttir (Kemal, 10 Aralık 2026, ikinci karar); renklerde esas oyundaki renkler
+  yazı kalır. Eski Lobster yazılı, krem dolgulu, kırmızı konturlu rozet kullanılmaz. Kit: Kems Ajans `marka-kiti/dk-lite/`. **Dondurmacı Kızlar**'ın ana logosu yazı (wordmark) logosudur;
+  uygulama ikonu ve favicon'u oyundaki tenteli ikondur (Kemal, 14 Aralık 2026); külahlı logo yalnız öbür küçük yerlerde. Renklerde esas oyundaki renkler
   (Kemal, 10 Aralık 2026).
 - **Düzada Games logosu** (Kemal, 10 Aralık 2026; Antigravity 3. tur): **pul kenarı olmayan sürüm** — güneş-ufuk mührü
   (kiremit yarım güneş + iki lacivert ufuk çizgisi) + Poppins "**Düzada** Games" (Düzada kalın 700, Games 500). **İkon = yalnız
