@@ -616,7 +616,7 @@ export async function kararlariOku(anahtar: string): Promise<KararDosyasi | null
 /** Bugün hâlâ yapılabilecek işler (ikinci basışta boş döner) */
 export function gecerliIslemler(items: Item[], islemler: KararIslemi[]): KararIslemi[] {
   const kimlik = new Map(items.map(i => [i.id, i]));
-  const bosluklar = new Map(bosluklariCikar(items).map(b => [b.anahtar, b]));
+  const bosluklar = new Map(bosluklariCikar(items, { yazilabilirler: true }).map(b => [b.anahtar, b]));
   return islemler.filter(i => {
     if (i.tur === 'sil') { const k = kimlik.get(i.id); return !!k && k.type === 'aday' && !k.archived; }
     if (i.tur === 'alanaYaz') return !!i.deger?.trim() && bosluklar.has(i.anahtar);
@@ -987,7 +987,7 @@ export async function kararlariUygula(
         await yaz.guncelle(yeni);
         guncel.set(yeni.id, yeni);
       } else {
-        const b = bosluklariCikar([...guncel.values()]).find(x => x.anahtar === islem.anahtar);
+        const b = bosluklariCikar([...guncel.values()], { yazilabilirler: true }).find(x => x.anahtar === islem.anahtar);
         if (!b) { sonuc.atlanan.push({ islem, neden: 'alan bu arada dolmuş ya da madde yok' }); continue; }
         const yeni = { ...(b.yaz ? b.yaz(b.item, islem.deger.trim()) : alanaYaz(b.item, b.yol, islem.deger.trim())), updatedAt: Date.now() };
         await yaz.guncelle(yeni);

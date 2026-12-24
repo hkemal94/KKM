@@ -61,7 +61,7 @@ export function adayiIsle(aday: Item, items: Item[]): { hedef: Item; aday: Item 
   const hedef = items.find(i => i.id === b.hedefId);
   if (!hedef) return null;
   // Bütün kayıtlarla bakılır: mahallenin tanınıp tanınmadığı öteki kayıtlara bağlı
-  const hala = bosluklariCikar(items).some(x => x.item.id === hedef.id && x.alanId === b.alanId);
+  const hala = bosluklariCikar(items, { yazilabilirler: true }).some(x => x.item.id === hedef.id && x.alanId === b.alanId);
   if (!hala) return null;
   return {
     hedef: alanaYaz(hedef, b.yol, b.cevap),
