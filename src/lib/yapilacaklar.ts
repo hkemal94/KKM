@@ -32,13 +32,15 @@ export interface YapilacakSatiri {
   medya?: SatirCiktisi[];
   sent?: boolean; sentAt?: string; handled?: boolean; handledAt?: string; handledBy?: string;
   takenBy?: string; bucket?: string; changedAt?: string; log?: KonusmaSatiri[];
+  /** İsteğe bağlı: iş ajansın üstünde ama Kemal'in yapacağı bir adım var; adımın kısa cümlesi. Yazan Kems, boşaltan Kemal'in Gönder'i. */
+  kemalAdimi?: string;
 }
 export interface GenelNot { id: string; text: string; when?: string; at?: string; done?: boolean }
 export interface YapilacaklarDosyasi { surum: number; guncellendi: string; satirlar: YapilacakSatiri[]; notlar: GenelNot[] }
 
 /** KKM'nin satırda değiştirebildiği alanlar */
 export type SatirDegisikligi = Partial<Pick<YapilacakSatiri,
-  'status' | 'changedAt' | 'phase' | 'comment' | 'sent' | 'sentAt' | 'handled' | 'takenBy' | 'bucket'>>;
+  'status' | 'changedAt' | 'phase' | 'comment' | 'sent' | 'sentAt' | 'handled' | 'takenBy' | 'bucket' | 'kemalAdimi'>>;
 
 /** Kol'un bir satırdaki yazılmamış işi. `gorulen`: düğmeye basıldığında satırın hâli; dosyada başkaysa yazılmaz. */
 export interface KolIsi {
@@ -155,21 +157,28 @@ export const resimEkle = (b: Bekleyen, kimlik: string, ad: string): Bekleyen =>
 const kapali = (d?: string) => d === 'bitti' || d === 'sil';
 /** Satır Kemal'e döner: ajansın grubu da boşalır, yoksa `satirYeri` onu ajansta sayar */
 const gonderimiBosalt = { sent: false, handled: false, takenBy: '', bucket: '' };
+/** Satırdaki Kemal adımının cümlesi; yoksa boş */
+export const kemalAdimi = (s: YapilacakSatiri) => (typeof s.kemalAdimi === 'string' ? s.kemalAdimi.trim() : '');
+const adimiBosalt = (s?: YapilacakSatiri): SatirDegisikligi => (s?.kemalAdimi ? { kemalAdimi: '' } : {});
+/** İş ajansın, yalnız bir adımı Kemal'in (cevabı beklenen satır değil) */
+export const yalnizAdimMi = (s: YapilacakSatiri) => s.bucket !== 'kemal' && !!kemalAdimi(s);
 /**
  * Aynı düğmeye ikinci basış "Açık"a döner. İşlenmiş satıra açık bir durum verilirse satır Liste'ye döner.
  * Cevabı beklenen satıra Bitti ya da Sil denirse beklenen kalmaz: satır Kapandı'ya geçer.
+ * İşi ajansın, adımı Kemal'in olan satırda Bitti "adımımı yaptım" demektir: iş kapanmaz, ajansa gönderilir.
  */
 export const durumDegisikligi = (s: YapilacakSatiri, d: YapilacakDurumu, simdi: Date): SatirDegisikligi => {
   const status = (s.status || 'acik') === d ? 'acik' : d;
-  return { status, changedAt: simdi.toISOString(), ...(s.handled && !kapali(status) ? gonderimiBosalt : sendenBekliyorMu(s) && s.sent && kapali(status) ? { sent: false } : {}) };
+  if (kapali(status) && yalnizAdimMi(s) && sendenBekliyorMu(s)) return { status, changedAt: simdi.toISOString(), ...gonderDegisikligi(simdi, s) };
+  return { status, changedAt: simdi.toISOString(), ...(s.handled && !kapali(status) ? { ...gonderimiBosalt, ...adimiBosalt(s) } : sendenBekliyorMu(s) && s.sent && kapali(status) ? { sent: false } : {}) };
 };
-/** Yeniden göndermek de budur: eski grup, üstlenen ve kapanış boşalır, satır Sırada'ya girer */
-export const gonderDegisikligi = (simdi: Date): SatirDegisikligi =>
-  ({ sent: true, sentAt: simdi.toISOString(), handled: false, takenBy: '', bucket: '' });
+/** Yeniden göndermek de budur: eski grup, üstlenen ve kapanış boşalır, satır Sırada'ya girer. Kemal'in adımı varsa o da kalkar. */
+export const gonderDegisikligi = (simdi: Date, s?: YapilacakSatiri): SatirDegisikligi =>
+  ({ sent: true, sentAt: simdi.toISOString(), handled: false, takenBy: '', bucket: '', ...adimiBosalt(s) });
 export const geriAlDegisikligi = (): SatirDegisikligi => ({ ...gonderimiBosalt });
 /** Kapandı'dan Liste'ye: Bitti ve Silinsin "Açık"a döner, öbür durumlar kalır */
 export const listeyeAlDegisikligi = (s: YapilacakSatiri, simdi: Date): SatirDegisikligi =>
-  ({ ...gonderimiBosalt, ...(kapali(s.status) ? { status: 'acik', changedAt: simdi.toISOString() } : {}) });
+  ({ ...gonderimiBosalt, ...adimiBosalt(s), ...(kapali(s.status) ? { status: 'acik', changedAt: simdi.toISOString() } : {}) });
 /** "Geri al": `d`nin dokunduğu alanların satırdaki eski değerleri. Boş alan `undefined` olmaz (taslakta kaybolur). */
 export const tersi = (s: YapilacakSatiri, d: SatirDegisikligi): SatirDegisikligi =>
   Object.fromEntries(Object.keys(d).map(a => [a, s[a as keyof SatirDegisikligi] ?? (a === 'sent' || a === 'handled' ? false : a === 'status' ? 'acik' : '')])) as SatirDegisikligi;
@@ -297,7 +306,7 @@ export function birlestir(dosya: YapilacaklarDosyasi, b: Bekleyen): { dosya: Yap
     const s = satirlar[i];
     const degisen = { ...d };
     // Bu gönderim dosyaya zaten girdiyse Kems'in bu arada üstlenmesi (takenBy, handled) geri alınmaz
-    if (d.sent && s.sentAt === d.sentAt) { delete degisen.sent; delete degisen.handled; delete degisen.takenBy; delete degisen.bucket; }
+    if (d.sent && s.sentAt === d.sentAt) { delete degisen.sent; delete degisen.handled; delete degisen.takenBy; delete degisen.bucket; delete degisen.kemalAdimi; }
     satirlar[i] = { ...s, ...degisen };
   }
   for (const [kimlik, adlar] of Object.entries(b.resimler)) {
@@ -329,7 +338,7 @@ export function yazilaniCikar(b: Bekleyen, yazilan: Bekleyen): Bekleyen {
     const eski = (yazilan.alanlar[kimlik] || {}) as Record<string, unknown>;
     // Gönder ya da "Geri al" yazma sürerken geldiyse yanındaki alanlar da kalır (Kems arada üstlenmiş olabilir)
     const gonderim = 'sent' in d && (d.sent !== eski.sent || (d.sent && d.sentAt !== eski.sentAt));
-    const kalan = Object.entries(d).filter(([a, v]) => eski[a] !== v || (gonderim && ['sent', 'handled', 'takenBy', 'bucket'].includes(a)));
+    const kalan = Object.entries(d).filter(([a, v]) => eski[a] !== v || (gonderim && ['sent', 'handled', 'takenBy', 'bucket', 'kemalAdimi'].includes(a)));
     if (kalan.length) alanlar[kimlik] = Object.fromEntries(kalan) as SatirDegisikligi;
   }
   const resimler: Bekleyen['resimler'] = {};
@@ -365,7 +374,7 @@ export interface Suzgec { ara: string; durum: string; faz: string; bolum: string
 
 const uyar = (s: YapilacakSatiri, f: Suzgec) => {
   const q = sade(f.ara);
-  return (!f.bolum || s.cat === f.bolum) && (!q || sade([s.code, s.title, s.desc, s.comment].join(' ')).includes(q));
+  return (!f.bolum || s.cat === f.bolum) && (!q || sade([s.code, s.title, s.desc, s.comment, kemalAdimi(s)].join(' ')).includes(q));
 };
 const sirala = (a: YapilacakSatiri, b: YapilacakSatiri) => (a.order ?? 0) - (b.order ?? 0) || a.code.localeCompare(b.code);
 
@@ -375,21 +384,30 @@ export const satirDurumu = (s: YapilacakSatiri): YapilacakDurumu => (s.status &&
 /**
  * Satırın tek yeri (22 Aralık, Kemal: "Bitti yapılanlar veya cevap verilenler hâlâ listede durmasın"; 23 Aralık: "Benden
  * beklenmiyorsa listemde durmasın"). Senin listen: cevabı beklenen satırlar (`bucket` kemal; `sent` ne olursa olsun) ve
- * Kemal'in açıp henüz göndermediği satırlar. Ajansın üstündeki satır, onu ajans açmış olsa da (`sent` yok), listeye girmez.
+ * Kemal'in açıp henüz göndermediği satırlar. 24 Aralık: `kemalAdimi` yazılı satır da listededir, iş kimin üstünde olursa olsun. Ajansın üstündeki satır, onu ajans açmış olsa da (`sent` yok), listeye girmez.
  * Kemal "Bitti" deyip not yazarak gönderebilir; notu işlenene kadar satır Ajansın işleri'nde durur.
  */
 export function satirYeri(s: YapilacakSatiri): Gorunum {
   if (s.handled) return 'kapandi';
   if (!s.sent && kapali(s.status)) return 'kapandi';
-  if (s.bucket === 'kemal') return 'liste';
+  if (s.bucket === 'kemal' || kemalAdimi(s)) return 'liste';
   return s.sent || s.bucket || s.takenBy ? 'gonder' : 'liste';
 }
 /**
  * Kemal'in cevabı ya da eylemi beklenen satır mı. KKM'nin her yerindeki "senden bekleyen / senden beklenen" yalnız bununla
  * sayılır (tek kaynak): Senin listen, gönderilmemiş satırlar hariç.
  */
-export const sendenBekliyorMu = (s: YapilacakSatiri) => satirYeri(s) === 'liste' && s.bucket === 'kemal';
+export const sendenBekliyorMu = (s: YapilacakSatiri) => satirYeri(s) === 'liste' && (s.bucket === 'kemal' || !!kemalAdimi(s));
 export const sendenBekleyenler = (satirlar: YapilacakSatiri[]) => satirlar.filter(sendenBekliyorMu);
+/** Tablonun okunuşu: `satirlar` null ise `neden`; `eski` son okuma olmadı, satırlar tarayıcıda kalan hâl (sebebi yazar) */
+export interface SatirOkumasi { satirlar: YapilacakSatiri[] | null; neden?: string; ajans?: boolean; eski?: string }
+export interface SendenOkumasi { satirlar: YapilacakSatiri[] | null; neden?: string; eski: boolean; okunuyor: boolean }
+/** Okunamayan tablo 0 değildir: `satirlar` null (ekranda "—"). Eski hâldeki 0 da "yok" sayılmaz; satır varsa "son bilinen" diye görünür. */
+export function sendenOku(o: SatirOkumasi): SendenOkumasi {
+  if (!o.satirlar) return { satirlar: null, neden: o.neden, eski: false, okunuyor: !!o.neden?.includes('okunuyor') };
+  const l = sendenBekleyenler(o.satirlar);
+  return o.eski && !l.length ? { satirlar: null, neden: o.eski, eski: false, okunuyor: false } : { satirlar: l, neden: o.eski, eski: !!o.eski, okunuyor: false };
+}
 /**
  * Ajansın işleri'ndeki satırın tek kovası, öbürlerinde null. Ajansta: satırda üstlenen adı var (kartta "Kol üstlendi").
  * Üstlenen yoksa `bucket` kol, kems, boş ya da tanınmayan olsa da satır Sırada'dır.
@@ -408,7 +426,8 @@ export interface Kume { anahtar: string; baslik: string; aciklama?: string; sati
 
 /** Senin listen'in grupları: önce cevabı beklenenler */
 const LISTE_GRUPLARI: Array<[string, string, string, (s: YapilacakSatiri) => boolean]> = [
-  ['bekliyor', 'Cevabını bekleyenler', "Cevabını satırın notuna yaz, Gönder'e bas; satır listenden çıkar.", s => sendenBekliyorMu(s)],
+  ['bekliyor', 'Cevabını bekleyenler', "Cevabını satırın notuna yaz, Gönder'e bas; satır listenden çıkar.", s => sendenBekliyorMu(s) && !yalnizAdimMi(s)],
+  ['adim', 'Senin adımın olanlar', "İş ajansın, bir adımı senin. Adımı yapınca Gönder'e bas; iş ajansa döner.", s => sendenBekliyorMu(s) && yalnizAdimMi(s)],
   ['taslak', 'Göndermediklerin', "Senin açtığın ya da geri aldığın satırlar. Gönder'e basana kadar ajans başlamaz.", s => !sendenBekliyorMu(s)]
 ];
 
@@ -447,10 +466,10 @@ export function sayaclar(tum: YapilacakSatiri[]): Sayaclar {
 }
 
 /** Satırın yerini belirleyen alanlar */
-const YER_ALANLARI = ['status', 'sent', 'handled', 'handledAt', 'bucket', 'takenBy'] as const;
+const YER_ALANLARI = ['status', 'sent', 'handled', 'handledAt', 'bucket', 'takenBy', 'kemalAdimi'] as const;
 export type Yerler = Map<string, Pick<YapilacakSatiri, typeof YER_ALANLARI[number]>>;
 export const yerleriAl = (satirlar: YapilacakSatiri[]): Yerler =>
-  new Map(satirlar.map(s => [satirKimligi(s), { status: s.status, sent: s.sent, handled: s.handled, handledAt: s.handledAt, bucket: s.bucket, takenBy: s.takenBy }]));
+  new Map(satirlar.map(s => [satirKimligi(s), { status: s.status, sent: s.sent, handled: s.handled, handledAt: s.handledAt, bucket: s.bucket, takenBy: s.takenBy, kemalAdimi: s.kemalAdimi }]));
 /** Kemal not yazarken arkadan gelen güncelleme satırları yerinden oynatmasın: satırlar tutulan yerleriyle; değişmeyen satır aynı nesne */
 export const yerleriTut = (satirlar: YapilacakSatiri[], tutulan: Yerler): YapilacakSatiri[] =>
   (!tutulan.size ? satirlar : satirlar.map(s => {

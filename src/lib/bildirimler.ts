@@ -6,7 +6,7 @@ import { tarihUyarilari, type TarihUyarisi } from './kanonTarihleri';
 import { anahtariOku } from './oyunAyarlari';
 import { kararlariOku as oneriKararlariniOku, onerileriOku, type AjanOnerisi, type OneriKarari } from './ajanOnerileri';
 import { gecerliIslemler, kararlariAyir, kararlariOku as ajansKararlariniOku, type KararDosyasi } from './ajansKararlari';
-import { gecenGun, useSonYedek } from './sonYedek';
+import { gecenGun, sonYedekYazisi, useSonYedek } from './sonYedek';
 
 /**
  * Bildirimler — menüdeki kırmızı nokta (Paket 4).
@@ -128,7 +128,7 @@ export function useBildirimler(items: Item[]): Bildirim[] {
     // Drive'daki son tam yedek; Drive okunmadıysa tarayıcının bilgisi (lib/sonYedek.ts)
     const son = gecenGun(sonYedek.zaman);
     if (son === null || son >= 30) {
-      liste.push({ tur: 'yedek', sayi: 1, baslik: 'Aylık yedek', ayrinti: son === null ? 'Henüz yedek alınmadı' : `Son yedek ${son} gün önce` });
+      liste.push({ tur: 'yedek', sayi: 1, baslik: 'Aylık yedek', ayrinti: `${sonYedekYazisi(sonYedek)}${sonYedek.kaynak === 'tarayici' ? "; Drive'daki yedekler Yedekleme'de görünür" : ''}` });
     }
     return liste;
   }, [items, ajans, sonYedek, kararVar]); // eslint-disable-line react-hooks/exhaustive-deps

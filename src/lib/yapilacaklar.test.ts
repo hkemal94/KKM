@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   birlestir, bosBekleyen, DURUM_ADLARI, durumDegisikligi, enYeniUstte, ESKI_ONEK, eskiIslerdenSatirlar, fazAdi, FAZLAR, geriAlDegisikligi, gonderDegisikligi, gonderiKovasi, KOVA_ADLARI, kumeler, listeyeAlDegisikligi, notlariAyir, resimEkle,
-  satirDegistir, satirDurumu, satirKimligi, satirYeri, sayaclar, sendenBekliyorMu, siradakiKod, siradakiler, sonHareketler, tabloMetni, tabloyuCoz, tersi, yazilaniCikar, yeniSatir, yerleriAl, yerleriTut,
+  satirDegistir, satirDurumu, satirKimligi, satirYeri, sayaclar, sendenBekliyorMu, sendenOku, siradakiKod, siradakiler, sonHareketler, tabloMetni, tabloyuCoz, tersi, yazilaniCikar, yeniSatir, yerleriAl, yerleriTut,
   type Bekleyen, type YapilacakSatiri, type YapilacaklarDosyasi
 } from './yapilacaklar';
 
@@ -227,6 +227,48 @@ test('Senin listen: ajansın açtığı satır `sent` yazmasa da girmez; Kemal\'
   const l = [satir('A01'), satir('A02', { bucket: 'kemal' }), satir('A03', { bucket: 'kems' })];
   assert.deepEqual(kumeler(l, 'liste', SUZGEC).map(k => [k.anahtar, kodlar(k)]), [['bekliyor', ['A02']], ['taslak', ['A01']]]);
   assert.deepEqual([sayaclar(l).yer.liste, sayaclar(l).taslak], [2, 1]);
+});
+
+// 24 Aralık: iş Kol'un üstündeyken Kemal'in yapacağı adım sessizce 0 görünmesin
+test('Kemal\'in adımı: yazılıysa satır listede ve sayıda, yazılı değilse hiçbir satır fazladan görünmez', () => {
+  for (const bos of [undefined, '', '  ', null, true]) for (const x of BILESIMLER) {
+    const y = { ...x, kemalAdimi: bos } as YapilacakSatiri;
+    assert.deepEqual([satirYeri(y), sendenBekliyorMu(y), gonderiKovasi(y)], [satirYeri(x), sendenBekliyorMu(x), gonderiKovasi(x)]);
+  }
+  const adimli = BILESIMLER.map(x => ({ ...x, kemalAdimi: 'örnek adım' }));
+  for (const [i, y] of adimli.entries()) assert.equal(sendenBekliyorMu(y), satirYeri(BILESIMLER[i]) !== 'kapandi');
+  const s = sayaclar(adimli);
+  assert.deepEqual([s.yer.liste + topla(s.kova) + s.yer.kapandi, s.taslak], [s.toplam, 0]);
+  const l = [satir('A01'), satir('A02', { bucket: 'kemal' }), satir('A03', { bucket: 'kol', takenBy: 'Kol', sent: true, kemalAdimi: 'örnek adım' }), satir('A04', { bucket: 'kol', takenBy: 'Kol', sent: true })];
+  assert.deepEqual(kumeler(l, 'liste', SUZGEC).map(k => [k.anahtar, kodlar(k)]), [['bekliyor', ['A02']], ['adim', ['A03']], ['taslak', ['A01']]]);
+  assert.deepEqual(kumeler(l, 'liste', { ...SUZGEC, ara: 'örnek adım' }).map(kodlar), [['A03']]);
+});
+
+test('Kemal\'in adımı: Gönder ve Bitti işi kapatmadan ajansa döndürür; "Geri al" adımı geri getirir; Kems\'in sonra yazdığı adım silinmez', () => {
+  for (const sent of [true, false, undefined]) {
+    const s = satir('A01', { bucket: 'kol', takenBy: 'Kol', sent, sentAt: 'g1', kemalAdimi: 'örnek adım' });
+    for (const d of [gonderDegisikligi(T('10:00'), s), durumDegisikligi(s, 'bitti', T('10:00'))]) {
+      const y = uygula(s, d);
+      assert.deepEqual([satirYeri(y), gonderiKovasi(y), sendenBekliyorMu(y), y.kemalAdimi, y.sent, !!y.handled], ['gonder', 'sirada', false, '', true, false]);
+      const geri = uygula(y, JSON.parse(JSON.stringify(tersi(s, d))));
+      assert.deepEqual([satirYeri(geri), sendenBekliyorMu(geri), geri.takenBy, geri.kemalAdimi], ['liste', true, 'Kol', 'örnek adım']);
+      const b = bekleyen(['A01', d]), kems = dosya({ ...y, bucket: 'kol', takenBy: 'Kol', kemalAdimi: 'yeni adım' });
+      assert.deepEqual(birlestir(kems, b).dosya.satirlar[0].kemalAdimi, 'yeni adım');
+    }
+    assert.equal(satirYeri(uygula(s, durumDegisikligi(s, 'suruyor', T('10:00')))), 'liste');
+  }
+  // Adımı olmayan satıra alan eklenmez; kapanmış satır listeye alınınca eski adım dönmez
+  assert.equal('kemalAdimi' in gonderDegisikligi(T('10:00'), satir('A01')), false);
+  const biten = satir('A01', { sent: true, handled: true, status: 'bitti', kemalAdimi: 'örnek adım' });
+  for (const d of [listeyeAlDegisikligi(biten, T('10:00')), durumDegisikligi(biten, 'yap', T('10:00'))])
+    assert.deepEqual([satirYeri(uygula(biten, d)), sendenBekliyorMu(uygula(biten, d))], ['liste', false]);
+});
+
+test('okunamayan tablo 0 değildir; eski hâldeki 0 "yok" sayılmaz, satır varsa son bilinen', () => {
+  const bir = [satir('A01', { bucket: 'kemal' })];
+  const n = (o: Parameters<typeof sendenOku>[0]) => { const s = sendenOku(o); return [s.satirlar ? s.satirlar.length : null, s.eski, s.okunuyor]; };
+  assert.deepEqual([n({ satirlar: null, neden: 'Yapılacaklar okunuyor…' }), n({ satirlar: null, neden: 'x' }), n({ satirlar: [] }), n({ satirlar: [], eski: 'x' }), n({ satirlar: bir, eski: 'x' }), n({ satirlar: bir })],
+    [[null, false, true], [null, false, false], [0, false, false], [null, false, false], [1, true, false], [1, false, false]]);
 });
 
 test('Bitti ve Sil Liste\'den Kapandı\'ya; aynı düğme, başka durum ya da "Geri al" Liste\'ye döndürür', () => {

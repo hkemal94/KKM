@@ -3,8 +3,7 @@ import { Bell } from 'lucide-react';
 import type { Item } from '../../types';
 import type { Bildirim, KanonSatiri } from '../../lib/bildirimler';
 import { bildirimToplami, zilSatirlari } from '../../lib/onaySayisi';
-import { sendenBekleyenler } from '../../lib/yapilacaklar';
-import { useYapilacakSatirlari } from '../ajans/yapilacaklar/useSatirlar';
+import { useSendenBekleyen } from '../ajans/yapilacaklar/useSatirlar';
 
 /**
  * Bildirim zili (Paket 4). Kırmızı sayı: altındaki satırların toplamı (23 Aralık); onayların hepsi tek
@@ -25,10 +24,11 @@ interface Props {
 
 export const Zil: React.FC<Props> = ({ bildirimler: gelen, onSec, yon = 'asagi', etiket, onKanonYoksay }) => {
   const [acik, setAcik] = useState(false);
-  const { satirlar } = useYapilacakSatirlari();
-  const bekleyen = satirlar ? sendenBekleyenler(satirlar) : [];
+  const { satirlar, neden, eski, okunuyor } = useSendenBekleyen();
+  const bekleyen = satirlar ?? [];
+  const okunamadi = !satirlar && !okunuyor;
   const bildirimler: Bildirim[] = bekleyen.length
-    ? [{ tur: 'tablo', sayi: bekleyen.length, baslik: "Yapılacaklar'da senden bekleyen", ayrinti: bekleyen.map(s => s.title).join(' · ') }, ...zilSatirlari(gelen)] : zilSatirlari(gelen);
+    ? [{ tur: 'tablo', sayi: bekleyen.length, baslik: `Yapılacaklar'da senden bekleyen${eski ? ' (son bilinen)' : ''}`, ayrinti: bekleyen.map(s => s.title).join(' · ') }, ...zilSatirlari(gelen)] : zilSatirlari(gelen);
   const toplam = bildirimToplami(bildirimler);
   const kutu = useRef<HTMLDivElement | null>(null);
 
@@ -48,7 +48,7 @@ export const Zil: React.FC<Props> = ({ bildirimler: gelen, onSec, yon = 'asagi',
       <button
         type="button"
         onClick={() => setAcik(a => !a)}
-        title={toplam ? `${toplam} bildirim` : 'Bildirim yok'}
+        title={toplam ? `${toplam} bildirim` : okunamadi ? 'Yapılacaklar okunamadı' : 'Bildirim yok'}
         className={`relative flex items-center cursor-pointer ${etiket
           ? 'w-full h-11 gap-3 px-3 rounded-xl text-[#A6B0C9] dark:text-[#B8B6B2] hover:text-white hover:bg-white/10'
           : yon === 'sag'
@@ -66,7 +66,16 @@ export const Zil: React.FC<Props> = ({ bildirimler: gelen, onSec, yon = 'asagi',
       {acik && (
         <div className={`z-50 rounded-xl border border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#FAF8F5] dark:bg-[#262626] shadow-xl p-2 max-h-[75vh] overflow-y-auto ${yon === 'sag' ? 'fixed left-60 bottom-4 w-[340px]' : 'fixed left-4 right-4 top-20 sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[340px]'}`}>
           <div className="px-2 py-1.5 text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-[#6A5E4C] dark:text-[#B8B6B2]">Bildirimler{toplam ? ` · ${toplam}` : ''}</div>
-          {bildirimler.length === 0 && (
+          {okunamadi && (
+            <button type="button" onClick={() => sec({ tur: 'tablo', sayi: 0, baslik: '', ayrinti: '' })} className="w-full flex items-start gap-2.5 px-2 py-2 text-left rounded-lg hover:bg-[#F3EFE8] dark:hover:bg-[#2F2F2F] cursor-pointer">
+              <b className="w-6 shrink-0 font-mono text-[14px] text-[#6A5E4C] dark:text-[#B8B6B2]">—</b>
+              <span className="min-w-0">
+                <span className="block text-[13px] text-[#0E1C4F] dark:text-[#ECECEA]">Yapılacaklar'da senden bekleyen</span>
+                <span className="block text-[11px] leading-snug text-[#6A5E4C] dark:text-[#B8B6B2]">{neden}</span>
+              </span>
+            </button>
+          )}
+          {bildirimler.length === 0 && !okunamadi && (
             <p className="px-2 py-2 text-[12px] text-[#6A5E4C] dark:text-[#B8B6B2]">Bekleyen bir şey yok.</p>
           )}
           {bildirimler.map(b => (

@@ -4,7 +4,7 @@ import { gunYaz, siradakiTurGunu, VARSAYILAN_TUR_SAATI } from '../../lib/ajanlar
 import { binaKur, bugunBiten, odadakiIlkIs, odaYazisi, satirlaraBol, type Kat, type Oda } from '../../lib/ajanBinasi';
 import type { AjansIsi, IsDosyasi } from '../../lib/isler';
 import { saatYazisi, type Izleme } from '../../lib/kimdeNeVar';
-import { sendenBekleyenler, siradakiler } from '../../lib/yapilacaklar';
+import { sendenOku, siradakiler } from '../../lib/yapilacaklar';
 import { DUGME_BOS, IKINCIL, YAZI } from '../anasayfa/stil';
 import type { SatirOkumasi } from './yapilacaklar/useSatirlar';
 
@@ -148,7 +148,7 @@ export const AjanBinasi: React.FC<Props> = ({ dosya, hata, izleme, tablo, ajanla
   const alt = guncel ? `${guncel}${tur}` : tur.charAt(0).toLocaleUpperCase('tr') + tur.slice(1);
   const baslik = !izleme ? (dosya === null ? 'Ajans henüz iş listesi yazmadı' : 'Ajanların işleri okunamadı') : izleme.calisan ? `Şu an ${izleme.calisan} ajan çalışıyor` : 'Şu an çalışan ajan yok';
 
-  const senden = tablo.satirlar ? sendenBekleyenler(tablo.satirlar) : null;
+  const { satirlar: senden, eski: sendenEski } = sendenOku(tablo);
   const tabloBekle = !tablo.satirlar && 'neden' in tablo && tablo.neden.includes('okunuyor');
   const biten = izleme ? bugunBiten(izleme.biten, izleme) : null;
   // Yapılacaklar'daki Sırada, iş listesinde bir ajanın üstlendiği satırlar hariç: onlar o ajanın işinde yazar, iki kez görünmez
@@ -184,7 +184,7 @@ export const AjanBinasi: React.FC<Props> = ({ dosya, hata, izleme, tablo, ajanla
         {/* Dar */}
         <div className={`@min-[52rem]:hidden border-[6px] ${DUVAR} ${KAGIT}`}>
           <div className={`grid grid-cols-3 divide-x ${DUVAR} divide-[#0E1C4F] dark:divide-[#8E8C88]`}>
-            <button type="button" onClick={onBekleyen} className={`text-left ${USTU}`}>{serit('Senden bekleyen', senden && senden.length, tabloBekle)}</button>
+            <button type="button" onClick={onBekleyen} className={`text-left ${USTU}`}>{serit(`Senden bekleyen${sendenEski ? ' (son bilinen)' : ''}`, senden && senden.length, tabloBekle)}</button>
             {serit('Bugün biten', biten && biten.length)}
             {serit('Sırada', sirada && sirada.length, tabloBekle)}
           </div>
@@ -193,7 +193,7 @@ export const AjanBinasi: React.FC<Props> = ({ dosya, hata, izleme, tablo, ajanla
 
         <aside className="mt-5 grid items-start gap-x-6 @min-[36rem]:grid-cols-2 @min-[68rem]:mt-0 @min-[68rem]:pl-5 @min-[68rem]:flex @min-[68rem]:items-stretch flex-col">
           <div className={`@min-[52rem]:block ${senden?.length ? '' : 'hidden'}`}>
-            <Bolum ad="Senden bekleyen" n={senden && senden.length} vurgu={!!senden?.length} bekle={tabloBekle}>
+            <Bolum ad={`Senden bekleyen${sendenEski ? ' (son bilinen)' : ''}`} n={senden && senden.length} vurgu={!!senden?.length} bekle={tabloBekle}>
               {senden?.length === 0 && <p className={`text-[13px] ${IKINCIL}`}>Şu an sana düşen açık iş yok</p>}
               {!!senden?.length && <Satirlar darda={4} l={senden.slice(0, 4).map(s => ({ k: s.code, metin: s.title, ac: onBekleyen }))} />}
             </Bolum>
