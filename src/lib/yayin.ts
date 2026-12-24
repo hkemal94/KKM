@@ -46,6 +46,8 @@ export interface YayinIsi {
   /** ISO, UTC */
   yayinZamani: string;
   dosya: DosyaBilgisi;
+  /** Kaydın açıldığı an (ms) */
+  basladi?: number;
   videoId?: string;
   /** YouTube'un cevabı onayladığımızla (gizli + aynı saat) aynı değilse true */
   saatTutmadi?: boolean;
@@ -89,6 +91,18 @@ export function sahipsizKanallar(d: YayinDurumu): BagliKanal[] {
   const bagli = new Set(d.youtube.kanallar.map(k => k.id));
   return [...new Map(d.isler.filter(i => !bagli.has(i.kanalId)).map(i => [i.kanalId, { id: i.kanalId, ad: i.kanalAdi }])).values()];
 }
+/**
+ * YouTube kuralı III.E.4.c: istatistik dışındaki izinli veri (bizde video kimliği, kanalın adı ve kimliği) en çok 30 gün
+ * tutulur, sonra silinir ya da yenilenir. Saati gelmemiş, bitmemiş ya da sonucu belirsiz gönderi listeye girmez.
+ */
+export const KAYIT_GUNU = 30;
+export const eskiKayitlar = (isler: YayinIsi[], simdi: number): YayinIsi[] => isler.filter(i =>
+  (i.durum === 'zamanlandi' || i.durum === 'olmadi') && new Date(i.yayinZamani).getTime() <= simdi
+  && !!i.basladi && i.basladi < simdi - KAYIT_GUNU * 86_400_000);
+
+/** Kanalın izni Google'da: geciyor · kalkmis (Google anahtarı açıkça reddetti) · bakilamadi (ağ, sunucu, ayar; bir şey söylemez) */
+export type IzinDurumu = 'geciyor' | 'kalkmis' | 'bakilamadi';
+
 /** Kemal'in ekranda gördüğü kayıtlar; sunucudakiyle tutmazsa hiçbir şey silinmez */
 export const kayitIzleri = (isler: Array<Pick<YayinIsi, 'gonderiId' | 'durum'>>) => isler.map(i => `${i.gonderiId}:${i.durum}`).sort();
 

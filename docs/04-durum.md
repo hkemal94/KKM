@@ -81,13 +81,19 @@ burası "şu an neredeyiz"i söyler. Kısa tutulur.
 - Her oyunun anahtarı ayrı: `dklite-yukleme.p12` (değişmedi) ve `cardsclub-yukleme.p12`. Sır adları iki depoda aynı, iki deponun iş akışıyla uyuşuyor.
 - Güvenlik kuralları ve anahtar biçimi 23 Aralık'taki gibi. Görüntüler: `docs/gorseller/anahtar-her-oyun/`.
 
+## 24 Aralık: YouTube izni ve 30 günü geçen kayıtlar (K, `youtube-izin-kontrolu`)
+
+- **İzin:** Sosyal medya → Bağlantılar açılınca her kanalın izni Google'a sorulur (yalnız okuma). Google açıkça reddederse satırda "Google'daki izin kalkmış; kayıtlarını sil ya da yeniden bağla" yazar. Ağ, sunucu ya da ayar hatasında "şu an bakılamadı" yazar, silme önerilmez. Google uygulaması "Testing"deyken izin 7 günde dolar; o da "kalkmış" görünür.
+- **30 gün:** varsa "30 günü geçen N kaydı sil" düğmesi; önce liste, sonra onay. Kaydın yaşı yüklemenin başladığı andan sayılır. Saati gelmemiş, bitmemiş ve sonucu belirsiz gönderi girmez. Liste sunucudakiyle tutmazsa hiçbir şey silinmez.
+- **Kural (Developer Policies III.E.4.c, 24 Aralık'ta okundu):** istatistik dışındaki izinli veri en çok 30 gün tutulur, sonra silinir ya da yenilenir. Kaydımızda kapsadığı: video kimliği, kanalın adı ve kimliği. Bağlantı anahtarı kapsam dışı (III.E.4.a). Bağlı kanalın kendi satırındaki ad ve kimlik de kapsamda; bugün yalnız yeniden bağlanınca yenilenir.
+- Kendiliğinden hiçbir şey silinmez, yazılmaz. Uçlar `yayinYollari.ts` → `/youtube/izin`, `/youtube/eskileri-sil`; süzgeç `src/lib/yayin.ts` → `eskiKayitlar`. **Gerçek hesapla denenmedi.** Görüntüler (uydurma veriyle): `docs/gorseller/youtube-izin-kontrolu/`.
+
 ## 24 Aralık: YouTube bağlantısı kesilince kayıtlar da silinir (K, `youtube-kayit-silme`)
 
 - **Neden:** YouTube API Services Developer Policies, "Revocation" (24 Aralık'ta okundu): uygulamanın kendi düğmesiyle geri alınan izinde o izinle saklanan veri 7 gün içinde, Google'ın güvenlik sayfasından geri alınanda 30 gün içinde silinmeli. KKM hemen siler.
 - **Ekran:** Sosyal medya → Bağlantılar → "Bağlantıyı kes" önce ne silineceğini yazar: kanalın adı, anahtarı ve o kanalın gönderim kayıtları. Saati gelmemiş, bitmemiş ve sonucu belirsiz videolar ayrı listelenir. Onaylanınca silinir; öbür kanalın kayıtları kalır.
 - **YouTube'daki videolara dokunulmaz:** zamanlanmış video orada kalır. Kayıt silinince kart "zamanlandı" demez; aynı gönderi yeniden zamanlanırsa ikinci video yüklenir, ekran bunu yazar.
 - İzin Google tarafında kalkmışsa da aynı düğme siler. Bağlantısı eskiden kesilmiş ama kaydı kalmış kanal "Kayıtlarını sil" ile görünür. Ekranda görülen liste sunucudakiyle tutmazsa hiçbir şey silinmez.
-- **Uygulamada henüz yok:** iznin Google'da kalktığını kendiliğinden fark etmek ve 30 günü geçen kaydı yenilemek ya da silmek (kural III.E.4). Kendiliğinden silme "kayda kendiliğinden yazan kod yok" kuralıyla çelişir; karar Kemal'in.
 - Uç `src/sunucu/yayinYollari.ts` → `/youtube/kes`, özet `src/lib/yayin.ts` → `kesmeOzeti`. **Gerçek hesapla denenmedi.** Görüntüler (uydurma veriyle): `docs/gorseller/youtube-kayit-silme/`.
 
 ## 24 Aralık: Paylaşım altyapısı ve YouTube'a zamanlama (K, `paylasim-altyapisi`)

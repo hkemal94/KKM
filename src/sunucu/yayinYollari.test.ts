@@ -3,7 +3,7 @@ import type { AddressInfo } from 'node:net';
 import test, { type TestContext } from 'node:test';
 import express from 'express';
 import { KasaHatasi, type Belge, type Kasa } from './kasa';
-import { kayitIzleri, kesmeOzeti, sahipsizKanallar, type YayinIsi } from '../lib/yayin';
+import { eskiKayitlar, kayitIzleri, kesmeOzeti, sahipsizKanallar, type YayinIsi } from '../lib/yayin';
 import { yayinYollari } from './yayinYollari';
 
 // Sahte Google, bellekte kasa; bütün ad ve kimlikler uydurma
@@ -278,4 +278,33 @@ test('kesmeOzeti: saati gelmemiş, yarım ve belirsiz olan ayrılır; başka kan
   const s = kesmeOzeti([is('1', 'zamanlandi'), is('2', 'zamanlandi', '2026-12-01T00:00:00Z'), is('3', 'yukleniyor'), is('4', 'aciliyor'), is('5', 'belirsiz'), is('6', 'olmadi'), is('7', 'zamanlandi', ZAMAN, 'B')], 'A', SIMDI);
   const id = (l: YayinIsi[]) => l.map(i => i.gonderiId).join('');
   assert.deepEqual([id(s.kayitlar), id(s.bekleyen), id(s.yarim), id(s.belirsiz)], ['123456', '1', '34', '5']);
+});
+
+test('izin: yalnız Google\'ın açık reddi "kalkmış"; ağ, sunucu ve ayar hatası "bakılamadı"; hiçbir şey yazılmaz', async t => {
+  const o = await kur(t); await o.kanalKoy(); const once = JSON.stringify([...o.kasa.m]);
+  const bak = async (c: Cevap) => { o.google['oauth2.googleapis.com/token'] = c; return (await o.git('/youtube/izin')).c.izinler?.UCornek; };
+  assert.equal((await o.git('/youtube/izin', undefined, {})).kod, 401);
+  // Google yeni yenileme anahtarı dönse de saklanan değişmez
+  assert.equal(await bak(js({ access_token: 'ORNEK-ERISIM', refresh_token: 'ORNEK-YENI', expires_in: 3600 })), 'geciyor');
+  assert.equal(await bak(js({ error: 'invalid_grant' }, 400)), 'kalkmis');
+  for (const c of [js({}, 503), js({}, 429), js({ error: 'invalid_client' }, 401), js({ error: 'invalid_request' }, 400), js({}, 403), js({}), (() => { throw new Error('ağ'); }) as Cevap]) assert.equal(await bak(c), 'bakilamadi');
+  assert.equal(JSON.stringify([...o.kasa.m]), once);
+  assert.ok(o.cevaplar.every(c => !c.includes('ORNEK-')));
+  assert.equal((await (await kur(t, { oauthYok: true })).git('/youtube/izin')).kod, 503);
+});
+
+test('30 günü geçen kayıt: saati gelmemiş, bitmemiş, belirsiz ve yeni olan kalır; liste tutmazsa hiçbir şey silinmez', async t => {
+  const o = await kur(t); const gun = 86_400_000, eski = SIMDI - 31 * gun, gecmis = '2026-12-01T00:00:00Z';
+  const koy = (id: string, durum: string, basladi: number, yayinZamani = gecmis) => o.kasa.yaz(`yayin_isleri/youtube-${id}`, { gonderiId: id, kanalId: 'UCornek', kanalAdi: 'Örnek', durum, baslik: 'Örnek', yayinZamani, dosya: { ad: 'v.mp4', boyut: 1, degisim: 1 }, basladi });
+  await koy('eski', 'zamanlandi', eski); await koy('ret', 'olmadi', eski);
+  await koy('gelecek', 'zamanlandi', eski, ZAMAN); await koy('yarim', 'yukleniyor', eski); await koy('belirsiz', 'belirsiz', eski); await koy('yeni', 'zamanlandi', SIMDI - 29 * gun);
+  const isler = (await o.git('/durum')).c.isler as YayinIsi[];
+  const kayitlar = kayitIzleri(eskiKayitlar(isler, SIMDI));
+  assert.deepEqual(kayitlar, ['eski:zamanlandi', 'ret:olmadi']);
+  assert.equal((await o.git('/youtube/eskileri-sil', { kayitlar })).kod, 400);
+  for (const k of [[], ['eski:zamanlandi'], [...kayitlar, 'gelecek:zamanlandi']]) assert.equal((await o.git('/youtube/eskileri-sil', { onay: true, kayitlar: k })).c.kod, 'kayit-degisti');
+  assert.equal(o.kasa.m.size, 6);
+  assert.deepEqual((await o.git('/youtube/eskileri-sil', { onay: true, kayitlar })).c, { tamam: true, silinen: 2 });
+  assert.deepEqual([...o.kasa.m.keys()].map(k => k.split('-')[1]).sort(), ['belirsiz', 'gelecek', 'yarim', 'yeni']);
+  assert.equal(o.istekler.length, 0, 'YouTube\'a gidilmez');
 });

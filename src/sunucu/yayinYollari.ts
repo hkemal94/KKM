@@ -2,11 +2,11 @@ import express, { type NextFunction, type Request, type RequestHandler, type Res
 import type { Item } from '../types';
 import { asamasi, gonderiBilgisi } from '../lib/sosyal';
 import {
-  istegiCoz, kayitIzleri, kimlikUygun, yayinZamaniYap, type BagliKanal, type YayinDurumu, type YayinHatasi, type YayinIsi
+  eskiKayitlar, istegiCoz, kayitIzleri, kimlikUygun, yayinZamaniYap, type BagliKanal, type IzinDurumu, type YayinDurumu, type YayinHatasi, type YayinIsi
 } from '../lib/yayin';
 import { KASA_YAZISI, KasaHatasi, type Belge, type Kasa, type Okunan } from './kasa';
 import {
-  DONUS_YOLU, YoutubeHatasi, erisimAl, izinAdresi, izniKaldir, koduCevir, oturumAc, oturumaSor, oturumuKapat, ozet,
+  DONUS_YOLU, YoutubeHatasi, erisimAl, izinAdresi, izneBak, izniKaldir, koduCevir, oturumAc, oturumaSor, oturumuKapat, ozet,
   ozetTutuyor, rastgele, type Getir, type OauthAyari
 } from './youtubeYayin';
 
@@ -16,12 +16,14 @@ import {
  * başlatan tarayıcıdaki çerez korur.
  *
  *   GET  /api/yayin/durum               bağlı kanallar ve gönderim defteri (hiçbir şey yazmaz)
+ *   GET  /api/yayin/youtube/izin        kanalların izni Google'da geçiyor mu (hiçbir şey yazmaz)
  *   POST /api/yayin/youtube/baglan      Google izin ekranının adresi
  *   GET  /api/yayin/youtube/donus       Google'ın geri dönüşü
  *   POST /api/yayin/youtube/kes         kanalın bağlantısını ve bu izinle saklanan kayıtlarını kaldırır (yalnız Kemal'in onayıyla)
  *   POST /api/yayin/youtube/yukle       onaylanan gönderi için kilit + yükleme adresi
  *   POST /api/yayin/youtube/kontrol     yüklemenin sonucunu YouTube'a sorar; yarımsa kaldığı yeri verir
  *   POST /api/yayin/youtube/sifirla     Kemal'in onayıyla yeniden yüklemeye izin
+ *   POST /api/yayin/youtube/eskileri-sil  30 günü geçmiş gönderim kayıtlarını siler (yalnız Kemal'in onayıyla)
  *
  * Aynı gönderi iki kez gitmez: defter satırı "yalnız yoksa" oluşur, ikinci istek reddedilir.
  * Yeni platform kendi uçlarını buraya ekler, `lib/yayin.ts`te 'api' olur; kasa ve kapı ortaktır.
@@ -44,10 +46,10 @@ class Ret extends Error {
 const isYap = (v: Belge): YayinIsi => ({
   gonderiId: String(v.gonderiId), platform: 'youtube', durum: v.durum as YayinIsi['durum'], kanalId: String(v.kanalId), kanalAdi: String(v.kanalAdi),
   baslik: String(v.baslik), yayinZamani: String(v.yayinZamani), dosya: v.dosya as unknown as YayinIsi['dosya'],
-  ...(v.videoId ? { videoId: String(v.videoId) } : {}), ...(v.saatTutmadi ? { saatTutmadi: true } : {}), ...(v.hata ? { hata: String(v.hata) } : {})
+  ...(v.basladi ? { basladi: Number(v.basladi) } : {}), ...(v.videoId ? { videoId: String(v.videoId) } : {}), ...(v.saatTutmadi ? { saatTutmadi: true } : {}), ...(v.hata ? { hata: String(v.hata) } : {})
 });
 /** Defterden ekrana gidenler; yükleme adresi bunların arasında yok */
-const IS_ALANLARI = ['gonderiId', 'durum', 'kanalId', 'kanalAdi', 'baslik', 'yayinZamani', 'dosya', 'videoId', 'saatTutmadi', 'hata'];
+const IS_ALANLARI = ['gonderiId', 'durum', 'kanalId', 'kanalAdi', 'baslik', 'yayinZamani', 'dosya', 'basladi', 'videoId', 'saatTutmadi', 'hata'];
 
 export interface YayinAyari {
   kapi: RequestHandler;
@@ -118,6 +120,12 @@ export function yayinYollari(a: YayinAyari): express.Router {
     return c;
   }));
 
+  r.get('/youtube/izin', kapi, uc(async (): Promise<{ izinler: Record<string, IzinDurumu> }> => {
+    const o = oauthSart();
+    const kanallar = (await kasa.listele(KASA, ['kanalId', 'yenileme'])).filter(k => k.veri.kanalId);
+    return { izinler: Object.fromEntries(await Promise.all(kanallar.map(async k => [String(k.veri.kanalId), await izneBak(getir, o, String(k.veri.yenileme))]))) };
+  }));
+
   // -------------------------------------------------------------- bağlama
 
   r.post('/youtube/baglan', kapi, uc(async (req, res) => {
@@ -160,14 +168,33 @@ export function yayinYollari(a: YayinAyari): express.Router {
     }
   });
 
+  /** Ekranda gösterilmemiş bir kayıt silinmesin: liste tutmuyorsa hiçbir şey yapılmaz */
+  const gorulenTutmali = (gelen: unknown, isler: YayinIsi[]) => {
+    const gorulen = Array.isArray(gelen) ? gelen.map(String).sort() : [];
+    if (gorulen.join() !== kayitIzleri(isler).join()) throw new Ret(409, 'kayit-degisti', 'Bu arada gönderimler değişti; listeye yeniden bak');
+  };
+
+  r.post('/youtube/eskileri-sil', govde, uc(async req => {
+    if (req.body?.onay !== true) throw new Ret(400, 'istek', 'Onay gelmedi');
+    const eskiler = eskiKayitlar((await kasa.listele(DEFTER, IS_ALANLARI)).map(i => isYap(i.veri)), simdi());
+    gorulenTutmali(req.body?.kayitlar, eskiler);
+    let silinen = 0;
+    for (const e of eskiler) {
+      const is = await kasa.oku(isYolu(e.gonderiId));
+      // Arada baştan yüklendiyse artık eski değildir
+      if (!is || !eskiKayitlar([isYap(is.veri)], simdi()).length) continue;
+      await kasa.sil(isYolu(e.gonderiId), is.surum);
+      silinen++;
+    }
+    return { tamam: true, silinen };
+  }));
+
   r.post('/youtube/kes', govde, uc(async req => {
     if (req.body?.onay !== true) throw new Ret(400, 'istek', 'Onay gelmedi');
     const id = kimlik(req.body?.kanalId);
     const [k, defter] = await Promise.all([kasa.oku(kanalYolu(id)), kasa.listele(DEFTER, ['gonderiId', 'kanalId', 'durum'])]);
     const satirlar = defter.map(i => i.veri).filter(v => v.kanalId === id);
-    // Ekranda gösterilmemiş bir kayıt silinmesin: liste tutmuyorsa hiçbir şey yapılmaz
-    const gorulen = Array.isArray(req.body?.kayitlar) ? [...req.body.kayitlar].map(String).sort() : [];
-    if (gorulen.join() !== kayitIzleri(satirlar as unknown as YayinIsi[]).join()) throw new Ret(409, 'kayit-degisti', 'Bu arada gönderimler değişti; listeye yeniden bak');
+    gorulenTutmali(req.body?.kayitlar, satirlar.map(isYap));
     const googledaKalkti = k ? await izniKaldir(getir, String(k.veri.yenileme)) : true;
     erisimler.delete(id);
     for (const v of satirlar) {
