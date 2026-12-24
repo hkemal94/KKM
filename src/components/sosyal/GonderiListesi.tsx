@@ -9,8 +9,9 @@ import { ASAMA_RENGI, KANALLAR, asamasi, gonderiBilgisi, gonderiler } from '../.
 import {
   ajansGonderisindenKayit, alinmisMi, durumEsi, gonderileriOku, kanalEsi, type AjansGonderisi
 } from '../../lib/ajansGonderileri';
+import { kolBolumuVar, kolDegisenler, kolDurumu, koldaMi, tiktokZamani } from '../../lib/tiktokKol';
 import { useYayin } from '../../lib/yayinTakibi';
-import { DUGME_BOS, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/stil';
+import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/stil';
 
 /**
  * Sosyal medya → Gönderiler (3 Kasım, Kemal: "her gönderi ayrı olsun",
@@ -19,6 +20,7 @@ import { DUGME_BOS, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/stil';
  * gönderi kartı açılır. Üstte ajansın taslakları (`kkm/gonderiler.json`):
  * yalnız okunur, "Benim listeme al" basılınca Kemal'in gönderisi olur.
  * YouTube'a zamanlanan gönderi satırında yazar (24 Aralık); "Paylaşıldı"yı Kemal işaretler.
+ * Kol'a verilen TikTok gönderileri "Kol'da" süzgecinde, günü yakın olan üstte.
  */
 
 type YeniKayit = Omit<Item, 'id' | 'createdAt' | 'updatedAt' | 'userId'>;
@@ -55,6 +57,7 @@ export function GonderiListesi({ items, onAddItem, onAc, onYeni }: {
   const anahtar = anahtariOku();
   const yayin = useYayin().durum;
   const [taslaklar, setTaslaklar] = useState<AjansGonderisi[]>([]);
+  const [koldaSuz, setKoldaSuz] = useState(false);
   const [hata, setHata] = useState<string | null>(null);
   const [aliniyor, setAliniyor] = useState<string | null>(null);
 
@@ -74,6 +77,10 @@ export function GonderiListesi({ items, onAddItem, onAc, onYeni }: {
     if (ta || tb) return ta ? -1 : 1;
     return b.createdAt - a.createdAt;
   }), [items]);
+
+  // Hepsi zamanlanınca süzgeç kendiliğinden boşa düşmesin: liste tamamına döner
+  const kolda = useMemo(() => benim.filter(koldaMi).sort((a, b) => (tiktokZamani(a) || '9').localeCompare(tiktokZamani(b) || '9')), [benim]);
+  const suzulu = koldaSuz && kolda.length > 0;
 
   const al = async (g: AjansGonderisi) => {
     if (aliniyor) return;
@@ -125,11 +132,12 @@ export function GonderiListesi({ items, onAddItem, onAc, onYeni }: {
       <section className={`${KART} p-3 space-y-2`}>
         <div className="flex items-center gap-2">
           <div className={`flex-1 ${ETIKET}`}>Gönderilerim{benim.length ? ` · ${benim.length}` : ''}</div>
+          {kolda.length > 0 && <button type="button" aria-pressed={suzulu} onClick={() => setKoldaSuz(!suzulu)} className={suzulu ? DUGME_LAC : DUGME_BOS}>Kol'da · {kolda.length}</button>}
           <button type="button" onClick={onYeni} className={`${DUGME_BOS} inline-flex items-center gap-1`}><Plus className="w-3 h-3" /> Gönderi</button>
         </div>
         {benim.length === 0 && <p className={`text-[12px] ${IKINCIL}`}>Henüz gönderi yok.</p>}
         <KisaListe className="space-y-1.5">
-          {benim.map(g => {
+          {(suzulu ? kolda : benim).map(g => {
             const b = gonderiBilgisi(g);
             const asama = asamasi(g);
             const is = yayin?.isler.find(x => x.gonderiId === g.id);
@@ -148,6 +156,7 @@ export function GonderiListesi({ items, onAddItem, onAc, onYeni }: {
                       <span>· {b.tarih ? tarihYazisi(b.tarih) : 'tarihsiz'}</span>
                       {b.canva && <span>· <CanvaBag adres={b.canva} /></span>}
                       {is && <span className={is.durum === 'zamanlandi' ? '' : 'text-[#D6484C] dark:text-[#F26B6F]'}>· YouTube: {is.durum !== 'zamanlandi' ? 'tamamlanmadı' : <>zamanlandı{is.videoId && <> <a href={`https://youtu.be/${is.videoId}`} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} className="underline">aç</a></>}</>}</span>}
+                      {kolBolumuVar(g) && kolDurumu(g) !== 'verilmedi' && <span>· TikTok: <b className={YAZI}>{kolDurumu(g) === 'kolda' ? "Kol'da" : 'zamanlandı'}</b>{kolDegisenler(g).length > 0 && <span className="text-[#D6484C] dark:text-[#F26B6F]"> · sonra değişti</span>}</span>}
                     </span>
                     {g.notes && <span className={`block mt-1 text-[12px] leading-snug line-clamp-2 ${YAZI}`}>{g.notes}</span>}
                     {b.hashtag && <span className={`block mt-0.5 truncate text-[11px] ${IKINCIL}`}>{b.hashtag}</span>}

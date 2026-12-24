@@ -10,8 +10,8 @@ export type YayinPlatformu = 'youtube' | 'instagram' | 'facebook' | 'threads' | 
 export interface PlatformSatiri {
   id: YayinPlatformu;
   ad: string;
-  /** api: KKM'den bağlanır · sirada: sonraki aşama · elle: uygulamasından paylaşılır · sonra: ücretli, sonra değerlendirilecek */
-  yol: 'api' | 'sirada' | 'elle' | 'sonra';
+  /** api: KKM'den bağlanır · sirada: sonraki aşama · kol: Kol, platformun kendi zamanlayıcısına girer (`lib/tiktokKol.ts`) · sonra: ücretli, sonra değerlendirilecek */
+  yol: 'api' | 'sirada' | 'kol' | 'sonra';
 }
 
 /** Yeni platform eklenince `yol` 'api' olur; uçları `src/sunucu/yayinYollari.ts`e eklenir */
@@ -21,11 +21,11 @@ export const YAYIN_PLATFORMLARI: PlatformSatiri[] = [
   { id: 'facebook', ad: 'Facebook', yol: 'sirada' },
   { id: 'threads', ad: 'Threads', yol: 'sirada' },
   { id: 'pinterest', ad: 'Pinterest', yol: 'sirada' },
-  { id: 'tiktok', ad: 'TikTok', yol: 'elle' },
+  { id: 'tiktok', ad: 'TikTok', yol: 'kol' },
   { id: 'x', ad: 'X', yol: 'sonra' }
 ];
 export const YOL_YAZISI: Record<Exclude<PlatformSatiri['yol'], 'api'>, string> = {
-  sirada: 'sırada', elle: 'elle, uygulamasından', sonra: 'sonra (ücretli)'
+  sirada: 'sırada', kol: "Kol, TikTok Studio'dan zamanlar", sonra: 'sonra (ücretli)'
 };
 
 export interface BagliKanal { id: string; ad: string; /** YYYY-AA-GG */ baglandi?: string }
