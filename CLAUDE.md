@@ -26,8 +26,8 @@ terimsiz olur. Kodu değil, **ekranda ne değiştiğini** anlat.
 ## Teknik
 
 - React 19 · TypeScript 5.8 · Vite 6 · Tailwind CSS 4 · Firebase/Firestore 12
-  · Three.js · @google/genai · lucide-react
-- `npm run dev` → `tsx server.ts` (Express; `/api/ai` Gemini'ye buradan gider)
+  · Three.js · lucide-react
+- `npm run dev` → `tsx server.ts` (Express; uygulama yapay zekâya bağlanmaz, `/api/ai` 24 Aralık'ta silindi)
 - `npm run lint` → `tsc --noEmit` · `npm run build` → vite + server paketi
 - **GitHub deposu tek doğru kaynak.** KKM https://kemskomutamerkezi.cloud.run/ adresinden açılır (GitHub'dan
   kendiliğinden yayınlanır). AI Studio bırakıldı (Kemal, 19 Kasım); oradan GitHub'a gönderi ya da eşitleme yapılmaz.
@@ -159,8 +159,8 @@ terimsiz olur. Kodu değil, **ekranda ne değiştiğini** anlat.
   hazırlamaz; gece işlerini ajansın evren ajanları yapar. Önceden gelmiş
   öneriler Onay bekleyenler'de durur ve uygulanabilir. Kayıttaki eski
   `kkm_ayar` → `oneriKanallari` ayarı ve `gece_hazirlik` defteri okunmaz,
-  silinmedi. Viki yazıları Vikipedi gibi genel, nesnel, süssüz yazılır
-  (`server.ts` → `VIKI_USLUBU`).
+  silinmedi. Viki yazıları Vikipedi gibi yazılır: kısa, genel, nesnel, süssüz;
+  kaynakta olmayan bilgi uydurulmaz.
 - **Ajansın kararları** (`src/lib/ajansKararlari.ts`; türlerin listesi dosyanın
   başındaki açıklamada): ajans `kkm/kararlar.json`'a yazar, kayıt yalnız Kemal
   Onay bekleyenler'de "Uygula"ya basınca değişir. 16 Kasım: `oyunKarti` (oyun
