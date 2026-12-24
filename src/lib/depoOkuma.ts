@@ -82,7 +82,7 @@ function erisimiYaz(depo: string, neden: string | null) {
 }
 
 const NEDEN = {
-  'anahtar-yok': (ad: string) => `${ad} deposu gizli ve bu tarayıcıda GitHub anahtarı yok; Eksikler ve ayarlar'dan ekle`,
+  'anahtar-yok': (ad: string) => `${ad} deposu gizli ve bu tarayıcıda GitHub anahtarı yok; Ajanlar ve otomasyonlar → Ajans bağlantısı'ndan ekle`,
   'anahtar-gecersiz': (ad: string) => `${ad} deposu gizli ve bu tarayıcıdaki GitHub anahtarı geçersiz ya da süresi dolmuş`,
   'depo-gorunmuyor': (ad: string) => `Bu tarayıcıdaki GitHub anahtarı ${ad} deposunu göremiyor; GitHub'da anahtarın ayarlarına bu depoyu da ekle`
 };
