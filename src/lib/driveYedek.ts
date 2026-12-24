@@ -24,7 +24,6 @@
  * sahte fetch ile çalışır (`driveYedek.test.ts`).
  */
 
-export const DRIVE_KAPSAMI = 'https://www.googleapis.com/auth/drive.file';
 export const DRIVE_KLASORU = 'KKM Yedekleri';
 const KLASOR_TURU = 'application/vnd.google-apps.folder';
 /** appProperties: klasörü ve yedekleri bulmak için */

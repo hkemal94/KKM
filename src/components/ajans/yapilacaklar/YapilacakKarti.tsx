@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ImageOff, ImagePlus, RotateCw, X } from 'lucide-react';
+import { ImageOff, RotateCw, X } from 'lucide-react';
 import {
   enYeniUstte, DURUM_ADLARI, DURUM_DUGMELERI, durumDegisikligi, FAZLAR, fazAdi, geriAlDegisikligi, gonderDegisikligi, gonderiKovasi, listeyeAlDegisikligi, NOT_SINIRI,
   satirDurumu, satirKimligi, satirYeri, sendenBekliyorMu, TUR_ADLARI, ustlenenAdi, type SatirDegisikligi, type YapilacakSatiri

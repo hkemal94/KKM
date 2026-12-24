@@ -1,4 +1,4 @@
-import { taslakCoz, taslakYazisi, type TekTaslak } from './taslak';
+import { taslakCoz, type TekTaslak } from './taslak';
 
 /**
  * Taslağın saklanması (7. adım). Çalışırken taslak KKM kaydında durur:
@@ -21,7 +21,7 @@ export type YazmaSonucu =
   | { durum: 'cakisma' };
 
 export interface TaslakDeposu {
-  /** Ekranda: "KKM kaydı" ya da "deneme (bellekte)" */
+  /** Ekranda: "KKM kaydı" */
   ad: string;
   oku(): Promise<TaslakKaydi | null>;
   /** `sayac`: açılışta (ya da son yazmada) görülen sayaç. Kayıttaki daha büyükse yazmaz */
@@ -44,23 +44,4 @@ export function yereldenOku(): TaslakKaydi | null {
 }
 export function yereleYaz(veri: string, sayac: number, guncelleme: number) {
   try { localStorage.setItem(YEREL_ANAHTAR, JSON.stringify({ veri, sayac, guncelleme })); } catch { /* dolu */ }
-}
-
-/** Deneme sayfası için: bellekte (Google girişi ve Firestore yok) */
-export function bellekDeposu(): TaslakDeposu & { yazilanlar: Array<{ bayt: number; sayac: number }> } {
-  let kayit: { veri: string; sayac: number; guncelleme: number } | null = null;
-  const yazilanlar: Array<{ bayt: number; sayac: number }> = [];
-  return {
-    ad: 'deneme (bellekte)',
-    yazilanlar,
-    async oku() { return kayit ? { taslak: taslakCoz(JSON.parse(kayit.veri)), sayac: kayit.sayac, guncelleme: kayit.guncelleme } : null; },
-    async yaz(t, sayac) {
-      const veri = taslakYazisi(t);
-      if (veri.length > VERI_SINIRI) return { sonuc: { durum: 'yerel', neden: 'buyuk' }, sayac };
-      if (kayit && kayit.sayac > sayac) return { sonuc: { durum: 'cakisma' }, sayac };
-      kayit = { veri, sayac: sayac + 1, guncelleme: Date.now() };
-      yazilanlar.push({ bayt: new TextEncoder().encode(veri).length, sayac: kayit.sayac });
-      return { sonuc: { durum: 'bulut' }, sayac: kayit.sayac };
-    }
-  };
 }

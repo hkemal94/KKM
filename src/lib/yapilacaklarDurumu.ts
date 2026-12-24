@@ -234,4 +234,3 @@ export function tabloKur(bag: Baglanti) {
     }
   };
 }
-export type Tablo = ReturnType<typeof tabloKur>;

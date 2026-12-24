@@ -39,7 +39,6 @@ import { DUGME_BOS } from './anasayfa/stil';
 
 interface MarkalarProps {
   items: Item[];
-  onSelectItem: (itemId: string | null) => void;
   onUpdateItem: (item: Item) => Promise<void>;
   onDeleteItem: (itemId: string) => Promise<void>;
   onAddItem: (item: Omit<Item, 'id' | 'createdAt' | 'updatedAt' | 'userId'>) => Promise<void>;
@@ -1794,7 +1793,7 @@ export default function Markalar({
                   type="submit"
                   className="px-4 py-2 bg-emerald-600 dark:bg-emerald-700 text-white rounded-lg hover:bg-emerald-700"
                 >
-                  Drop Oluştur ve Atölyeye Git
+                  Drop Oluştur ve Merch'te Aç
                 </button>
               </div>
             </form>

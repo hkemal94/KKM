@@ -149,7 +149,7 @@ export function gorselIstegi(liste: Item[]): string {
   return [
     `Görseli olmayan viki maddeleri (${liste.length}):`,
     ...satirlar,
-    ...(kalan > 0 ? [`- … ve ${kalan} madde daha (KKM → Durum → Eksikler'de tam liste)`] : []),
+    ...(kalan > 0 ? [`- … ve ${kalan} madde daha (KKM → Eksikler ve ayarlar → Eksikler'de tam liste)`] : []),
     '',
     "Her biri için Canva'dan uygun görsel öner (gerekirse Canva'daki mevcut tasarımlardan). Öneri yalnız aday; "
     + 'Kemal onaylamadan maddeye görsel girmez, ad ve kurgu metni yazılmaz.'

@@ -85,8 +85,7 @@ const CEYREK_BICIMI = /^\d{4}-Q[1-4]$/;
 export const gecerliAnahtar = (a: string) => AY_BICIMI.test(a) || CEYREK_BICIMI.test(a);
 const TUR_KIMLIGI = /^[a-z0-9][a-z0-9-]*$/;
 const TUR_PULU = /^(.+)-(1|2|3|buyuk)$/;
-/** Bir turun serisi: üç pul ve büyük 4. pul */
-export const TUR_SERI_BOYU = 3;
+/** Bir turun serisi: üç pul (büyük 4. pul ayrı) */
 export const turPullari = (turId: string) => [1, 2, 3].map(n => `${turId}-${n}`);
 export const turBuyukPulu = (turId: string) => `${turId}-buyuk`;
 

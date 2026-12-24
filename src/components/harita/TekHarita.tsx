@@ -6,7 +6,7 @@ import type { Item } from '../../types';
 import { ESLEME, kartGorseliSec, kartMaddesi, kisaGiris, kunyeSatirlari, mekaninOyunu, yerMaddesi } from '../../lib/yasayanHarita';
 import { maddeGorseli } from '../../lib/maddeGorseli';
 import { isaretle } from '../../lib/olcumler';
-import { evdeOturanlar } from '../../lib/oturanGocu';
+import { evdeOturanlar } from '../../lib/evdeOturanlar';
 import { GorselImg } from '../GorselImg';
 import { GOK } from './haritaStili';
 import { geoOku, indirme, kiyiYapilariOku, kumIsaretle, rakim, tabanaUzaklik, yapilariOku, zeminOku, type Koleksiyon, type Nokta, type Yapi, type Zemin } from './tek/tekVeri';
@@ -49,7 +49,7 @@ const DuzenleModu = lazy(() => import('./tek/duzenle/DuzenleModu'));
  * - 8. adım (22 Kasım): Düzenle → Zemin (yükselt, alçalt, düzle, yumuşat, kıyıyı çek; kıyı korumalı).
  * - Bahçeler (23 Kasım, Kemal): evler arsalarıyla; duvar, avlu, bitki, yakında eşyalar (`tek/bahceKatmani.ts`).
  * - Oturanlar (23 Kasım, 11. adım): evinde oturan olan eve dokununca kart açılır; "Oturanlar" kişilerin
- *   maddesindeki ev bağından okunur (`lib/oturanGocu.ts`, Eksikler'deki tek seferlik taşımayla gelir).
+ *   maddesindeki ev bağından okunur (`lib/evdeOturanlar.ts`, Eksikler'deki tek seferlik taşımayla gelir).
  * - Yerler (14 Aralık, Kemal): zirveler, Kuzey Plajı, Merkez Meydanı ve mahalleler de kart açar; yollar açmaz
  *   (`tek/yerler.ts`). Dokunma: yerin adına; ya da zemine (meydanın içi, plajın kumsalı, zirvenin çevresi;
  *   mahalle yalnız mahalle adları görünürken, mahallenin içinde boş yere).
@@ -146,7 +146,7 @@ export const TekHarita: React.FC<Props> = ({ className, items, onMaddeAc, taslak
     const ikinci = (es?.ikinci ?? []).map(id => items?.find(i => i.id === id)).filter((i): i is Item => !!i && i.id !== madde?.id);
     // Mahalle ve tür satırı (21 Kasım, Kemal): mahalle haritadan (kıyı yapısında eşlemeden), tür vikiden
     const altSatir = [mahalleAdlari.get(y.mahalle || es?.mahalle || ''), madde?.type].filter(Boolean).join(' · ');
-    // Evde oturanlar (11. adım, 23 Kasım): kişinin maddesindeki ev bağından (lib/oturanGocu.ts)
+    // Evde oturanlar (11. adım, 23 Kasım): kişinin maddesindeki ev bağından (lib/evdeOturanlar.ts)
     const oturanlar = evdeOturanlar(items, y.id);
     const ad = madde?.title ?? y.ad ?? es?.ad ?? (y.tur === 'ev' ? 'Ev' : '');
     // Künyeden 2–3 satır (5 Aralık, Kemal); künyesi yoksa maddenin kısa girişi
@@ -897,7 +897,7 @@ export const TekHarita: React.FC<Props> = ({ className, items, onMaddeAc, taslak
             </div>
           )}
           {!kart.madde && !kart.ev && <p className="mt-0.5 text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">Vikide maddesi bulunamadı.</p>}
-          {kart.ev && !kart.oturanlar.length && <p className="mt-0.5 text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">Oturanlar henüz tek haritaya taşınmadı (Durum → Eksikler).</p>}
+          {kart.ev && !kart.oturanlar.length && <p className="mt-0.5 text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">Bu evde oturan yazılı değil.</p>}
         </div>
       ) : hazir && (
         <div className="absolute left-3 bottom-3 pointer-events-none px-2.5 py-1.5 rounded-lg bg-[#FAF8F5]/90 dark:bg-[#262626]/90 border border-[#CFC5B4] dark:border-[#3A3A3A] text-[11px] text-[#6A5E4C] dark:text-[#B8B6B2]">

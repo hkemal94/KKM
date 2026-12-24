@@ -642,13 +642,6 @@ export default function Kitap({
                     });
                   }
                 }}
-                onUnlinkEntity={async (entId) => {
-                  const currentLinks = activeChapter.links || [];
-                  await onUpdateItem({
-                    ...activeChapter,
-                    links: currentLinks.filter(id => id !== entId)
-                  });
-                }}
                 onAddEntityProposal={async (name, type) => {
                   const proposalId = `duzada_proposal_${Date.now()}`;
                   let tags = ['kitap_oneri'];

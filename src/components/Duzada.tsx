@@ -59,7 +59,7 @@ export default function Duzada({
   return (
     <div className="space-y-6">
 
-      {/* Sade başlık (1 Ekim, K-2): sekmeler yalnız sayfa rayında; tutarlılık denetimi stüdyoda */}
+      {/* Sade başlık (1 Ekim, K-2): sekmeler yalnız sayfa rayında */}
       <SayfaBasi baslik="Düzada" />
 
       <SayfaRayi

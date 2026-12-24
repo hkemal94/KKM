@@ -51,37 +51,6 @@ export function eskiOneriler(items: Item[]): Item[] {
   return items.filter(i => i.isProposal && !i.archived && i.type !== 'aday');
 }
 
-/** Bir cevap için yazılacak aday kaydı */
-export function adayKaydi(b: Bosluk, cevap: string, secenektenMi: boolean): Omit<Item, 'id' | 'createdAt' | 'updatedAt' | 'userId'> {
-  const bilgi: AdayBilgisi = {
-    tur: 'kanon_cevabi',
-    durum: 'bekliyor',
-    anahtar: b.anahtar,
-    hedefId: b.item.id,
-    alanId: b.alanId,
-    etiket: b.etiket,
-    yol: b.yol,
-    soru: b.soru,
-    cevap,
-    secenektenMi,
-    tarih: new Date().toISOString().slice(0, 10)
-  };
-  return {
-    title: `${b.item.title} · ${b.etiket}`,
-    area: 'komuta',
-    type: 'aday',
-    status: 'Fikir',
-    priority: 'orta',
-    tags: ['aday', 'gunun-sorusu'],
-    links: [b.item.id],
-    notes: cevap,
-    images: [],
-    isProposal: false,
-    archived: false,
-    metadata: { aday: bilgi }
-  };
-}
-
 /**
  * "İşle": cevabı maddenin alanına yazar. Alan bu arada dolduysa
  * üstüne yazmaz — null döner, Kemal elle bakar.

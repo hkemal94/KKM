@@ -1139,8 +1139,6 @@ export default function App() {
                 onDeleteItem={handleDeleteItem}
                 onAlanSil={handleAlanSil}
                 eksikAcik={eksikAcik}
-                eposta={girisli ? user?.email : null}
-                onMaddeAc={maddeyiAc}
               />
             )}
 
@@ -1192,7 +1190,6 @@ export default function App() {
                 markalar={
                   <Markalar
                     items={items}
-                    onSelectItem={setActiveItemId}
                     onUpdateItem={handleUpdateItem}
                     onDeleteItem={handleDeleteItem}
                     onAddItem={handleAddItem}
@@ -1271,16 +1268,10 @@ export default function App() {
             {activeTab === 'oyun' && (
               <OyunEkrani
                 items={items}
-                activeItemId={activeItemId}
-                onSelectItem={setActiveItemId}
                 onUpdateItem={handleUpdateItem}
                 onDeleteItem={handleDeleteItem}
                 onAddItem={handleAddItem}
                 onGit={git}
-                onNavigateToTab={(tab, itemId) => {
-                  setActiveTab(tab as Sayfa);
-                  setActiveItemId(itemId || null);
-                }}
                 onSelectArea={(area, itemId) => {
                   setActiveTab(area as Sayfa);
                   setActiveItemId(itemId || null);

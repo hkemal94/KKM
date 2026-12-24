@@ -165,24 +165,6 @@ export const BINA_MODELLERI: BinaModeli[] = (() => {
 })();
 
 /**
- * Haritadaki (üreteçten gelen) adlı yapılar → model (Kemal, 4 Kasım). Değer bir dosya
- * ya da Kurucu türü (o türün modelleri arasından seçilir). Tabloda olmayan "yapı"
- * türündeki binalar kutu kalır: Liman İdare
- * Binası, Kemsköy Caddesi'ndeki yapılar, Zeytinyağı Fabrikası, stat soyunma odası.
- * Merkez Pazarı artık kendi modeliyle (`binalar/merkez-pazari.glb`; eski "pazar binası modeli yok" notu kalktı, 9 Aralık).
- * Karakol (19 Kasım, Kemal): eskiden "Dükkânlı Ev" olan `bina_apt1` karakolun kendi modeliyle.
- * Merkez Kahvehanesi (19 Kasım, Kemal: yer B, meydanın kuzeydoğu üçgeni) kendi modeliyle.
- */
-export const HARITA_YAPILARI: Record<string, string> = {
-  bina_belediye: 'binalar/belediye.glb',    // Belediye Binası
-  bina_okul: 'binalar/okul.glb',            // Düzada İlkokulu
-  bina_apt1: 'binalar/duzada-jandarma-karakolu.glb', // Düzada Jandarma Karakolu
-  bina_apt2: 'ev',                          // Müstakil Ev
-  bina_kahvehane: 'binalar/merkez-kahvehanesi.glb', // Merkez Kahvehanesi
-  bina_liman_depo: 'depo'                   // Liman Deposu
-};
-
-/**
  * Hazır bahçe arsalarının taban sınırı (modelin kendi ölçüsü, metre; ön +Z). Haritada
  * arsa modeli yalnız evin kendi arsasına bütünüyle sığıyorsa konur. Ölçüler ajansın
  * dosyalarından okundu (4 Kasım); tabloda olmayan arsa haritada kullanılmaz.
@@ -225,14 +207,3 @@ export const IMPERIAL_GORUNUMLERI: Array<{ dosya: string; baslik: string }> = [
 
 /** Dosyanın tarayıcıdaki adresi */
 export const modelAdresi = (dosya: string) => `${import.meta.env.BASE_URL || '/'}modeller/${dosya}`;
-
-/** Kimlikten tekrar üretilebilir 0–1 sayı */
-export function sans(kimlik: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < kimlik.length; i++) { h ^= kimlik.charCodeAt(i); h = Math.imul(h, 16777619); }
-  // Murmur3 son karıştırması: ardışık kimlikler ("ev_224", "ev_225") birbirine benzer sonuç vermesin
-  h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b);
-  h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35);
-  h ^= h >>> 16;
-  return (h >>> 0) / 4294967296;
-}

@@ -2,8 +2,7 @@
  * Eski harita kaydının biçimi (`duzada/haritaDuzeni`; H1'den 23 Kasım'a dek).
  *
  * Eski üç harita ve Kurucu 23 Kasım'da silindi (tek harita 11. adım). Kayıt
- * yalnız Harita yedeği kartı, Drive'a harita yedeği ve evde oturanların göç
- * kartı için okunur; tek harita onu okumaz. Kayıt KKM-C'de Eksikler'deki
+ * yalnız Harita yedeği kartı ve Drive'a harita yedeği için okunur; tek harita onu okumaz. Kayıt KKM-C'de Eksikler'deki
  * düğmeyle silinir. Tipler o işler için duruyor.
  */
 
@@ -42,7 +41,7 @@ export interface KurucuBelge {
   doga?: Record<string, { tur: string; n: number[] }>;
   /** Yapı → viki maddesi bağı */
   baglar?: Record<string, string>;
-  /** Evde oturanlar: ev kimliği → kişi maddelerinin kimlikleri (göç kartı okur) */
+  /** Evde oturanlar: ev kimliği → kişi maddelerinin kimlikleri (yalnız yedeğin özetinde sayılır) */
   oturanlar?: Record<string, string[]>;
   yolDuzeni?: Record<string, Record<string, number[]>>;
   binaDuzeni?: Record<string, { dx: number; dy: number; aci: number; kat?: number; tur?: string }>;

@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ExternalLink, RefreshCw } from 'lucide-react';
 import { depoSayfasi } from '../../lib/depoBelgesi';
 import { grupla, type Asset } from '../../lib/oyunAssetleri';
-import { EKRAN_KLASORU, ekranGoruntuleriniOku, taslaklariOku, tarihYazisi, type Cihaz, type EkranGoruntusu } from '../../lib/ekranGoruntuleri';
+import { ekranGoruntuleriniOku, taslaklariOku, tarihYazisi, type Cihaz, type EkranGoruntusu } from '../../lib/ekranGoruntuleri';
 import { DepodaYok, DepoGorsel } from '../DepoGorsel';
 import { DUGME_BOS, DUGME_LAC, IKINCIL, KART, YAZI } from '../anasayfa/stil';
 import { CIZGI, Katla } from './OyunParcalari';

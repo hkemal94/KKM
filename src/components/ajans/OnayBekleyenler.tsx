@@ -18,7 +18,7 @@ import {
 import { isAnahtari, kararAnahtari, onaySayimi } from '../../lib/onaySayisi';
 import { onayVerisiOkundu } from '../../lib/bildirimler';
 import { AjanIsiIcerigi, KucukResim } from './AjanIsiIcerigi';
-import { useBekleyenIsler } from '../anasayfa/BekleyenIsler';
+import { useBekleyenIsler } from '../anasayfa/useBekleyenIsler';
 import { EksikOzeti } from '../anasayfa/EksikOzeti';
 import { CakismaKutusu, ISLEM_ADI, useAjansKararlari } from '../anasayfa/AjansKararlariKarti';
 import { kitapBolumuOnizleme, maddeTuru, oyunKarariOnizleme, vikiKarariOnizleme, baslikKarariOnizleme } from '../../lib/ajansKararlari';
@@ -178,7 +178,7 @@ export const OnayBekleyenler: React.FC<Props> = ({
   const [mesaj, setMesaj] = useState<string | null>(null);
 
   const anahtar = anahtariOku();
-  const isler = useBekleyenIsler({ items, onUpdateItem, onAddItem, onDeleteItem, onAlanSil });
+  const isler = useBekleyenIsler({ items, onUpdateItem, onDeleteItem, onAlanSil });
   const oneri = useOneriIslemleri(studyo);
   const kararlar = useAjansKararlari({ items, anahtar: anahtar || '', tur, onUpdateItem, onDeleteItem, onAddItem });
   /** Ajanların işleri ve Kemal'in onlara verdiği kararlar (ajansın deposundan) */

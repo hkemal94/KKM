@@ -8,7 +8,7 @@ import type { HaritaDuzeni, KurucuBelge, MekanDuzeni, Nokta, SinirHatlari } from
  * Eski üç harita ve Kurucu 23 Kasım'da silindi (tek harita 11. adım); kaydı
  * canlı dinleyen ve yazan kod da onlarla gitti. Kalanlar: Harita yedeği kartı
  * ve Drive'a harita yedeği buluttaki kaydı olduğu gibi okur
- * (`buluttakiHaritaKaydi`), yedeğin özeti ve evde oturanların göç kartı onu
+ * (`buluttakiHaritaKaydi`), yedeğin özeti onu
  * çözer (`haritaKaydiniCoz`). Kayda yazan kod yok; geri yükleme KKM-C'de
  * kalktı (git geçmişinde). Durum → Eksikler → "Eski harita kaydını sil"
  * kaydı yalnız Kemal basınca siler (`haritaKaydiniSil`).
@@ -39,7 +39,7 @@ const hatlariCoz = (h: unknown): SinirHatlari => {
   return cikti;
 };
 
-/** Ev → kişi kimlikleri: boş liste ve bozuk değer atılır, aynı kişi bir kez (göç kartı okur) */
+/** Ev → kişi kimlikleri: boş liste ve bozuk değer atılır, aynı kişi bir kez */
 const oturanlariCoz = (o: unknown): Record<string, string[]> => Object.fromEntries(
   Object.entries(nesne(o))
     .map(([id, l]) => [id, Array.isArray(l) ? [...new Set(l.filter((x: unknown): x is string => typeof x === 'string' && !!x))] : []] as const)
@@ -60,7 +60,7 @@ const kurucuCoz = (k: unknown): KurucuBelge | undefined => {
   };
 };
 
-/** Ham kayıt → harita düzeni (saf iş; yedek kartının özeti ve göç kartı için) */
+/** Ham kayıt → harita düzeni (saf iş; yedek kartının özeti için) */
 export const haritaKaydiniCoz = (ham: unknown): HaritaDuzeni | null => {
   if (!ham || typeof ham !== 'object' || Array.isArray(ham)) return null;
   const v = ham as Record<string, unknown>;
