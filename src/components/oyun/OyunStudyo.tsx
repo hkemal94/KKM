@@ -35,7 +35,6 @@ import { yasayanGorseller } from '../../lib/silinenGorseller';
 import { EkranGoruntuleri } from './EkranGoruntuleri';
 import { OyunKapagi } from './OyunKapagi';
 import { OyunBugun } from './OyunBugun';
-import { Guncellenecek } from '../anasayfa/ProjeKartlari';
 import { useProjeKartlari } from '../ajans/useProjeKartlari';
 import { useYapilacakSatirlari } from '../ajans/yapilacaklar/useSatirlar';
 import { oyunBolumu, oyundaBekleyenler } from '../../lib/oyundaBekleyenler';
@@ -176,7 +175,7 @@ const OyunKarti: React.FC<{ items: Item[]; oyunId: string; kayit?: Item; durum: 
         <span className="flex-1 min-w-0 lg:flex lg:items-center lg:gap-6">
           <span className="block lg:flex-1 min-w-0">
             <span className={`block text-[15px] font-bold leading-tight break-words ${gorunenAd ? YAZI : IKINCIL}`}>{gorunenAd || 'Adsız oyun · adı künyede yazılır'}</span>
-            <span className={`block mt-0.5 text-[13px] leading-snug break-words ${IKINCIL}`}>{depo && durum.kart?.eski && 'Son bilinen: '}{durumYazisi} {depo && durum.kart?.eski && <Guncellenecek />}</span>
+            <span className={`block mt-0.5 text-[13px] leading-snug break-words ${IKINCIL}`}>{durumYazisi}{depo && durum.kart?.eski && ` · ${durum.kart.eski}`}</span>
           </span>
           <span className="mt-1.5 lg:mt-0 lg:w-[340px] shrink-0 flex items-center gap-3">
             {senden !== null && <span className={`shrink-0 lg:w-28 text-[12.5px] font-semibold whitespace-nowrap ${senden ? KIREMIT : IKINCIL}`}>{senden ? `Senden ${senden} iş` : 'Senden iş yok'}</span>}

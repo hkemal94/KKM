@@ -1,7 +1,7 @@
 import { depoAdi } from './depoBelgesi';
 import { tarihleriBul, type DurumOzeti } from './oyunKimligi';
 import { bugunGunu } from './profilSayilari';
-import type { YapilacakSatiri } from './yapilacaklar';
+import { okunurZaman } from './yapilacaklar';
 
 /**
  * Ana sayfa → Projeler ve Oyunlar ekranındaki durum yazısı (23 Aralık, Kemal: kartlar eski ve yarıda kesilen yazı gösteriyordu).
@@ -10,26 +10,24 @@ import type { YapilacakSatiri } from './yapilacaklar';
  * (`araclar/yapilacaklar.py proje`), KKM okur. Dosyada kaydı olmayan oyunda oyunun yol haritasının başındaki
  * "Kısaca" ve "Sırada" satırları gösterilir; "Neredeyiz"e dönülmez.
  *
- * Eski bilgi güncel gibi durmaz: kayıt 7 günden eskiyse ya da dayandığı Yapılacaklar satırı kayıttan sonra
- * ilerlediyse (durum, gönderme, kapanış ya da yeni konuşma) kart "güncellenecek" der. Kural ajansın `araclar/yapilacaklar.py eski-bilgi`
- * taramasıyla aynı. Saf iş; ağ yok.
+ * Her oyunda aynı üç satır (24 Aralık, Kemal): Şu an, Sırada, Son güncelleme (gün ve saat). Bağlı Yapılacaklar satırına not
+ * düşmesi kartı eskitmez; kartı yenilemek ajansın işi (`araclar/yapilacaklar.py eski-bilgi` taraması ajansa söyler). Yalnız
+ * 7 günden eski ya da tarihi olmayan kayıtta "Son güncelleme"nin yanında nedeni yazar. Saf iş; ağ yok.
  */
 export interface ProjeKaydi {
   depo: string; simdi: string; siradaki: string;
   /** YYYY-AA-GG (İstanbul) */
   guncelleme: string;
-  /** Kaydın yazıldığı an (ISO); aynı gün içindeki değişiklik bununla ayrılır. Eski kayıtta olmayabilir */
+  /** Kaydın yazıldığı an (ISO); ekrandaki saat buradan. Eski kayıtta olmayabilir */
   guncellendi?: string;
-  /** Dayandığı Yapılacaklar satırlarının kodları */
-  satirlar: string[];
 }
 export interface ProjeKarti {
   simdi: string; siradaki: string;
   /** Kaydın günü, YYYY-AA-GG; bilinmiyorsa boş */
   gun: string;
-  /** Okunacak tarih, ör. "23 Aralık"; bilinmiyorsa boş */
+  /** Okunacak tarih, İstanbul saatiyle: "23 Aralık 14:05"; saati yazılmamışsa "23 Aralık", bilinmiyorsa boş */
   tarih: string;
-  /** Doluysa kartta "güncellenecek" görünür; neden eski sayıldığı */
+  /** Doluysa "Son güncelleme"nin yanında yazar: "8 gün önce yazıldı" ya da "tarihi yok" */
   eski: string;
   /** Yazı oyunun yol haritasından geldi (dosyada kaydı yok) */
   yedek: boolean;
@@ -50,7 +48,6 @@ export function projeDurumunuCoz(ham: string): ProjeKaydi[] {
     return [{
       depo: yazi(p.depo), simdi: yazi(p.simdi), siradaki: yazi(p.siradaki), guncelleme: yazi(p.guncelleme),
       ...(yazi(p.guncellendi) ? { guncellendi: yazi(p.guncellendi) } : {}),
-      satirlar: Array.isArray(p.satirlar) ? p.satirlar.filter((k): k is string => typeof k === 'string') : [],
     }];
   });
 }
@@ -59,13 +56,6 @@ export function projeDurumunuCoz(ham: string): ProjeKaydi[] {
 const kisa = (depo: string) => (depoAdi(depo) || depo).toLowerCase().replace('dondumacikizlar', 'dondurmacikizlar');
 export const kaydiBul = (kayitlar: ProjeKaydi[], depo: string) => kayitlar.find(k => kisa(k.depo) === kisa(depo));
 
-/**
- * Satırın son ilerlediği an (ms): durum düğmesi, Gönder, kapanış ya da konuşma; hiçbiri yazmıyorsa 0. Konuşma 24 Aralık'ta girdi:
- * ajansın yaptığı iş ("sürüm yayımlandı") satıra yalnız not olarak düşer, başka zaman yazılmaz; sayılmayınca eskiyen kart güncel görünüyordu.
- */
-export const satirDegisti = (s: YapilacakSatiri): number =>
-  Math.max(0, ...[s.changedAt, s.sentAt, s.handledAt, ...(s.log || []).map(k => k.at)].map(t => Date.parse(t || '') || 0));
-
 const gunSayisi = (gun: string) => (/^\d{4}-\d{2}-\d{2}$/.test(gun) ? Date.parse(`${gun}T00:00:00Z`) / 86_400_000 : NaN);
 const yasGun = (gun: string, simdi: Date) => gunSayisi(bugunGunu(simdi)) - gunSayisi(gun);
 const tarihEskisi = (gun: string, simdi: Date) => {
@@ -73,17 +63,12 @@ const tarihEskisi = (gun: string, simdi: Date) => {
   return Number.isNaN(yas) ? 'tarihi yok' : yas > EN_ESKI_GUN ? `${yas} gün önce yazıldı` : '';
 };
 
-/** Kayıt neden güncel sayılmaz; güncelse boş. `satirlar` null: tablo okunamadı, yalnız tarihe bakılır */
-export function eskiNedeni(k: ProjeKaydi, satirlar: YapilacakSatiri[] | null, simdi: Date): string {
-  const yazildi = Date.parse(k.guncellendi || '');
-  const degisen = (satirlar || []).filter(s => k.satirlar.includes(s.code)).find(s => {
-    const t = satirDegisti(s);
-    if (!t) return false;
-    return Number.isNaN(yazildi) ? bugunGunu(new Date(t)) > k.guncelleme : t > yazildi;
-  });
-  return tarihEskisi(k.guncelleme, simdi) || (degisen ? `sonra iş ilerledi (${degisen.code})` : '');
-}
-
+/** Yazıldığı an biliniyorsa gün ve saat, bilinmiyorsa yalnız gün; saat uydurulmaz */
+const okunurAn = (k: ProjeKaydi, simdi: Date) => {
+  const an = new Date(k.guncellendi || '');
+  if (Number.isNaN(an.getTime()) || bugunGunu(an) !== k.guncelleme) return okunurGun(k.guncelleme, simdi);
+  return `${okunurGun(k.guncelleme, simdi)} ${okunurZaman(an).slice(-5)}`;
+};
 const okunurGun = (gun: string, simdi: Date) => {
   const n = gunSayisi(gun);
   if (Number.isNaN(n)) return '';
@@ -91,14 +76,11 @@ const okunurGun = (gun: string, simdi: Date) => {
   return new Date(n * 86_400_000).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: 'UTC', ...(buYil ? {} : { year: 'numeric' }) });
 };
 
-/** Kartın altındaki küçük satır */
-export const kartTarihi = (k: ProjeKarti) =>
-  [k.tarih && `Son güncelleme: ${k.tarih}`, k.eski, k.yedek && 'oyunun yol haritasından'].filter(Boolean).join(' · ');
 
 /** Oyunun kartı: önce ajansın kaydı, yoksa yol haritasının başı; ikisi de yoksa null */
-export function projeKarti(kayit: ProjeKaydi | undefined, satirlar: YapilacakSatiri[] | null, ozet: DurumOzeti | null | undefined, simdi: Date): ProjeKarti | null {
+export function projeKarti(kayit: ProjeKaydi | undefined, ozet: DurumOzeti | null | undefined, simdi: Date): ProjeKarti | null {
   if (kayit) {
-    return { simdi: kayit.simdi, siradaki: kayit.siradaki, gun: kayit.guncelleme, tarih: okunurGun(kayit.guncelleme, simdi), eski: eskiNedeni(kayit, satirlar, simdi), yedek: false };
+    return { simdi: kayit.simdi, siradaki: kayit.siradaki, gun: kayit.guncelleme, tarih: okunurAn(kayit, simdi), eski: tarihEskisi(kayit.guncelleme, simdi), yedek: false };
   }
   if (!ozet?.kisaca && !ozet?.sirada) return null;
   const n = tarihleriBul(ozet.guncelleme || '', Number(bugunGunu(simdi).slice(0, 4)))[0];

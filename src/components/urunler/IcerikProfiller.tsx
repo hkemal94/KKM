@@ -6,7 +6,7 @@ import {
   type Asama, type Icerik, type IcerikDosyasi, type IcerikTuru, type Platform, type Profil
 } from '../../lib/icerikProfilleri';
 import { ajanAdi, yazilarHazir } from '../../lib/geceTuru';
-import { gunYazisi, paylasimGunu, profilSonGonderi } from '../../lib/icerikSonGonderi';
+import { gunYazisi, paylasimGunu, planGunu, profilSonGonderi } from '../../lib/icerikSonGonderi';
 import { ajaninSiradakiTuru, turGecesiYazisi, zamanlayiciOku } from '../../lib/ajanlar';
 import { HAFTALIK_HEDEF, HAFTALIK_PROFIL, haftaTaslakSayisi } from '../../lib/icerikHaftalik';
 import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/stil';
@@ -76,7 +76,7 @@ const SonGonderi: React.FC<{ icerikler: Icerik[]; profilId: string }> = ({ iceri
       ) : (
         <>
           <span className={`block text-[12px] ${IKINCIL}`}>Henüz paylaşılan gönderi yok.</span>
-          {siradaki && <span className={`block text-[11px] line-clamp-2 ${IKINCIL}`}>Sırada: <b className={`font-semibold ${YAZI}`}>{siradaki.baslik}</b> · {bilgi(siradaki, siradaki.tarih)}</span>}
+          {siradaki && <span className={`block text-[11px] line-clamp-2 ${IKINCIL}`}>Sırada: <b className={`font-semibold ${YAZI}`}>{siradaki.baslik}</b> · {bilgi(siradaki, planGunu(siradaki))}</span>}
         </>
       )}
     </span>

@@ -1,7 +1,7 @@
 // Profil kartındaki son gönderi seçimi: `npm test`
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { gunYazisi, profilSonGonderi } from './icerikSonGonderi';
+import { gunYazisi, planGunu, profilSonGonderi } from './icerikSonGonderi';
 import type { Asama } from './icerikAsamalari';
 
 const s = (id: string, asama: Asama, tarih: string, guncellendi?: string, profil = 'p1') =>
@@ -36,6 +36,17 @@ test('icerikSonGonderi: beklemedeki sıraya girmez, boş profil boş döner', ()
   assert.deepEqual(profilSonGonderi([s('b', 'beklemede', '2026-11-01')], 'p1'), {});
   assert.deepEqual(profilSonGonderi([], 'p1'), {});
   assert.deepEqual(profilSonGonderi([s('a', 'paylasildi', '2026-11-01')], 'yok'), {});
+});
+
+test('icerikSonGonderi: planı geçmiş satır sıradaki değil; plan günü en yakın olan önce', () => {
+  const simdi = new Date('2030-05-15T09:00:00Z'); // Çarşamba, 2030-W20
+  const p = (id: string, d: { gun?: string; hafta?: string }) => ({ ...s(id, 'fikir', '2030-05-01'), ...d });
+  const gecmis = [p('g', { gun: '2030-05-14' }), p('h', { hafta: '2030-W19' })];
+  assert.deepEqual(profilSonGonderi(gecmis, 'p1', simdi), {});
+  const l = [...gecmis, p('plansiz', {}), p('uzak', { gun: '2030-06-01' }), p('bugun', { gun: '2030-05-15' })];
+  assert.equal(profilSonGonderi(l, 'p1', simdi).siradaki?.id, 'bugun');
+  assert.equal(profilSonGonderi([p('bu', { hafta: '2030-W20' })], 'p1', simdi).siradaki?.id, 'bu');
+  assert.deepEqual([planGunu(l[3]), planGunu(l[2]), planGunu({ gun: 'bozuk' })], ['2030-06-01', '', '']);
 });
 
 test('icerikSonGonderi: gün yazısı', () => {

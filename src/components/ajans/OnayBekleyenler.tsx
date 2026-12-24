@@ -211,7 +211,7 @@ export const OnayBekleyenler: React.FC<Props> = ({
   const takip = useMemo(() => {
     const v = ajansta.veri;
     return takipListesi(items, {
-      istekler: v?.istekler || [], isler: v?.isler || [], tepsiOnaylar: v?.tepsiOnaylar ?? null,
+      istekler: v?.istekler || [], isler: v?.isler || [], tepsiOnaylar: v?.tepsiOnaylar ?? null, kararAnahtari: v?.kararAnahtari ?? null,
       oneriler: ajan?.oneriler || v?.oneriler || [], kararlar: ajan?.kararlar || v?.kararlar || {}
     });
   }, [items, ajansta.veri, ajan]);

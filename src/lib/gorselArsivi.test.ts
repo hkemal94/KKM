@@ -1,7 +1,7 @@
 // Görsel arşivi denemesi: `npm test`
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { dosyaNotu, geceGorselleri, gunlereAyir, mesaiDaliTarihi, mesaiGorselleri, onizlemeYolu } from './gorselArsivi';
+import { dosyaNotu, ekranGoruntusuMu, geceGorselleri, gunlereAyir, klasorTarihi, mesaiDaliTarihi, mesaiGorselleri, onizlemeYolu } from './gorselArsivi';
 
 test('mesai dalının tarihi', () => {
   assert.equal(mesaiDaliTarihi('mesai-05-12-2026'), '2026-12-05');
@@ -43,4 +43,24 @@ test('gece turu ve mesai aynı günde: gün üstte en yeni, gün içinde önce g
   assert.deepEqual(gunler.map(g => g.tarih), ['2026-12-05', '2026-12-03']);
   assert.deepEqual(gunler[0].gorseller.map(g => g.kaynak), ['gece', 'mesai']);
   assert.deepEqual(geceGorselleri(null), []);
+});
+
+test('mesai klasörü günse: gün klasörden, ajan boş; kadroda olmayan klasör ajan sayılmaz', () => {
+  const l = mesaiGorselleri('mesai-22-12-2030', ['mesai/24-12/uydurma.png', 'mesai/02-01/uydurma.png', 'mesai/merch-tasarimcisi/rozet.png', 'mesai/ornek/x.png']);
+  const bul = (k: string) => l.find(g => g.yol.startsWith(`mesai/${k}/`))!;
+  assert.deepEqual([bul('24-12').tarih, bul('24-12').ajan], ['2030-12-24', '']);
+  assert.equal(bul('02-01').tarih, '2031-01-02');
+  assert.deepEqual([bul('merch-tasarimcisi').tarih, bul('merch-tasarimcisi').ajan], ['2030-12-22', 'merch-tasarimcisi']);
+  assert.deepEqual([bul('ornek').tarih, bul('ornek').ajan], ['2030-12-22', '']);
+  assert.equal(klasorTarihi('04-12', '2030-12-05'), '2030-12-04');
+  assert.equal(klasorTarihi('31-02', '2030-12-05'), null);
+  assert.equal(klasorTarihi('45-12', '2030-12-05'), null);
+});
+
+test('ekran görüntüsü: yalnız yolun açıkça söylediği; emin olunmayan taslak kalır', () => {
+  for (const y of ['mesai/24-12/ornek-oyun-1.0.3-acilis.png', 'mesai/a/masa-390x844.png', 'mesai/a/oyun-kaydi-karesi-2.jpg', 'mesai/a/ekran-goruntusu.png']) assert.equal(ekranGoruntusuMu(y), true, y);
+  assert.equal(ekranGoruntusuMu('g/x.jpg', 'Oyunun ekran görüntüsü'), true);
+  assert.equal(ekranGoruntusuMu('mesai/oyun-gelistiricisi/3-ayarlar.png', '', 'oyun-gelistiricisi'), true);
+  for (const y of ['mesai/a/gonderi-h49-1.png', 'g/pul-2030-05-liman.jpg', 'g/ornek-lobi-v4.jpg', 'mesai/a/acilis-ekrani.png', 'mesai/a/afis-1080x1350.png', 'mesai/a/ornek-1.0.3-kapak.png', 'mesai/a/ekran-goruntusu-taslagi.png']) assert.equal(ekranGoruntusuMu(y), false, y);
+  assert.equal(ekranGoruntusuMu('mesai/oyun-gelistiricisi/yeni-ikon.png', '', 'oyun-gelistiricisi'), false);
 });

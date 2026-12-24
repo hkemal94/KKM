@@ -7,7 +7,7 @@
  * panosunda. Ölçü metre, Y yukarı, ön cephe +Z.
  *
  * Başlıklar dosya adından okunur hâle getirilmiş tür adlarıdır, özel ad değildir.
- * İstisnalar kanondaki adlar: The Imperial Kemskoy (oyunun ve otelin adı),
+ * İstisnalar kanondaki adlar: The Imperial Kemsköy (otelin adı; yalnız oyununki ö'süz),
  * Dirlik Stadı (künye: Stadyum Mahallesi) ve 17 Kasım'da gelen özel yapılar
  * (künyedeki hâliyle). Künyede adı olmayan üç özel yapı adsız kalır, başlıkta
  * yalnız türü yazar (Kemal, 18 Kasım).
@@ -59,7 +59,7 @@ const BASLIKLAR: Record<string, string> = {
   belediye: 'Belediye binası', karakol: 'Karakol', okul: 'Okul', 'merkez-meydani': 'Merkez meydanı',
   cesme: 'Çeşme', cinar: 'Çınar', 'zeytin-agaci': 'Zeytin ağacı', 'bahce-duvari': 'Bahçe duvarı',
   'sokak-lambasi': 'Sokak lambası', bank: 'Bank',
-  'pazar-tezgahi': 'Pazar tezgâhı', 'the-imperial-kemskoy': 'The Imperial Kemskoy',
+  'pazar-tezgahi': 'Pazar tezgâhı', 'the-imperial-kemskoy': 'The Imperial Kemsköy',
   'ev-tas-tek-katli': 'Tek katlı taş ev', 'ev-tas-dis-merdivenli': 'Dış merdivenli taş ev', 'ev-tas-balkonlu': 'Balkonlu taş ev',
   'ev-badana-dam': 'Badanalı, düz damlı ev', 'ev-badana-iki-katli': 'İki katlı badanalı ev', 'ev-badana-kirma': 'Kırma çatılı badanalı ev',
   'ev-karisik-cumbali': 'Cumbalı karma ev', 'ev-karisik-uzun': 'Uzun karma ev', 'ev-uc-katli': 'Üç katlı ev',

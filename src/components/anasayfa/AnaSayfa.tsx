@@ -34,7 +34,7 @@ import { ETIKET, IKINCIL, KART, YAZI } from './stil';
  *   Projeler           — oyunların logosu (yoksa kapağı); şu an, sırada ve son güncelleme
  *                        (23 Aralık, `ProjeKartlari`; tek kaynak `lib/projeDurumu.ts`).
  *                        8 Aralık (Kemal: Cards Club ve
- *                        DK Lite yoktu, odak bu ikisi): bütün oyunlar, ikisi en üstte
+ *                        DK Lite yoktu): bütün oyunlar; 24 Aralık'tan beri yayına yakın olan önce
  *                        (`lib/projeOyunlari.ts`)
  *   Sosyal medya       — Kems Company'nin Instagram ve Threads takipçisi ve son
  *                        gönderisi, hesaptan canlı (6 Aralık); "İçerik'te ayrıntı"
@@ -172,7 +172,7 @@ export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, onGit, onBildiri
     return () => { iptal = true; };
   }, [anahtar]);
 
-  // Oyunlar: künyesinde deposu yazılı olanlar, odaktaki oyunlar en üstte
+  // Oyunlar: künyesinde deposu yazılı olanlar, yayına yakın olan önce
   const oyunlar = useMemo(() => projeOyunlari(items), [items]);
 
   const sonTur = tur?.turlar[0];
