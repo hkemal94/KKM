@@ -7,12 +7,15 @@ import {
   ASAMALAR, BAG_TURLERI, BICIMLER, KANALLAR, TURLER, asamasi, gonderiBilgisi, gonderiGuncelle,
   kanalHesabi, seriler, type GonderiBilgisi
 } from '../../lib/sosyal';
+import { useYayin } from '../../lib/yayinTakibi';
+import { YoutubeZamanla } from './YoutubeZamanla';
 import { DUGME_BOS, ETIKET, IKINCIL, YAZI } from '../anasayfa/stil';
 
 /**
  * Gönderi kartı: takvimde bir gönderiye basınca sağdan açılır (telefonda
- * tam ekran). Yazdıkça kaydeder (kısa bir beklemeyle); hiçbir şey
- * paylaşılmaz — paylaşımı Kemal yapar, sonra kanalı "paylaşıldı" işaretler.
+ * tam ekran). Yazdıkça kaydeder (kısa bir beklemeyle). Kendiliğinden hiçbir
+ * şey paylaşılmaz; YouTube'a zamanlama Kemal'in onayıyla (`YoutubeZamanla`),
+ * öbür kanallar elle. "Paylaşıldı"yı hep Kemal işaretler.
  */
 
 interface Props {
@@ -31,6 +34,7 @@ export const GonderiKarti: React.FC<Props> = ({ item, items, onUpdateItem, onDel
   const [galeriAcik, setGaleriAcik] = useState(false);
   const [silOnay, setSilOnay] = useState(false);
   const son = useRef(item);
+  const videosuVar = useYayin().durum?.isler.some(x => x.gonderiId === item.id && x.durum === 'zamanlandi');
 
   // Başka yerden değişirse (ör. stüdyodan "Ekle") taslak da güncellensin
   useEffect(() => { if (item.updatedAt > son.current.updatedAt) { setTaslak(item); son.current = item; } }, [item]);
@@ -118,6 +122,7 @@ export const GonderiKarti: React.FC<Props> = ({ item, items, onUpdateItem, onDel
               );
             })}
           </div>
+          <div className="mt-2"><YoutubeZamanla item={taslak} kaydedildi={item.updatedAt >= taslak.updatedAt} /></div>
         </div>
 
         <div>
@@ -189,7 +194,7 @@ export const GonderiKarti: React.FC<Props> = ({ item, items, onUpdateItem, onDel
         <div className="pt-3 border-t border-[#CFC5B4] dark:border-[#3A3A3A]">
           {silOnay ? (
             <div className="flex items-center gap-2">
-              <span className="text-[12px] text-[#B23A40] dark:text-[#F26B6F]">Gönderi silinsin mi? Geri gelmez.</span>
+              <span className="text-[12px] text-[#B23A40] dark:text-[#F26B6F]">Gönderi silinsin mi? Geri gelmez.{videosuVar ? " YouTube'daki video silinmez." : ''}</span>
               <button type="button" onClick={() => setSilOnay(false)} className={DUGME_BOS}>Vazgeç</button>
               <button type="button" onClick={async () => { await onDeleteItem(taslak.id); onKapat(); }} className="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-[#F26B6F] text-white cursor-pointer">Evet, sil</button>
             </div>

@@ -9,6 +9,7 @@ import { ASAMA_RENGI, KANALLAR, asamasi, gonderiBilgisi, gonderiler } from '../.
 import {
   ajansGonderisindenKayit, alinmisMi, durumEsi, gonderileriOku, kanalEsi, type AjansGonderisi
 } from '../../lib/ajansGonderileri';
+import { useYayin } from '../../lib/yayinTakibi';
 import { DUGME_BOS, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/stil';
 
 /**
@@ -17,7 +18,7 @@ import { DUGME_BOS, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/stil';
  * etiketler, Canva bağlantısı, görsel önizleme, tarih, aşama. Karta basınca
  * gönderi kartı açılır. Üstte ajansın taslakları (`kkm/gonderiler.json`):
  * yalnız okunur, "Benim listeme al" basılınca Kemal'in gönderisi olur.
- * KKM hiçbir şey paylaşmaz; "Paylaşıldı"yı Kemal işaretler.
+ * YouTube'a zamanlanan gönderi satırında yazar (24 Aralık); "Paylaşıldı"yı Kemal işaretler.
  */
 
 type YeniKayit = Omit<Item, 'id' | 'createdAt' | 'updatedAt' | 'userId'>;
@@ -52,6 +53,7 @@ export function GonderiListesi({ items, onAddItem, onAc, onYeni }: {
   onYeni: () => void;
 }) {
   const anahtar = anahtariOku();
+  const yayin = useYayin().durum;
   const [taslaklar, setTaslaklar] = useState<AjansGonderisi[]>([]);
   const [hata, setHata] = useState<string | null>(null);
   const [aliniyor, setAliniyor] = useState<string | null>(null);
@@ -130,6 +132,7 @@ export function GonderiListesi({ items, onAddItem, onAc, onYeni }: {
           {benim.map(g => {
             const b = gonderiBilgisi(g);
             const asama = asamasi(g);
+            const is = yayin?.isler.find(x => x.gonderiId === g.id);
             return (
               <li key={g.id}>
                 <div role="button" tabIndex={0} onClick={() => onAc(g.id)} onKeyDown={e => { if (e.key === 'Enter') onAc(g.id); }}
@@ -144,6 +147,7 @@ export function GonderiListesi({ items, onAddItem, onAc, onYeni }: {
                       <span className={`font-bold uppercase tracking-wide px-1 rounded ${ASAMA_RENGI[asama]}`}>{asama}</span>
                       <span>· {b.tarih ? tarihYazisi(b.tarih) : 'tarihsiz'}</span>
                       {b.canva && <span>· <CanvaBag adres={b.canva} /></span>}
+                      {is && <span className={is.durum === 'zamanlandi' ? '' : 'text-[#D6484C] dark:text-[#F26B6F]'}>· YouTube: {is.durum !== 'zamanlandi' ? 'tamamlanmadı' : <>zamanlandı{is.videoId && <> <a href={`https://youtu.be/${is.videoId}`} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} className="underline">aç</a></>}</>}</span>}
                     </span>
                     {g.notes && <span className={`block mt-1 text-[12px] leading-snug line-clamp-2 ${YAZI}`}>{g.notes}</span>}
                     {b.hashtag && <span className={`block mt-0.5 truncate text-[11px] ${IKINCIL}`}>{b.hashtag}</span>}
@@ -153,7 +157,7 @@ export function GonderiListesi({ items, onAddItem, onAc, onYeni }: {
             );
           })}
         </KisaListe>
-        <p className={`text-[11px] ${IKINCIL}`}>Aşama: Fikir → Taslak → Onayda → Onaylandı → Paylaşıldı. Paylaşımı sen yaparsın; "Paylaşıldı"yı kartta sen işaretlersin.</p>
+        <p className={`text-[11px] ${IKINCIL}`}>Aşama: Fikir → Taslak → Onayda → Onaylandı → Paylaşıldı. Sen onaylamadan hiçbir şey paylaşılmaz; "Paylaşıldı"yı kartta sen işaretlersin.</p>
       </section>
     </div>
   );

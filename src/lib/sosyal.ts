@@ -5,10 +5,13 @@ import type { Item, ItemType } from '../types';
  * Sosyal medya (Araçlar, 29 Eylül gece). Kemal'in kararları:
  *   - Ay takvimi; yanında tarihsiz fikir kutusu (güne sürükleyince tarih alır).
  *   - Tek gönderi, çok kanal; her kanal ayrı "paylaşıldı" işaretlenir.
- *     TikTok ile YouTube Shorts aynı içerik: tek kanal.
+ *     TikTok ile YouTube 24 Aralık'ta ayrıldı (YouTube KKM'den zamanlanır,
+ *     TikTok elle). Eski kayıttaki `tiktok` "ikisi birden" demekti: okurken
+ *     ikiye açılır, kayda ancak Kemal o gönderide bir şey değiştirince
+ *     `kanalAyri` işaretiyle yazılır.
  *   - Aşama: Fikir → Taslak → Onayda → Onaylandı → Paylaşıldı (3 Kasım,
  *     Kemal: gönderi kartı). "Paylaşıldı"yı yalnız Kemal işaretler; KKM
- *     paylaşmaz. Eski "Hazır" kayıtta durur, ekranda "Onaylandı" okunur
+ *     bir şeyi zamanlasa da bu işareti kendi koymaz. Eski "Hazır" kayıtta durur, ekranda "Onaylandı" okunur
  *     (kayda yazılmaz; Kemal aşamayı değiştirince yenisi yazılır).
  *   - Biçim: tek görsel, kaydırmalı, video / reels.
  *   - İçerik türü yalnız KKM içinde (dışarı yansımaz): Ürün · Nostalji ·
@@ -16,7 +19,12 @@ import type { Item, ItemType } from '../types';
  *   - Seriler: ad (Kemal koyar), renk, düzen (haftanın günü, ayın günü ya da
  *     düzensiz). Düzenli serilerin boş günleri takvimde kesikli görünür;
  *     kayıt yalnız Kemal basınca oluşur.
- *   - Numara yok. Paylaşımı Kemal yapar; Buffer kullanılmaz (Kemal, 22 Aralık).
+ *   - Numara yok. Buffer kullanılmaz (Kemal, 22 Aralık).
+ *   - Zamanlı paylaşım KKM'den (24 Aralık, Kemal; 6 Aralık'taki "paylaşım elle
+ *     kalır"ın yerine geçer): yalnız "Onaylandı" gönderi, yalnız Kemal o
+ *     gönderide özeti görüp onaylayınca. İlk platform YouTube; saati YouTube
+ *     tutar. Zamanlananlar kayıtta değil, sunucunun defterinde
+ *     (`src/sunucu/`, ortak dil `lib/yayin.ts`).
  *
  * Kayıtlar: `sosyal_gonderi` ve `sosyal_seri`. Firestore iç içe dizi
  * kabul etmez; bütün diziler düz metin dizisi.
@@ -37,7 +45,8 @@ export const ASAMA_RENGI: Record<Asama, string> = {
 export interface Kanal { id: string; ad: string; kisa: string; platform: string[] }
 export const KANALLAR: Kanal[] = [
   { id: 'instagram', ad: 'Instagram', kisa: 'IG', platform: ['instagram'] },
-  { id: 'tiktok', ad: 'TikTok + YouTube Shorts', kisa: 'TT', platform: ['tiktok', 'youtube'] },
+  { id: 'youtube', ad: 'YouTube', kisa: 'YT', platform: ['youtube'] },
+  { id: 'tiktok', ad: 'TikTok', kisa: 'TT', platform: ['tiktok'] },
   { id: 'x', ad: 'X · Threads', kisa: 'X', platform: ['twitter'] },
   { id: 'pinterest', ad: 'Pinterest', kisa: 'PIN', platform: ['pinterest'] }
 ];
@@ -95,14 +104,22 @@ export interface GonderiBilgisi {
   baglanti: string;    // paylaşılan gönderinin adresi
   ilham: string;       // Pinterest bağlantısı
   canva: string;       // Canva tasarım bağlantısı
+  kanalAyri: boolean;  // TikTok ile YouTube ayrı işaretlendi (24 Aralık sonrası)
 }
 
 export const BOS_GONDERI: GonderiBilgisi = {
   tarih: '', saat: '', kanallar: [], paylasilan: [], bicim: 'tek', tur: '', seriId: '',
-  hashtag: '', not: '', baglanti: '', ilham: '', canva: ''
+  hashtag: '', not: '', baglanti: '', ilham: '', canva: '', kanalAyri: true
 };
 
-export const gonderiBilgisi = (i: Item): GonderiBilgisi => ({ ...BOS_GONDERI, ...((i.metadata?.gonderi as Partial<GonderiBilgisi>) || {}) });
+/** Eski "TikTok + YouTube Shorts" kanalı → iki kanal */
+const ikiyeAc = (k: string[]) => k.includes('tiktok') && !k.includes('youtube') ? k.flatMap(x => (x === 'tiktok' ? ['youtube', 'tiktok'] : [x])) : k;
+
+export const gonderiBilgisi = (i: Item): GonderiBilgisi => {
+  const ham = i.metadata?.gonderi as Partial<GonderiBilgisi> | undefined;
+  const b = { ...BOS_GONDERI, ...(ham || {}) };
+  return ham?.kanalAyri ? b : { ...b, kanallar: ikiyeAc(b.kanallar), paylasilan: ikiyeAc(b.paylasilan), kanalAyri: true };
+};
 
 export const asamasi = (i: Item): Asama =>
   i.status === 'Hazır' ? 'Onaylandı'
@@ -115,12 +132,14 @@ export interface SeriBilgisi {
   /** haftalık: 0 = pazartesi … 6 = pazar; aylık: ayın günü */
   gun: number;
   kanallar: string[];
+  /** Gönderideki gibi; eski seride yok */
+  kanalAyri?: boolean;
 }
 
-export const seriBilgisi = (i: Item): SeriBilgisi => ({
-  renk: SERI_RENKLERI[0], duzen: 'duzensiz', gun: 0, kanallar: [],
-  ...((i.metadata?.seri as Partial<SeriBilgisi>) || {})
-});
+export const seriBilgisi = (i: Item): SeriBilgisi => {
+  const s: SeriBilgisi = { renk: SERI_RENKLERI[0], duzen: 'duzensiz', gun: 0, kanallar: [], ...((i.metadata?.seri as Partial<SeriBilgisi>) || {}) };
+  return s.kanalAyri ? s : { ...s, kanallar: ikiyeAc(s.kanallar), kanalAyri: true };
+};
 
 export const seriDuzenYazisi = (s: SeriBilgisi) =>
   s.duzen === 'haftalik' ? `Her ${GUN_ADLARI[s.gun]?.toLocaleLowerCase('tr')}`
@@ -159,7 +178,7 @@ export function yeniSeri(ad: string, s: SeriBilgisi): YeniKayit {
     images: [],
     isProposal: false,
     archived: false,
-    metadata: { seri: s }
+    metadata: { seri: { ...s, kanalAyri: true } }
   };
 }
 
