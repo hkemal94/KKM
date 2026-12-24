@@ -5,17 +5,19 @@ import { GorselImg } from '../GorselImg';
 import { gorselOku } from '../../lib/gorselDeposu';
 import {
   ASAMALAR, BAG_TURLERI, BICIMLER, KANALLAR, TURLER, asamasi, gonderiBilgisi, gonderiGuncelle,
-  kanalHesabi, seriler, type GonderiBilgisi
+  kanalHesabi, seriler, type GonderiBilgisi, type TiktokBilgisi
 } from '../../lib/sosyal';
 import { useYayin } from '../../lib/yayinTakibi';
+import { kolBolumuVar, kolDurumu } from '../../lib/tiktokKol';
 import { YoutubeZamanla } from './YoutubeZamanla';
+import { TiktokKol } from './TiktokKol';
 import { DUGME_BOS, ETIKET, IKINCIL, YAZI } from '../anasayfa/stil';
 
 /**
  * Gönderi kartı: takvimde bir gönderiye basınca sağdan açılır (telefonda
  * tam ekran). Yazdıkça kaydeder (kısa bir beklemeyle). Kendiliğinden hiçbir
  * şey paylaşılmaz; YouTube'a zamanlama Kemal'in onayıyla (`YoutubeZamanla`),
- * öbür kanallar elle. "Paylaşıldı"yı hep Kemal işaretler.
+ * TikTok'u Kol zamanlar (`TiktokKol`), öbür kanallar elle. "Paylaşıldı"yı hep Kemal işaretler.
  */
 
 interface Props {
@@ -48,6 +50,14 @@ export const GonderiKarti: React.FC<Props> = ({ item, items, onUpdateItem, onDel
 
   const b = gonderiBilgisi(taslak);
   const guncelle = (d: Partial<GonderiBilgisi>, ek: Partial<Item> = {}) => setTaslak(t => gonderiGuncelle(t, d, ek));
+  // Kol'a ver / Zamanlandı / Geri al beklemeden kaydolur: karta basıp hemen kapatınca kaybolmasın
+  const tiktokHemen = async (t: TiktokBilgisi) => {
+    const onceki: TiktokBilgisi = { verildi: '', zamanlandi: '', iz: [], yeniden: false, ...gonderiBilgisi(taslak).tiktok };
+    const yeni = gonderiGuncelle(taslak, { tiktok: t });
+    son.current = yeni; setTaslak(yeni);
+    try { await onUpdateItem(yeni); }
+    catch (h) { setTaslak(s => gonderiGuncelle(s, { tiktok: onceki })); throw h; }
+  };
   const tumSeriler = useMemo(() => seriler(items), [items]);
   const galeri = useMemo(() => items.filter(i => i.type === 'ilham_gorsel' && !i.archived && i.images?.[0]), [items]);
   const baglar = taslak.links.map(id => items.find(i => i.id === id)).filter((x): x is Item => !!x);
@@ -123,6 +133,7 @@ export const GonderiKarti: React.FC<Props> = ({ item, items, onUpdateItem, onDel
             })}
           </div>
           <div className="mt-2"><YoutubeZamanla item={taslak} kaydedildi={item.updatedAt >= taslak.updatedAt} /></div>
+          {kolBolumuVar(taslak) && <div className="mt-2"><TiktokKol item={taslak} onAlan={t => guncelle({ tiktok: t })} onHemen={tiktokHemen} /></div>}
         </div>
 
         <div>
@@ -194,7 +205,7 @@ export const GonderiKarti: React.FC<Props> = ({ item, items, onUpdateItem, onDel
         <div className="pt-3 border-t border-[#CFC5B4] dark:border-[#3A3A3A]">
           {silOnay ? (
             <div className="flex items-center gap-2">
-              <span className="text-[12px] text-[#B23A40] dark:text-[#F26B6F]">Gönderi silinsin mi? Geri gelmez.{videosuVar ? " YouTube'daki video silinmez." : ''}</span>
+              <span className="text-[12px] text-[#B23A40] dark:text-[#F26B6F]">Gönderi silinsin mi? Geri gelmez.{videosuVar ? " YouTube'daki video silinmez." : ''}{kolDurumu(taslak) !== 'verilmedi' ? " TikTok'ta zamanlandıysa oradan silinmez." : ''}</span>
               <button type="button" onClick={() => setSilOnay(false)} className={DUGME_BOS}>Vazgeç</button>
               <button type="button" onClick={async () => { await onDeleteItem(taslak.id); onKapat(); }} className="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-[#F26B6F] text-white cursor-pointer">Evet, sil</button>
             </div>

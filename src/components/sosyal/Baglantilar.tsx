@@ -7,7 +7,7 @@ import { useYayin, youtubeBagla, youtubeKes } from '../../lib/yayinTakibi';
 import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/stil';
 
 /**
- * Sosyal medya → Bağlantılar (24 Aralık, Kemal). Her platform tek satır: bağlı (hesap adı), bağlı değil, sırada, elle,
+ * Sosyal medya → Bağlantılar (24 Aralık, Kemal). Her platform tek satır: bağlı (hesap adı), bağlı değil, sırada, Kol,
  * sonra. Kapalı durur; başlığı YouTube'un hâlini yazar. Anahtar burada görünmez ve sorulmaz: bağlama Google'ın kendi
  * ekranında olur, anahtar yalnız sunucuda durur.
  */

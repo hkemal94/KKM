@@ -21,6 +21,16 @@ burası "şu an neredeyiz"i söyler. Kısa tutulur.
 - Süreç'te notu yazılı ama seçeneği işaretsiz adıma "boş" denmez, "notu var · 2 işaretsiz" yazar.
 - Kayıt değişmedi, tek seferlik düğme yok. Görüntüler (uydurma veriyle): `docs/gorseller/oyun-sureci/`.
 
+## 24 Aralık: TikTok gönderisi Kol'a verilir (K, `tiktok-kola-ver`)
+
+- Kemal, 24 Aralık (A33): TikTok'a uygulama bağlantısı kurulmaz; Kol gönderiyi TikTok Studio'nun kendi zamanlayıcısına girer. **Aynı günkü "TikTok elle" satırının yerine geçer.** KKM'den TikTok'a hiçbir şey gitmez.
+- **Gönderi kartı:** "Onaylandı" ve TikTok işaretli gönderide "TikTok · Kol": videonun Drive bağlantısı, hesap, ticari içerik, yapay zekâ etiketi (hiçbiri önden seçili gelmez). Yazı, etiketler, gün ve saat kartın kendi alanlarıdır. Eksik varken "Kol'a ver" kapalı, eksiği yazar.
+- **Durumlar:** Kol'da → Zamanlandı (Kol basar); "Geri al" bir adım döner. Aşama değişmez, "Paylaşıldı"yı yine Kemal işaretler. Verildikten sonra yazı, saat, onay ya da öbür bilgi değişirse uyarır, Kol'un düğmeleri kapanır, yeniden vermek gerekir. Yeniden verilende "önce TikTok'taki eskisi silinmeli" yazar (iki kez paylaşılmasın).
+- **Liste:** satırda "TikTok: Kol'da / zamanlandı"; Kol'da bekleyen varken "Kol'da · N" süzgeci, günü yakın olan üstte.
+- TikTok'un yaklaşık 10 günlük sınırı not olarak yazar, engel değildir; resmî belgeden doğrulanmadı (`TIKTOK_ILERI_GUN`, tek yer).
+- Kayıt: gönderiye isteğe bağlı `tiktok` alanı, yalnız düğmeyle ya da Kemal yazınca. `saveItem` birleştirerek yazar; geri alınan durum bu yüzden silinmez, boş değer alır. Kurallar `src/lib/tiktokKol.ts`, ekran `TiktokKol.tsx`.
+- Basılacak tek seferlik düğme yok. **Gerçek gönderi ve TikTok Studio ile denenmedi.** Görüntüler (uydurma veriyle): `docs/gorseller/tiktok-kola-ver/`.
+
 ## 24 Aralık: YouTube bağlantısının yazısı (K, `youtube-etiketi`)
 
 - Sosyal medya → Bağlantılar'da YouTube satırı "ayarı girilmedi" yerine "yükleme bağlantısı kurulmadı" der. Sayılar ayrı anahtarla gelir ve İçerik → Profiller'de görünür; bu satır yalnız zamanlı yüklemeyi anlatır.
