@@ -22,6 +22,7 @@ burası "şu an neredeyiz"i söyler. Kısa tutulur.
 
 - Ekranı 3 Kasım'da kalkmış, kullanılmayan sunucu kodu ve yalnız onun kullandığı paket silindi. Ekranda bir şey değişmez.
 - `docs/02-marka-kiti.md`: Sessiz Bej her markada serbest, yalnız zemin; Dondurmacı Kızlar'ın uygulama ikonu ve favicon'u tenteli ikon, külahlı logo yalnız öbür küçük yerlerde (Kemal, 14 Aralık). Kaynak Kems Ajans `marka-kiti/`.
+- `CLAUDE.md` buna göre düzeldi (Kemal, 24 Aralık: "düzelt"): silinen yapay zekâ yolu ve paketi çıktı, viki yazı kuralı açık yazıldı.
 - Kayıt değişmedi, basılacak düğme yok.
 
 ## 24 Aralık: İşi biten kartlar ve kullanılmayan kod kalktı (K, `eski-kart-temizligi`)
