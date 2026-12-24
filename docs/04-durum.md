@@ -34,7 +34,7 @@ burası "şu an neredeyiz"i söyler. Kısa tutulur.
 
 - Kemal, 24 Aralık: "fikirden yayına tümünü görebileceğim bir yapı istiyordum, faz faz ilerlemeli." Önce yalnız The Imperial Kemskoy'da (Kemal'in kararı).
 - **Süreç** oyunu açınca gelen ilk sekme; Bugün, Yayın ve Eski süreç'in yerine geçer. Üstte tek cümle durum ve senden beklenen, altında yedi faz: Konsept, Tasarım belgesi, Dikey dilim, Üretim, Alfa, Beta, Yayın. Bulunulan faz açık gelir; içinde Ne bitti, Sırada ne var, Sende ne var.
-- Tıklamalı seçimler kendi fazında: künye, özet, dünya ve görsel dil Konsept'te, kalan dokuzu Tasarım belgesi'nde. Yayın fazı bugünkü 26 maddelik listenin kendisi.
+- Tıklamalı seçimler kendi fazında: künye, özet, dünya ve görsel dil Konsept'te, kalan dokuzu Tasarım belgesi'nde. Yayın fazı ortak yayın listesinin kendisi.
 - "Öne almak istiyorum" ajansa istek düşürür, faz kendiliğinden açılmaz. "Baktım, ajansa gönder" var olan Ajansa gönder penceresidir. KKM'de eskiden eklenmiş iş varsa Dosyalar → Eski yapım işleri'nde durur.
 - **Kaynak:** oyunun deposunda `docs/surec.json`; ajans yazar, KKM yalnız okur (biçimi `src/lib/surecDosyasi.ts`'in başında): `{ "faz": "konsept", "guncelleme": "…", "fazlar": { "konsept": { "bitti": [], "sirada": [], "sende": [] }, "gdd": {…} } }`. Faz kimlikleri: konsept, gdd, dikey, uretim, alfa, beta, yayin. Dosya yoksa, bozuksa ya da bulunulan fazın satırı yoksa eski ekran gelir. **Oyun deposundaki dosya birleşmeden ekranda bir şey değişmez.**
 - Bütün oyunlarda: görsel stil seçeneklerine "Kalem ve suluboya" eklendi (işaretlemek Kemal'in); not kutusuna girip yazıyı değiştirmeden çıkmak artık kayda yazmaz.
@@ -50,6 +50,13 @@ burası "şu an neredeyiz"i söyler. Kısa tutulur.
 - TikTok'un yaklaşık 10 günlük sınırı not olarak yazar, engel değildir; resmî belgeden doğrulanmadı (`TIKTOK_ILERI_GUN`, tek yer).
 - Kayıt: gönderiye isteğe bağlı `tiktok` alanı, yalnız düğmeyle ya da Kemal yazınca. `saveItem` birleştirerek yazar; geri alınan durum bu yüzden silinmez, boş değer alır. Kurallar `src/lib/tiktokKol.ts`, ekran `TiktokKol.tsx`.
 - Basılacak tek seferlik düğme yok. **Gerçek gönderi ve TikTok Studio ile denenmedi.** Görüntüler (uydurma veriyle): `docs/gorseller/tiktok-kola-ver/`.
+
+## 24 Aralık: Yayın listesine kapalı test öncesi dört hazırlık (K, `kapali-test-hazirligi`)
+
+- Kemal, 24 Aralık: her oyun kapalı teste gitmeden önce şu dördü hazır olur (DK Lite'tan ders). Ortak liste 26'dan 30 maddeye çıktı.
+- Yeni maddeler, "Kapalı test"in hemen üstünde: 27 `admob-test-modu` (AdMob kaydı var, yüklenecek sürüm test modunda) · 28 `testci-listesi` (Google grubu kanala bağlı) · 29 `testci-siparisi` (Testers Community, ücretli; ödeme Kemal'in) · 30 `kemal-telefonu` (aynı paket dahili paylaşımla Kemal'in telefonunda açıldı). Eski kimlik ve numaralar aynı.
+- Oyunun dosyasında (`docs/cikis-hazirlik.json`) henüz yazmıyorsa "bilinmiyor" görünür, "Senin payın"a düşmez. Durumları oyunların kendi PR'ları yazar.
+- Kayıt değişmedi, basılacak düğme yok. Görüntüler (uydurma veriyle): `docs/gorseller/kapali-test-hazirligi/`.
 
 ## 24 Aralık: YouTube bağlantısının yazısı (K, `youtube-etiketi`)
 
