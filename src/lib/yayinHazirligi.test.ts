@@ -98,3 +98,17 @@ test("yayin: Google Play'de nerede (22 Aralık)", () => {
   assert.equal(playDurumu([{ id: 'kapali-test', durum: 'yapildi' }, { id: 'acik-yayin', durum: 'yapilmadi' }]), 'Google Play kapalı test: yapıldı');
   assert.equal(playDurumu([{ id: 'acik-yayin', durum: 'yapildi' }]), "Google Play'de yayında");
 });
+
+test('yayin: başlamış kapalı test "sürüyor", başlamamışı "hazırlanıyor" (24 Aralık)', () => {
+  const coz = (test: object, uygulama = 'yapildi') => yayiniCoz({ yayin: { maddeler: { 'play-uygulama': { durum: uygulama }, 'kapali-test': { durum: 'taslak', ...test } } } })!;
+  const yazi = (...a: Parameters<typeof coz>) => playDurumu(coz(...a).maddeler).replace('Google Play kapalı test: ', '');
+  assert.equal(yazi({}), 'sürüyor');
+  assert.equal(yazi({}, 'yapilmadi'), 'hazırlanıyor');
+  // Dosyada aşama yazıyorsa o geçerli
+  assert.equal(yazi({ asama: 'suruyor' }, 'yapilmadi'), 'sürüyor');
+  assert.equal(yazi({ asama: 'hazirlaniyor' }), 'hazırlanıyor');
+  assert.equal(yazi({ durum: 'yapildi' }), 'yapıldı');
+  // Sayı değişmez: süren iş yapıldı sayılmaz; uygulama maddesi kendiliğinden "sürüyor" olmaz
+  assert.deepEqual([yayinSayimi(coz({}).maddeler).yapildi, yayinSayimi(coz({}).maddeler).taslak], [1, 1]);
+  assert.equal(coz({}, 'taslak').maddeler.filter(m => m.suruyor).length, 0);
+});

@@ -39,7 +39,7 @@ import { Guncellenecek } from '../anasayfa/ProjeKartlari';
 import { useProjeKartlari } from '../ajans/useProjeKartlari';
 import { useYapilacakSatirlari } from '../ajans/yapilacaklar/useSatirlar';
 import { oyunBolumu, oyundaBekleyenler } from '../../lib/oyundaBekleyenler';
-import { yayiniOkuOnbellekli } from '../../lib/yayinHazirligi';
+import { yayiniOkuOnbellekli, yayinOkunamadi } from '../../lib/yayinHazirligi';
 import { BinaPlanlari } from './BinaPlanlari';
 import { PlanGalerisi } from './PlanGalerisi';
 import { MinigolfBolumleri } from './MinigolfBolumleri';
@@ -48,7 +48,7 @@ import { YOL_HARITASI_YOLLARI, oynaAdresi as oynanacakAdres } from '../../lib/de
 import { ayrilmayaIzinVar } from '../../lib/kaydedilmemis';
 import { DIRLIK_MADDESI } from '../../lib/dirlikStadi';
 import { DUGME_BOS, DUGME_LAC, IKINCIL, KART, YAZI } from '../anasayfa/stil';
-import { durumOzetiniOkuOnbellekli, oyunKimliginiOku, type DurumOzeti } from '../../lib/oyunKimligi';
+import { oyunKimliginiOku } from '../../lib/oyunKimligi';
 
 /**
  * Oyun: fikir ve süreç (1 Ekim). Kemal: "Oyun ekranı 7 ekran ama bir işe
@@ -176,7 +176,7 @@ const OyunKarti: React.FC<{ items: Item[]; oyunId: string; kayit?: Item; durum: 
         <span className="flex-1 min-w-0 lg:flex lg:items-center lg:gap-6">
           <span className="block lg:flex-1 min-w-0">
             <span className={`block text-[15px] font-bold leading-tight break-words ${gorunenAd ? YAZI : IKINCIL}`}>{gorunenAd || 'Adsız oyun · adı künyede yazılır'}</span>
-            <span className={`block mt-0.5 text-[13px] leading-snug break-words ${IKINCIL}`}>{durumYazisi} {depo && durum.kart?.eski && <Guncellenecek />}</span>
+            <span className={`block mt-0.5 text-[13px] leading-snug break-words ${IKINCIL}`}>{depo && durum.kart?.eski && 'Son bilinen: '}{durumYazisi} {depo && durum.kart?.eski && <Guncellenecek />}</span>
           </span>
           <span className="mt-1.5 lg:mt-0 lg:w-[340px] shrink-0 flex items-center gap-3">
             {senden !== null && <span className={`shrink-0 lg:w-28 text-[12.5px] font-semibold whitespace-nowrap ${senden ? KIREMIT : IKINCIL}`}>{senden ? `Senden ${senden} iş` : 'Senden iş yok'}</span>}
@@ -244,7 +244,7 @@ export const OyunStudyo: React.FC<OyunStudyoProps> = (p) => {
     let iptal = false;
     setYayinda(null);
     void Promise.all(depolar.split('|').filter(Boolean).map(d => yayiniOkuOnbellekli(d))).then(l => {
-      if (!iptal) setYayinda(l.filter(y => y?.maddeler.find(m => m.id === 'acik-yayin')?.durum === 'yapildi').length);
+      if (!iptal) setYayinda(depolar.split('|').filter(Boolean).some(yayinOkunamadi) ? null : l.filter(y => y?.maddeler.find(m => m.id === 'acik-yayin')?.durum === 'yapildi').length);
     });
     return () => { iptal = true; };
   }, [depolar]);
@@ -351,14 +351,6 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
   const fikirler = useMemo(() => oyunFikirleri(items, oyunId), [items, oyunId]);
   const oyunKaydi = items.find(i => i.id === oyunId && !i.archived);
   const depo = String((oyunKaydi?.metadata as { depo?: string } | undefined)?.depo || '').trim();
-  /** Başlığın altındaki "Güncel: …" */
-  const [ozet, setOzet] = useState<DurumOzeti | null>(null);
-  useEffect(() => {
-    let iptal = false;
-    setOzet(null);
-    if (depo) void durumOzetiniOkuOnbellekli(depo).then(o => { if (!iptal) setOzet(o); });
-    return () => { iptal = true; };
-  }, [depo]);
   /**
    * Tek "Oyna" (19 Kasım; 15 Aralık: durum özetindeki "Oyunu aç" bununla birleşti; 22 Aralık: Bugün'de):
    * depodaki oyun adresi varsa o, yoksa depodan türetilen adres; depo boşsa ya da oynanacak
@@ -808,7 +800,6 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
           : <OyunKapagi depo={depo || undefined} yedek={depo ? undefined : yasayanGorseller(oyunKaydi?.images)[0]} className="w-12 h-12 rounded-xl shrink-0" />}
         <div className="flex-1 min-w-0">
           <h1 className={`text-[20px] lg:text-[24px] font-bold leading-tight break-words ${YAZI}`}>{oyunAdi(oyunKaydi) || 'Adsız oyun'}</h1>
-          {ozet?.guncelleme && <p className={`text-[12px] ${IKINCIL}`}>Güncel: {ozet.guncelleme}</p>}
         </div>
         {/* PDF, NPC ve Ajansa gönder tek menüde (15 Aralık) */}
         <div className="relative shrink-0">

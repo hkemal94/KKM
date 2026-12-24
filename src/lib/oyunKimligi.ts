@@ -1,6 +1,7 @@
 import { belgeyiOku, depoAdi, YOL_HARITASI_YOLLARI } from './depoBelgesi';
 import { DepoOkumaHatasi, hamAdres } from './depoOkuma';
 import { EKRAN_KLASORU, LISTE_YOLU } from './ekranGoruntuleri';
+import { onbellekKur } from './onbellek';
 
 /**
  * Oyunun kapağı, logosu ve durum özeti (11 Kasım, Kemal: "eski görselleri
@@ -226,10 +227,7 @@ export async function durumOzetiniOku(depo: string): Promise<DurumOzeti | null> 
   }
 }
 
-const ozetOnbellek = new Map<string, Promise<DurumOzeti | null>>();
-/** Aynı oturumda aynı deponun özeti bir kez okunur (Oyunlar listesi her açılışta yeniden istemesin) */
-export function durumOzetiniOkuOnbellekli(depo: string): Promise<DurumOzeti | null> {
-  let p = ozetOnbellek.get(depo);
-  if (!p) { p = durumOzetiniOku(depo); ozetOnbellek.set(depo, p); }
-  return p;
-}
+/** Beş dakika bellekte durur (24 Aralık: açık kalan sekmede bütün oturum eski kalıyordu); okunamayan saklanmaz */
+const ozetOnbellek = onbellekKur<DurumOzeti>(5 * 60_000);
+export const durumOzetiniOkuOnbellekli = (depo: string): Promise<DurumOzeti | null> =>
+  ozetOnbellek.al(depo, async () => { const o = await durumOzetiniOku(depo); if (!o) throw new Error('okunamadı'); return o; }).catch(() => null);
