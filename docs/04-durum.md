@@ -26,6 +26,13 @@ burası "şu an neredeyiz"i söyler. Kısa tutulur.
 - Bina kütüphanesinde otelin adı The Imperial Kemsköy (ö'süz yazım yalnız oyunun).
 - Kayıt değişmedi, basılacak düğme yok. Görüntüler (uydurma veriyle): `docs/gorseller/projeler-karti-ve-arsiv/`.
 
+## 24 Aralık: "Marka kiti farkları"nda yanlış alarm yok (K, `marka-kiti-uyarilari`)
+
+- Eksikler → Marka kiti farkları: "Kitte var, KKM'de kaydı yok" bölümü kalktı. Markalar sayfası kitten çizilir, marka kaydı açılmaz; boş klasörler zaten Markalar'ın altında yazar. Ters yön ("KKM'de var, kitte klasörü yok") durur.
+- Oyunun kiti, adı aynı olan mekânın (dükkân, otel) kartıyla eşleşince kitin fazla renkleri fark sayılmaz. Karttaki, kitte olmayan renk yine yazılır; marka kartında iki yön de sürer.
+- 24 Aralık verisiyle: kaydı olmayan 8 marka ve renk farkı olan 3 marka, yalnız Kems Company'nin üç rengine indi. O üçü ajansın `markaKarti` kararıyla girince kart kaybolur.
+- Kayıt değişmedi, basılacak düğme yok. Görüntüler (uydurma veriyle): `docs/gorseller/marka-kiti-uyarilari/`.
+
 ## 24 Aralık: Yayın listesinde "Senin payın" yalnız sırası sende olanlar (K, `yayin-listesi-sira`)
 
 - Kemal, 24 Aralık: "yapılmış ama eksik görünen var mı?" Vardı: Oyunlar → oyun → Yayın, adında Kemal geçen her bitmemiş maddeyi "Senin payın"a koyuyordu; ajansı, Kol'u ya da önceki adımı bekleyenler de oradaydı.

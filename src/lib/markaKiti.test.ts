@@ -61,14 +61,13 @@ test('seçili kaydın kit klasörü adla bulunur; olmayan null', () => {
 const kart = (baslik: string, renkler: string[], birincil: boolean, selectedFont?: string): KkmMarkaKarti =>
   ({ id: adAnahtari(baslik), baslik, tur: 'kulüp', kart: { colorPalette: renkler, ...(selectedFont ? { selectedFont } : {}) }, logo: { birincil } });
 
-test('farklar: kitte olup KKM\'de olmayan, KKM\'de olup kitte olmayan, eşleşende renk / logo; kitte yazı tipi adı yokken KKM\'deki tarif fark değil', () => {
+test('farklar: KKM\'de olup kitte olmayan, eşleşende renk / logo; kitte yazı tipi adı yokken KKM\'deki tarif fark değil', () => {
   const kit = kitiCoz(KIT_YAZISI);
   const f = markaKitiFarklari(kit, [
     // Sessiz Bej genel renk: KKM'de olması fark sayılmaz; krem küçük harfle yazılmış olsa da aynı
     kart('Küçükçetmi Sürek Kulübü', ['#f3efe8', '#BBA591', '#0E1C4F'], false, 'El yazısı'),
     kart('Kems Company', ['#0E1C4F'], true, 'Poppins'),
-  ], [{ id: 'o1', baslik: 'DK Lite' }]);
-  assert.deepEqual(f.kayitsizKitler.map(m => m.klasor), ['kems-basics', 'eylul-altunkaya']);
+  ]);
   assert.deepEqual(f.kitsizKartlar.map(k => k.baslik), ['Kems Company']);
   assert.equal(f.eslesenler.length, 1);
   assert.deepEqual(f.eslesenler[0].satirlar, [
@@ -79,12 +78,20 @@ test('farklar: kitte olup KKM\'de olmayan, KKM\'de olup kitte olmayan, eşleşen
   assert.equal(farkVarMi(f), true);
 });
 
-test('oyun kaydı künyedeki adla da eşleşir; yazı tipi KKM metninde geçiyorsa fark yok', () => {
-  const kit = kitiCoz(KIT_YAZISI);
-  const f = markaKitiFarklari(kit, [kart('Eylül Altunkaya', ['#FFB3B1'], false, 'Başlık Fraunces, metin Plus Jakarta Sans')],
-    [{ id: 'o1', baslik: 'Oyun', ad: 'DK Lite' }, { id: 'o2', baslik: 'Basics 1' }]);
-  assert.deepEqual(f.kayitsizKitler.map(m => m.klasor), ['kucukcetmi-surek-kulubu']);
-  assert.deepEqual(f.eslesenler, []);
+test('yazı tipi KKM metninde geçiyorsa fark yok; kaydı olmayan kit klasörleri tek başına kartı açmaz', () => {
+  const f = markaKitiFarklari(kitiCoz(KIT_YAZISI), [kart('Eylül Altunkaya', ['#FFB3B1'], false, 'Başlık Fraunces, metin Plus Jakarta Sans')]);
+  assert.deepEqual(f, { kitsizKartlar: [], eslesenler: [] });
+  assert.equal(farkVarMi(f), false);
+});
+
+test('oyunun kiti mekân kartıyla eşleşince kitin fazla rengi fark değil; karttaki fazla renk ve marka kartı karşılaştırması kalır', () => {
+  const kit = (tur: string) => kitiCoz(JSON.stringify({ markalar: [{ klasor: 'ornek-oyun', ad: 'Örnek Oyun', tur, renkler: [{ hex: '#111111' }, { hex: '#222222', ad: 'Sahne' }] }] }));
+  const satirlar = (kitTuru: string, kartTuru: string) =>
+    markaKitiFarklari(kit(kitTuru), [{ ...kart('Örnek Oyun', ['#111111', '#333333'], false), tur: kartTuru }]).eslesenler.flatMap(e => e.satirlar);
+  const fazla = "KKM'deki renk kitte yok: #333333", eksik = "Kitteki renk KKM'de yok: #222222 (Sahne)";
+  for (const mekan of ['mekân', 'dükkân']) assert.deepEqual(satirlar('oyun', mekan), [fazla]);
+  assert.deepEqual(satirlar('oyun', 'marka'), [fazla, eksik]);
+  assert.deepEqual(satirlar('kurum', 'kulüp'), [fazla, eksik]);
 });
 
 test('fark yoksa kart görünmez', () => {
