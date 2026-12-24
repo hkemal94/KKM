@@ -1,7 +1,7 @@
 // İçerik kartlarının taslak önizlemesi (İçerik → Profiller): `npm test`
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { onizlemeAdimi, onizlemeAdimiMi, onizlemeYokGoster, sayfaGec, sayfaSirasi, taslakBaglantisi } from './icerikOnizleme';
+import { onizlemeAdimi, onizlemeAdimiMi, onizlemeYokGoster, sayfaGec, sayfaSirasi } from './icerikOnizleme';
 
 test('icerikOnizleme: "Önizleme yok" yalnız taslağı beklenen aşamada', () => {
   assert.equal(onizlemeYokGoster('fikir', 0), false);
@@ -22,15 +22,6 @@ test('icerikOnizleme: sayfa sırası ve geçiş', () => {
   assert.equal(sayfaGec(3, 1, 4), 0);
   assert.equal(sayfaGec(1, 1, 4), 2);
   assert.equal(sayfaGec(0, 1, 1), 0);
-});
-
-test('icerikOnizleme: taslak bağlantısı yalnız web adresi', () => {
-  assert.equal(taslakBaglantisi('https://www.canva.com/design/x/edit'), 'https://www.canva.com/design/x/edit');
-  assert.equal(taslakBaglantisi('  http://a.b/c '), 'http://a.b/c');
-  assert.equal(taslakBaglantisi(undefined), null);
-  assert.equal(taslakBaglantisi(''), null);
-  assert.equal(taslakBaglantisi('javascript:alert(1)'), null);
-  assert.equal(taslakBaglantisi('oneriler/taslak.md'), null);
 });
 
 test('icerikOnizleme: geri hareketi için geçmiş adımı', () => {

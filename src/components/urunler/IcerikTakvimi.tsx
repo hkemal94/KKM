@@ -3,6 +3,7 @@ import { ExternalLink } from 'lucide-react';
 import { asamaAdi, PLATFORM_ADI, TUR_ADI, type Icerik } from '../../lib/icerikProfilleri';
 import { HAFTALIK_HEDEF, HAFTALIK_PROFIL, haftaAraligiYazisi, haftaninTaslaklari, isoHaftaKodu } from '../../lib/icerikHaftalik';
 import { ETIKET_ADI, onizlemeYollari, takvimGrupla } from '../../lib/icerikTakvimi';
+import { gosterilecekBaglanti } from '../../lib/gonderiGorseli';
 import { ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/stil';
 import { KucukOnizleme } from './IcerikOnizleme';
 
@@ -16,6 +17,7 @@ import { KucukOnizleme } from './IcerikOnizleme';
 
 const Satir: React.FC<{ anahtar: string; i: Icerik; onAc: (i: Icerik, sira: number) => void }> = ({ anahtar, i, onAc }) => {
   const yollar = onizlemeYollari(i);
+  const baglanti = gosterilecekBaglanti(i);
   return (
     <li className="flex items-start gap-2.5 py-2 first:pt-0 last:pb-0">
       {yollar.length > 0 && <KucukOnizleme anahtar={anahtar} yollar={yollar} baslik={i.baslik} onAc={() => onAc(i, 0)} />}
@@ -26,7 +28,7 @@ const Satir: React.FC<{ anahtar: string; i: Icerik; onAc: (i: Icerik, sira: numb
           {' · '}<b className={`font-semibold ${YAZI}`}>{asamaAdi(i.asama)}</b>
           {yollar.length > 1 ? ` · ${yollar.length} sayfa` : ''}
         </div>
-        {i.baglanti && <a href={i.baglanti} target="_blank" rel="noreferrer" className={`inline-flex items-center gap-1 min-h-8 text-[11px] font-semibold underline ${YAZI}`}>Taslağı aç <ExternalLink className="w-3 h-3" /></a>}
+        {baglanti && <a href={baglanti} target="_blank" rel="noreferrer" className={`inline-flex items-center gap-1 min-h-8 text-[11px] font-semibold underline ${YAZI}`}>Taslağı aç <ExternalLink className="w-3 h-3" /></a>}
       </div>
     </li>
   );

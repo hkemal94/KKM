@@ -1,7 +1,7 @@
 // İçerik aşamaları ve Video'daki Sırada / Beklemede listeleri: `npm test`
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { AKIS, akisKomsulari, ASAMALAR, asamaYaz, beklemeyeAlinabilir, videoListeleri, type Asama } from './icerikAsamalari';
+import { AKIS, akisKomsulari, ASAMALAR, asamaYaz, beklemeyeAlinabilir, videoListeleri, type Asama, varsayilanAsama } from './icerikAsamalari';
 
 const satir = (id: string, tur: string, asama: Asama, tarih = '2026-12-01') => ({ id, tur, asama, tarih });
 
@@ -44,4 +44,10 @@ test('icerikAsamalari: asamaYaz yalnız o satırı değiştirir, ikinci basışt
   assert.equal(asamaYaz(bir, 'yok', 'fikir', 'Z2'), bir);
   const geri = asamaYaz(bir, 'a', 'fikir', 'Z3');
   assert.equal(geri[0].asama, 'fikir');
+});
+
+test('icerikAsamalari: açılışta hazır varsa Hazır, yoksa Fikir', () => {
+  assert.equal(varsayilanAsama([{ asama: 'fikir' }, { asama: 'hazir' }]), 'hazir');
+  assert.equal(varsayilanAsama([{ asama: 'taslak' }]), 'fikir');
+  assert.equal(varsayilanAsama([]), 'fikir');
 });
