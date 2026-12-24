@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import type { YoutubeCevabi, YoutubeKanali } from '../../lib/youtubeSayilari';
-import { SAHIP_AYARI_YAZISI, SAHIP_AYARI_YOK, SunucuHatasi, sahipliIstek } from '../../lib/sahipliIstek';
+import { kapiYazisi, sahipliIstek } from '../../lib/sahipliIstek';
 import { ETIKET, IKINCIL, YAZI } from '../anasayfa/stil';
 
 /**
  * İçerik → Profiller → profil kartında YouTube'un bugünkü sayıları (22 Aralık, Kemal). Sayfa açılınca sunucudan okunur
  * (`/api/youtube`); hiçbir yere yazılmaz. Gelmeyen sayı "veri yok".
  */
-export type YoutubeDurumu = YoutubeCevabi | 'hata' | 'sahip-yok' | undefined;
+/** undefined: okunuyor · yazı: okunamadı, sebebi */
+export type YoutubeDurumu = YoutubeCevabi | string | undefined;
 
 export function useYoutube(): YoutubeDurumu {
   const [d, setD] = useState<YoutubeDurumu>(undefined);
@@ -15,7 +16,7 @@ export function useYoutube(): YoutubeDurumu {
     let iptal = false;
     sahipliIstek<Partial<YoutubeCevabi>>('/api/youtube')
       .then(c => { if (!iptal) setD({ bagli: c?.bagli === true, kanallar: Array.isArray(c?.kanallar) ? c.kanallar : [], ...(typeof c?.okundu === 'string' ? { okundu: c.okundu } : {}) }); })
-      .catch(h => { if (!iptal) setD(h instanceof SunucuHatasi && h.kod === SAHIP_AYARI_YOK ? 'sahip-yok' : 'hata'); });
+      .catch(h => { if (!iptal) setD(kapiYazisi(h) ?? 'YouTube okunamadı (sunucuya ulaşılamadı)'); });
     return () => { iptal = true; };
   }, []);
   return d;
@@ -32,7 +33,7 @@ const yaz = (n?: number) => (n === undefined ? undefined : n.toLocaleString('tr-
 export const YoutubeSayilari: React.FC<{ d: YoutubeDurumu; profil: string }> = ({ d, profil }) => {
   const k: YoutubeKanali | undefined = typeof d === 'object' ? d.kanallar.find(x => x.profil === profil) : undefined;
   const okundu = typeof d === 'object' && d.okundu ? new Date(d.okundu).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '';
-  const yazi = d === undefined ? 'Okunuyor…' : d === 'hata' ? 'YouTube okunamadı (sunucuya ulaşılamadı)' : d === 'sahip-yok' ? SAHIP_AYARI_YAZISI : !d.bagli ? 'YouTube bağlı değil'
+  const yazi = d === undefined ? 'Okunuyor…' : typeof d === 'string' ? d : !d.bagli ? 'YouTube bağlı değil'
     : !k ? 'Bu kanal henüz eklenmedi' : k.hata ? `YouTube okunamadı: ${k.hata}` : null;
   return (
     <div className="border-t border-[#CFC5B4]/60 dark:border-[#3A3A3A] pt-2 space-y-1">

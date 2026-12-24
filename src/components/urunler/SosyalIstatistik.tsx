@@ -4,7 +4,7 @@ import {
   anahtarUyarisi, bitisYazisi, kisaTarih, SOSYAL_ADI, SOSYAL_ADI_DAN, SOSYAL_PLATFORMLAR, sayiYaz,
   type SosyalCevap, type SosyalGonderi, type SosyalPlatform
 } from '../../lib/sosyalIstatistik';
-import { SAHIP_AYARI_YAZISI, SAHIP_AYARI_YOK, SunucuHatasi, sahipliIstek } from '../../lib/sahipliIstek';
+import { kapiYazisi, sahipliIstek } from '../../lib/sahipliIstek';
 import { ETIKET, IKINCIL, YAZI } from '../anasayfa/stil';
 
 /**
@@ -16,8 +16,8 @@ import { ETIKET, IKINCIL, YAZI } from '../anasayfa/stil';
  *   SosyalOzeti            — Ana sayfadaki küçük kutunun içi
  */
 
-/** undefined: okunuyor · 'hata': sunucuya ulaşılamadı · 'sahip-yok': KKM_SAHIP_UID girilmedi */
-export type SosyalDurum = SosyalCevap | 'hata' | 'sahip-yok' | undefined;
+/** undefined: okunuyor · yazı: okunamadı, sebebi (giriş yok, sahip ayarı yok, sunucuya ulaşılamadı) */
+export type SosyalDurum = SosyalCevap | string | undefined;
 
 function cevapCoz(ham: unknown): SosyalCevap {
   const c = (ham && typeof ham === 'object' ? ham : {}) as Partial<SosyalCevap>;
@@ -38,7 +38,7 @@ export function useSosyalIstatistik(): Record<SosyalPlatform, SosyalDurum> {
     for (const p of SOSYAL_PLATFORMLAR) {
       sahipliIstek<unknown>(`/api/sosyal/${p}`)
         .then(c => { if (!iptal) setDurum(d => ({ ...d, [p]: cevapCoz(c) })); })
-        .catch(h => { if (!iptal) setDurum(d => ({ ...d, [p]: h instanceof SunucuHatasi && h.kod === SAHIP_AYARI_YOK ? 'sahip-yok' : 'hata' })); });
+        .catch(h => { if (!iptal) setDurum(d => ({ ...d, [p]: kapiYazisi(h) ?? `${SOSYAL_ADI_DAN[p]} okunamadı (sunucuya ulaşılamadı)` })); });
     }
     return () => { iptal = true; };
   }, []);
@@ -48,8 +48,7 @@ export function useSosyalIstatistik(): Record<SosyalPlatform, SosyalDurum> {
 /** Durumun tek satırlık yazısı (bağlı değil, okunuyor, hata); veri varsa null */
 function durumYazisi(p: SosyalPlatform, d: SosyalDurum): string | null {
   if (d === undefined) return 'Okunuyor…';
-  if (d === 'hata') return `${SOSYAL_ADI_DAN[p]} okunamadı (sunucuya ulaşılamadı)`;
-  if (d === 'sahip-yok') return SAHIP_AYARI_YAZISI;
+  if (typeof d === 'string') return d;
   if (!d.bagli) return `${SOSYAL_ADI[p]} bağlı değil`;
   return null;
 }
