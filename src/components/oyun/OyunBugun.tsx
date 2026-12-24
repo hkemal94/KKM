@@ -33,7 +33,7 @@ const ILK_IS = 3;
 
 type OyunIsleri = SatirOkumasi;
 /** Oyunun Kemal'de duran satırları */
-function useOyunIsleri(depo: string, ad: string): OyunIsleri {
+export function useOyunIsleri(depo: string, ad: string): OyunIsleri {
   const t = useYapilacakSatirlari();
   return useMemo((): OyunIsleri => {
     if (!t.satirlar) return t;
@@ -56,7 +56,7 @@ const Neredeyiz: React.FC<{ depo: string; asama?: string; kart: ProjeKarti | nul
   );
 };
 
-const SendenBeklenen: React.FC<{ isler: OyunIsleri; onSatir: (kod: string) => void; onTablo: () => void; onAjans: () => void }> = ({ isler, onSatir, onTablo, onAjans }) => {
+export const SendenBeklenen: React.FC<{ isler: OyunIsleri; onSatir: (kod: string) => void; onTablo: () => void; onAjans: () => void }> = ({ isler, onSatir, onTablo, onAjans }) => {
   const [hepsi, setHepsi] = useState(false);
   const l = isler.satirlar;
   const gorunen = l ? (hepsi || l.length <= ILK_IS + 1 ? l : l.slice(0, ILK_IS)) : [];
@@ -123,7 +123,7 @@ const Kareler: React.FC<{ depo: string; onGorseller: () => void }> = ({ depo, on
 
 const VURGULU = 'w-full min-h-11 inline-flex items-center justify-center gap-1.5 px-4 rounded-lg text-[14px] font-semibold bg-[#F26B6F] text-[#0E1C4F] dark:text-[#1C1C1C] hover:brightness-95 cursor-pointer';
 
-const Dene: React.FC<{ depo: string; ad: string; oynaAdresi: string | null; onGorseller: () => void; onKunye: () => void; oynanan: DenemeGirisi | null; icinde: boolean; onOyna: (g: DenemeGirisi | null) => void }> = ({ depo, ad, oynaAdresi, onGorseller, onKunye, oynanan, icinde, onOyna }) => {
+export const Dene: React.FC<{ depo: string; ad: string; oynaAdresi: string | null; onGorseller: () => void; onKunye: () => void; oynanan: DenemeGirisi | null; icinde: boolean; onOyna: (g: DenemeGirisi | null) => void }> = ({ depo, ad, oynaAdresi, onGorseller, onKunye, oynanan, icinde, onOyna }) => {
   const [yayin, setYayin] = useState<YayinHazirligi | null>(null);
   useEffect(() => {
     let iptal = false;

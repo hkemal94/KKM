@@ -16,9 +16,11 @@ interface Props {
   kayit?: Item;
   onAc: (notlar: string) => Promise<void>;
   onYaz: (kayit: Item, notlar: string) => Promise<void>;
+  /** Açılır satırın içinde: çerçeve ve ad satırda zaten var */
+  gomulu?: boolean;
 }
 
-export const GddBolumu: React.FC<Props> = ({ bolum, kayit, onAc, onYaz }) => {
+export const GddBolumu: React.FC<Props> = ({ bolum, kayit, onAc, onYaz, gomulu }) => {
   const secimler = GDD_SECIMLERI[bolum.id] || [];
   const notlar = kayit?.notes || '';
   const [yazi, setYazi] = useState(serbestYazi(notlar));
@@ -49,21 +51,23 @@ export const GddBolumu: React.FC<Props> = ({ bolum, kayit, onAc, onYaz }) => {
   };
 
   const yaziyiKaydet = () => {
+    // Yazı değişmediyse yazılmaz (kutuya girip çıkmak kaydı ellemez)
+    if (yazi.trim() === serbestYazi(notlar)) return;
     const yeni = [secimSatirlari(notlar), yazi.trim()].filter(Boolean).join('\n\n');
     if (yeni === notlar.trim()) return;
     void kaydet(yeni);
   };
 
   return (
-    <div className="rounded-2xl border border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#FAF8F5] dark:bg-[#262626] px-4 py-4 sm:px-5">
-      <div className="flex items-baseline justify-between gap-3">
+    <div className={gomulu ? '' : 'rounded-2xl border border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#FAF8F5] dark:bg-[#262626] px-4 py-4 sm:px-5'}>
+      {!gomulu && <div className="flex items-baseline justify-between gap-3">
         <p className="text-[16px] font-bold text-[#0E1C4F] dark:text-[#ECECEA]">{bolum.ad}</p>
         {secimler.length > 0 && (
           <span className={`font-mono text-[12px] ${dolu === secimler.length ? 'text-[#4A7A62] dark:text-[#8FC4A8]' : 'text-[#6A5E4C] dark:text-[#B8B6B2]'}`}>
             {dolu}/{secimler.length}
           </span>
         )}
-      </div>
+      </div>}
       <p className="text-[13px] text-[#6A5E4C] dark:text-[#B8B6B2]">{bolum.soru}</p>
 
       {secimler.map((s, i) => {

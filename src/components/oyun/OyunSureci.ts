@@ -305,3 +305,31 @@ export function kunyeDegeri(belgeler: Item[], satir: { bolumId: string; secimId:
   const s = (GDD_SECIMLERI[satir.bolumId] || []).find(x => x.id === satir.secimId);
   return k && s ? secilenler(k.notes || '', s).join(', ') : '';
 }
+
+/**
+ * Süreç ekranı (24 Aralık, `SurecEkrani`): fazın tek cümlelik açıklaması ve içinde duran tasarım adımları.
+ * Konsept oyunun ne olduğunu soran dört adım; kalan dokuzu Tasarım belgesi'nde.
+ */
+export const FAZ_CUMLESI: Record<string, string> = {
+  konsept: 'Oyunun ne olduğu: kim oynuyor, ne yapıyor, neye benziyor.',
+  gdd: 'Oyunun kuralları yazılır; yapan herkes aynı oyunu anlar.',
+  dikey: 'Oyunun küçük ama gerçekten oynanan ilk parçası.',
+  uretim: 'Oyunun geri kalanı yapılır; yeni kural eklenmez.',
+  alfa: 'Oyunda her şey çalışır; bazı bölümler ve çizimler eksik olabilir.',
+  beta: 'İçerik tamam; yalnız hatalar ve zorluk ayarı kalır.',
+  yayin: 'Oyun mağazaya çıkar; yayın listesi burada.'
+};
+export const FAZ_ADIMLARI: Record<string, string[]> = {
+  konsept: ['kunye', 'ozet', 'dunya', 'gorsel'],
+  gdd: ADIM_SIRASI.filter(id => !['kunye', 'ozet', 'dunya', 'gorsel'].includes(id))
+};
+
+/** Adım ne kadar dolu: seçim sorusu varsa cevapsız soru sayısı, yoksa yazı var mı. `ozet`: seçilenler, yoksa yazının başı */
+export function adimDurumu(kayit: Item | undefined, bolumId: string): { dolu: boolean; yazi: string; ozet: string } {
+  const notlar = kayit?.notes || '';
+  const secimler = GDD_SECIMLERI[bolumId] || [];
+  const eksik = secimler.filter(s => !secilenler(notlar, s).length).length;
+  const ozet = secimler.flatMap(s => secilenler(notlar, s)).join(' · ') || serbestYazi(notlar).split('\n')[0];
+  if (!bolumYapildi(kayit)) return { dolu: false, yazi: 'boş', ozet: '' };
+  return eksik ? { dolu: false, yazi: `${eksik} seçim boş`, ozet } : { dolu: true, yazi: 'dolu', ozet };
+}
