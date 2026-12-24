@@ -81,6 +81,15 @@ burası "şu an neredeyiz"i söyler. Kısa tutulur.
 - Her oyunun anahtarı ayrı: `dklite-yukleme.p12` (değişmedi) ve `cardsclub-yukleme.p12`. Sır adları iki depoda aynı, iki deponun iş akışıyla uyuşuyor.
 - Güvenlik kuralları ve anahtar biçimi 23 Aralık'taki gibi. Görüntüler: `docs/gorseller/anahtar-her-oyun/`.
 
+## 24 Aralık: YouTube bağlantısı kesilince kayıtlar da silinir (K, `youtube-kayit-silme`)
+
+- **Neden:** YouTube API Services Developer Policies, "Revocation" (24 Aralık'ta okundu): uygulamanın kendi düğmesiyle geri alınan izinde o izinle saklanan veri 7 gün içinde, Google'ın güvenlik sayfasından geri alınanda 30 gün içinde silinmeli. KKM hemen siler.
+- **Ekran:** Sosyal medya → Bağlantılar → "Bağlantıyı kes" önce ne silineceğini yazar: kanalın adı, anahtarı ve o kanalın gönderim kayıtları. Saati gelmemiş, bitmemiş ve sonucu belirsiz videolar ayrı listelenir. Onaylanınca silinir; öbür kanalın kayıtları kalır.
+- **YouTube'daki videolara dokunulmaz:** zamanlanmış video orada kalır. Kayıt silinince kart "zamanlandı" demez; aynı gönderi yeniden zamanlanırsa ikinci video yüklenir, ekran bunu yazar.
+- İzin Google tarafında kalkmışsa da aynı düğme siler. Bağlantısı eskiden kesilmiş ama kaydı kalmış kanal "Kayıtlarını sil" ile görünür. Ekranda görülen liste sunucudakiyle tutmazsa hiçbir şey silinmez.
+- **Uygulamada henüz yok:** iznin Google'da kalktığını kendiliğinden fark etmek ve 30 günü geçen kaydı yenilemek ya da silmek (kural III.E.4). Kendiliğinden silme "kayda kendiliğinden yazan kod yok" kuralıyla çelişir; karar Kemal'in.
+- Uç `src/sunucu/yayinYollari.ts` → `/youtube/kes`, özet `src/lib/yayin.ts` → `kesmeOzeti`. **Gerçek hesapla denenmedi.** Görüntüler (uydurma veriyle): `docs/gorseller/youtube-kayit-silme/`.
+
 ## 24 Aralık: Paylaşım altyapısı ve YouTube'a zamanlama (K, `paylasim-altyapisi`)
 
 - Kemal, 24 Aralık: Buffer yok; tek yerden, zamanlı paylaşım KKM'den, önce ücretsiz API'lerle. **6 Aralık'taki "paylaşım elle kalır" kararının yerine geçer.** Hiçbir gönderi Kemal o gönderide özeti görüp onaylamadan gitmez; "Paylaşıldı"yı yine yalnız Kemal işaretler.

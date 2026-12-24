@@ -62,6 +62,36 @@ export interface YayinDurumu {
   isler: YayinIsi[];
 }
 
+/**
+ * Kanalın bağlantısı kesilince silinecek kayıtlar (24 Aralık). YouTube kuralı: izin geri alınınca o izinle saklanan veri
+ * en geç 7 günde silinir (Developer Policies, "Revocation"); KKM hemen siler. YouTube'daki videolara dokunulmaz.
+ */
+export interface KesmeOzeti {
+  kayitlar: YayinIsi[];
+  /** Zamanlandı, saati gelmedi: video YouTube'da kalır ve saatinde açılır */
+  bekleyen: YayinIsi[];
+  /** Yükleme bitmedi: bırakılır */
+  yarim: YayinIsi[];
+  /** Sonucu bilinmiyor: video YouTube'da olabilir */
+  belirsiz: YayinIsi[];
+}
+export function kesmeOzeti(isler: YayinIsi[], kanalId: string, simdi: number): KesmeOzeti {
+  const kayitlar = isler.filter(i => i.kanalId === kanalId);
+  return {
+    kayitlar,
+    bekleyen: kayitlar.filter(i => i.durum === 'zamanlandi' && new Date(i.yayinZamani).getTime() > simdi),
+    yarim: kayitlar.filter(i => i.durum === 'aciliyor' || i.durum === 'yukleniyor'),
+    belirsiz: kayitlar.filter(i => i.durum === 'belirsiz')
+  };
+}
+/** Bağlantısı daha önce kesilmiş ama kaydı kalmış kanallar */
+export function sahipsizKanallar(d: YayinDurumu): BagliKanal[] {
+  const bagli = new Set(d.youtube.kanallar.map(k => k.id));
+  return [...new Map(d.isler.filter(i => !bagli.has(i.kanalId)).map(i => [i.kanalId, { id: i.kanalId, ad: i.kanalAdi }])).values()];
+}
+/** Kemal'in ekranda gördüğü kayıtlar; sunucudakiyle tutmazsa hiçbir şey silinmez */
+export const kayitIzleri = (isler: Array<Pick<YayinIsi, 'gonderiId' | 'durum'>>) => isler.map(i => `${i.gonderiId}:${i.durum}`).sort();
+
 /** Sunucunun hata cevabı */
 export interface YayinHatasi { kod: string; hata: string; is?: YayinIsi }
 

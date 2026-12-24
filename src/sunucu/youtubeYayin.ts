@@ -83,9 +83,12 @@ export async function erisimAl(getir: Getir, a: OauthAyari, yenileme: string): P
   return { deger: String(v.access_token), bitis: Date.now() + (Number(v.expires_in || 3600) - 120) * 1000 };
 }
 
-/** Google'daki izni kaldırır. Olmazsa false (izin Google hesabından elle kaldırılır) */
+/** Google'daki izni kaldırır; anahtar zaten geçmiyorsa da true. Olmazsa false (izin Google hesabından elle kaldırılır) */
 export async function izniKaldir(getir: Getir, belirtec: string): Promise<boolean> {
-  try { return (await iste(getir, 'https://oauth2.googleapis.com/revoke', { method: 'POST', body: new URLSearchParams({ token: belirtec }) })).ok; } catch { return false; }
+  try {
+    const y = await iste(getir, 'https://oauth2.googleapis.com/revoke', { method: 'POST', body: new URLSearchParams({ token: belirtec }) });
+    return y.ok || (y.status === 400 && (await json(y))?.error === 'invalid_token');
+  } catch { return false; }
 }
 
 // ---------------------------------------------------------------- yükleme

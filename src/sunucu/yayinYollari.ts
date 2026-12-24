@@ -2,7 +2,7 @@ import express, { type NextFunction, type Request, type RequestHandler, type Res
 import type { Item } from '../types';
 import { asamasi, gonderiBilgisi } from '../lib/sosyal';
 import {
-  istegiCoz, kimlikUygun, yayinZamaniYap, type BagliKanal, type YayinDurumu, type YayinHatasi, type YayinIsi
+  istegiCoz, kayitIzleri, kimlikUygun, yayinZamaniYap, type BagliKanal, type YayinDurumu, type YayinHatasi, type YayinIsi
 } from '../lib/yayin';
 import { KASA_YAZISI, KasaHatasi, type Belge, type Kasa, type Okunan } from './kasa';
 import {
@@ -18,7 +18,7 @@ import {
  *   GET  /api/yayin/durum               bağlı kanallar ve gönderim defteri (hiçbir şey yazmaz)
  *   POST /api/yayin/youtube/baglan      Google izin ekranının adresi
  *   GET  /api/yayin/youtube/donus       Google'ın geri dönüşü
- *   POST /api/yayin/youtube/kes         kanalın bağlantısını kaldırır
+ *   POST /api/yayin/youtube/kes         kanalın bağlantısını ve bu izinle saklanan kayıtlarını kaldırır (yalnız Kemal'in onayıyla)
  *   POST /api/yayin/youtube/yukle       onaylanan gönderi için kilit + yükleme adresi
  *   POST /api/yayin/youtube/kontrol     yüklemenin sonucunu YouTube'a sorar; yarımsa kaldığı yeri verir
  *   POST /api/yayin/youtube/sifirla     Kemal'in onayıyla yeniden yüklemeye izin
@@ -161,13 +161,25 @@ export function yayinYollari(a: YayinAyari): express.Router {
   });
 
   r.post('/youtube/kes', govde, uc(async req => {
+    if (req.body?.onay !== true) throw new Ret(400, 'istek', 'Onay gelmedi');
     const id = kimlik(req.body?.kanalId);
-    const k = await kasa.oku(kanalYolu(id));
-    if (!k) return { tamam: true, googledaKalkti: true };
-    const googledaKalkti = await izniKaldir(getir, String(k.veri.yenileme));
-    await kasa.sil(kanalYolu(id));
+    const [k, defter] = await Promise.all([kasa.oku(kanalYolu(id)), kasa.listele(DEFTER, ['gonderiId', 'kanalId', 'durum'])]);
+    const satirlar = defter.map(i => i.veri).filter(v => v.kanalId === id);
+    // Ekranda gösterilmemiş bir kayıt silinmesin: liste tutmuyorsa hiçbir şey yapılmaz
+    const gorulen = Array.isArray(req.body?.kayitlar) ? [...req.body.kayitlar].map(String).sort() : [];
+    if (gorulen.join() !== kayitIzleri(satirlar as unknown as YayinIsi[]).join()) throw new Ret(409, 'kayit-degisti', 'Bu arada gönderimler değişti; listeye yeniden bak');
+    const googledaKalkti = k ? await izniKaldir(getir, String(k.veri.yenileme)) : true;
     erisimler.delete(id);
-    return { tamam: true, googledaKalkti };
+    for (const v of satirlar) {
+      const yol = isYolu(String(v.gonderiId));
+      const is = await kasa.oku(yol);
+      if (!is || is.veri.kanalId !== id) continue;
+      if (is.veri.oturum) await oturumuKapat(getir, String(is.veri.oturum));
+      await kasa.sil(yol, is.surum);
+    }
+    // Kanal en son silinir: arada bir şey aksarsa ekranda durur, Kemal yeniden basar
+    if (k) await kasa.sil(kanalYolu(id), k.surum);
+    return { tamam: true, googledaKalkti, silinen: satirlar.length };
   }));
 
   // -------------------------------------------------------------- gönderme
