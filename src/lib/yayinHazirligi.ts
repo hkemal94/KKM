@@ -16,16 +16,19 @@ import { CIKIS_YOLU, cikisiCoz, type CikisDenetimi, type CikisDurumu, type Cikis
  * Dosyanın yeni biçimi (eski alanlar `gruplar`, `veriler` durabilir):
  * {
  *   "oyun": "DK Lite", "denetim": "2026-12-15",
- *   "yayin": { "maddeler": { "<madde kimliği>": { "durum": "yapildi|taslak|yapilmadi|bilinmiyor",
- *     "asama": "suruyor", "not": "…", "kanit": "docs/… ya da https://…", "tarih": "2026-12-15" } },
+ *   "yayin": { "maddeler": { "<madde kimliği>": { "durum": "yapildi|taslak|yapilmadi|gerekmiyor|bilinmiyor",
+ *     "asama": "suruyor", "sira": "Kemal|Kol|Ajans|sonra", "not": "…", "kanit": "docs/… ya da https://…", "tarih": "2026-12-15" } },
  *     "baglantilar": { "magaza": "https://play.google.com/store/…", "gizlilik": "https://…" } },
  *   "gruplar": [ … oyun içi ayrıntı, eski biçim … ], "veriler": [ … ]
  * }
  * `asama` isteğe bağlı: bitmemiş ama süren iş (14 günü dolmamış kapalı test); durum "taslak" kalır, sayıya girmez.
+ * `gerekmiyor`: bu sürümde yapılmayacak iş (ör. reklamsız oyunda reklam birimleri); toplama girmez, nedeni `not`ta yazar.
+ * `sira` isteğe bağlı: iş şu an kimde; "sonra" = önce başka maddeler bitmeli. Yazılmamışsa maddenin sahibine (`kim`) bakılır.
  * `yayin` yoksa (eski biçim) eski maddelerden bilinenler çevrilir, gerisi "bilinmiyor".
  */
 
-export type YayinDurumu = 'yapildi' | 'taslak' | 'yapilmadi' | 'bilinmiyor';
+export type YayinDurumu = 'yapildi' | 'taslak' | 'yapilmadi' | 'gerekmiyor' | 'bilinmiyor';
+export type YayinSirasi = 'Kemal' | 'Kol' | 'Ajans' | 'sonra';
 
 export interface YayinTanimi {
   id: string;
@@ -85,6 +88,8 @@ export interface YayinMaddesi extends YayinTanimi {
   durum: YayinDurumu;
   /** Bitmedi ama sürüyor (`suruyorMu`) */
   suruyor?: boolean;
+  /** İş şu an kimde; dosyada yazmıyorsa yok */
+  sira?: YayinSirasi;
   not: string;
   /** Depodaki dosya yolu ya da https adresi; yoksa boş */
   kanit: string;
@@ -106,7 +111,9 @@ export interface YayinHazirligi {
   baglantilar: Record<string, string>;
 }
 
-export interface YayinSayimi { yapildi: number; taslak: number; yapilmadi: number; bilinmiyor: number; toplam: number }
+export interface YayinSayimi { yapildi: number; taslak: number; yapilmadi: number; gerekmiyor: number; bilinmiyor: number;
+  /** Gerekmeyenler dışındaki madde sayısı */
+  toplam: number }
 
 const yazi = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 
@@ -116,8 +123,17 @@ export function durumuCoz(v: unknown): YayinDurumu {
   if (s === 'yapildi' || s === 'yapıldı' || s === 'var') return 'yapildi';
   if (s === 'taslak' || s === 'yarim' || s === 'yarım') return 'taslak';
   if (s === 'yapilmadi' || s === 'yapılmadı' || s === 'yok') return 'yapilmadi';
+  if (s === 'gerekmiyor') return 'gerekmiyor';
   return 'bilinmiyor';
 }
+
+const SIRALAR: Record<string, YayinSirasi> = { kemal: 'Kemal', kol: 'Kol', ajans: 'Ajans', sonra: 'sonra' };
+/** Tanınmayan yazı yok sayılır (maddenin sahibine bakılır) */
+const sirayiCoz = (v: unknown): YayinSirasi | undefined => SIRALAR[yazi(v).toLocaleLowerCase('tr')];
+
+/** Kemal'in şu an yapabileceği iş mi: dosyada sıra yazıyorsa o, yazmıyorsa sahibi arasında Kemal varsa evet */
+export const kemalinSirasi = (m: Pick<YayinMaddesi, 'durum' | 'kim' | 'sira'>) =>
+  m.durum !== 'yapildi' && m.durum !== 'gerekmiyor' && (m.sira ? m.sira === 'Kemal' : /Kemal/.test(m.kim));
 
 const eskidenDurum = (d: CikisDurumu): YayinDurumu => (d === 'var' ? 'yapildi' : d === 'yarim' ? 'taslak' : 'yapilmadi');
 
@@ -191,7 +207,7 @@ export function yayiniCoz(ham: unknown): YayinHazirligi | null {
   const asamalar = new Map([...yeni].map(([id, y]) => [id, yazi(y.asama)] as const));
   const ham25 = YAYIN_MADDELERI.map((tanim): YayinMaddesi => {
     const y = yeni.get(tanim.id);
-    if (y) return { ...tanim, durum: durumuCoz(y.durum), not: yazi(y.not), kanit: yazi(y.kanit), tarih: yazi(y.tarih), eskidenCevrildi: false };
+    if (y) return { ...tanim, durum: durumuCoz(y.durum), sira: sirayiCoz(y.sira), not: yazi(y.not), kanit: yazi(y.kanit), tarih: yazi(y.tarih), eskidenCevrildi: false };
     const e = cevrilen.get(tanim.id);
     if (e) return { ...tanim, durum: e.durum, not: e.not, kanit: '', tarih: '', eskidenCevrildi: true };
     return { ...tanim, durum: 'bilinmiyor', not: '', kanit: '', tarih: '', eskidenCevrildi: false };
@@ -207,8 +223,8 @@ export function yayiniCoz(ham: unknown): YayinHazirligi | null {
 }
 
 export function yayinSayimi(maddeler: { durum: YayinDurumu }[]): YayinSayimi {
-  const s: YayinSayimi = { yapildi: 0, taslak: 0, yapilmadi: 0, bilinmiyor: 0, toplam: 0 };
-  for (const m of maddeler) { s[m.durum]++; s.toplam++; }
+  const s: YayinSayimi = { yapildi: 0, taslak: 0, yapilmadi: 0, gerekmiyor: 0, bilinmiyor: 0, toplam: 0 };
+  for (const m of maddeler) { s[m.durum]++; if (m.durum !== 'gerekmiyor') s.toplam++; }
   return s;
 }
 

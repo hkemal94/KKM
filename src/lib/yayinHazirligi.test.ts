@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { YAYIN_GRUPLARI, YAYIN_MADDELERI, kanitBaglantisi, playDurumu, yayiniCoz, yayinSayimi } from './yayinHazirligi';
+import { YAYIN_GRUPLARI, YAYIN_MADDELERI, kemalinSirasi, kanitBaglantisi, playDurumu, yayiniCoz, yayinSayimi } from './yayinHazirligi';
 
 const ornek = (ad: string) => JSON.parse(readFileSync(new URL(`./testVerisi/${ad}.json`, import.meta.url), 'utf-8'));
 const madde = (d: ReturnType<typeof yayiniCoz>, id: string) => d!.maddeler.find(m => m.id === id)!;
@@ -111,4 +111,22 @@ test('yayin: başlamış kapalı test "sürüyor", başlamamışı "hazırlanıy
   // Sayı değişmez: süren iş yapıldı sayılmaz; uygulama maddesi kendiliğinden "sürüyor" olmaz
   assert.deepEqual([yayinSayimi(coz({}).maddeler).yapildi, yayinSayimi(coz({}).maddeler).taslak], [1, 1]);
   assert.equal(coz({}, 'taslak').maddeler.filter(m => m.suruyor).length, 0);
+});
+
+test('yayin: gerekmeyen madde toplama girmez; "Senin payın" yalnız sırası Kemal\'de olanlar (24 Aralık)', () => {
+  const d = yayiniCoz({ yayin: { maddeler: {
+    'play-hesabi': { durum: 'yapildi', sira: 'Kemal' },
+    'reklam-hesabi': { durum: 'gerekmiyor', sira: 'Kemal' },
+    'hukuki-sayfalar': { durum: 'taslak', sira: 'sonra' },
+    'magaza-metni': { durum: 'taslak', sira: 'Kol' },
+    'android-paketi': { durum: 'taslak', sira: 'Kemal' }, // sahibi ajans ama sıra Kemal'de
+    'yukleme-anahtari': { durum: 'yapilmadi', sira: 'Kemal' },
+    'play-uygulama': { durum: 'yapilmadi', sira: 'başka' }, // tanınmayan sıra: sahibine bakılır
+    'ikon': { durum: 'yapilmadi' } // sıra yok, sahibi ajans
+  } } })!;
+  const s = yayinSayimi(d.maddeler);
+  assert.deepEqual([s.gerekmiyor, s.toplam], [1, 24]);
+  const pay = d.maddeler.filter(m => m.durum !== 'bilinmiyor' && kemalinSirasi(m)).map(m => m.id);
+  assert.deepEqual(pay, ['android-paketi', 'yukleme-anahtari', 'play-uygulama']);
+  assert.equal(madde(d, 'play-uygulama').sira, undefined);
 });
