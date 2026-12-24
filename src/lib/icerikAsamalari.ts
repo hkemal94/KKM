@@ -30,7 +30,6 @@ export function akisKomsulari(a: Asama): { onceki?: Asama; sonraki?: Asama } {
 
 /** Yalnız fikir beklemeye alınır; beklemedeki sıraya (fikir) döner */
 export const beklemeyeAlinabilir = (a: Asama): boolean => a === 'fikir';
-export const siraDonusu: Asama = 'fikir';
 
 interface AsamaliSatir { id: string; tur: string; asama: Asama; tarih: string }
 

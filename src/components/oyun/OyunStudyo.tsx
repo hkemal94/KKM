@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { SayfaBasi } from '../kabuk/SayfaBasi';
 import { BolumBasligi, BosSatir, IlerlemeHalkasi, Rozet } from '../kabuk/Parcalar';
 import {
-  Plus, ChevronLeft, ChevronRight, ChevronDown, UserPlus, Trash2, X, Check, Download, Lightbulb, Target, ArrowLeft, ArrowRight, Send, Layers, ArrowDown, Play, MoreHorizontal,
+  Plus, ChevronLeft, ChevronRight, UserPlus, Trash2, X, Check, Download, Lightbulb, Target, ArrowLeft, ArrowRight, Send, Layers, ArrowDown, Play, MoreHorizontal,
   Archive, Box, Building2, FileText, Flag, IdCard, Image as ImageIcon, Link2, Map as HaritaSimgesi, SlidersHorizontal, Sparkles
 } from 'lucide-react';
 import type { Item, AreaType } from '../../types';
@@ -868,5 +868,3 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
     </div>
   );
 };
-
-export default OyunStudyo;

@@ -40,10 +40,6 @@ export const Durum: React.FC<{
   onAlanSil?: (id: string, yollar: string[]) => Promise<void>;
   /** Ana sayfadan bir eksiğe basılınca o başlık açık gelir */
   eksikAcik?: string | null;
-  /** Haftalık özetin gideceği adres: Kemal'in kendi Google hesabı */
-  eposta?: string | null;
-  /** Listedeki maddeyi aç */
-  onMaddeAc?: (item: Item) => void;
 }> = ({ items, settings, sekme, onSekme, onSelectArea, onUpdateItem, onAddItem, onDeleteItem, onAlanSil, eksikAcik }) => {
   const eksikSayisi = useMemo(() => eksikleriCikar(items).length, [items]);
   const bolumler = [

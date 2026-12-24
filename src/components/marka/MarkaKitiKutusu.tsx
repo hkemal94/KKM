@@ -147,7 +147,7 @@ export const MarkaKitiKutusu: React.FC<{ baslik: string; ekAdlar?: string[] }> =
   if (d.durum === 'yukleniyor') return satir('Okunuyor…');
   if (d.durum === 'yok') return satir('Ajansın deposunda kit dizini (marka-kiti/kit.json) henüz yok.');
   if (d.durum === 'hata') return satir(`Okunamadı: ${d.hata}`);
-  if (!m) return satir(`Bu marka için kitte klasör yok (Durum → Eksikler → Marka kiti farkları).`);
+  if (!m) return satir(`Bu marka için kitte klasör yok (Eksikler ve ayarlar → Eksikler).`);
   return <MarkaKitiGorunumu m={m} adresAl={adresAl} />;
 };
 

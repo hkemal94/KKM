@@ -8,15 +8,12 @@ import { rakim, sahneye, type Nokta, type Zemin, type ZeminBasligi } from '../te
 export const cografyaya = (b: ZeminBasligi, x: number, z: number): number[] =>
   [Math.round((b.lng0 + x / b.mPerLng) * 1e7) / 1e7, Math.round((b.lat0 - z / b.mPerLat) * 1e7) / 1e7];
 
-export const sahneNoktasi = (b: ZeminBasligi, m: ArrayLike<number>): Nokta => sahneye(b, m);
-
 /** Düz [boylam, enlem, …] dizisi → sahne noktaları */
 export function duzdenSahneye(b: ZeminBasligi, n: number[]): Nokta[] {
   const c: Nokta[] = [];
   for (let i = 0; i + 1 < n.length; i += 2) c.push(sahneye(b, [n[i], n[i + 1]]));
   return c;
 }
-export const sahnedenDuze = (b: ZeminBasligi, c: Nokta[]): number[] => c.flatMap(([x, z]) => cografyaya(b, x, z));
 
 /** Dikdörtgen taban: merkez, +X yönü (ex), en (ex boyunca), boy */
 export function dikdortgen(m: Nokta, ex: Nokta, en: number, boy: number): Nokta[] {

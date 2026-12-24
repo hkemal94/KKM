@@ -2,7 +2,7 @@ import type { Item } from '../types';
 import { VIKI_YAPILARI } from '../data/vikiYapilari';
 import { DUZ_YAZI_NOKTALARI, EK_YAPI_ESLEMESI, EV_ORTAKLARI } from '../data/yerHaritaEslemeleri';
 import { MAHALLE_ADI } from './haritaMaddesi';
-import { haritaEvi } from './oturanGocu';
+import { haritaEvi } from './evdeOturanlar';
 import { takmaAdlar } from './alanSablonu';
 
 /**

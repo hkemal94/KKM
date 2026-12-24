@@ -79,9 +79,6 @@ export const DIS_KADRO: AjanBilgisi[] = [
   { ad: 'antigravity', baslik: 'Antigravity', model: '', hat: 'Görsel ve ses', ekran: 'Oyunlar', aciklama: 'Pullar, Cards Club\'ın resimli kartları ve ses adayları.' }
 ];
 
-/** Evren ajanları: zamanlayıcı açılınca her gece az az (Kemal, 2 Kasım) */
-export const EVREN_AJANLARI = ['lore-arastirmacisi', 'viki-editoru', 'kanon-denetcisi'];
-
 export const MODEL_ADI: Record<string, string> = { opus: 'güçlü', sonnet: 'orta', haiku: 'hızlı' };
 export type ModelKodu = 'opus' | 'sonnet' | 'haiku';
 export const MODELLER: Array<{ kod: ModelKodu; ad: string; aciklama: string }> = [

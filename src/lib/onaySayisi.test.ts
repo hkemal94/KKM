@@ -18,9 +18,9 @@ const gun = '2027-01-02';
 const say = (items: Item[], d: Partial<Parameters<typeof onaySayimi>[0]> = {}) => onaySayimi({ items, oneriler: [], kararlar: {}, kararDosyasi: null, ...d }, gun);
 
 test('dört kaynağın toplamı: tek seferlik iş, öneri, ajan işi, ajansın kararları', () => {
-  const s = say([aday('a1'), aday('a2'), kayit('m', 'yer', 'Uydurma Mahalle (Eski Ad)')], { oneriler: [ajanIsi('o1')], kararDosyasi: { olusturuldu: 'x' } });
+  const s = say([aday('a1'), aday('a2'), kayit('t', 'tuval', 'Uydurma pano')], { oneriler: [ajanIsi('o1')], kararDosyasi: { olusturuldu: 'x' } });
   assert.deepEqual([s.oneri, s.ajan, s.karar], [['oneri:a1', 'oneri:a2'], ['ajan:o1'], ['karar:x']]);
-  assert.equal(s.is.length, onaydakiIsler([kayit('m', 'yer', 'Uydurma Mahalle (Eski Ad)')]).length);
+  assert.equal(s.is.length, onaydakiIsler([kayit('t', 'tuval', 'Uydurma pano')]).length);
   assert.equal(s.toplam, s.is.length + 4);
 });
 
@@ -33,7 +33,7 @@ test('bekletilen, arşivdeki, ajanstaki, silinen ve onaylanan sayılmaz; günü 
 });
 
 test('Onay\'daki işler ile yalnız Eksikler\'deki düğmeler ayrı; ikisi bir arada eski liste', () => {
-  const l = [kayit('m', 'yer', 'Uydurma Mahalle (Eski Ad)'), kayit('k', 'kisi', 'Uydurma Kişi')];
+  const l = [kayit('t', 'tuval', 'Uydurma pano'), kayit('k', 'kisi', 'Uydurma Kişi')];
   const hepsi = bekleyenDugmeler(l), eksik = eksiklerDugmeleri(l);
   assert.ok(eksik.length > 0 && eksik.every(e => hepsi.includes(e)));
   assert.equal(hepsi.length, eksik.length + onaydakiIsler(l).filter(i => i.id !== 'eski-alan').length);

@@ -136,24 +136,5 @@ export function oebekle(isler: AjansIsi[], birlesen: Set<string>) {
   };
 }
 
-/**
- * Kategoriye göre öbekler (3 Kasım, Kemal): işin `konu` alanı ("1 · KKM hataları"
- * … "7 · Ajans düzeni"). Başında numara olanlar numara sırasıyla, numarasız
- * konular ardından abece sırasıyla, konusuz işler en sonda "Diğer".
- */
-export const DIGER_KONU = 'Diğer';
-export function konulara(isler: AjansIsi[]): Array<{ konu: string; isler: AjansIsi[] }> {
-  const m = new Map<string, AjansIsi[]>();
-  for (const i of isler) {
-    const k = i.konu?.trim() || DIGER_KONU;
-    m.set(k, [...(m.get(k) || []), i]);
-  }
-  const no = (k: string) => { const r = k.match(/^\s*(\d+)/); return r ? Number(r[1]) : null; };
-  const sira = (k: string) => (k === DIGER_KONU ? 2 : no(k) === null ? 1 : 0);
-  return [...m.entries()]
-    .sort(([a], [b]) => sira(a) - sira(b) || (no(a) ?? 0) - (no(b) ?? 0) || a.localeCompare(b, 'tr'))
-    .map(([konu, l]) => ({ konu, isler: l }));
-}
-
 /** Biten işin kapanış zamanı (ms; bilinmiyorsa 0) */
 export const bitisZamani = (i: AjansIsi) => Date.parse(i.bitti || i.guncellendi || i.tarih || '') || 0;

@@ -15,7 +15,6 @@ interface SharedEditorProps {
   entities: Item[];
   linkedEntityIds?: string[];
   onLinkEntity: (entityId: string) => void;
-  onUnlinkEntity: (entityId: string) => void;
   onAddEntityProposal: (name: string, type: 'kisi' | 'mekan' | 'marka') => Promise<void>;
   dismissedNames?: string[];
   onDismissName?: (name: string) => Promise<void>;

@@ -22,7 +22,6 @@ import { CIKIS_YOLU, cikisiCoz, type CikisDenetimi, type CikisDurumu, type Cikis
  */
 
 export type YayinDurumu = 'yapildi' | 'taslak' | 'yapilmadi' | 'bilinmiyor';
-export const YAYIN_DURUMLARI: YayinDurumu[] = ['yapildi', 'taslak', 'yapilmadi', 'bilinmiyor'];
 
 export interface YayinTanimi {
   id: string;

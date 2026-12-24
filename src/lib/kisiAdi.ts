@@ -93,8 +93,3 @@ export function kisiAdlariniAyir(items: Item[]): Array<{ item: Item; neler: stri
   }
   return cikti;
 }
-
-/** Karttan atlanan, Kemal'in elle dolduracağı kişiler (yalnız sayı için; yazmaz) */
-export function adiAyrilamayanlar(items: Item[]): Item[] {
-  return items.filter(i => bosKisi(i) && !basliktanAyir(i));
-}

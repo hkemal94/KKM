@@ -483,7 +483,7 @@ export default function Blog({
                   onClick={() => {
                     const books = items.filter(i => i.area === 'kitap' && i.type === 'kitap_proje' && !i.archived);
                     if (books.length === 0) {
-                      alert("Kitap ve Kityap bölümünde henüz bir Kitap Projesi bulunmuyor. Lütfen önce bir Kitap oluşturun.");
+                      alert("Henüz kitap yok. Önce İçerik → Kitap'ta bir kitap oluştur.");
                       return;
                     }
                     setSendToBookSelectedBookId(books[0].id);
@@ -555,13 +555,6 @@ export default function Blog({
                       links: [...currentLinks, entId]
                     });
                   }
-                }}
-                onUnlinkEntity={async (entId) => {
-                  const currentLinks = activePost.links || [];
-                  await onUpdateItem({
-                    ...activePost,
-                    links: currentLinks.filter(id => id !== entId)
-                  });
                 }}
                 onAddEntityProposal={async (name, type) => {
                   const proposalId = `duzada_proposal_${Date.now()}`;

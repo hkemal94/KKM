@@ -8,12 +8,11 @@ import { AdDegisikligiKarti } from './AdDegisikligiKarti';
 import { MukerrerKarti, UymayanBagKarti } from './MukerrerKarti';
 import { BuyukKayitKarti } from './BuyukKayitKarti';
 import { HaritaYedegiKarti } from './HaritaYedegiKarti';
-import { OturanGocuKarti } from './OturanGocuKarti';
 import { EskiHaritaKaydiKarti } from './EskiHaritaKaydiKarti';
 import { GaleriDisariKarti } from './GaleriDisariKarti';
 import { MarkaKitiFarklariKarti } from './marka/MarkaKitiKutusu';
 import { SilinmisGaleriKarti, SilinmisGaleriDenetle, GorselIsteyenSatiri, useSilinmisGaleri } from './VikiGorselKarti';
-import { YerKartlariKarti, MahalleDerlemeKarti, MaddeSoruTuruKarti, ClaudeDerlemeKarti } from './YerKartlari';
+import { YerKartlariKarti, MahalleDerlemeKarti, MaddeSoruTuruKarti } from './YerKartlari';
 import { boslukDoldurma } from '../lib/boslukDoldurma';
 import { kisiAdlariniAyir } from '../lib/kisiAdi';
 import { haritadaAra, maddeTohumu } from '../lib/haritaMaddesi';
@@ -94,12 +93,8 @@ export const Eksikler: React.FC<EksiklerProps> = ({
 
   return (
     <div className="mb-8">
-      {/* Ortak alan (1 Ekim): eski ortak alanda kayıt kaldıysa tek seferlik taşıma */}
-
       {/* Yedek kartı (18 Kasım harita yedeği; 2 Aralık'tan beri bütün kayıtlar da Drive'a) */}
       <HaritaYedegiKarti items={items} settings={settings} />
-      {/* Evde oturanlar tek haritaya (23 Kasım, tek harita 11. adım): yalnız iş varken görünür */}
-      {onUpdateItem && <OturanGocuKarti items={items} onUpdateItem={onUpdateItem} />}
       {/* Eski harita kaydını sil (24 Kasım, tek harita 11. adım, KKM-C): yalnız kayıt bulutta varken görünür */}
       <EskiHaritaKaydiKarti />
 
@@ -119,14 +114,12 @@ export const Eksikler: React.FC<EksiklerProps> = ({
       <UymayanBagKarti items={items} onMaddeAc={id => onSelectArea('duzada', id)} />
       {/* Marka kiti farkları (15 Aralık): ajansın kiti ile KKM'nin marka kartları; yalnız fark varken, düğmesiz */}
       <MarkaKitiFarklariKarti items={items} />
-      {/* Dondurmacı Kızlar tasarım belgesi (12 Ekim) */}
 
       {/* Yer kartları ve mahalle derlemesi (8 Ekim) */}
       {onUpdateItem && (
         <YerKartlariKarti items={items} onUpdateItem={onUpdateItem} onAc={id => onSelectArea('duzada', id)}
           onAddItem={onAddItem as ((i: Omit<Item, 'id' | 'createdAt' | 'updatedAt' | 'userId'> & { id?: string }) => Promise<void>) | undefined} />
       )}
-      {onUpdateItem && <ClaudeDerlemeKarti items={items} onUpdateItem={onUpdateItem} />}
       <MahalleDerlemeKarti items={items} onAc={id => onSelectArea('duzada', id)} />
       {onUpdateItem && onAddItem && (
         <MaddeSoruTuruKarti items={items} onUpdateItem={onUpdateItem}

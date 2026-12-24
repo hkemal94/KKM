@@ -172,7 +172,6 @@ export function soyVerisi(items: Item[], degerOku: (i: Item, alanId: string) => 
 
 /** Boş kartın kimliği: bağın kimliği ve yoldaki sırası (vikide madde yok) */
 export const bosKartId = (bagId: string, n: number) => `ara:${bagId}:${n}`;
-export const bosKartMi = (id: string) => id.startsWith('ara:');
 
 /**
  * Aradaki kişiler (15 Aralık, Kemal: teyze torunu gibi uzak akrabalıkta aradaki kişiler için viki

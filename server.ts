@@ -46,7 +46,7 @@ function getAI(): GoogleGenAI {
   if (!aiClient) {
     const key = process.env.GEMINI_API_KEY;
     if (!key) {
-      throw new Error("GEMINI_API_KEY environment degiskeni bulunamadi. Lutfen Secrets panelinden ayarlayin.");
+      throw new Error("GEMINI_API_KEY ortam değişkeni bulunamadı.");
     }
     aiClient = new GoogleGenAI({ apiKey: key });
   }
@@ -72,10 +72,10 @@ function hatayiAcikla(error: any): { durum: number; mesaj: string; modelYok: boo
   const ham = String(error?.message || error || "");
   const kod = Number(error?.status || error?.code || 0);
   if (/GEMINI_API_KEY/.test(ham)) {
-    return { durum: 500, modelYok: false, mesaj: "Yapay zekâ anahtarı (GEMINI_API_KEY) tanımlı değil. AI Studio'da Secrets panelinden eklenmeli." };
+    return { durum: 500, modelYok: false, mesaj: "Yapay zekâ anahtarı (GEMINI_API_KEY) tanımlı değil. Cloud Run'daki KKM hizmetinin ortam değişkenlerine eklenmeli." };
   }
   if (/API_KEY_INVALID|API key not valid|PERMISSION_DENIED/i.test(ham) || kod === 401 || kod === 403) {
-    return { durum: 502, modelYok: false, mesaj: "Yapay zekâ anahtarı geçersiz ya da yetkisiz. Secrets'taki GEMINI_API_KEY yenilenmeli." };
+    return { durum: 502, modelYok: false, mesaj: "Yapay zekâ anahtarı geçersiz ya da yetkisiz. Cloud Run'daki GEMINI_API_KEY yenilenmeli." };
   }
   if (/RESOURCE_EXHAUSTED|quota|rate limit/i.test(ham) || kod === 429) {
     return { durum: 429, modelYok: false, mesaj: "Yapay zekâ kotası doldu. Bir süre sonra yeniden dene." };

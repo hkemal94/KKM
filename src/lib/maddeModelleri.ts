@@ -29,7 +29,7 @@ export const MADDE_MODELLERI: Record<string, string> = {
   kemskoy_hotel: IMPERIAL_VIKI_MODELI,
   // Dirlik bölümünün "Vikide aç"ı (`lib/dirlikStadi.ts` → DIRLIK_MADDESI)
   viki_mekan_dirlik_stadi: DIRLIK_MODELI,
-  // Haritadaki `bina_belediye`, `bina_okul` bu modellerle çiziliyor (HARITA_YAPILARI)
+  // Haritadaki `bina_belediye`, `bina_okul` bu modellerle çiziliyor
   viki_mekan_belediye: 'binalar/belediye.glb',
   mekan_okul: 'binalar/okul.glb',
   // Yaşayan haritanın eşlemesi (`bina_*`) + katalogdaki aynı adlı özel modeller
