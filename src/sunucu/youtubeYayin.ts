@@ -1,5 +1,5 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
-import type { YoutubeIstegi } from '../lib/yayin';
+import type { IzinDurumu, YoutubeIstegi } from '../lib/yayin';
 
 /**
  * YouTube'un üç işi (24 Aralık), yalnız sunucuda: hesabı bağlama (OAuth web akışı + PKCE), kısa süreli erişim
@@ -20,7 +20,9 @@ export type Getir = typeof fetch;
 
 /** `kod` ekrandaki yazıyı seçer; Google'ın yazısı hiç aktarılmaz */
 export class YoutubeHatasi extends Error {
-  constructor(readonly kod: 'yeniden-bagla' | 'izin-eksik' | 'kanal-yok' | 'ayar' | 'hak' | 'red' | 'ulasilamadi', readonly yazi: string) { super(kod); }
+  constructor(readonly kod: 'yeniden-bagla' | 'izin-eksik' | 'kanal-yok' | 'ayar' | 'hak' | 'red' | 'ulasilamadi', readonly yazi: string,
+    /** Google anahtarı açıkça reddetti (invalid_grant); başka hiçbir hata izin kalktı demek değildir */
+    readonly izinKalkti = false) { super(kod); }
 }
 const ulasilamadi = () => new YoutubeHatasi('ulasilamadi', "YouTube'a ulaşılamadı, biraz sonra yeniden dene");
 
@@ -54,7 +56,7 @@ const belirtecIste = async (getir: Getir, a: OauthAyari, alanlar: Record<string,
   if (y.ok && typeof v?.access_token === 'string') return v;
   if (y.status >= 500 || y.status === 429) throw ulasilamadi();
   if (v?.error === 'invalid_client' || v?.error === 'unauthorized_client' || v?.error === 'redirect_uri_mismatch') throw new YoutubeHatasi('ayar', "Google'daki uygulama ayarı ile sunucudaki tutmuyor");
-  throw new YoutubeHatasi('yeniden-bagla', 'YouTube bağlantısı düştü, kanalı yeniden bağla');
+  throw new YoutubeHatasi('yeniden-bagla', 'YouTube bağlantısı düştü, kanalı yeniden bağla', v?.error === 'invalid_grant');
 };
 
 /** Google'dan dönen kod → kanal ve yenileme anahtarı */
@@ -83,9 +85,17 @@ export async function erisimAl(getir: Getir, a: OauthAyari, yenileme: string): P
   return { deger: String(v.access_token), bitis: Date.now() + (Number(v.expires_in || 3600) - 120) * 1000 };
 }
 
-/** Google'daki izni kaldırır. Olmazsa false (izin Google hesabından elle kaldırılır) */
+/** İzin hâlâ geçiyor mu; yalnız sorar, hiçbir şey saklamaz */
+export async function izneBak(getir: Getir, a: OauthAyari, yenileme: string): Promise<IzinDurumu> {
+  try { await erisimAl(getir, a, yenileme); return 'geciyor'; } catch (h) { return h instanceof YoutubeHatasi && h.izinKalkti ? 'kalkmis' : 'bakilamadi'; }
+}
+
+/** Google'daki izni kaldırır; anahtar zaten geçmiyorsa da true. Olmazsa false (izin Google hesabından elle kaldırılır) */
 export async function izniKaldir(getir: Getir, belirtec: string): Promise<boolean> {
-  try { return (await iste(getir, 'https://oauth2.googleapis.com/revoke', { method: 'POST', body: new URLSearchParams({ token: belirtec }) })).ok; } catch { return false; }
+  try {
+    const y = await iste(getir, 'https://oauth2.googleapis.com/revoke', { method: 'POST', body: new URLSearchParams({ token: belirtec }) });
+    return y.ok || (y.status === 400 && (await json(y))?.error === 'invalid_token');
+  } catch { return false; }
 }
 
 // ---------------------------------------------------------------- yükleme

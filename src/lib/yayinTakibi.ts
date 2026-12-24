@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { SunucuHatasi, sahipliIstek } from './sahipliIstek';
-import type { DosyaBilgisi, YayinDurumu, YayinIsi, YoutubeIstegi } from './yayin';
+import { kayitIzleri, type DosyaBilgisi, type IzinDurumu, type YayinDurumu, type YayinIsi, type YoutubeIstegi } from './yayin';
 
 /**
  * Paylaşımın ekran tarafı (24 Aralık): sunucudan okunan durum ve süren yüklemeler. Sayfadan bağımsız durur; gönderi
@@ -115,8 +115,16 @@ export const yuklemeyiSifirla = (is: YayinIsi) => yurut(is.gonderiId, async () =
 });
 
 export const youtubeBagla = async () => { const c = await sahipliIstek<{ adres: string }>('/api/yayin/youtube/baglan', {}); location.assign(c.adres); };
-export async function youtubeKes(kanalId: string): Promise<boolean> {
-  const c = await sahipliIstek<{ googledaKalkti: boolean }>('/api/yayin/youtube/kes', { kanalId });
-  await yayinDurumunuOku();
-  return c.googledaKalkti;
+/** Kanalların izni Google'da hâlâ geçiyor mu; yalnız okur. Sorulamadıysa null */
+export async function izinlereBak(): Promise<Record<string, IzinDurumu> | null> {
+  try { return (await sahipliIstek<{ izinler: Record<string, IzinDurumu> }>('/api/yayin/youtube/izin')).izinler; } catch { return null; }
+}
+/** 30 günü geçmiş gönderim kayıtlarını siler; `gorulen` Kemal'in onay ekranında gördükleri */
+export async function eskileriSil(gorulen: YayinIsi[]): Promise<number> {
+  try { return (await sahipliIstek<{ silinen: number }>('/api/yayin/youtube/eskileri-sil', { onay: true, kayitlar: kayitIzleri(gorulen) })).silinen; } finally { await yayinDurumunuOku(); }
+}
+/** Bağlantıyı ve o kanalın gönderim kayıtlarını siler; `gorulen` Kemal'in onay ekranında gördüğü kayıtlar */
+export async function youtubeKes(kanalId: string, gorulen: YayinIsi[]): Promise<{ googledaKalkti: boolean; silinen: number }> {
+  // Olmasa da yeniden okunur: ekran sunucudaki son hâli göstersin
+  try { return await sahipliIstek('/api/yayin/youtube/kes', { kanalId, onay: true, kayitlar: kayitIzleri(gorulen) }); } finally { await yayinDurumunuOku(); }
 }
