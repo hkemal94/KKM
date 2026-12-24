@@ -1,3 +1,4 @@
+import { ANAHTAR_OYUNLARI, sayfaAdresi } from '../../public/yukleme-anahtari/oyunlar.js';
 import { belgeyiOku } from './depoBelgesi';
 import { DepoOkumaHatasi } from './depoOkuma';
 import { onbellekKur } from './onbellek';
@@ -233,10 +234,11 @@ export function playDurumu(maddeler: DurumluMadde[]): string {
 
 /**
  * Yükleme anahtarını Kemal'in kendi tarayıcısında oluşturduğu tek başına sayfa (23 Aralık; `public/yukleme-anahtari.html`).
- * Yalnız DK Lite için ve anahtar girilene kadar; KKM'den sayfaya hiçbir bilgi gitmez.
+ * Yalnız izinli listedeki oyunlarda ve anahtar girilene kadar; KKM'den sayfaya yalnız oyunun kısa kodu gider.
  */
 export function anahtarSayfasi(depo: string, m: Pick<YayinMaddesi, 'id' | 'durum'>): string | null {
-  return depo === 'hkemal94/DK-Lite' && m.id === 'yukleme-anahtari' && m.durum !== 'yapildi' ? '/yukleme-anahtari.html' : null;
+  const oyun = ANAHTAR_OYUNLARI.find(o => o.depo === depo);
+  return oyun && m.id === 'yukleme-anahtari' && m.durum !== 'yapildi' ? sayfaAdresi(oyun) : null;
 }
 
 /** Şifre, anahtar, kod taşıyan adres gösterilmez (plan 3c): kullanıcı adı-şifre ya da sorgudaki gizli değer */

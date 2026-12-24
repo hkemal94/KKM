@@ -84,7 +84,7 @@ function useYaptim(m: YayinMaddesi, depo: string, oyun: string, onGitti: () => v
   return { dugme, hata };
 }
 
-/** Yükleme anahtarı maddesinde, yalnız DK Lite: Kemal'in anahtarı kendi tarayıcısında oluşturduğu ayrı sayfa */
+/** Yükleme anahtarı maddesinde, yalnız izinli listedeki oyunlarda: Kemal'in anahtarı kendi tarayıcısında oluşturduğu ayrı sayfa */
 const AnahtarBaglantisi: React.FC<{ m: YayinMaddesi; depo: string }> = ({ m, depo }) => {
   const adres = anahtarSayfasi(depo, m);
   if (!adres) return null;
