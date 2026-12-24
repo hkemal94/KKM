@@ -68,7 +68,7 @@ export const OnayVeKunye: React.FC<{
       <div className="space-y-1.5">
         <AltBaslik>Vikide boş künye alanları · {alanSayisi} alan, {kunye.length} madde</AltBaslik>
         <p className={`text-[12px] ${IKINCIL}`}>
-          Kanonda dayanağı olan alanlara ajans taslak önerir, Onay bekleyenler'e gelir. Dayanağı olmayanları (Lakabı, Evi gibi) yalnız sen doldurabilirsin.
+          Kanonda dayanağı olan alanlara ajans taslak önerir, Onay bekleyenler'e gelir. Dayanağı olmayanları (Evi gibi) yalnız sen doldurabilirsin.
           Maddeye basınca boş alanları açılır.
         </p>
         {kunye.length ? (

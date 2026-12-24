@@ -1,11 +1,16 @@
 // Kişi künyesinin kuralları: gizlenen ve eksik sayılmayan alanlar (1 Aralık): `npm test`
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { anakaradaMi, cinsiyetOku, cinsiyeteGoreGizli, calismayanRolMu, kisiAlaniEksikSayilmaz, kisiAlaniGizli } from './kisiKunyeKurallari';
+import { anakaradaMi, lakapAlaniMi, cinsiyetOku, cinsiyeteGoreGizli, calismayanRolMu, kisiAlaniEksikSayilmaz, kisiAlaniGizli } from './kisiKunyeKurallari';
 import { alaniDegistirDegeri } from './vikiKarari';
-import { eksikSayilmaz, getKunyeFields, kunyeCompleteness, kisiCinsiyeti } from '../components/wiki/wikiSchema';
+import { eksikSayilmaz, getKunyeFields, isStub, kunyeCompleteness, kisiCinsiyeti } from '../components/wiki/wikiSchema';
 import { tamAd } from './kisiAdi';
-import { semaAlanlari } from './alanSablonu';
+import { baslangicSablonu, sablonuOku, sablonuUygula, semaAlanlari } from './alanSablonu';
+import { bosluklariCikar } from '../components/Bosluklar';
+import { gecerliIslemler, type KararIslemi } from './ajansKararlari';
+import { adayiIsle } from './adaylar';
+import { eksikleriCikar } from './eksikler';
+import { bosAlanlar } from './taslakIstegi';
 import type { Item } from '../types';
 
 const kisi = (profile: Record<string, unknown>, notes = '', region = ''): Item => ({
@@ -100,4 +105,66 @@ test('Anakarada yaşar: Mahalle künyede görünmez, eksik sayılmaz', () => {
   assert.equal(eksikSayilmaz(kisi({}, '* Köken: Anakarada yaşar'), 'region'), true);
   const tam = { profession: 'Balıkçı', workplace: 'Liman', dogumYili: '1950', aile: 'Kaya Ailesi', evi: 'Ev', adi: 'Ali', soyadi: 'Kaya' };
   assert.equal(kunyeCompleteness(kisi({ ...tam, origin: 'Anakarada yaşar' })).pct, 100);
+});
+
+/* --- 24 Aralık: Lakabı isteğe bağlı, anakarada yaşayanda Evi eksik değil ------------------------- */
+
+/** Kemal'in şablonu gibi: kişiye eklenmiş özel alan (deneme bitince başlangıç şablonuna döner) */
+function lakapli(is: () => void, label = 'Lakabı') {
+  sablonuUygula(sablonuOku({ kisi: [...baslangicSablonu('kisi'), { id: 'ozel_x', label, ozel: true }] }));
+  try { is(); } finally { sablonuUygula(sablonuOku(null)); }
+}
+const TAM = { profession: 'Balıkçı', workplace: 'Liman', dogumYili: '1950', aile: 'Kaya Ailesi', adi: 'Ali', soyadi: 'Kaya' };
+
+test('anakaradaMi: "Anakarada yaşar" ile başlayan her köken; benzer sözler değil', () => {
+  for (const k of ['Anakarada yaşar', 'Anakarada yaşar; adaya gelmedi', 'ANAKARADA  YAŞAR, yazları adada', 'Anakarada yaşar.']) assert.equal(anakaradaMi(k), true, k);
+  for (const k of ['Anakarada yaşardı', 'Anakaradan geldi', 'Anakaradan gelir; adada oturmaz', 'Eskiden anakarada yaşar', '', undefined]) assert.equal(anakaradaMi(k), false, String(k));
+});
+
+test('Lakabı: boşsa eksik değil, doluluğu etkilemez, künyede boş görünür', () => {
+  assert.equal(lakapAlaniMi(' LAKABI '), true);
+  assert.equal(lakapAlaniMi('Lakabın kökeni'), false);
+  lakapli(() => {
+    const k = kisi({ ...TAM, evi: 'Ev', origin: 'Adalı' }, '', 'Liman');
+    assert.equal(eksikSayilmaz(k, 'ozel_x'), true);
+    assert.equal(kunyeCompleteness(k).pct, 100);
+    assert.equal(isStub(k), false);
+    assert.ok(alanlar(k).includes('ozel_x'));
+    assert.ok(!bosAlanlar(k).includes('lakabı'));
+    assert.ok(!bosluklariCikar([k]).some(b => b.alanId === 'ozel_x'));
+  });
+  // Başka adlı özel alan eskisi gibi eksik sayılır
+  lakapli(() => assert.equal(eksikSayilmaz(kisi({}), 'ozel_x'), false), 'Uğraşı');
+});
+
+test('Evi: yalnız anakarada yaşayanda eksik değil; künyede görünür', () => {
+  const ana = kisi({ ...TAM, origin: 'Anakarada yaşar; adaya gelmedi' });
+  assert.equal(eksikSayilmaz(ana, 'evi'), true);
+  assert.equal(eksikSayilmaz(ana, 'region'), true);
+  assert.equal(eksikSayilmaz(ana, 'aile'), false);
+  assert.ok(alanlar(ana).includes('evi'));
+  assert.equal(kunyeCompleteness(ana).pct, 100);
+  assert.equal(eksikSayilmaz(kisi({ origin: 'Adalı' }), 'evi'), false);
+});
+
+test('gerçekten boş kişi taslak listesinde kalır', () => {
+  lakapli(() => {
+    const taslak = eksikleriCikar([
+      { ...kisi({}), id: 'bos', title: 'Boş' },
+      { ...kisi({ ...TAM, origin: 'Anakarada yaşar; adaya gelmedi' }), id: 'dolu', title: 'Dolu' },
+    ]).find(e => e.anahtar === 'taslak');
+    assert.deepEqual(taslak?.kayitlar?.map(k => k.id), ['bos']);
+  });
+});
+
+test('eksik sayılmayan Lakabı ve Evi, onaylanan öneriyle yine yazılabilir; dolu alana yazılmaz', () => {
+  lakapli(() => {
+    const k = kisi({ ...TAM, origin: 'Anakarada yaşar' });
+    const karar = (alan: string) => ({ tur: 'alanaYaz', anahtar: `k1::${alan}`, deger: 'Deneme' } as unknown as KararIslemi);
+    assert.equal(gecerliIslemler([k], [karar('ozel_x'), karar('evi'), karar('aile')]).length, 2);
+    const aday = { ...kisi({}), id: 'a1', type: 'aday', metadata: { aday: { hedefId: 'k1', alanId: 'ozel_x', yol: 'metadata.alanlar.ozel_x', cevap: 'Deneme', durum: 'bekliyor' } } } as unknown as Item;
+    const s = adayiIsle(aday, [k]);
+    assert.equal((s?.hedef.metadata as unknown as { alanlar: Record<string, string> }).alanlar.ozel_x, 'Deneme');
+    assert.equal(adayiIsle(aday, [s!.hedef]), null);
+  });
 });

@@ -1,5 +1,5 @@
 import type { Item } from '../types';
-import { getKunyeFields, getArticleBody } from '../components/wiki/wikiSchema';
+import { bosKalabilir, getKunyeFields, getArticleBody } from '../components/wiki/wikiSchema';
 
 /*
  * Taslak maddeler için "öneri iste" (3 Kasım, Kemal: "taslak hâlindeki maddeler
@@ -8,9 +8,9 @@ import { getKunyeFields, getArticleBody } from '../components/wiki/wikiSchema';
  * (eksikler.ts) indirmesin. Kayda hiçbir şey yazılmaz.
  */
 
-/** Maddenin künyesinde boş kalan alanlar — "neyi eksik" satırı */
+/** Maddenin künyesinde boş kalan alanlar — "neyi eksik" satırı; boş kalması olağan alan (Lakabı gibi) yazılmaz */
 export function bosAlanlar(i: Item): string {
-  const bos = getKunyeFields(i, { includeEmpty: true }).filter(f => !f.value).map(f => f.label.toLocaleLowerCase('tr'));
+  const bos = getKunyeFields(i, { includeEmpty: true }).filter(f => !f.value && !bosKalabilir(i, f.id)).map(f => f.label.toLocaleLowerCase('tr'));
   const govde = getArticleBody(i).length === 0;
   const parcalar = [...(govde ? ['sayfa metni'] : []), ...bos];
   return parcalar.length ? `boş: ${parcalar.slice(0, 4).join(', ')}${parcalar.length > 4 ? '…' : ''}` : '';
