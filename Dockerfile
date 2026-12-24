@@ -1,7 +1,7 @@
 # KKM'nin GitHub'dan kendiliğinden yayına çıkması için (12 Kasım, Kemal:
 # "Kalıcı: GitHub'dan otomatik yayın"). Google Cloud her birleştirmede bu
 # tarifle uygulamayı kurar ve Cloud Run'daki KKM'yi yeniler. Anahtarlar
-# (GEMINI_API_KEY) buraya yazılmaz; Cloud Run'daki ayarlarda kalır.
+# buraya yazılmaz; Cloud Run'daki ayarlarda kalır.
 
 # 1. Kurulum: bağımlılıklar ve derleme (git sürüm damgası için tam imaj)
 FROM node:22 AS kurulum
