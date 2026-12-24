@@ -193,12 +193,9 @@ export interface KkmMarkaKarti {
   logo: { birincil: boolean };
 }
 
-/** KKM'deki oyun kaydı (oyun künyesi) */
-export interface KkmOyunu { id: string; baslik: string; ad?: string }
-
-/** Kayıtlardan karşılaştırmanın girdisi: Markalar ekranındaki kartlar ve oyun künyeleri */
-export function kkmMarkaGirdisi(items: Item[]): { kartlar: KkmMarkaKarti[]; oyunlar: KkmOyunu[] } {
-  const kartlar = markaKartlari(items).map(k => ({
+/** Kayıtlardan karşılaştırmanın girdisi: Markalar ekranındaki kartlar */
+export function kkmMarkaGirdisi(items: Item[]): KkmMarkaKarti[] {
+  return markaKartlari(items).map(k => ({
     id: k.id, baslik: k.baslik, tur: k.tur,
     kart: {
       colorPalette: Array.isArray(k.kart.colorPalette) ? k.kart.colorPalette : undefined,
@@ -206,13 +203,6 @@ export function kkmMarkaGirdisi(items: Item[]): { kartlar: KkmMarkaKarti[]; oyun
     },
     logo: { birincil: k.logo.birincil },
   }));
-  const oyunlar = items
-    .filter(i => i.type === 'oyun_tanitim' && !i.archived && !i.isProposal)
-    .map(i => {
-      const ad = String((i.metadata as { ad?: unknown } | undefined)?.ad || '').trim();
-      return ad ? { id: i.id, baslik: i.title, ad } : { id: i.id, baslik: i.title };
-    });
-  return { kartlar, oyunlar };
 }
 
 /** Kaydın adı kitteki bir klasöre denk geliyorsa o klasör */
@@ -224,8 +214,6 @@ export function markaIcinKit(kit: MarkaKiti, baslik: string, ekAdlar: string[] =
 export interface EslesenFark { kit: KitMarkasi; kayit: KkmMarkaKarti; satirlar: string[] }
 
 export interface MarkaKitiFarklari {
-  /** Kitte klasörü var, KKM'de marka kartı da oyun kaydı da yok */
-  kayitsizKitler: KitMarkasi[];
   /** KKM'de marka kartı var, kitte klasörü yok */
   kitsizKartlar: KkmMarkaKarti[];
   /** Eşleşen markada farklar (yalnız farkı olanlar) */
@@ -237,9 +225,12 @@ const renkAdi = (r: KitRengi) => (r.ad ? `${r.hex} (${r.ad})` : r.hex);
 /** Kitteki yazı tipi adları: "Fraunces + Plus Jakarta Sans" → ["Fraunces", "Plus Jakarta Sans"] */
 const yaziTipiAdlari = (s: string) => s.replace(/\(.*?\)/g, '').split(/\+|,| ve /).map(x => x.trim()).filter(Boolean);
 
+/** Oyunun kiti, adı aynı olan mekânın (dükkân, otel) kartıyla eşleşti mi; oyunun sahne ve arayüz renkleri o karta girmez */
+const oyunKitiMekanKarti = (kit: KitMarkasi, kart: KkmMarkaKarti) => markaGrubu(kit) === 'oyun' && !['marka', 'oyun_tanitim'].includes(kart.tur);
+
 /**
  * Eşleşen kart ile kit klasörünün farkları; sıra: renk, logo, yazı tipi. Yazı tipi yalnız kitte
- * yazı tipi adı kayıtlıyken karşılaştırılır.
+ * yazı tipi adı kayıtlıyken karşılaştırılır. Oyunun kiti mekân kartıyla eşleştiyse kitin fazla renkleri fark değildir (24 Aralık).
  */
 export function kartFarklari(kit: KitMarkasi, kart: KkmMarkaKarti, genelRenkler: KitRengi[] = []): string[] {
   const satirlar: string[] = [];
@@ -251,7 +242,7 @@ export function kartFarklari(kit: KitMarkasi, kart: KkmMarkaKarti, genelRenkler:
   }
   const kkmSet = new Set(kkmRenkleri);
   const gorulen = new Set<string>();
-  for (const r of kit.renkler) {
+  for (const r of oyunKitiMekanKarti(kit, kart) ? [] : kit.renkler) {
     if (gorulen.has(r.hex)) continue;
     gorulen.add(r.hex);
     if (!kkmSet.has(r.hex)) satirlar.push(`Kitteki renk KKM'de yok: ${renkAdi(r)}`);
@@ -270,31 +261,24 @@ export function kartFarklari(kit: KitMarkasi, kart: KkmMarkaKarti, genelRenkler:
 }
 
 /**
- * Kit ile KKM'nin farkları. Eşleşme adla (Türkçe harf, büyük-küçük farkı yok). Kit klasörü
- * marka kartına ya da oyun kaydına denk gelirse kayıtlı sayılır; renk, logo ve yazı tipi yalnız
- * marka kartında karşılaştırılır (oyun kaydında bu alanlar yok).
+ * Kit ile KKM'nin farkları. Eşleşme adla (Türkçe harf, büyük-küçük farkı yok). Kaydı olmayan kit klasörü fark değildir
+ * (24 Aralık): Markalar sayfası kitten çizilir, marka kaydı açılmaz. Ters yön, kitte klasörü olmayan kart, listelenir.
  */
-export function markaKitiFarklari(kit: MarkaKiti, kartlar: KkmMarkaKarti[], oyunlar: KkmOyunu[] = []): MarkaKitiFarklari {
-  const kayitsizKitler: KitMarkasi[] = [];
+export function markaKitiFarklari(kit: MarkaKiti, kartlar: KkmMarkaKarti[]): MarkaKitiFarklari {
   const eslesenler: EslesenFark[] = [];
   const eslesenKartlar = new Set<string>();
   for (const m of kit.markalar) {
     const adlar = new Set(kitAdlari(m));
-    const uyan = kartlar.filter(k => adlar.has(adAnahtari(k.baslik)));
-    const oyunVar = oyunlar.some(o => adlar.has(adAnahtari(o.baslik)) || (!!o.ad && adlar.has(adAnahtari(o.ad))));
-    if (!uyan.length && !oyunVar) { kayitsizKitler.push(m); continue; }
-    for (const k of uyan) {
+    for (const k of kartlar.filter(x => adlar.has(adAnahtari(x.baslik)))) {
       eslesenKartlar.add(k.id);
       const satirlar = kartFarklari(m, k, kit.genelRenkler);
       if (satirlar.length) eslesenler.push({ kit: m, kayit: k, satirlar });
     }
   }
-  const kitsizKartlar = kartlar.filter(k => !eslesenKartlar.has(k.id));
-  return { kayitsizKitler, kitsizKartlar, eslesenler };
+  return { kitsizKartlar: kartlar.filter(k => !eslesenKartlar.has(k.id)), eslesenler };
 }
 
-export const farkVarMi = (f: MarkaKitiFarklari) =>
-  f.kayitsizKitler.length > 0 || f.kitsizKartlar.length > 0 || f.eslesenler.length > 0;
+export const farkVarMi = (f: MarkaKitiFarklari) => f.kitsizKartlar.length > 0 || f.eslesenler.length > 0;
 
 // ---------------------------------------------------------------- Markalar sayfası (22 Aralık)
 

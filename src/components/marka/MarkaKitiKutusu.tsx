@@ -157,9 +157,7 @@ const SATIR = `text-[12px] ${YAZI}`;
 export const MarkaKitiFarklariKarti: React.FC<{ items: Item[] }> = ({ items }) => {
   const d = useMarkaKiti();
   const farklar = useMemo(() => {
-    if (d.durum !== 'hazir') return null;
-    const { kartlar, oyunlar } = kkmMarkaGirdisi(items);
-    return markaKitiFarklari(d.kit, kartlar, oyunlar);
+    return d.durum === 'hazir' ? markaKitiFarklari(d.kit, kkmMarkaGirdisi(items)) : null;
   }, [d, items]);
   if (!farklar || !farkVarMi(farklar)) return null;
   return <MarkaKitiFarklariGorunumu f={farklar} />;
@@ -172,18 +170,8 @@ export const MarkaKitiFarklariGorunumu: React.FC<{ f: ReturnType<typeof markaKit
       <div className="flex-1 min-w-0 space-y-2">
         <div>
           <p className={`text-[13px] font-semibold ${YAZI}`}>Marka kiti farkları</p>
-          <p className={`mt-0.5 text-[12px] ${IKINCIL}`}>Ajansın marka kiti (tek kaynak) ile KKM'deki marka kartları ve oyun kayıtları karşılaştırıldı. Yalnız listeler; hiçbir kayda yazmaz.</p>
+          <p className={`mt-0.5 text-[12px] ${IKINCIL}`}>Ajansın marka kiti (tek kaynak) ile KKM'deki marka kartları karşılaştırıldı. Yalnız listeler; hiçbir kayda yazmaz.</p>
         </div>
-        {f.kayitsizKitler.length > 0 && (
-          <div>
-            <p className={ETIKET}>Kitte var, KKM'de kaydı yok · {f.kayitsizKitler.length}</p>
-            <KisaListe className="mt-1 space-y-0.5">
-              {f.kayitsizKitler.map(m => (
-                <li key={m.klasor} className={SATIR}>{m.ad || m.klasor}<span className={IKINCIL}> · {m.tur || 'tür yok'} · {m.klasor}/</span></li>
-              ))}
-            </KisaListe>
-          </div>
-        )}
         {f.kitsizKartlar.length > 0 && (
           <div>
             <p className={ETIKET}>KKM'de var, kitte klasörü yok · {f.kitsizKartlar.length}</p>
