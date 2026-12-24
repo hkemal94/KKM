@@ -6,7 +6,7 @@ import { CIKIS_YOLU, cikisiCoz, type CikisDenetimi, type CikisDurumu, type Cikis
 
 /**
  * Yayın hazırlığı (15 Aralık, Kemal onayladı; plan: ajansın
- * `oneriler/2026-12-15-kkm-yayin-hazirligi-plani.md`). Bütün oyunlar aynı 26
+ * `oneriler/2026-12-15-kkm-yayin-hazirligi-plani.md`). Bütün oyunlar aynı 30
  * maddeyi görür; maddelerin adı, sırası, grubu ve kimin işi olduğu yalnız
  * burada yazılır. Her oyunun durumu kendi deposunda, bugünkü çıkış dosyasının
  * (`docs/cikis-hazirlik.json`) içinde, `yayin` alanında durur; ajans öneri
@@ -54,7 +54,7 @@ export const YAYIN_GRUPLARI: { id: string; ad: string }[] = [
 
 const t = (no: number, id: string, grup: string, ad: string, kim: string, kanitIpucu: string): YayinTanimi => ({ id, no, grup, ad, kim, kanitIpucu });
 
-/** Ortak 25 madde (plan, 2. bölüm) ve 24 Aralık'ta eklenen 26. Numara ve kimlikler değişmez; ajans dosyada bu kimlikleri yazar. */
+/** Ortak 25 madde (plan, 2. bölüm) ve 24 Aralık'ta eklenen 26–30. Numara ve kimlikler değişmez; ajans dosyada bu kimlikleri yazar. */
 export const YAYIN_MADDELERI: YayinTanimi[] = [
   t(1, 'play-hesabi', 'hesaplar', 'Play geliştirici hesabı onaylı', 'Kemal', 'uygulama oluşturulabiliyor'),
   t(2, 'tacir-beyani', 'hesaplar', 'Tacir (satıcı) beyanı', 'Kemal', 'kapali-test.md'),
@@ -80,10 +80,20 @@ export const YAYIN_MADDELERI: YayinTanimi[] = [
   t(26, 'acilis-denemesi', 'paket', 'Simülatör açılış denemesi (Android 13–16)', 'Ajans', '"Android paketi" iş akışı'),
   t(21, 'yukleme-anahtari', 'paket', 'Yükleme anahtarı ve sırlar', 'Kemal', 'paket özeti "İmzalı"'),
   t(22, 'play-uygulama', 'yayin', 'Uygulama Play\'de oluşturuldu, bilgiler girildi', 'Kemal', ''),
+  // Kemal, 24 Aralık: her oyunda kapalı test başlamadan önce bu dördü hazır olur (DK Lite'tan ders).
+  t(27, 'admob-test-modu', 'yayin', 'AdMob kaydı var, yüklenecek sürüm test modunda', 'Ajans + Kemal', 'paket özeti'),
+  t(28, 'testci-listesi', 'yayin', 'Testçi listesi: Google grubu kanala bağlı', 'Kemal', ''),
+  t(29, 'testci-siparisi', 'yayin', 'Testers Community siparişi (ücretli)', 'Kemal', ''),
+  t(30, 'kemal-telefonu', 'yayin', 'Aynı paket dahili paylaşımla Kemal\'in telefonunda açıldı', 'Ajans + Kemal', ''),
   t(23, 'kapali-test', 'yayin', 'Kapalı test: en az 12 kişi, 14 gün', 'Kemal', ''),
   t(24, 'acik-yayin', 'yayin', 'Herkese açık yayın başvurusu', 'Kemal', ''),
   t(25, 'magaza-baglantisi', 'yayin', 'Mağaza bağlantısı ve app-ads doğrulaması', 'Ajans', '')
 ];
+/**
+ * Kapalı testten önce hazır olacak dört iş. Oyunun dosyasında henüz yazmıyorsa "bilinmiyor" görünür ama "Senin payın"a
+ * düşmez: ajans yazana kadar Kemal'den bir şey beklenmez.
+ */
+export const TEST_ONCESI: ReadonlySet<string> = new Set(['admob-test-modu', 'testci-listesi', 'testci-siparisi', 'kemal-telefonu']);
 export const YAYIN_TOPLAM = YAYIN_MADDELERI.length;
 
 export interface YayinMaddesi extends YayinTanimi {
@@ -134,8 +144,8 @@ const SIRALAR: Record<string, YayinSirasi> = { kemal: 'Kemal', kol: 'Kol', ajans
 const sirayiCoz = (v: unknown): YayinSirasi | undefined => SIRALAR[yazi(v).toLocaleLowerCase('tr')];
 
 /** Kemal'in şu an yapabileceği iş mi: dosyada sıra yazıyorsa o, yazmıyorsa sahibi arasında Kemal varsa evet */
-export const kemalinSirasi = (m: Pick<YayinMaddesi, 'durum' | 'kim' | 'sira'>) =>
-  m.durum !== 'yapildi' && m.durum !== 'gerekmiyor' && (m.sira ? m.sira === 'Kemal' : /Kemal/.test(m.kim));
+export const kemalinSirasi = (m: Pick<YayinMaddesi, 'id' | 'durum' | 'kim' | 'sira'>) =>
+  m.durum !== 'yapildi' && m.durum !== 'gerekmiyor' && !(m.durum === 'bilinmiyor' && !m.sira && TEST_ONCESI.has(m.id)) && (m.sira ? m.sira === 'Kemal' : /Kemal/.test(m.kim));
 
 const eskidenDurum = (d: CikisDurumu): YayinDurumu => (d === 'var' ? 'yapildi' : d === 'yarim' ? 'taslak' : 'yapilmadi');
 
@@ -194,7 +204,7 @@ function yeniMaddeler(yayin: unknown): Map<string, Record<string, unknown>> {
 }
 
 /**
- * Ham JSON'u 26 maddelik yayın hazırlığına çevirir. Ne `yayin` ne `gruplar`
+ * Ham JSON'u 30 maddelik yayın hazırlığına çevirir. Ne `yayin` ne `gruplar`
  * varsa null. Dosyada olmayan madde "bilinmiyor"dur; taslak hiçbir zaman
  * "yapıldı" sayılmaz.
  */

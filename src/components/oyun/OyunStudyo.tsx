@@ -61,7 +61,7 @@ import { oyunKimliginiOku } from '../../lib/oyunKimligi';
  *               ve Eski süreç'in yerine geçer (hepsinin içeriği fazların içinde). Öbür oyunlarda aşağıdaki sekmeler.
  *   Bugün     — 22 Aralık (Kemal; eski Özet'in yerine, `OyunBugun`): neredeyiz, senden
  *               beklenen, dene; son değişenler, sırada, pullar altta kapalı
- *   Yayın     — Kemal'in bitmemiş payı üstte; ortak 26 madde (`YayinHazirligi`), mağaza rehberi ve
+ *   Yayın     — Kemal'in bitmemiş payı üstte; ortak 30 madde (`YayinHazirligi`), mağaza rehberi ve
  *               ajansın oyun belgeleri (`OyunBelgeleri`) kapalı
  *   Görseller — son altı ekran görüntüsü (gerisi düğmeyle); kendi sayfalarında assetler, logo ve ilham; oyuna özel olanlar (Minigolf: Bölümler,
  *               Planlar ve çizimler · Imperial: Bina ve kat planları)
@@ -788,7 +788,7 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
         </div>
       );
 
-  /** Yayın: Kemal'in payı üstte; 26 madde, mağaza rehberi (depoda varsa) ve ajansın oyun belgeleri kapalı */
+  /** Yayın: Kemal'in payı üstte; 30 madde, mağaza rehberi (depoda varsa) ve ajansın oyun belgeleri kapalı */
   const Yayin = depo ? (
     <YayinHazirligiSekmesi depo={depo} oyun={oyunAdi(oyunKaydi) || ''} ekler={[
       { id: 'magaza', ad: 'Mağaza rehberi', icerik: (

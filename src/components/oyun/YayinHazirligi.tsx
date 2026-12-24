@@ -15,9 +15,9 @@ import {
 
 /**
  * Yayın sekmesi (15 Aralık, Kemal; eski "Çıkışa hazırlık" bununla birleşti):
- * bütün oyunların ortak 26 maddesi (`lib/yayinHazirligi.ts`), durumu oyunun
+ * bütün oyunların ortak 30 maddesi (`lib/yayinHazirligi.ts`), durumu oyunun
  * deposundaki `docs/cikis-hazirlik.json`'dan. Her satırda durum, kim, kanıt.
- * 22 Aralık (Kemal, Oyunlar planı 3. adım): üstte sayı ve yalnız Kemal'in bitmemiş payı; 26 maddenin tamamı,
+ * 22 Aralık (Kemal, Oyunlar planı 3. adım): üstte sayı ve yalnız Kemal'in bitmemiş payı; 30 maddenin tamamı,
  * mağaza rehberi ve oyun belgeleri altta kapalı.
  * "Yaptım" ajansa istek düşer (`kkm/istekler.json`); kayda ve depoya bir şey
  * yazılmaz, madde ajans dosyayı güncelleyince değişir.
@@ -182,7 +182,7 @@ const SeninPayin: React.FC<{ l: YayinMaddesi[]; depo: string; oyun: string; onGi
   );
 };
 
-/** 26 maddenin tamamı, grup grup; altında eski liste ve oyunun topladığı veri */
+/** 30 maddenin tamamı, grup grup; altında eski liste ve oyunun topladığı veri */
 const ButunListe: React.FC<{ veri: YayinHazirligi; depo: string; oyun: string; onGitti: () => void; onYenile: () => void }> = ({ veri, depo, oyun, onGitti, onYenile }) => (
   <div className="space-y-3">
     <div className="flex flex-wrap items-center gap-2">
@@ -191,7 +191,7 @@ const ButunListe: React.FC<{ veri: YayinHazirligi; depo: string; oyun: string; o
       <a href={depoSayfasi(depo, CIKIS_YOLU)} target="_blank" rel="noreferrer" className={DUGME_BOS}><ExternalLink className="w-3.5 h-3.5" /> Depoda aç</a>
     </div>
     {veri.bicim === 'eski' && (
-      <p className={`text-[12px] leading-snug ${IKINCIL}`}>Dosya eski biçimde: eşleşen maddeler eski listeden çevrildi, gerisi "bilinmiyor". Ajans dosyayı 26 maddeye göre güncelleyince dolar.</p>
+      <p className={`text-[12px] leading-snug ${IKINCIL}`}>Dosya eski biçimde: eşleşen maddeler eski listeden çevrildi, gerisi "bilinmiyor". Ajans dosyayı {YAYIN_TOPLAM} maddeye göre güncelleyince dolar.</p>
     )}
     <div className="grid gap-3 grid-cols-1 lg:grid-cols-2 items-start">
       {YAYIN_GRUPLARI.map(g => {
