@@ -5,7 +5,7 @@ import { yalnizYil, yasamAyir } from '../../lib/kisiYillari';
 import { semaAlanlari, takmaAdlar } from '../../lib/alanSablonu';
 import { parseKunye } from './kunyeParser';
 import { tamAd } from '../../lib/kisiAdi';
-import { kisiAlaniGizli, kisiAlaniEksikSayilmaz } from '../../lib/kisiKunyeKurallari';
+import { kisiAlaniBosKalabilir, kisiAlaniGizli, kisiAlaniEksikSayilmaz } from '../../lib/kisiKunyeKurallari';
 
 /**
  * ItemType değerleri ile künye şemasının anahtarları birebir aynı değil
@@ -341,6 +341,16 @@ export function renkKodlari(metin: string): string[] {
 export const kunyeDolu = (v: string): boolean => !!v.trim() && !/^\s*bilinmiyor\W*$/i.test(v);
 
 /**
+ * Kişide boş kalması olağan alan (24 Aralık, Kemal): herkeste Lakabı, anakarada yaşayanda Evi. Eksik
+ * sayılmaz ama künyede boş görünür; onaylanan öneri yine yazılabilir (`Bosluklar.tsx` → `yazilabilirler`).
+ */
+export function bosKalabilir(item: Item, alanId: string): boolean {
+  if (schemaKeyFor(item.type) !== 'kisi') return false;
+  const ad = semaAlanlari('kisi').find(f => f.id === alanId)?.label;
+  return kisiAlaniBosKalabilir({ koken: kisiKokeni(item) }, alanId, ad);
+}
+
+/**
  * Boş kalınca eksik sayılmayan alan (24 Kasım, Kemal): gerçek dünya yerinin
  * (Küçükkuyu, Assos…) Düzada'da mahallesi yoktur; Mahalle alanı boş kalır.
  * 1 Aralık: kişide cinsiyete, role ve kökene ("Anakarada yaşar") göre (`lib/kisiKunyeKurallari.ts`).
@@ -350,6 +360,7 @@ export function eksikSayilmaz(item: Item, alanId: string): boolean {
   // Kişi (1 Aralık, Kemal): erkekte Doğumdaki soyadı ve Doğduğu aile; Emekli ve Ev hanımında Çalıştığı yer;
   // anakarada yaşayanda Mahalle
   if (schemaKeyFor(item.type) !== 'kisi') return false;
+  if (bosKalabilir(item, alanId)) return true;
   if (alanId === 'workplace') return kisiAlaniEksikSayilmaz({ rol: kisiRolu(item) }, alanId);
   if (alanId === 'region') return kisiAlaniEksikSayilmaz({ koken: kisiKokeni(item) }, alanId);
   return kisiAlaniEksikSayilmaz({ cinsiyet: kisiCinsiyeti(item) }, alanId);

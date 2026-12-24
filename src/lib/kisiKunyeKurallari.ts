@@ -11,6 +11,10 @@
  *     (alan görünmeye devam eder).
  *   - Köken alanı (`metadata.profile.origin`) "Anakarada yaşar" olan kişi adada oturmaz:
  *     "Mahalle" künyede görünmez (düzenleyicide durur), eksik sayılmaz (1 Aralık, Kemal).
+ *     24 Aralık (Kemal: "Öneri ok"): "Anakarada yaşar" ile başlayan her köken sayılır ("Anakarada
+ *     yaşar; adaya gelmedi" gibi); "Evi" de eksik sayılmaz ama alan durur, doldurulabilir.
+ *   - "Lakabı" (Kemal'in şablona eklediği alan) herkeste isteğe bağlıdır: künyede görünür, boşsa
+ *     eksik sayılmaz (24 Aralık). Alan adıyla tanınır; kayıttaki şablona dokunulmaz.
  *
  * Saf iş: kayda bir şey yazmaz. Mevcut kişilerin cinsiyetini ajans
  * `alaniDegistir` kararıyla önerir; kayda Kemal "Uygula"ya basınca girer.
@@ -35,8 +39,21 @@ export const ERKEKTE_OLMAYAN_ALANLAR: ReadonlySet<string> = new Set(['dogumSoyad
 export const cinsiyeteGoreGizli = (cinsiyet: unknown, alanId: string): boolean =>
   cinsiyetOku(cinsiyet) === 'Erkek' && ERKEKTE_OLMAYAN_ALANLAR.has(alanId);
 
-/** Köken alanı "Anakarada yaşar" mı (büyük küçük harf ve boşluk farkı yok) */
-export const anakaradaMi = (koken: unknown): boolean => typeof koken === 'string' && kucuk(koken) === 'anakarada yaşar';
+/**
+ * Köken alanı "Anakarada yaşar" ile mi başlıyor (büyük küçük harf ve boşluk farkı yok). Ardından başka
+ * söz gelebilir ("Anakarada yaşar; adaya gelmedi"); "Anakarada yaşardı", "Anakaradan geldi" sayılmaz.
+ */
+export const anakaradaMi = (koken: unknown): boolean => typeof koken === 'string' && /^anakarada yaşar(?!\p{L})/u.test(kucuk(koken));
+
+/** Alanın adı "Lakabı" ya da "Lakap" mı (alan Kemal'in şablonunda; kimliği değişebilir, adı okunur) */
+export const lakapAlaniMi = (alanAdi: unknown): boolean => typeof alanAdi === 'string' && /^(lakabı|lakap)$/.test(kucuk(alanAdi));
+
+/**
+ * Boş kalması olağan alan (24 Aralık, Kemal): herkeste Lakabı, anakarada yaşayanda Evi. Künyede boş
+ * görünür ve doldurulabilir; yalnız eksik ve taslak sayımına girmez.
+ */
+export const kisiAlaniBosKalabilir = (kisi: { koken?: unknown }, alanId: string, alanAdi?: string): boolean =>
+  lakapAlaniMi(alanAdi) || (alanId === 'evi' && anakaradaMi(kisi.koken));
 
 /** Künyeyi okurken görünmeyen kişi alanı: erkekte iki alan, anakarada yaşayanda Mahalle */
 export const kisiAlaniGizli = (kisi: { cinsiyet?: unknown; koken?: unknown }, alanId: string): boolean =>

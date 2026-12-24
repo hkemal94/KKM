@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Check, ChevronDown, ChevronRight, PenLine } from 'lucide-react';
 import type { Item, ItemType, WikiSection } from '../types';
 import { semaAlanlari } from '../lib/alanSablonu';
-import { schemaKeyFor, TYPE_LABELS, WIKI_TYPES, getKunyeFields, getArticleBody, mahalleEslesir, eslesmeBasligi, eksikSayilmaz } from './wiki/wikiSchema';
+import { schemaKeyFor, TYPE_LABELS, WIKI_TYPES, getKunyeFields, getArticleBody, mahalleEslesir, eslesmeBasligi, bosKalabilir, eksikSayilmaz } from './wiki/wikiSchema';
 import { parseKunye } from './wiki/kunyeParser';
 import { SayfaRayi, type RayBolumu } from './SayfaRayi';
 import { ADA_KIMLIGI } from '../lib/vikiSifirlama';
@@ -106,7 +106,12 @@ const bolumeYaz = (id: string) => (item: Item, deger: string): Item => ({
   updatedAt: Date.now()
 });
 
-export function bosluklariCikar(items: Item[]): Bosluk[] {
+/**
+ * `yazilabilirler`: ekranda sorulmayan ama boş kalması olağan alanlar da gelir (kişide Lakabı, anakarada
+ * yaşayanda Evi; 24 Aralık). Yalnız Kemal'in onayladığı öneriyi yazan yerler kullanır; sayan ve listeleyen
+ * ekranlar kullanmaz.
+ */
+export function bosluklariCikar(items: Item[], { yazilabilirler = false }: { yazilabilirler?: boolean } = {}): Bosluk[] {
   const cikti: Bosluk[] = [];
   const mahalleListesi = mahalleBasliklari(items);
   const mahalleler = mahalleListesi.map(m => m.ad);
@@ -126,7 +131,7 @@ export function bosluklariCikar(items: Item[]): Bosluk[] {
     for (const s of sorular) {
       if (ATLANAN_ALAN.has(s.id) || s.istegeBagli) continue;
       // Gerçek yerin Mahalle alanı boş kalır, sorulmaz (24 Kasım, Kemal)
-      if (eksikSayilmaz(item, s.id)) continue;
+      if (eksikSayilmaz(item, s.id) && !(yazilabilirler && bosKalabilir(item, s.id))) continue;
       // Mahalle yazılı ama hiçbir mahalleyle eşleşmiyorsa boş sayılır (2 Ekim)
       if (s.id === 'region' && MAHALLELI.has(item.type as ItemType) && mahalleler.length) {
         const yazili = yazilanMahalle(item);
