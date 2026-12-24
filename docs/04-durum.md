@@ -14,6 +14,7 @@ burası "şu an neredeyiz"i söyler. Kısa tutulur.
 
 - Kemal, 24 Aralık: Buffer yok; tek yerden, zamanlı paylaşım KKM'den, önce ücretsiz API'lerle. **6 Aralık'taki "paylaşım elle kalır" kararının yerine geçer.** Hiçbir gönderi Kemal o gönderide özeti görüp onaylamadan gitmez; "Paylaşıldı"yı yine yalnız Kemal işaretler.
 - **Ekran:** Sosyal medya → Gönderiler'in üstünde kapalı "Bağlantılar": YouTube bağlanır; Instagram, Facebook, Threads, Pinterest "sırada"; TikTok "elle"; X "sonra (ücretli)". Gönderi kartında "YouTube'a zamanla": video, başlık, iki soru (çocuklar için, yapay içerik; önden seçili gelmez), özet onayı, ilerleme, sonuç ve bağlantı. Yalnız "Onaylandı" gönderi.
+- Kanallar tek Google projesinden bağlanır; Kemal yönettiği kanalı Google'ın ekranında seçer (Kemal, 24 Aralık).
 - **Saat YouTube'da durur:** video gizli yüklenir, kartın İstanbul saatinde herkese açılır. Dosya tarayıcıdan doğrudan YouTube'a gider, KKM'de saklanmaz; bağlantı koparsa kaldığı yerden sürer.
 - **TikTok ve YouTube ayrı kanal.** Eski "TikTok + YouTube Shorts" kaydı ekranda ikisi işaretli görünür; kayda ancak Kemal o gönderiyi değiştirince yazılır (`kanalAyri`).
 - **Sahip kapısı:** `/api/sosyal`, `/api/youtube`, `/api/yayin` yalnız `KKM_SAHIP_UID`deki kişiye açık (`src/sunucu/kimlik.ts`). Ayar yoksa kapı kapalı, ekran "Sahip ayarı girilmedi" der.
