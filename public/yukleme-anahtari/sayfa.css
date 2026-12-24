@@ -6,7 +6,6 @@
 body { margin: 0; background: #F3EFE8; color: #0E1C4F; font: 400 15px/1.55 Poppins, sans-serif }
 main { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px }
 header { margin-bottom: 16px }
-.ust { margin: 0; font-size: 13px; font-weight: 600 }
 h1 { margin: 0 0 4px; font-size: 26px; line-height: 1.2 }
 h2 { margin: 0 0 8px; font-size: 17px; display: flex; align-items: center; gap: 8px }
 h2 span { width: 26px; height: 26px; border-radius: 50%; background: #0E1C4F; color: #F3EFE8; font-size: 13px; display: grid; place-items: center }
@@ -18,7 +17,16 @@ label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px }
 input[type=password], input[type=text] { width: 100%; height: 46px; margin-bottom: 12px; padding: 0 12px; border: 1px solid #8C8375; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px }
 input[type=checkbox] { width: 20px; height: 20px; margin: 0; accent-color: #0E1C4F }
 .kutu { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; cursor: pointer }
+#hedef { background: #0E1C4F; border-color: #0E1C4F; color: #F3EFE8 }
+#hedef p { margin: 0 }
+#hedef .etiket { font-size: 13px }
+#hedef .oyunAdi { font-size: 24px; line-height: 1.25; font-weight: 700; margin-bottom: 10px }
+#hedef .depoAdi { font-size: 18px; line-height: 1.3; font-weight: 600; overflow-wrap: anywhere }
+.oyun { display: block; min-height: 44px; margin-top: 8px; padding: 10px 14px; border: 1px solid #8C8375; border-radius: 10px; background: #fff; color: inherit; text-decoration: none }
+.oyun strong, .oyun span { display: block }
+.oyun span { font-size: 13px; color: #5C5241 }
 .not { font-size: 13px; color: #5C5241 }
+h2.hata { font-size: 17px }
 .hata { color: #A32E35; font-size: 14px; font-weight: 600 }
 .hata:empty { display: none }
 .tamam { margin: 8px 0 0; font-weight: 600; font-size: 14px; color: #2A5A4E }

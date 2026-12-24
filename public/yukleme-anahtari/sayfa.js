@@ -1,17 +1,43 @@
 /*
- * DK Lite yükleme anahtarı (23 Aralık, Kemal'in kendi tarayıcısında).
+ * Oyunun yükleme anahtarı (23 Aralık, Kemal'in kendi tarayıcısında; 24 Aralık: oyun adresten, izinli listeden).
  * Anahtar ve parola yalnız bu sayfanın belleğinde durur: ağa gönderilmez,
  * tarayıcıya kaydedilmez, konsola yazılmaz. Sayfa kapanınca gider.
  * Özel anahtarı tarayıcının kendi şifreleme aracı (Web Crypto) üretir;
  * node-forge yalnız sertifikayı ve PKCS12 dosyasını yazar.
  */
+import { ANAHTAR_OYUNLARI, adrestekiOyun, sayfaAdresi, sirSayfasi } from './oyunlar.js';
+
 (function () {
-  'use strict';
-  const TAKMA_AD = 'dklite-yukleme';
-  const DOSYA = 'dklite-yukleme.p12';
   const GUN = 10000;
   const TUR_SAYISI = 10000; // parola türetme tekrarı; Java'nın kendi PKCS12 varsayılanı
   const $ = id => document.getElementById(id);
+
+  // Oyun belli değilse sayfa burada durur: üretme düğmesi görünmez, bağlanmaz. Kendiliğinden bir oyun seçilmez.
+  const OYUN = adrestekiOyun(location.search);
+  if (!OYUN) {
+    if (new URLSearchParams(location.search).get('oyun')) {
+      $('secimBaslik').textContent = 'Bu oyun listede yok';
+      $('secimNeden').textContent = 'Adresteki oyun kodu tanınmadı.';
+    }
+    for (const o of ANAHTAR_OYUNLARI) {
+      const a = document.createElement('a');
+      a.className = 'oyun'; a.href = sayfaAdresi(o);
+      const ad = document.createElement('strong'); ad.textContent = o.ad;
+      const depo = document.createElement('span'); depo.textContent = o.depo;
+      a.append(ad, depo);
+      $('secenekler').append(a);
+    }
+    return;
+  }
+  const { ad: OYUN_ADI, depo: DEPO, takmaAd: TAKMA_AD, dosya: DOSYA } = OYUN;
+  document.title = `${OYUN_ADI} · Yükleme anahtarı`;
+  for (const [sinif, yazi] of [['oyunAdi', OYUN_ADI], ['depoAdi', DEPO], ['dosyaAdi', DOSYA]]) {
+    for (const e of document.querySelectorAll(`.${sinif}`)) e.textContent = yazi;
+  }
+  $('github').href = sirSayfasi(OYUN);
+  $('secim').hidden = true;
+  for (const id of ['hedef', 'uyari', 'adim1']) $(id).hidden = false;
+
   let p12 = null; // dosyanın ham baytları
   let parola = '';
   let indirildi = false;
@@ -39,7 +65,8 @@
     s.serialNumber = Array.from(no, x => x.toString(16).padStart(2, '0')).join('');
     s.validity.notBefore = new Date();
     s.validity.notAfter = new Date(s.validity.notBefore.getTime() + GUN * 86400000);
-    const kim = [{ name: 'commonName', value: 'DK Lite' }];
+    // Türkçe harfli ad UTF-8 yazılır; düz adda eskisi gibi
+    const kim = [{ name: 'commonName', value: OYUN_ADI, ...(/^[\x20-\x7e]+$/.test(OYUN_ADI) ? {} : { valueTagClass: forge.asn1.Type.UTF8 }) }];
     s.setSubject(kim);
     s.setIssuer(kim);
     s.sign(ozel, forge.md.sha256.create());

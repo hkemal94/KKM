@@ -7,23 +7,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
-<title>DK Lite · Yükleme anahtarı</title>
+<title>Yükleme anahtarı</title>
 <link rel="icon" href="/favicon.svg">
 <link rel="stylesheet" href="/yukleme-anahtari/sayfa.css">
 <script src="/yukleme-anahtari/forge.min.js" defer></script>
-<script src="/yukleme-anahtari/sayfa.js" defer></script>
+<script src="/yukleme-anahtari/sayfa.js" type="module"></script>
 </head>
 <body>
 <main>
   <header>
-    <p class="ust">DK Lite</p>
     <h1>Yükleme anahtarı</h1>
     <p>Google Play'e gidecek paketi imzalayan dosya. Bir kez yapılır. Her şey bu tarayıcıda olur, hiçbir yere gönderilmez.</p>
   </header>
 
-  <p class="uyari"><strong>Dosyayı ve parolayı kimseye gönderme:</strong> sohbete, Kol'a ya da ajansa da. Bitirene kadar bu sayfayı kapatma ya da yenileme; kapanınca değerler silinir.</p>
+  <!-- Oyun belli değilken görünen tek kutu budur; sayfa.js oyunu listede bulunca aşağıdakileri açar -->
+  <section id="secim">
+    <h2 id="secimBaslik" class="hata" role="alert">Oyun seçilmedi</h2>
+    <p><span id="secimNeden">Bu adreste hangi oyun olduğu yazmıyor.</span> Anahtar oluşturulmadı. Her oyunun anahtarı ayrıdır; oyunu buradan seç.</p>
+    <div id="secenekler"></div>
+  </section>
 
-  <section id="adim1">
+  <section id="hedef" hidden>
+    <p class="etiket">Bu anahtar şu oyunun</p>
+    <p class="oyunAdi"></p>
+    <p class="etiket">Gireceğin GitHub deposu</p>
+    <p class="depoAdi"></p>
+  </section>
+
+  <p id="uyari" class="uyari" hidden><strong>Dosyayı ve parolayı kimseye gönderme:</strong> sohbete, Kol'a ya da ajansa da. Bitirene kadar bu sayfayı kapatma ya da yenileme; kapanınca değerler silinir.</p>
+
+  <section id="adim1" hidden>
     <h2><span>1</span> Parola seç</h2>
     <div id="parolaAlani">
       <label for="parola">Parola</label>
@@ -31,7 +44,7 @@
       <label for="parola2">Aynı parola, bir daha</label>
       <input id="parola2" type="password" autocomplete="new-password" autocapitalize="none" spellcheck="false" aria-describedby="hata">
       <label class="kutu"><input id="goster" type="checkbox"> Parolayı göster</label>
-      <p id="kural" class="not">En az 12 karakter. Türkçe harf (ç, ğ, ı, ö, ş, ü) ve boşluk olmasın. <strong>Bunu parola yöneticine kaydet.</strong></p>
+      <p id="kural" class="not">En az 12 karakter. Türkçe harf (ç, ğ, ı, ö, ş, ü) ve boşluk olmasın. <strong>Bunu parola yöneticine oyunun adıyla kaydet: <span class="oyunAdi"></span>.</strong></p>
       <p id="hata" class="hata" role="alert"></p>
       <button id="olustur" class="ana" type="button">Anahtarı oluştur</button>
     </div>
@@ -42,13 +55,14 @@
     <h2><span>2</span> Yedeğini indir</h2>
     <p>Dosyayı parola yöneticine ya da güvendiğin bir yere koy.</p>
     <button id="indir" class="ana" type="button">Anahtar dosyasını indir (yedek)</button>
-    <p id="indi" class="tamam" hidden>İndirme başladı: dklite-yukleme.p12. İndirilenler'de olduğunu gör.</p>
+    <p id="indi" class="tamam" hidden>İndirme başladı: <span class="dosyaAdi"></span>. İndirilenler'de olduğunu gör.</p>
   </section>
 
   <section id="adim3" hidden>
     <h2><span>3</span> GitHub'a gir</h2>
     <p>Dört satırın her biri için: GitHub sayfasını aç, adı <strong>Name</strong> kutusuna, değeri <strong>Secret</strong> kutusuna yapıştır, <strong>Add secret</strong>'a bas. Sonra buraya dönüp sıradaki satıra geç.</p>
-    <a id="github" class="ana" href="https://github.com/hkemal94/DK-Lite/settings/secrets/actions/new" target="_blank" rel="noopener noreferrer">GitHub sayfasını aç</a>
+    <p>Açılan sayfanın üstünde <strong class="depoAdi"></strong> yazmalı; başka depo yazıyorsa girme.</p>
+    <a id="github" class="ana" target="_blank" rel="noopener noreferrer">GitHub sayfasını aç</a>
     <ol id="satirlar"></ol>
   </section>
 
@@ -60,7 +74,7 @@
 
   <section id="son" hidden>
     <h2>Tamam</h2>
-    <p>Değerler bu sayfadan silindi. KKM'de Oyunlar → DK Lite → Yayın'da "Yükleme anahtarı ve sırlar" satırında "Yaptım"a bas; paketi ajans üretir.</p>
+    <p>Değerler bu sayfadan silindi. KKM'de Oyunlar → <span class="oyunAdi"></span> → Yayın'da "Yükleme anahtarı ve sırlar" satırında "Yaptım"a bas; paketi ajans üretir.</p>
     <p id="pano" class="not"></p>
   </section>
 
