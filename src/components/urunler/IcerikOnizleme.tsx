@@ -144,7 +144,7 @@ export const KucukOnizleme: React.FC<{ anahtar: string; yollar: string[]; baslik
 );
 
 /** Büyük görünüm: yakınlaşır, çok sayfalıda yana kaydırılır (pul görünümüyle aynı el); altında kartın bilgisi */
-export const OnizlemeBuyuk: React.FC<{ anahtar: string; yollar: string[]; baslik: string; ilk: number; icerik?: Icerik; onKapat: () => void }> = ({ anahtar, yollar, baslik, ilk, icerik, onKapat }) => {
+export const OnizlemeBuyuk: React.FC<{ anahtar: string; yollar: string[]; baslik: string; ilk: number; icerik?: Icerik; /** Gösterilecek kanallar (eşleme tablosundan); yoksa kayıttakiler */ kanallar?: Icerik['kanallar']; onKapat: () => void }> = ({ anahtar, yollar, baslik, ilk, icerik, kanallar, onKapat }) => {
   const [sira, setSira] = useState(() => sayfaSirasi(ilk, yollar.length));
   const [olcek, setOlcek] = useState(1);
   const gorsel = useRef<YakinlasanGorselTutamagi>(null);
@@ -248,7 +248,7 @@ export const OnizlemeBuyuk: React.FC<{ anahtar: string; yollar: string[]; baslik
               <h2 className="text-[15px] font-semibold leading-snug break-words">{icerik.baslik}</h2>
               <div className="flex flex-wrap items-center gap-1.5 text-[11.5px]">
                 <span className="px-2 py-0.5 rounded-full bg-[#F3EFE8]/10">{TUR_ADI[icerik.tur] ?? icerik.tur}</span>
-                {icerik.kanallar.map(k => <span key={k} className="px-2 py-0.5 rounded-full border border-[#F3EFE8]/25">{PLATFORM_ADI[k] ?? k}</span>)}
+                {(kanallar ?? icerik.kanallar).map(k => <span key={k} className="px-2 py-0.5 rounded-full border border-[#F3EFE8]/25">{PLATFORM_ADI[k] ?? k}</span>)}
                 <span className="px-2 py-0.5 rounded-full bg-[#F26B6F] text-[#0E1C4F] dark:text-[#1C1C1C] font-semibold">{asamaAdi(icerik.asama)}</span>
               </div>
             </div>

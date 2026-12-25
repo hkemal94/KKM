@@ -1,15 +1,17 @@
 import React, { useMemo } from 'react';
 import { ArrowDown, ArrowRight, ExternalLink } from 'lucide-react';
 import { ASAMALAR, asamaAdi, varsayilanAsama, type Asama } from '../../lib/icerikAsamalari';
-import { PLATFORM_ADI, TUR_ADI, type Icerik, type IcerikDosyasi } from '../../lib/icerikProfilleri';
+import { PLATFORM_ADI, TUR_ADI, type Icerik, type IcerikDosyasi, type Profil } from '../../lib/icerikProfilleri';
 import { DIGER_GRUP, icerikGruplari } from '../../lib/icerikGruplari';
 import { gunYazisi, paylasimGunu, planGunu } from '../../lib/icerikSonGonderi';
 import { gosterilecekBaglanti } from '../../lib/gonderiGorseli';
 import { onizlemeYollari } from '../../lib/icerikTakvimi';
+import { nereyeGidecek } from '../../lib/nereyeGidecek';
 import { onizlemeYokGoster } from '../../lib/icerikOnizleme';
 import { DUGME_BOS, IKINCIL, KART, YAZI } from '../anasayfa/stil';
 import { OnizlemeSeridi } from './IcerikOnizleme';
 import { GonderiYazisiKutusu } from './GonderiYazisiKutusu';
+import { NereyeGidecek } from './NereyeGidecek';
 
 /**
  * İçerik → Profiller'in en üstü (24 Aralık, Kemal: "Görselleri ve postları KKM İçerik sayfasında neden
@@ -25,9 +27,12 @@ const BASLIK: Record<Asama, string> = { fikir: 'Fikirler', beklemede: 'Beklemede
 /** Planlanan günü olanlar öne, yakından uzağa; öbürleri dosyadaki sırayla */
 const gunSirasi = (l: Icerik[]) => [...l].sort((a, b) => (planGunu(a) || '9').localeCompare(planGunu(b) || '9'));
 
-const GonderiKarti: React.FC<{ anahtar: string; i: Icerik; konu: string; kisa: string; profilAdi: string; onAc: (sira: number) => void; onPano: () => void }> = ({ anahtar, i, konu, kisa, profilAdi, onAc, onPano }) => {
+const GonderiKarti: React.FC<{ anahtar: string; i: Icerik; konu: string; kisa: string; profiller: Profil[]; onAc: (sira: number) => void; onPano: () => void }> = ({ anahtar, i, konu, kisa, profiller, onAc, onPano }) => {
   const yollar = onizlemeYollari(i);
   const baglanti = gosterilecekBaglanti(i);
+  const profilAdi = profiller.find(p => p.id === i.profil)?.ad || '';
+  /** Listesi olan kartta kanallar tür satırında tekrar yazılmaz */
+  const listeli = i.asama !== 'paylasildi' && !!nereyeGidecek(i, profiller);
   const gun = i.asama === 'paylasildi' ? gunYazisi(paylasimGunu(i)) : planGunu(i) && gunYazisi(planGunu(i));
   return (
     <li id={gonderiYeri(i.id)} className={`${KART} scroll-mt-20 overflow-hidden min-w-0 flex flex-col`}>
@@ -36,11 +41,12 @@ const GonderiKarti: React.FC<{ anahtar: string; i: Icerik; konu: string; kisa: s
         <div className="space-y-1">
           <p className={`text-[12px] ${IKINCIL}`}>{[konu, profilAdi].filter(Boolean).join(' · ')}</p>
           <h3 className={`text-[15px] font-bold leading-snug break-words ${YAZI}`}>{kisa}</h3>
-          <p className={`text-[12px] ${IKINCIL}`}>{[TUR_ADI[i.tur] ?? i.tur, yollar.length > 1 && `${yollar.length} sayfa`, i.kanallar.map(k => PLATFORM_ADI[k] ?? k).join(', ')].filter(Boolean).join(' · ')}</p>
+          <p className={`text-[12px] ${IKINCIL}`}>{[TUR_ADI[i.tur] ?? i.tur, yollar.length > 1 && `${yollar.length} sayfa`, !listeli && i.kanallar.map(k => PLATFORM_ADI[k] ?? k).join(', ')].filter(Boolean).join(' · ')}</p>
           <p className={`text-[12px] ${IKINCIL}`}><b className={`font-semibold ${YAZI}`}>{asamaAdi(i.asama)}</b> · {gun || 'Gün seçilmedi'}</p>
         </div>
         {onizlemeYokGoster(i.asama, yollar.length) && <p className={`text-[12px] ${IKINCIL}`}>Görseli henüz eklenmedi.</p>}
         {i.ozet ? <GonderiYazisiKutusu ozet={i.ozet} kisalt /> : <p className={`text-[12px] ${IKINCIL}`}>Yazısı yok.</p>}
+        <NereyeGidecek icerik={i} profiller={profiller} />
         <div className="mt-auto flex flex-wrap gap-1.5">
           {baglanti && <a href={baglanti} target="_blank" rel="noreferrer" className={DUGME_BOS}>Taslağı aç <ExternalLink className="w-3 h-3" /></a>}
           <button type="button" onClick={onPano} className={DUGME_BOS} title="Aşamayı değiştirmek için profil panosunda aç">Panoda aç <ArrowRight className="w-3 h-3" /></button>
@@ -104,7 +110,7 @@ export const HazirGonderiler: React.FC<{
       {gorunen.length > 0 ? (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {gorunen.map(({ i, konu, kisa }) => (
-            <GonderiKarti key={i.id} anahtar={anahtar} i={i} konu={konu} kisa={kisa} profilAdi={veri.profiller.find(p => p.id === i.profil)?.ad || ''}
+            <GonderiKarti key={i.id} anahtar={anahtar} i={i} konu={konu} kisa={kisa} profiller={veri.profiller}
               onAc={sira => onAc(i, sira)} onPano={() => onPano(i)} />
           ))}
         </ul>

@@ -4,6 +4,7 @@ import {
   asamaDegistir, icerikDegistir, icerikOku, PLATFORM_ADI, TUR_ADI, videoListeleri,
   type Asama, type Icerik, type IcerikDosyasi
 } from '../../lib/icerikProfilleri';
+import { gorunenKanallar } from '../../lib/nereyeGidecek';
 import { ajanAdi } from '../../lib/geceTuru';
 import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/stil';
 
@@ -33,7 +34,7 @@ export const VideoSirasiGorunum: React.FC<VideoSirasiGorunumProps> = ({ veri, me
       <div className="flex-1 min-w-[12rem]">
         <div className={`text-[13px] font-semibold leading-snug ${YAZI}`}>{i.baslik}</div>
         <div className={`text-[11px] ${IKINCIL}`}>
-          {profilAdi(i.profil)} · {TUR_ADI[i.tur]} · {i.kanallar.map(k => PLATFORM_ADI[k]).join(', ')}
+          {profilAdi(i.profil)} · {TUR_ADI[i.tur]} · {gorunenKanallar(i, veri.profiller).map(k => PLATFORM_ADI[k]).join(', ')}
           {i.kaynak ? ` · ${i.kaynak === 'kemal' ? 'senin' : ajanAdi(i.kaynak)}` : ''}
         </div>
         {i.baglanti && <a href={i.baglanti} target="_blank" rel="noreferrer" className={`inline-flex items-center gap-1 text-[11px] font-semibold ${YAZI} underline`}>Bağlantı <ExternalLink className="w-3 h-3" /></a>}
