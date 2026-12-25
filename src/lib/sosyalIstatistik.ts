@@ -14,6 +14,20 @@ export const SOSYAL_ADI: Record<SosyalPlatform, string> = { instagram: 'Instagra
 /** "…'dan okunamadı" eki (Threads okunuşuyla "-ten") */
 export const SOSYAL_ADI_DAN: Record<SosyalPlatform, string> = { instagram: "Instagram'dan", threads: "Threads'ten" };
 
+/**
+ * Hangi içerik profilinde (`icerik.json` kimlikleri) hangi hesap okunur (25 Aralık, Kemal: ikinci hesap). Değer beklenen
+ * hesap adıdır; anahtar başka hesabınsa sayı gösterilmez (`hesabiDogrula`). Anahtarların yeri `src/sunucu/sosyalYollari.ts`.
+ */
+export type SosyalProfil = 'kems-company' | 'duzada-games';
+export const SOSYAL_PROFILLERI: Record<SosyalProfil, Partial<Record<SosyalPlatform, string>>> = {
+  'kems-company': { instagram: 'kemscompany', threads: 'kemscompany' },
+  'duzada-games': { instagram: 'duzadagames' },
+};
+export const VARSAYILAN_SOSYAL_PROFIL: SosyalProfil = 'kems-company';
+export const sosyalProfilMi = (v: unknown): v is SosyalProfil => typeof v === 'string' && Object.hasOwn(SOSYAL_PROFILLERI, v);
+/** Profilin okunan platformları, ekrandaki sırayla */
+export const profilPlatformlari = (p: SosyalProfil): SosyalPlatform[] => SOSYAL_PLATFORMLAR.filter(x => SOSYAL_PROFILLERI[p][x]);
+
 /** Anahtarın ömrü (Meta'nın uzun ömürlü anahtarı 60 gün) ve uyarı eşiği */
 export const ANAHTAR_OMRU_GUN = 60;
 export const UYARI_ESIGI_GUN = 10;
@@ -53,14 +67,31 @@ export interface AnahtarDurumu {
   kalanGun?: number;
 }
 
-/** Sunucunun iki ucunun ortak cevabı */
+/** Sunucu ucunun (her hesap için aynı) cevabı */
 export interface SosyalCevap {
   bagli: boolean;
   hesap?: SosyalHesap;
   gonderiler: SosyalGonderi[];
   anahtar: AnahtarDurumu;
   hata?: string;
+  /** Anahtar beklenen hesabın değil; bu durumda sayı ve gönderi gelmez */
+  yanlisHesap?: { beklenen: string; gelen: string };
 }
+
+/**
+ * Anahtar beklenen hesabın mı; değilse başka hesabın sayıları bu kartta görünmesin diye atılır, yalnız iki ad kalır.
+ * Hesap adı okunamadıysa (ör. anahtar geçersiz) cevap olduğu gibi döner.
+ */
+export function hesabiDogrula(profil: SosyalProfil, platform: SosyalPlatform, c: SosyalCevap): SosyalCevap {
+  const beklenen = SOSYAL_PROFILLERI[profil][platform];
+  const gelen = c.hesap?.kullaniciAdi;
+  if (!beklenen || !gelen || gelen.toLowerCase() === beklenen) return c;
+  return { bagli: c.bagli, gonderiler: [], anahtar: c.anahtar, yanlisHesap: { beklenen, gelen } };
+}
+
+/** Yanlış anahtarın kartta görünen uyarısı; hesap doğruysa null */
+export const yanlisHesapUyarisi = (platform: SosyalPlatform, c: Pick<SosyalCevap, 'yanlisHesap'>): string | null =>
+  c.yanlisHesap ? `Yanlış hesap: ${SOSYAL_ADI[platform]} anahtarı @${c.yanlisHesap.gelen} hesabının, burada @${c.yanlisHesap.beklenen} olmalı. Sayılar gösterilmedi.` : null;
 
 // ---------------------------------------------------------------- anahtar
 

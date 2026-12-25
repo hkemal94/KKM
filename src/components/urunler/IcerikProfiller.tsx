@@ -14,6 +14,7 @@ import type { Olcum, SayiDosyasi } from '../../lib/profilSayilari';
 import { olcumKaydet, profilSayilariOku } from '../../lib/profilSayilariDeposu';
 import { ProfilSayilariKutusu, type SayiDurumu } from './ProfilSayilariKutusu';
 import { SosyalIstatistikKutusu } from './SosyalIstatistik';
+import { sosyalProfilMi } from '../../lib/sosyalIstatistik';
 import { useYoutube, YoutubeSayilari } from './YoutubeSayilari';
 import { onizlemeYollari } from '../../lib/icerikTakvimi';
 import { onizlemeYokGoster } from '../../lib/icerikOnizleme';
@@ -37,8 +38,8 @@ import { gonderiYazisiCoz } from '../../lib/gonderiYazisi';
  * (`lib/profilSayilari.ts`, dosyası ajansın `kkm/profil-sayilari.json`'u).
  * 3 Aralık (not 21, 5. adım): Kems Company kartında "Bu hafta: n/3 taslak"
  * (`lib/icerikHaftalik.ts`) ve Zamanlayıcı'ya "Günleri seç" bağlantısı.
- * 6 Aralık (Kemal): Kems Company kartında Instagram ve Threads hesaptan canlı,
- * yalnız okuma (`SosyalIstatistik.tsx`); kayda yazılmaz.
+ * 6 Aralık (Kemal): Kems Company kartında Instagram ve Threads, 25 Aralık'tan beri Düzada Games
+ * kartında kendi Instagram'ı; hesaptan canlı, yalnız okuma (`SosyalIstatistik.tsx`); kayda yazılmaz.
  * 6 Aralık (Kemal: "Görmüyorum ki bunları"; "Diğer haftaları bilmiyorum"):
  * kartta taslağın önizleme resmi (dokununca büyür, çok sayfalıda kaydırılır;
  * `IcerikOnizleme.tsx`) ve profilde Pano · Takvim; Takvim hafta hafta
@@ -53,8 +54,6 @@ import { gonderiYazisiCoz } from '../../lib/gonderiYazisi';
  */
 
 const cip = (on: boolean) => `min-h-9 px-2.5 rounded-full text-[11px] font-semibold border cursor-pointer ${on ? 'bg-[#0E1C4F] dark:bg-[#525252] border-transparent text-[#F3EFE8]' : `border-[#CFC5B4] dark:border-[#3A3A3A] ${YAZI}`}`;
-/** Instagram ve Threads istatistiği yalnız bu profilde (6 Aralık) */
-const SOSYAL_PROFIL = 'kems-company';
 const CIZGI = 'border-[#E4DCCD] dark:border-[#3A3A3A]';
 const USTU = 'cursor-pointer hover:bg-[#F3EFE8] dark:hover:bg-[#2F2F2F]';
 /** Açılan grupta ilk görünen fikir sayısı */
@@ -151,7 +150,7 @@ export const ProfilKartlari: React.FC<{
         <ProfilSayilariKutusu profil={p} olcumler={sayilar?.profiller[p.id]} durum={sayiDurumu}
           onKaydet={onSayiKaydet ? (k, o) => onSayiKaydet(p, k, o) : undefined} />
         {p.kanallar.some(k => k.platform === 'youtube' && k.acik) && <YoutubeSayilari d={youtube} profil={p.id} />}
-        {p.id === SOSYAL_PROFIL && <SosyalIstatistikKutusu />}
+        {sosyalProfilMi(p.id) && <SosyalIstatistikKutusu profil={p.id} />}
         </div>
       );
     })}

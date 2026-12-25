@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { ExternalLink } from 'lucide-react';
 import {
-  anahtarUyarisi, bitisYazisi, kisaTarih, SOSYAL_ADI, SOSYAL_ADI_DAN, SOSYAL_PLATFORMLAR, sayiYaz,
-  type SosyalCevap, type SosyalGonderi, type SosyalPlatform
+  anahtarUyarisi, bitisYazisi, kisaTarih, SOSYAL_ADI, SOSYAL_ADI_DAN, profilPlatformlari, sayiYaz, VARSAYILAN_SOSYAL_PROFIL, yanlisHesapUyarisi,
+  type SosyalCevap, type SosyalGonderi, type SosyalPlatform, type SosyalProfil
 } from '../../lib/sosyalIstatistik';
 import { kapiYazisi, sahipliIstek } from '../../lib/sahipliIstek';
 import { ETIKET, IKINCIL, YAZI } from '../anasayfa/stil';
@@ -12,8 +12,8 @@ import { ETIKET, IKINCIL, YAZI } from '../anasayfa/stil';
  * Sayfa açılınca sunucudan canlı okunur (`/api/sosyal/…`); hiçbir kayda
  * yazılmaz. Uç yalnız sahibe açık (24 Aralık). Gelmeyen sayı "veri yok".
  *
- *   SosyalIstatistikKutusu — İçerik → Profiller → Kems Company kartında, iki hesap yan yana
- *   SosyalOzeti            — Ana sayfadaki küçük kutunun içi
+ *   SosyalIstatistikKutusu — İçerik → Profiller'de hesabı okunan her profilin kendi kartında (25 Aralık)
+ *   SosyalOzeti            — Ana sayfadaki küçük kutunun içi (Kems Company)
  */
 
 /** undefined: okunuyor · yazı: okunamadı, sebebi (giriş yok, sahip ayarı yok, sunucuya ulaşılamadı) */
@@ -27,21 +27,22 @@ function cevapCoz(ham: unknown): SosyalCevap {
     gonderiler: Array.isArray(c.gonderiler) ? c.gonderiler : [],
     anahtar: c.anahtar && typeof c.anahtar === 'object' ? c.anahtar : {},
     ...(typeof c.hata === 'string' ? { hata: c.hata } : {}),
+    ...(c.yanlisHesap && typeof c.yanlisHesap === 'object' ? { yanlisHesap: c.yanlisHesap } : {}),
   };
 }
 
-/** İki hesabı sayfa açılınca bir kez okur */
-export function useSosyalIstatistik(): Record<SosyalPlatform, SosyalDurum> {
+/** Profilin hesaplarını sayfa açılınca bir kez okur */
+export function useSosyalIstatistik(profil: SosyalProfil): Record<SosyalPlatform, SosyalDurum> {
   const [durum, setDurum] = useState<Record<SosyalPlatform, SosyalDurum>>({ instagram: undefined, threads: undefined });
   useEffect(() => {
     let iptal = false;
-    for (const p of SOSYAL_PLATFORMLAR) {
-      sahipliIstek<unknown>(`/api/sosyal/${p}`)
+    for (const p of profilPlatformlari(profil)) {
+      sahipliIstek<unknown>(`/api/sosyal/${p}?profil=${profil}`)
         .then(c => { if (!iptal) setDurum(d => ({ ...d, [p]: cevapCoz(c) })); })
         .catch(h => { if (!iptal) setDurum(d => ({ ...d, [p]: kapiYazisi(h) ?? `${SOSYAL_ADI_DAN[p]} okunamadı (sunucuya ulaşılamadı)` })); });
     }
     return () => { iptal = true; };
-  }, []);
+  }, [profil]);
   return durum;
 }
 
@@ -53,12 +54,14 @@ function durumYazisi(p: SosyalPlatform, d: SosyalDurum): string | null {
   return null;
 }
 
+const UYARI_KUTUSU = 'rounded-md bg-[#F26B6F]/15 px-2 py-1 text-[11px] leading-snug break-words text-[#0E1C4F] dark:text-[#ECECEA]';
+
 const Uyari: React.FC<{ p: SosyalPlatform; d: SosyalCevap }> = ({ p, d }) => {
   const u = anahtarUyarisi(p, d);
   if (!u) return null;
   const bitis = bitisYazisi(d.anahtar.bitis);
   return (
-    <p className="rounded-md bg-[#F26B6F]/15 px-2 py-1 text-[11px] leading-snug text-[#0E1C4F] dark:text-[#ECECEA]">
+    <p className={UYARI_KUTUSU}>
       {u}{bitis && d.anahtar.kalanGun !== undefined && d.anahtar.kalanGun > 0 ? ` (${bitis})` : ''}
     </p>
   );
@@ -109,6 +112,7 @@ const HesapSutunu: React.FC<{ p: SosyalPlatform; d: SosyalDurum }> = ({ p, d }) 
   const [hepsi, setHepsi] = useState(false);
   const yazi = durumYazisi(p, d);
   const c = typeof d === 'object' ? d : null;
+  const yanlis = c ? yanlisHesapUyarisi(p, c) : null;
   const gonderiler = c?.gonderiler || [];
   const gorunen = hepsi ? gonderiler : gonderiler.slice(0, 3);
   return (
@@ -119,11 +123,14 @@ const HesapSutunu: React.FC<{ p: SosyalPlatform; d: SosyalDurum }> = ({ p, d }) 
       </div>
       {yazi ? <p className={`text-[11.5px] leading-snug ${IKINCIL}`}>{yazi}</p> : c && (
         <>
+          {yanlis && <p role="alert" className={UYARI_KUTUSU}>{yanlis}</p>}
           <Uyari p={p} d={c} />
+          {!yanlis && (
           <div className="grid grid-cols-2 gap-x-2">
             <Olcu ad="Takipçi" n={c.hesap?.takipci} />
             {p === 'instagram' && <Olcu ad="Gönderi" n={c.hesap?.gonderiSayisi} />}
           </div>
+          )}
           {c.hata && <p className={`text-[11px] leading-snug ${IKINCIL}`}>{c.hata}</p>}
           {gonderiler.length > 0 ? (
             <>
@@ -137,37 +144,38 @@ const HesapSutunu: React.FC<{ p: SosyalPlatform; d: SosyalDurum }> = ({ p, d }) 
                 </button>
               )}
             </>
-          ) : !c.hata && <p className={`text-[11.5px] ${IKINCIL}`}>Gönderi yok.</p>}
+          ) : !c.hata && !yanlis && <p className={`text-[11.5px] ${IKINCIL}`}>Gönderi yok.</p>}
         </>
       )}
     </div>
   );
 };
 
-/** İçerik → Profiller → Kems Company kartında; iki hesap yan yana */
-export const SosyalIstatistikKutusu: React.FC = () => {
-  const durum = useSosyalIstatistik();
+/** İçerik → Profiller'de profilin kendi kartında; iki hesabı varsa yan yana */
+export const SosyalIstatistikKutusu: React.FC<{ profil: SosyalProfil }> = ({ profil }) => {
+  const durum = useSosyalIstatistik(profil);
+  const platformlar = profilPlatformlari(profil);
   return (
     <div className="border-t border-[#CFC5B4]/60 dark:border-[#3A3A3A] pt-2 space-y-1.5">
       <span className={`block ${ETIKET}`}>Hesaptan canlı · yalnız okuma</span>
-      <div className="grid grid-cols-2 gap-1.5 items-start">
-        {SOSYAL_PLATFORMLAR.map(p => <HesapSutunu key={p} p={p} d={durum[p]} />)}
+      <div className={`grid gap-1.5 items-start ${platformlar.length > 1 ? 'grid-cols-2' : ''}`}>
+        {platformlar.map(p => <HesapSutunu key={p} p={p} d={durum[p]} />)}
       </div>
     </div>
   );
 };
 
-/** Ana sayfa kutusu: iki hesabın takipçisi ve son gönderisi */
+/** Ana sayfa kutusu: Kems Company'nin iki hesabının takipçisi ve son gönderisi */
 export const SosyalOzeti: React.FC = () => {
-  const durum = useSosyalIstatistik();
+  const durum = useSosyalIstatistik(VARSAYILAN_SOSYAL_PROFIL);
   return (
     <ul className="space-y-2">
-      {SOSYAL_PLATFORMLAR.map(p => {
+      {profilPlatformlari(VARSAYILAN_SOSYAL_PROFIL).map(p => {
         const d = durum[p];
         const yazi = durumYazisi(p, d);
         const c = typeof d === 'object' ? d : null;
         const son = c?.gonderiler[0];
-        const uyari = c ? anahtarUyarisi(p, c) : null;
+        const uyari = c ? yanlisHesapUyarisi(p, c) ?? anahtarUyarisi(p, c) : null;
         return (
           <li key={p} className="min-w-0 text-[12.5px] leading-snug">
             <div className="flex items-baseline gap-2 min-w-0">

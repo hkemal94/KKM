@@ -25,6 +25,14 @@ burası "şu an neredeyiz"i söyler. Kısa tutulur.
 - Kutular (İçerik → Profiller ve ana sayfa) giriş yokken ya da başka hesapla "sunucuya ulaşılamadı" diyordu. Artık gerçek sebep yazar: "Google ile giriş gerekli", "Giriş geçersiz ya da süresi doldu", "Bu hesap KKM sahibi değil", "Sahip ayarı girilmedi" (`kapiYazisi`, `src/lib/sahipliIstek.ts`).
 - Sunucu, önbellek ve kayıtlar değişmedi; basılacak düğme yok. Görüntü: `docs/gorseller/sosyal-sayi-kapisi/`.
 
+## 25 Aralık: İkinci Instagram hesabı kendi kartında (K, `instagram-iki-hesap`)
+
+- İçerik → Profiller'de Düzada Games kartı kendi Instagram'ını (@duzadagames) gösterir; Kems Company kartı ve ana sayfadaki kutu eskisi gibi @kemscompany ve Threads. Yalnız okuma, kayda yazılmaz, basılacak düğme yok.
+- **Ortam değişkenleri** (Cloud Run, elle girilir): @kemscompany `INSTAGRAM_TOKEN`, `INSTAGRAM_TOKEN_TARIH`; @duzadagames `INSTAGRAM_TOKEN_DUZADA`, `INSTAGRAM_TOKEN_DUZADA_TARIH` (tarih: anahtarın alındığı gün, YYYY-AA-GG). Girilene kadar kart "Instagram bağlı değil" der. Bitiş uyarısı her hesabın kendi tarihinden.
+- **Yanlış hesap:** anahtar yanlış değişkene girilirse kartta "Yanlış hesap: … burada @… olmalı" yazar, başka hesabın sayıları gösterilmez. Hesabın adı değişirse beklenen ad `src/lib/sosyalIstatistik.ts` → `SOSYAL_PROFILLERI`'nde düzeltilir.
+- Uç `src/sunucu/sosyalYollari.ts`'e taşındı: `/api/sosyal/instagram` (profilsiz çağrı Kems Company), `?profil=duzada-games`; tanınmayan profil 404. Önbellek hesap başına ayrı; sahip kapısı aynı.
+- Gerçek anahtarla denenmedi. Görüntüler (uydurma veriyle): `docs/gorseller/instagram-iki-hesap/`.
+
 ## 24 Aralık: İçerik'te paylaşıma hazır gönderiler görseli ve yazısıyla (K, `hazir-gonderiler`)
 
 - Kemal, 24 Aralık: "Görselleri ve postları KKM İçerik sayfasında neden göremiyorum da ta GitHub'a gidiyorum?" Veri yerindeydi, ama profil kartının ve aşama sekmesinin arkasında 44 piksellik resimle duruyordu.
