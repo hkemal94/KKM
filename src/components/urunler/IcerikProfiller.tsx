@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, CalendarDays, CalendarRange, ChevronDown, ExternalLink, Pause, Play, Plus, Trash2, X } from 'lucide-react';
 import { anahtariOku } from '../../lib/oyunAyarlari';
 import {
-  akisKomsulari, ASAMALAR, asamaAdi, asamaDegistir, beklemeyeAlinabilir, icerikDegistir, icerikOku, PLATFORM_ADI, TUR_ADI, varsayilanAsama, yeniIcerikKimligi,
+  akisKomsulari, ASAMALAR, asamaAdi, asamaDegistir, beklemeyeAlinabilir, icerikDegistir, ICERIK_TURLERI, icerikOku, PLATFORM_ADI, TUR_ADI, varsayilanAsama, yeniIcerikKimligi,
   type Asama, type Icerik, type IcerikDosyasi, type IcerikTuru, type Platform, type Profil
 } from '../../lib/icerikProfilleri';
 import { ajanAdi, yazilarHazir } from '../../lib/geceTuru';
@@ -22,6 +22,8 @@ import { KucukOnizleme, OnizlemeBuyuk, OnizlemeSeridi } from './IcerikOnizleme';
 import { IcerikTakvimi } from './IcerikTakvimi';
 import { gonderiYeri, HazirGonderiler, rafBaslangici, type RafSecimi } from './HazirGonderiler';
 import { GonderiYazisiKutusu } from './GonderiYazisiKutusu';
+import { NereyeGidecek } from './NereyeGidecek';
+import { gorunenKanallar, nereyeGidecek } from '../../lib/nereyeGidecek';
 import { gosterilecekBaglanti } from '../../lib/gonderiGorseli';
 import { gonderiYazisiCoz } from '../../lib/gonderiYazisi';
 
@@ -47,6 +49,7 @@ import { gonderiYazisiCoz } from '../../lib/gonderiYazisi';
  * taslağı beklenen kartta resim yoksa küçük "Önizleme yok".
  * 24 Aralık (Kemal): en üstte paylaşıma hazır gönderiler görseli ve yazısıyla (`HazirGonderiler.tsx`), profil kartları
  * altında. Resmi KKM'de olan gönderide GitHub bağlantısı yok; telefonda pano hazır varsa Hazır'da açılır.
+ * 26 Aralık (Kemal): kartta "Nereye gidecek" (`NereyeGidecek.tsx`, tablo `lib/icerikEsleme.ts`); türlere karusel, duyuru, reklam.
  */
 
 const cip = (on: boolean) => `min-h-9 px-2.5 rounded-full text-[11px] font-semibold border cursor-pointer ${on ? 'bg-[#0E1C4F] dark:bg-[#525252] border-transparent text-[#F3EFE8]' : `border-[#CFC5B4] dark:border-[#3A3A3A] ${YAZI}`}`;
@@ -67,10 +70,10 @@ const KanalCipi: React.FC<{ k: Profil['kanallar'][number] }> = ({ k }) => {
 };
 
 /** Kartın altında son gönderi; paylaşılan yoksa sıradaki (3 Aralık, not 21, 3. adım) */
-const SonGonderi: React.FC<{ icerikler: Icerik[]; profilId: string }> = ({ icerikler, profilId }) => {
+const SonGonderi: React.FC<{ icerikler: Icerik[]; profilId: string; profiller: Profil[] }> = ({ icerikler, profilId, profiller }) => {
   const { son, siradaki } = profilSonGonderi<Icerik>(icerikler, profilId);
   const yazi = gonderiYazisiCoz(son?.ozet);
-  const bilgi = (i: Icerik, gun: string) => [TUR_ADI[i.tur], i.kanallar.map(k => PLATFORM_ADI[k]).join(', '), gunYazisi(gun), asamaAdi(i.asama)].filter(Boolean).join(' · ');
+  const bilgi = (i: Icerik, gun: string) => [TUR_ADI[i.tur] ?? i.tur, gorunenKanallar(i, profiller).map(k => PLATFORM_ADI[k]).join(', '), gunYazisi(gun), asamaAdi(i.asama)].filter(Boolean).join(' · ');
   return (
     <span className="block border-t border-[#CFC5B4]/60 dark:border-[#3A3A3A] pt-2 space-y-0.5">
       <span className={`block ${ETIKET}`}>Son gönderi</span>
@@ -142,7 +145,7 @@ export const ProfilKartlari: React.FC<{
               </span>
             ))}
           </span>
-          <SonGonderi icerikler={veri.icerikler} profilId={p.id} />
+          <SonGonderi icerikler={veri.icerikler} profilId={p.id} profiller={veri.profiller} />
         </button>
         {p.id === HAFTALIK_PROFIL && <HaftalikTaslak icerikler={veri.icerikler} onZamanlayici={onZamanlayici} onTakvim={onTakvim ? () => onTakvim(p.id) : undefined} />}
         <ProfilSayilariKutusu profil={p} olcumler={sayilar?.profiller[p.id]} durum={sayiDurumu}
@@ -237,7 +240,7 @@ export const IcerikProfiller: React.FC<{ onAjans: () => void; onZamanlayici?: ()
 
   const profil = veri?.profiller.find(p => p.id === profilId) || null;
   const liste = useMemo(() => (veri?.icerikler || []).filter(i => i.profil === profilId
-    && (tur === 'hepsi' || i.tur === tur) && (kanal === 'hepsi' || i.kanallar.includes(kanal))), [veri, profilId, tur, kanal]);
+    && (tur === 'hepsi' || i.tur === tur) && (kanal === 'hepsi' || gorunenKanallar(i, veri?.profiller || []).includes(kanal))), [veri, profilId, tur, kanal]);
 
   /** Taslağa alınınca: hangi ajan, hangi gece (13 Kasım, Kemal) */
   const taslakMesaji = async (i: Icerik): Promise<string> => {
@@ -276,7 +279,7 @@ export const IcerikProfiller: React.FC<{ onAjans: () => void; onZamanlayici?: ()
     setProfilId(id); setTur('hepsi'); setKanal('hepsi'); setGorunum(g); setSuzAcik(false); setAcikFikir(fikir?.id || null); setSilinecek(null);
     setTelefonAsama(fikir?.asama || varsayilanAsama(veri.icerikler.filter(i => i.profil === id)));
   };
-  const buyukGorunum = buyuk && <OnizlemeBuyuk anahtar={anahtar} yollar={onizlemeYollari(buyuk.icerik)} baslik={buyuk.icerik.baslik} icerik={buyuk.icerik} ilk={buyuk.sira} onKapat={() => setBuyuk(null)} />;
+  const buyukGorunum = buyuk && <OnizlemeBuyuk anahtar={anahtar} yollar={onizlemeYollari(buyuk.icerik)} baslik={buyuk.icerik.baslik} icerik={buyuk.icerik} kanallar={gorunenKanallar(buyuk.icerik, veri.profiller)} ilk={buyuk.sira} onKapat={() => setBuyuk(null)} />;
   if (!profil) return (
     <>
     {buyukGorunum}
@@ -294,6 +297,11 @@ export const IcerikProfiller: React.FC<{ onAjans: () => void; onZamanlayici?: ()
 
   // ---------------------------------------------------------------- profil sayfası
   const platformlar = profil.kanallar.map(k => k.platform);
+  /** Yeni fikirde kanallar eşleme tablosundan seçili gelir; Kemal eklemeden önce değiştirebilir */
+  const turKanallari = (t: IcerikTuru): Platform[] => {
+    const k = gorunenKanallar({ profil: profil.id, tur: t, kanallar: [], asama: 'fikir' }, veri.profiller);
+    return k.length ? k : platformlar.slice(0, 1);
+  };
   const acikKanallar = profil.kanallar.filter(k => k.acik), acilacaklar = profil.kanallar.filter(k => !k.acik);
   const suzYazisi = [tur === 'hepsi' ? '' : TUR_ADI[tur], kanal === 'hepsi' ? '' : PLATFORM_ADI[kanal]].filter(Boolean).join(' · ');
   /** "Panoda aç"la gelince satır bir kez ekrana gelir */
@@ -304,7 +312,8 @@ export const IcerikProfiller: React.FC<{ onAjans: () => void; onZamanlayici?: ()
     const yollar = onizlemeYollari(i);
     const acik = acikFikir === i.id;
     const baglanti = gosterilecekBaglanti(i);
-    const bilgi = [TUR_ADI[i.tur], i.kanallar.map(k => PLATFORM_ADI[k]).join(', ')].filter(Boolean).join(' · ');
+    const listeli = acik && i.asama !== 'paylasildi' && !!nereyeGidecek(i, veri.profiller);
+    const bilgi = [TUR_ADI[i.tur] ?? i.tur, !listeli && gorunenKanallar(i, veri.profiller).map(k => PLATFORM_ADI[k]).join(', ')].filter(Boolean).join(' · ');
     return (
       <li key={i.id} ref={gelinen.current === i.id ? geldi : undefined} className={`scroll-mt-20 border-t ${CIZGI} ${acik ? 'bg-[#F3EFE8]/60 dark:bg-[#1C1C1C]/50' : ''}`}>
         <div className="flex items-center">
@@ -318,6 +327,7 @@ export const IcerikProfiller: React.FC<{ onAjans: () => void; onZamanlayici?: ()
         <OnizlemeSeridi className="max-w-[260px] rounded-lg" anahtar={anahtar} icerik={i} onAc={sira => setBuyuk({ icerik: i, sira })} />
         {onizlemeYokGoster(i.asama, yollar.length) && <div className={`text-[12px] ${IKINCIL}`}>Önizleme yok</div>}
         {i.ozet && <GonderiYazisiKutusu ozet={i.ozet} />}
+        <NereyeGidecek icerik={i} profiller={veri.profiller} />
         {i.kaynak && <p className={`text-[12px] ${IKINCIL}`}>{i.kaynak === 'kemal' ? 'Senin fikrin' : `Getiren: ${ajanAdi(i.kaynak)}`}</p>}
         <div className="flex flex-wrap gap-1.5">
           {baglanti && <a href={baglanti} target="_blank" rel="noreferrer" className={DUGME_BOS}>Taslağı aç <ExternalLink className="w-3 h-3" /></a>}
@@ -352,7 +362,7 @@ export const IcerikProfiller: React.FC<{ onAjans: () => void; onZamanlayici?: ()
         <div className="flex items-center gap-2">
           <button type="button" onClick={() => setProfilId(null)} className={DUGME_BOS} aria-label="Profillere dön"><ArrowLeft className="w-3.5 h-3.5" /></button>
           <span className={`flex-1 text-[17px] font-bold ${YAZI}`}>{profil.ad}</span>
-          <button type="button" onClick={() => setYeni({ baslik: '', tur: 'video', kanallar: [platformlar[0]] })} className={DUGME_LAC}><Plus className="w-3.5 h-3.5" /> Fikir</button>
+          <button type="button" onClick={() => setYeni({ baslik: '', tur: 'video', kanallar: turKanallari('video') })} className={DUGME_LAC}><Plus className="w-3.5 h-3.5" /> Fikir</button>
         </div>
         {acikKanallar.length > 0 && <div className="flex flex-wrap gap-1.5">{acikKanallar.map(k => <KanalCipi key={k.platform} k={k} />)}</div>}
         <div className="flex flex-wrap items-center gap-1.5">
@@ -363,7 +373,7 @@ export const IcerikProfiller: React.FC<{ onAjans: () => void; onZamanlayici?: ()
         {suzAcik && (<>
         <div className="flex flex-wrap items-center gap-1.5">
           <span className={ETIKET}>Tür</span>
-          {(['hepsi', 'video', 'short', 'gonderi', 'hikaye'] as const).map(t => (
+          {(['hepsi', ...ICERIK_TURLERI] as const).map(t => (
             <button key={t} type="button" onClick={() => setTur(t)} aria-pressed={tur === t} className={cip(tur === t)}>{t === 'hepsi' ? 'Hepsi' : TUR_ADI[t]}</button>
           ))}
         </div>
@@ -389,10 +399,10 @@ export const IcerikProfiller: React.FC<{ onAjans: () => void; onZamanlayici?: ()
             <button type="button" onClick={() => setYeni(null)} aria-label="Vazgeç" className={`w-11 h-11 flex items-center justify-center ${IKINCIL} cursor-pointer`}><X className="w-4 h-4" /></button>
           </div>
           <div className="flex flex-wrap gap-1.5">
-            {(['video', 'short', 'gonderi', 'hikaye'] as const).map(t => <button key={t} type="button" onClick={() => setYeni({ ...yeni, tur: t })} aria-pressed={yeni.tur === t} className={cip(yeni.tur === t)}>{TUR_ADI[t]}</button>)}
+            {ICERIK_TURLERI.map(t => <button key={t} type="button" onClick={() => setYeni({ ...yeni, tur: t, kanallar: turKanallari(t) })} aria-pressed={yeni.tur === t} className={cip(yeni.tur === t)}>{TUR_ADI[t]}</button>)}
           </div>
           <div className="flex flex-wrap gap-1.5">
-            {platformlar.map(k => {
+            {[...new Set([...platformlar, ...turKanallari(yeni.tur)])].map(k => {
               const on = yeni.kanallar.includes(k);
               return <button key={k} type="button" onClick={() => setYeni({ ...yeni, kanallar: on ? yeni.kanallar.filter(x => x !== k) : [...yeni.kanallar, k] })} aria-pressed={on} className={cip(on)}>{PLATFORM_ADI[k]}</button>;
             })}
@@ -404,7 +414,7 @@ export const IcerikProfiller: React.FC<{ onAjans: () => void; onZamanlayici?: ()
       {mesaj && <p className={`px-3 py-2 rounded-lg bg-[#F3EFE8] dark:bg-[#2F2F2F] text-[12px] ${YAZI}`}>{mesaj} <button type="button" onClick={() => setMesaj(null)} className="underline cursor-pointer">tamam</button></p>}
 
       {gorunum === 'takvim' ? (
-        <IcerikTakvimi anahtar={anahtar} liste={liste} hepsi={veri.icerikler} profilId={profil.id}
+        <IcerikTakvimi anahtar={anahtar} liste={liste} hepsi={veri.icerikler} profiller={veri.profiller} profilId={profil.id}
           onAc={(i, sira) => setBuyuk({ icerik: i, sira })} />
       ) : (<>
       {/* Telefonda aşama sekmeleri, masaüstünde beş sütun */}

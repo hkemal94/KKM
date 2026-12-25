@@ -3,6 +3,7 @@ import { ajansDosyasiOku, type OkumaSecenegi } from './ajansOkuma';
 import { ajansaDosyaYaz } from './tepsiAjansa';
 import { istekEkle } from './kemalIstekleri';
 import { asamaYaz, type Asama } from './icerikAsamalari';
+import { gorunenKanallar } from './nereyeGidecek';
 
 export { ASAMALAR, AKIS, akisKomsulari, asamaAdi, beklemeyeAlinabilir, varsayilanAsama, videoListeleri, type Asama } from './icerikAsamalari';
 
@@ -23,7 +24,8 @@ export { ASAMALAR, AKIS, akisKomsulari, asamaAdi, beklemeyeAlinabilir, varsayila
 export const ICERIK_YOLU = 'kkm/icerik.json';
 
 export type Platform = 'youtube' | 'tiktok' | 'instagram' | 'x' | 'threads' | 'pinterest' | 'facebook' | 'whatsapp';
-export type IcerikTuru = 'video' | 'short' | 'gonderi' | 'hikaye';
+/** Karusel, duyuru ve reklam 26 Aralık'ta eklendi; eski kaydırmalılar `gonderi` olarak durur */
+export type IcerikTuru = 'video' | 'short' | 'gonderi' | 'karusel' | 'hikaye' | 'duyuru' | 'reklam';
 
 export interface Kanal { platform: Platform; hesap: string; adres?: string; acik: boolean }
 export interface Profil { id: string; ad: string; /** marka kartının kimliği (Marka ve merch) */ marka?: string; kanallar: Kanal[] }
@@ -53,7 +55,9 @@ export interface Icerik {
 export interface IcerikDosyasi { profiller: Profil[]; icerikler: Icerik[] }
 
 export const PLATFORM_ADI: Record<Platform, string> = { youtube: 'YouTube', tiktok: 'TikTok', instagram: 'Instagram', x: 'X', threads: 'Threads', pinterest: 'Pinterest', facebook: 'Facebook', whatsapp: 'WhatsApp' };
-export const TUR_ADI: Record<IcerikTuru, string> = { video: 'Video', short: 'Short / Reels', gonderi: 'Gönderi', hikaye: 'Hikâye' };
+export const TUR_ADI: Record<IcerikTuru, string> = { video: 'Video', short: 'Short / Reels', gonderi: 'Gönderi', karusel: 'Karusel', hikaye: 'Hikâye', duyuru: 'Duyuru', reklam: 'Reklam' };
+/** Tür seçiminin sırası */
+export const ICERIK_TURLERI = Object.keys(TUR_ADI) as IcerikTuru[];
 
 /** Dosya yoksa: açık kanallar (docs/kaynak-haritasi.md), açılacaklar kapalı */
 export const VARSAYILAN: IcerikDosyasi = {
@@ -111,7 +115,7 @@ export async function icerikDegistir(anahtar: string, mesaj: string, f: (d: Icer
 
 /**
  * Aşama değişir. Taslağa alınınca ajansa istek gider: Video Yapımcısı
- * (video, short) ya da Sosyal Medya Yapımcısı (gönderi, hikâye) taslağını
+ * (video, short) ya da Sosyal Medya Yapımcısı (öbür türler) taslağını
  * hazırlar; sonuç Onay bekleyenler'e ve kartın bağlantısına gelir.
  */
 export async function asamaDegistir(anahtar: string, ic: Icerik, asama: Asama, profilAdi: string): Promise<IcerikDosyasi> {
@@ -122,7 +126,7 @@ export async function asamaDegistir(anahtar: string, ic: Icerik, asama: Asama, p
     const ajan = ic.tur === 'video' || ic.tur === 'short' ? 'video-yapimcisi' : 'sosyal-medya-yapimcisi';
     await istekEkle(anahtar, {
       tur: 'istek', ekran: 'İçerik', ajan,
-      metin: `${profilAdi} · ${TUR_ADI[ic.tur]} (${ic.kanallar.map(k => PLATFORM_ADI[k]).join(', ')}): "${ic.baslik}" taslağa alındı. Taslağını hazırla (video için senaryo iskeleti, başlık, kapak yazısı; gönderi için görsel ve metin). İçerik kimliği: ${ic.id}`,
+      metin: `${profilAdi} · ${TUR_ADI[ic.tur]} (${gorunenKanallar(ic, d.profiller).map(k => PLATFORM_ADI[k]).join(', ')}): "${ic.baslik}" taslağa alındı. Taslağını hazırla (video için senaryo iskeleti, başlık, kapak yazısı; gönderi için görsel ve metin). İçerik kimliği: ${ic.id}`,
     });
   }
   return d;

@@ -5,7 +5,7 @@
  * (`kkm/icerik.json`, 'fikir' aşamasında). Profil kartı "Bu hafta: n/3" yazar.
  *
  * Saf; dosyaya yazmaz. Ajansın `araclar/gece_turu.py hafta-taslak` komutuyla
- * aynı kural: profil tutar, tür gönderi, getiren ajan (Kemal'in eklediği
+ * aynı kural: profil tutar, tür gönderi ya da karusel, getiren ajan (Kemal'in eklediği
  * 'kemal' sayılmaz), haftası bu ISO haftası (Pazartesi–Pazar). Aşaması
  * sonradan değişmiş satır da sayılır; silinen sayılmaz.
  *
@@ -87,7 +87,7 @@ export function sayimHaftasi(s: Pick<HaftalikSatir, 'tarih' | 'hafta'>): string 
 
 /** Haftalık hedefe sayılan satır mı (profil, gönderi, ajansın açtığı) */
 export const hedefeSayilir = (s: HaftalikSatir, profilId: string): boolean =>
-  s.profil === profilId && s.tur === 'gonderi' && !!s.kaynak && s.kaynak !== 'kemal';
+  s.profil === profilId && (s.tur === 'gonderi' || s.tur === 'karusel') && !!s.kaynak && s.kaynak !== 'kemal';
 
 /** Verilen ISO haftasında ajansın açtığı gönderi satırları */
 export function haftaninTaslaklari<T extends HaftalikSatir>(satirlar: T[], profilId: string, kod: string): T[] {
