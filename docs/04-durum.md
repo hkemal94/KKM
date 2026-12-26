@@ -25,6 +25,13 @@ burası "şu an neredeyiz"i söyler. Kısa tutulur.
 - Kutular (İçerik → Profiller ve ana sayfa) giriş yokken ya da başka hesapla "sunucuya ulaşılamadı" diyordu. Artık gerçek sebep yazar: "Google ile giriş gerekli", "Giriş geçersiz ya da süresi doldu", "Bu hesap KKM sahibi değil", "Sahip ayarı girilmedi" (`kapiYazisi`, `src/lib/sahipliIstek.ts`).
 - Sunucu, önbellek ve kayıtlar değişmedi; basılacak düğme yok. Görüntü: `docs/gorseller/sosyal-sayi-kapisi/`.
 
+## 26 Aralık: Instagram sayıları Meta'nın yeni giriş yoluyla da okunur (K, `instagram-yeni-giris`)
+
+- Meta yeni uygulamalarda eski Instagram girişini kapatmış, yerine "Unified login" koymuş. KKM artık iki anahtarı da tanır; ekranda değişen yok, basılacak düğme yok. Yalnız okuma.
+- **Ortam değişkenleri aynı** (Cloud Run): `INSTAGRAM_TOKEN`, `INSTAGRAM_TOKEN_DUZADA`. Yeni anahtar iki hesabı da görüyorsa ikisine aynı değer yazılır; her kart kendi hesabını adından bulur. Süresi dolmayan anahtarda `…_TARIH` değerine `suresiz` yazılır, kartta uyarı çıkmaz.
+- Anahtar bir hesabı görmüyorsa kartta "bu anahtar @… hesabını görmüyor" yazar.
+- İzinler: `instagram_basic`, `instagram_manage_insights`. Gerçek anahtarla denenmedi.
+
 ## 25 Aralık: İkinci Instagram hesabı kendi kartında (K, `instagram-iki-hesap`)
 
 - İçerik → Profiller'de Düzada Games kartı kendi Instagram'ını (@duzadagames) gösterir; Kems Company kartı ve ana sayfadaki kutu eskisi gibi @kemscompany ve Threads. Yalnız okuma, kayda yazılmaz, basılacak düğme yok.
