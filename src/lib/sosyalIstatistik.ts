@@ -65,6 +65,8 @@ export interface AnahtarDurumu {
   /** YYYY-AA-GG */
   bitis?: string;
   kalanGun?: number;
+  /** Tarih yerine "suresiz" yazılmış: anahtarın süresi dolmaz, uyarı çıkmaz */
+  suresiz?: true;
 }
 
 /** Sunucu ucunun (her hesap için aynı) cevabı */
@@ -118,6 +120,7 @@ export const istanbulBugun = (simdi = new Date()): string => simdi.toLocaleDateS
  * döner (ekranda "bitiş tarihi bilinmiyor").
  */
 export function anahtarDurumu(alinmaTarihi: string | undefined, bugun: string): AnahtarDurumu {
+  if (/^s[uü]resiz$/i.test((alinmaTarihi || '').trim())) return { suresiz: true };
   const alinma = gunOku(alinmaTarihi);
   const simdi = gunOku(bugun);
   if (alinma === null || simdi === null) return {};
@@ -130,7 +133,7 @@ export function anahtarDurumu(alinmaTarihi: string | undefined, bugun: string): 
  * (kart zaten "bağlı değil" der).
  */
 export function anahtarUyarisi(platform: SosyalPlatform, c: Pick<SosyalCevap, 'bagli' | 'anahtar'>): string | null {
-  if (!c.bagli) return null;
+  if (!c.bagli || c.anahtar.suresiz) return null;
   const ad = SOSYAL_ADI[platform];
   const k = c.anahtar.kalanGun;
   if (k === undefined) return `${ad} anahtarının bitiş tarihi bilinmiyor`;

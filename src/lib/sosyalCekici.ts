@@ -13,6 +13,10 @@ import {
  */
 
 export const INSTAGRAM_ADRESI = 'https://graph.instagram.com';
+/** Meta'nın yeni uygulamalarında (26 Aralık, "Unified login") Instagram, Facebook tarafındaki adresten okunur */
+export const META_ADRESI = 'https://graph.facebook.com/v27.0';
+/** Yeni yolun anahtarı "EAA" ile başlar, eski Instagram girişinin anahtarı "IG" ile; adres buna göre seçilir */
+export const metaAnahtariMi = (anahtar: string): boolean => anahtar.startsWith('EAA');
 export const THREADS_ADRESI = 'https://graph.threads.net/v1.0';
 const ZAMAN_ASIMI_MS = 10_000;
 
@@ -52,6 +56,25 @@ export interface CekmeAyari {
   tarih?: string;
   bugun?: string;
   getir?: Getirici;
+  /** Beklenen hesap, ör. "kemscompany"; yeni yolun anahtarı birden çok hesap görebilir, okunacak olan adıyla bulunur */
+  hesapAdi?: string;
+}
+
+type HamHesap = { id?: unknown; username?: unknown };
+type HamListe = { data?: Array<HamHesap & { instagram_business_account?: HamHesap }> };
+const dizi = (v: unknown) => { const l = (v as HamListe | null)?.data; return Array.isArray(l) ? l : []; };
+
+/** Yeni yolda "/me" hesabın kendisi değildir: hesabın numarası önce atanmış hesaplardan, olmazsa sayfalardan bulunur */
+async function hesapNoBul(getir: Getirici, ad: string | undefined, anahtar: string): Promise<{ no: string } | { hata: string }> {
+  const bul = (l: Array<HamHesap | undefined>) =>
+    l.find(x => typeof x?.id === 'string' && /^\d+$/.test(x.id) && typeof x.username === 'string' && x.username.toLowerCase() === ad?.toLowerCase())?.id as string | undefined;
+  const atanan = await oku(getir, META_ADRESI, '/me/assigned_instagram_accounts', { fields: 'id,username', limit: '100' }, anahtar);
+  const no = atanan.ok ? bul(dizi(atanan.veri)) : undefined;
+  if (no) return { no };
+  const sayfa = await oku(getir, META_ADRESI, '/me/accounts', { fields: 'instagram_business_account{id,username}', limit: '100' }, anahtar);
+  const sayfadan = sayfa.ok ? bul(dizi(sayfa.veri).map(x => x?.instagram_business_account)) : undefined;
+  if (sayfadan) return { no: sayfadan };
+  return { hata: atanan.ok || sayfa.ok ? `Instagram: bu anahtar @${ad} hesabını görmüyor; anahtar alınırken bu hesap da seçilmeli` : metaHatasi('instagram', atanan.veri, anahtar) };
 }
 
 export async function instagramOku(a: CekmeAyari): Promise<SosyalCevap> {
@@ -59,12 +82,19 @@ export async function instagramOku(a: CekmeAyari): Promise<SosyalCevap> {
   const durum = anahtarDurumu(a.tarih, a.bugun || istanbulBugun());
   if (!anahtar) return { bagli: false, gonderiler: [], anahtar: {} };
   const getir = a.getir || varsayilanGetirici;
-  const k = INSTAGRAM_ADRESI;
+  const yeni = metaAnahtariMi(anahtar);
+  const k = yeni ? META_ADRESI : INSTAGRAM_ADRESI;
+  let kim = '/me';
+  if (yeni) {
+    const b = await hesapNoBul(getir, a.hesapAdi, anahtar);
+    if ('hata' in b) return { bagli: true, gonderiler: [], anahtar: durum, hata: b.hata };
+    kim = `/${b.no}`;
+  }
 
-  const hesap = await oku(getir, k, '/me', { fields: 'user_id,username,followers_count,media_count' }, anahtar);
+  const hesap = await oku(getir, k, kim, { fields: `${yeni ? 'id' : 'user_id'},username,followers_count,media_count` }, anahtar);
   if (!hesap.ok) return { bagli: true, gonderiler: [], anahtar: durum, hata: metaHatasi('instagram', hesap.veri, anahtar) };
 
-  const medya = await oku(getir, k, '/me/media', {
+  const medya = await oku(getir, k, `${kim}/media`, {
     fields: 'id,caption,media_type,media_product_type,timestamp,permalink,like_count,comments_count', limit: String(GONDERI_SAYISI)
   }, anahtar);
   if (!medya.ok) return { bagli: true, hesap: instagramHesabi(hesap.veri), gonderiler: [], anahtar: durum, hata: metaHatasi('instagram', medya.veri, anahtar) };

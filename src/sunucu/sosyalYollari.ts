@@ -64,7 +64,7 @@ export function sosyalYollari(a: SosyalAyari): express.Router {
     try {
       let is = suren.get(kimlik);
       if (!is) {
-        is = OKUYUCULAR[platform]({ anahtar, tarih, getir: a.getir })
+        is = OKUYUCULAR[platform]({ anahtar, tarih, getir: a.getir, hesapAdi: SOSYAL_PROFILLERI[profil][platform] })
           .then(c => hesabiDogrula(profil, platform, c))
           .finally(() => suren.delete(kimlik));
         suren.set(kimlik, is);

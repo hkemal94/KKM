@@ -3,7 +3,7 @@ import type { AddressInfo } from 'node:net';
 import test, { type TestContext } from 'node:test';
 import express from 'express';
 import type { Getirici } from '../lib/sosyalCekici';
-import { yanlisHesapUyarisi, type SosyalCevap } from '../lib/sosyalIstatistik';
+import { anahtarUyarisi, yanlisHesapUyarisi, type SosyalCevap } from '../lib/sosyalIstatistik';
 import { SOSYAL_HATA_ONBELLEK_MS, SOSYAL_ONBELLEK_MS, sosyalYollari } from './sosyalYollari';
 
 // Sahte Meta: her anahtar bir hesaba çıkar; anahtarlar ve sayılar uydurma
@@ -108,4 +108,40 @@ test('Meta hatası yalnız o hesapta; anahtar cevaba ve loga girmez', async t =>
   assert.ok(!d.metin.includes(DUZADA));
   assert.equal((await al('instagram')).c.hata, undefined);
   assert.ok(!JSON.stringify(log.flatMap(l => l.mock.calls.map(c => c.arguments))).includes('ORNEK-ANAHTAR'));
+});
+
+test("yeni giriş yolu (EAA): tek anahtar iki hesabı da okur, hesap adından bulunur; süresizde uyarı yok", async t => {
+  const ANAHTAR = 'EAA-ORNEK-ANAHTAR';
+  const dene = async (ham: { atanan?: unknown[]; sayfa?: unknown[] }, yol: string) => {
+    const istekler: URL[] = [];
+    const getir: Getirici = async adres => {
+      const u = new URL(adres);
+      istekler.push(u);
+      const js = (veri: unknown, ok = true) => ({ ok, json: async () => veri });
+      const p = u.pathname.replace('/v27.0', '');
+      if (p === '/me/assigned_instagram_accounts') return ham.atanan ? js({ data: ham.atanan }) : js({ error: { code: 100 } }, false);
+      if (p === '/me/accounts') return ham.sayfa ? js({ data: ham.sayfa }) : js({ error: { code: 200 } }, false);
+      if (p === '/101') return js({ username: 'kemscompany', followers_count: 11 });
+      if (p === '/202') return js({ username: 'duzadagames', followers_count: 22 });
+      if (p.endsWith('/media')) return js({ data: [{ id: '9', media_type: 'IMAGE' }] });
+      return js({ data: [{ name: 'reach', values: [{ value: 5 }] }] });
+    };
+    const app = express();
+    app.use('/s', sosyalYollari({ kapi: (_q, _s, n) => n(), getir, ortam: () => ({ INSTAGRAM_TOKEN: ANAHTAR, INSTAGRAM_TOKEN_TARIH: 'suresiz', INSTAGRAM_TOKEN_DUZADA: ANAHTAR, INSTAGRAM_TOKEN_DUZADA_TARIH: 'suresiz' }) }));
+    const s = app.listen(0);
+    t.after(() => { s.close(); });
+    const metin = await (await fetch(`http://127.0.0.1:${(s.address() as AddressInfo).port}/s/${yol}`)).text();
+    assert.ok(!metin.includes(ANAHTAR));
+    assert.ok(istekler.every(u => u.hostname === 'graph.facebook.com'));
+    return JSON.parse(metin) as SosyalCevap;
+  };
+  const K = { id: '101', username: 'kemscompany' }, DZ = { id: '202', username: 'duzadagames' };
+  const k = await dene({ atanan: [K, DZ] }, 'instagram');
+  assert.deepEqual([k.hesap?.takipci, k.gonderiler[0].erisim, k.anahtar], [11, 5, { suresiz: true }]);
+  assert.equal(anahtarUyarisi('instagram', k), null);
+  assert.equal((await dene({ atanan: [K, DZ] }, D)).hesap?.takipci, 22);
+  assert.equal((await dene({ sayfa: [{ id: '1', instagram_business_account: DZ }, { id: '2' }] }, D)).hesap?.takipci, 22);
+  assert.match((await dene({ atanan: [K] }, D)).hata!, /@duzadagames hesabını görmüyor/);
+  const h = await dene({}, D);
+  assert.ok(h.hata && !h.hesap && !h.gonderiler.length);
 });
