@@ -13,9 +13,7 @@ import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/s
 import type { Olcum, SayiDosyasi } from '../../lib/profilSayilari';
 import { olcumKaydet, profilSayilariOku } from '../../lib/profilSayilariDeposu';
 import { ProfilSayilariKutusu, type SayiDurumu } from './ProfilSayilariKutusu';
-import { SosyalIstatistikKutusu } from './SosyalIstatistik';
-import { sosyalProfilMi } from '../../lib/sosyalIstatistik';
-import { useYoutube, YoutubeSayilari } from './YoutubeSayilari';
+import { useYoutube } from './youtubeSayisi';
 import { onizlemeYollari } from '../../lib/icerikTakvimi';
 import { onizlemeYokGoster } from '../../lib/icerikOnizleme';
 import { icerikGruplari, type IcerikGrubu } from '../../lib/icerikGruplari';
@@ -113,6 +111,12 @@ const HaftalikTaslak: React.FC<{ icerikler: Icerik[]; onZamanlayici?: () => void
   );
 };
 
+/** Şirket hesapları ve Eylül'ün kanalları ayrı başlıkta (27 Aralık, Kemal) */
+const profilGruplari = (profiller: Profil[]) => [
+  { ad: 'Şirket hesapları', profiller: profiller.filter(p => p.id !== 'eylul-altunkaya') },
+  { ad: "Eylül'ün kanalları", profiller: profiller.filter(p => p.id === 'eylul-altunkaya') }
+].filter(g => g.profiller.length);
+
 /** Profil kartları; yalnız çizer, seçimi ve sayıların yazılmasını dışarı bırakır */
 export const ProfilKartlari: React.FC<{
   veri: IcerikDosyasi; onSec: (id: string) => void;
@@ -124,8 +128,12 @@ export const ProfilKartlari: React.FC<{
 }> = ({ veri, onSec, sayilar, sayiDurumu = 'hazir', onSayiKaydet, onZamanlayici, onTakvim }) => {
   const youtube = useYoutube();
   return (
+  <div className="space-y-5">
+  {profilGruplari(veri.profiller).map(g => (
+  <section key={g.ad} className="space-y-2">
+  <h2 className={`px-1 text-[13px] font-semibold ${IKINCIL}`}>{g.ad}</h2>
   <div className="grid gap-3 sm:grid-cols-2 items-start">
-    {veri.profiller.map(p => {
+    {g.profiller.map(p => {
       const ic = veri.icerikler.filter(i => i.profil === p.id);
       return (
         <div key={p.id} className={`${KART} p-4 min-w-0 space-y-2.5 hover:ring-2 hover:ring-[#F26B6F]/40`}>
@@ -134,7 +142,6 @@ export const ProfilKartlari: React.FC<{
             <span className={`flex-1 text-[16px] font-bold ${YAZI}`}>{p.ad}</span>
             <ArrowRight className={`w-4 h-4 ${IKINCIL}`} />
           </span>
-          <span className="flex flex-wrap gap-1.5">{p.kanallar.map(k => <KanalCipi key={k.platform} k={k} />)}</span>
           {/* Kutu yazısı kadar geniş (23 Aralık): "Beklemede", "Paylaşıldı" telefonda da tam okunur */}
           <span className="flex gap-1">
             {ASAMALAR.map(a => (
@@ -147,13 +154,14 @@ export const ProfilKartlari: React.FC<{
           <SonGonderi icerikler={veri.icerikler} profilId={p.id} profiller={veri.profiller} />
         </button>
         {p.id === HAFTALIK_PROFIL && <HaftalikTaslak icerikler={veri.icerikler} onZamanlayici={onZamanlayici} onTakvim={onTakvim ? () => onTakvim(p.id) : undefined} />}
-        <ProfilSayilariKutusu profil={p} olcumler={sayilar?.profiller[p.id]} durum={sayiDurumu}
+        <ProfilSayilariKutusu profil={p} olcumler={sayilar?.profiller[p.id]} durum={sayiDurumu} youtube={youtube}
           onKaydet={onSayiKaydet ? (k, o) => onSayiKaydet(p, k, o) : undefined} />
-        {p.kanallar.some(k => k.platform === 'youtube' && k.acik) && <YoutubeSayilari d={youtube} profil={p.id} />}
-        {sosyalProfilMi(p.id) && <SosyalIstatistikKutusu profil={p.id} />}
         </div>
       );
     })}
+  </div>
+  </section>
+  ))}
   </div>
   );
 };

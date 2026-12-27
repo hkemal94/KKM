@@ -6,17 +6,13 @@
  * Sayıları Kemal elle girer; girilmemişse ekranda "veri yok" yazar (uydurma
  * sayı yok). Dosya ajansın deposunda `kkm/profil-sayilari.json`:
  *   { guncellendi, profiller: { <profilId>: { <kanal>: [{ tarih: 'YYYY-AA-GG', takipci?, erisim? }] } } }
- * Geçmiş tutulur; fark, aynı sayının son iki ölçümü arasındadır.
+ * Geçmiş tutulur; ekrandaki satır ve 7 günlük değişim `lib/kanalSatiri.ts`'te.
  */
 
 export interface Olcum { tarih: string; takipci?: number; erisim?: number }
 export type ProfilSayilari = Record<string, Record<string, Olcum[]>>;
 export interface SayiDosyasi { guncellendi?: string; profiller: ProfilSayilari }
 
-export type SayiAdi = 'takipci' | 'erisim';
-/** Bir sayının son değeri; önceki ölçüm varsa farkı */
-export interface SayiOzeti { deger: number; tarih: string; fark?: number }
-export interface KanalOzeti { sonTarih: string; takipci?: SayiOzeti; erisim?: SayiOzeti }
 
 const GUN = /^\d{4}-\d{2}-\d{2}$/;
 const gecerliSayi = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0;
@@ -42,23 +38,6 @@ export function dosyaCoz(ham: unknown): SayiDosyasi {
     }
   }
   return { ...(typeof j.guncellendi === 'string' ? { guncellendi: j.guncellendi } : {}), profiller };
-}
-
-function sayiOzeti(olcumler: Olcum[], ad: SayiAdi): SayiOzeti | undefined {
-  const olan = olcumler.filter(o => o[ad] !== undefined);
-  const son = olan[olan.length - 1];
-  if (!son) return undefined;
-  const onceki = olan[olan.length - 2];
-  return { deger: son[ad]!, tarih: son.tarih, ...(onceki ? { fark: son[ad]! - onceki[ad]! } : {}) };
-}
-
-/** Kanalın son ölçümü; ölçüm yoksa undefined ("veri yok") */
-export function kanalOzeti(olcumler: Olcum[] | undefined): KanalOzeti | undefined {
-  const l = [...(olcumler || [])].sort((a, b) => a.tarih.localeCompare(b.tarih));
-  if (!l.length) return undefined;
-  const takipci = sayiOzeti(l, 'takipci');
-  const erisim = sayiOzeti(l, 'erisim');
-  return { sonTarih: l[l.length - 1].tarih, ...(takipci ? { takipci } : {}), ...(erisim ? { erisim } : {}) };
 }
 
 /**
@@ -88,6 +67,9 @@ export function sayiOku(yazi: string): number | undefined | null {
 
 /** İstanbul'a göre bugünün günü, 'YYYY-AA-GG' */
 export const bugunGunu = (simdi = new Date()): string => simdi.toLocaleDateString('sv-SE', { timeZone: 'Europe/Istanbul' });
+
+/** İki gün (YYYY-AA-GG) arasındaki gün sayısı */
+export const gunFarki = (eski: string, yeni: string): number => Math.round((Date.parse(yeni) - Date.parse(eski)) / 86_400_000);
 
 /** "1.234" */
 export const sayiYazisi = (n: number): string => n.toLocaleString('tr-TR');

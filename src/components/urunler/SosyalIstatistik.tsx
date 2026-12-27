@@ -5,14 +5,15 @@ import {
   type SosyalCevap, type SosyalGonderi, type SosyalPlatform, type SosyalProfil
 } from '../../lib/sosyalIstatistik';
 import { kapiYazisi, sahipliIstek } from '../../lib/sahipliIstek';
-import { ETIKET, IKINCIL, YAZI } from '../anasayfa/stil';
+import type { CanliSayi } from '../../lib/kanalSatiri';
+import { IKINCIL, YAZI } from '../anasayfa/stil';
 
 /**
  * Instagram ve Threads istatistiği, yalnız okuma (6 Aralık, Kemal).
  * Sayfa açılınca sunucudan canlı okunur (`/api/sosyal/…`); hiçbir kayda
  * yazılmaz. Uç yalnız sahibe açık (24 Aralık). Gelmeyen sayı "veri yok".
  *
- *   SosyalIstatistikKutusu — İçerik → Profiller'de hesabı okunan her profilin kendi kartında (25 Aralık)
+ *   sosyalSatiri, SosyalGonderiler — İçerik → Profiller'de kartın tek sayı tablosu ve altındaki gönderiler (27 Aralık)
  *   SosyalOzeti            — Ana sayfadaki küçük kutunun içi (Kems Company)
  */
 
@@ -32,10 +33,11 @@ function cevapCoz(ham: unknown): SosyalCevap {
 }
 
 /** Profilin hesaplarını sayfa açılınca bir kez okur */
-export function useSosyalIstatistik(profil: SosyalProfil): Record<SosyalPlatform, SosyalDurum> {
+export function useSosyalIstatistik(profil: SosyalProfil | null): Record<SosyalPlatform, SosyalDurum> {
   const [durum, setDurum] = useState<Record<SosyalPlatform, SosyalDurum>>({ instagram: undefined, threads: undefined });
   useEffect(() => {
     let iptal = false;
+    if (!profil) return;
     for (const p of profilPlatformlari(profil)) {
       sahipliIstek<unknown>(`/api/sosyal/${p}?profil=${profil}`)
         .then(c => { if (!iptal) setDurum(d => ({ ...d, [p]: cevapCoz(c) })); })
@@ -53,19 +55,6 @@ function durumYazisi(p: SosyalPlatform, d: SosyalDurum): string | null {
   if (!d.bagli) return `${SOSYAL_ADI[p]} bağlı değil`;
   return null;
 }
-
-const UYARI_KUTUSU = 'rounded-md bg-[#F26B6F]/15 px-2 py-1 text-[11px] leading-snug break-words text-[#0E1C4F] dark:text-[#ECECEA]';
-
-const Uyari: React.FC<{ p: SosyalPlatform; d: SosyalCevap }> = ({ p, d }) => {
-  const u = anahtarUyarisi(p, d);
-  if (!u) return null;
-  const bitis = bitisYazisi(d.anahtar.bitis);
-  return (
-    <p className={UYARI_KUTUSU}>
-      {u}{bitis && d.anahtar.kalanGun !== undefined && d.anahtar.kalanGun > 0 ? ` (${bitis})` : ''}
-    </p>
-  );
-};
 
 const Olcu: React.FC<{ ad: string; n?: number }> = ({ ad, n }) => (
   <span className="min-w-0">
@@ -107,60 +96,28 @@ const GonderiSatiri: React.FC<{ p: SosyalPlatform; g: SosyalGonderi }> = ({ p, g
   );
 };
 
-/** Tek hesabın sütunu */
-const HesapSutunu: React.FC<{ p: SosyalPlatform; d: SosyalDurum }> = ({ p, d }) => {
-  const [hepsi, setHepsi] = useState(false);
+/** Kartın sayı tablosuna giden takipçi ve satır altı notu (bağlı değil, yanlış hesap, anahtarın bitişi, hata) */
+export function sosyalSatiri(p: SosyalPlatform, d: SosyalDurum): CanliSayi {
   const yazi = durumYazisi(p, d);
-  const c = typeof d === 'object' ? d : null;
-  const yanlis = c ? yanlisHesapUyarisi(p, c) : null;
-  const gonderiler = c?.gonderiler || [];
-  const gorunen = hepsi ? gonderiler : gonderiler.slice(0, 3);
-  return (
-    <div className="min-w-0 rounded-xl bg-[#F3EFE8] dark:bg-[#1C1C1C] p-2 space-y-1.5">
-      <div className="min-w-0">
-        <span className={`block text-[12px] font-bold ${YAZI}`}>{SOSYAL_ADI[p]}</span>
-        {c?.hesap?.kullaniciAdi && <span className={`block text-[10.5px] truncate ${IKINCIL}`}>@{c.hesap.kullaniciAdi}</span>}
-      </div>
-      {yazi ? <p className={`text-[11.5px] leading-snug ${IKINCIL}`}>{yazi}</p> : c && (
-        <>
-          {yanlis && <p role="alert" className={UYARI_KUTUSU}>{yanlis}</p>}
-          <Uyari p={p} d={c} />
-          {!yanlis && (
-          <div className="grid grid-cols-2 gap-x-2">
-            <Olcu ad="Takipçi" n={c.hesap?.takipci} />
-            {p === 'instagram' && <Olcu ad="Gönderi" n={c.hesap?.gonderiSayisi} />}
-          </div>
-          )}
-          {c.hata && <p className={`text-[11px] leading-snug ${IKINCIL}`}>{c.hata}</p>}
-          {gonderiler.length > 0 ? (
-            <>
-              <span className={`block pt-0.5 ${ETIKET}`}>Son {gonderiler.length} gönderi</span>
-              <ul className="divide-y divide-[#CFC5B4]/60 dark:divide-[#3A3A3A]">
-                {gorunen.map(g => <GonderiSatiri key={g.id} p={p} g={g} />)}
-              </ul>
-              {gonderiler.length > 3 && (
-                <button type="button" onClick={() => setHepsi(!hepsi)} className={`min-h-9 text-[11px] font-semibold underline cursor-pointer ${YAZI}`}>
-                  {hepsi ? 'Daha az göster' : `Hepsini göster (${gonderiler.length})`}
-                </button>
-              )}
-            </>
-          ) : !c.hata && !yanlis && <p className={`text-[11.5px] ${IKINCIL}`}>Gönderi yok.</p>}
-        </>
-      )}
-    </div>
-  );
-};
+  if (yazi !== null || typeof d !== 'object') return { not: yazi ?? undefined };
+  const bitis = d.anahtar.kalanGun !== undefined && d.anahtar.kalanGun > 0 ? bitisYazisi(d.anahtar.bitis) : '';
+  const uyari = anahtarUyarisi(p, d);
+  const yanlis = yanlisHesapUyarisi(p, d);
+  const not = [yanlis, uyari && (bitis ? `${uyari} (${bitis})` : uyari), d.hata].filter(Boolean).join(' · ');
+  return { ...(d.yanlisHesap ? {} : { takipci: d.hesap?.takipci }), ...(not ? { not } : {}), ...(yanlis || uyari ? { uyari: true as const } : {}) };
+}
 
-/** İçerik → Profiller'de profilin kendi kartında; iki hesabı varsa yan yana */
-export const SosyalIstatistikKutusu: React.FC<{ profil: SosyalProfil }> = ({ profil }) => {
-  const durum = useSosyalIstatistik(profil);
-  const platformlar = profilPlatformlari(profil);
+/** Hesabın son gönderileri; kapalı gelir, düğmeyle açılır (sayı tablosunun altında) */
+export const SosyalGonderiler: React.FC<{ p: SosyalPlatform; d: SosyalDurum }> = ({ p, d }) => {
+  const [acik, setAcik] = useState(false);
+  const gonderiler = typeof d === 'object' ? d.gonderiler : [];
+  if (!gonderiler.length) return null;
   return (
-    <div className="border-t border-[#CFC5B4]/60 dark:border-[#3A3A3A] pt-2 space-y-1.5">
-      <span className={`block ${ETIKET}`}>Hesaptan canlı · yalnız okuma</span>
-      <div className={`grid gap-1.5 items-start ${platformlar.length > 1 ? 'grid-cols-2' : ''}`}>
-        {platformlar.map(p => <HesapSutunu key={p} p={p} d={durum[p]} />)}
-      </div>
+    <div className="min-w-0">
+      <button type="button" onClick={() => setAcik(!acik)} aria-expanded={acik} className={`min-h-9 text-[12px] font-semibold underline cursor-pointer ${YAZI}`}>
+        {acik ? 'Gönderileri gizle' : `Son ${gonderiler.length} gönderi (${SOSYAL_ADI[p]})`}
+      </button>
+      {acik && <ul className="divide-y divide-[#CFC5B4]/60 dark:divide-[#3A3A3A]">{gonderiler.map(g => <GonderiSatiri key={g.id} p={p} g={g} />)}</ul>}
     </div>
   );
 };
