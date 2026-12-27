@@ -1,26 +1,7 @@
 // Profil kartındaki takipçi ve erişim: `npm test`
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bugunGunu, dosyaCoz, farkYazisi, kanalOzeti, olcumEkle, olcumGunuYazisi, sayiOku, type SayiDosyasi } from './profilSayilari';
-
-test('profilSayilari: ölçüm yoksa özet yok (veri yok)', () => {
-  assert.equal(kanalOzeti(undefined), undefined);
-  assert.equal(kanalOzeti([]), undefined);
-});
-
-test('profilSayilari: son ölçüm ve önceki ölçüme göre fark', () => {
-  const o = kanalOzeti([
-    { tarih: '2026-12-01', takipci: 100, erisim: 500 },
-    { tarih: '2026-11-20', takipci: 90 },
-    { tarih: '2026-12-03', takipci: 95 },
-  ]);
-  assert.deepEqual(o, {
-    sonTarih: '2026-12-03',
-    takipci: { deger: 95, tarih: '2026-12-03', fark: -5 },
-    erisim: { deger: 500, tarih: '2026-12-01' },
-  });
-  assert.deepEqual(kanalOzeti([{ tarih: '2026-12-01', erisim: 7 }]), { sonTarih: '2026-12-01', erisim: { deger: 7, tarih: '2026-12-01' } });
-});
+import { bugunGunu, dosyaCoz, farkYazisi, olcumEkle, olcumGunuYazisi, sayiOku, type SayiDosyasi } from './profilSayilari';
 
 test('profilSayilari: ölçüm ekleme, aynı gün üstüne yazar, boş sayı eskisi kalır', () => {
   const bos: SayiDosyasi = { profiller: {} };

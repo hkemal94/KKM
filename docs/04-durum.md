@@ -25,6 +25,15 @@ burası "şu an neredeyiz"i söyler. Kısa tutulur.
 - Kutular (İçerik → Profiller ve ana sayfa) giriş yokken ya da başka hesapla "sunucuya ulaşılamadı" diyordu. Artık gerçek sebep yazar: "Google ile giriş gerekli", "Giriş geçersiz ya da süresi doldu", "Bu hesap KKM sahibi değil", "Sahip ayarı girilmedi" (`kapiYazisi`, `src/lib/sahipliIstek.ts`).
 - Sunucu, önbellek ve kayıtlar değişmedi; basılacak düğme yok. Görüntü: `docs/gorseller/sosyal-sayi-kapisi/`.
 
+## 27 Aralık: İçerik → Profiller'de tek sayı tablosu (K, `profil-sayilari`)
+
+- Kemal: "Bu içerikler sayfasında rakamları daha normal bir şekilde görelim, iki kere YouTube falan yazmasın."
+- Kartta kanal adı üç ayrı yerde yazıyordu (etiket, "Takipçi ve erişim", "YouTube · bugün" / "Hesaptan canlı"). Şimdi **kanal başına tek satır**: takipçi, görüntülenme, son 7 günün değişimi. Kanal adına basınca sayfası açılır; açılmamış kanallar altta tek satırda.
+- Canlı okunan sayı (YouTube, Instagram, Threads) elle girilenin yerine geçer; elle girilende ölçüm günü yazar. 10.000'den büyük sayı "12,3 B" diye kısalır, bilgisayarda üstüne gelince tamamı görünür. Olmayan sayı "–".
+- **7 gün:** 7–13 gün önce "Sayı gir" ile yazılmış ölçümle fark; öyle ölçüm yoksa "–". YouTube'da geçmiş tutulmadığı için ancak elle ölçüm girilirse dolar.
+- Instagram gönderileri tablonun altında, düğmeyle açılır. YouTube'un video sayısı karttan çıktı. Kartlar "Şirket hesapları" ve "Eylül'ün kanalları" diye ayrıldı.
+- Kayıtlar değişmedi, basılacak düğme yok. Görüntü (uydurma sayılarla): `docs/gorseller/profil-sayilari/`.
+
 ## 26 Aralık: Instagram sayıları Meta'nın yeni giriş yoluyla da okunur (K, `instagram-yeni-giris`)
 
 - Meta yeni uygulamalarda eski Instagram girişini kapatmış, yerine "Unified login" koymuş. KKM artık iki anahtarı da tanır; ekranda değişen yok, basılacak düğme yok. Yalnız okuma.
