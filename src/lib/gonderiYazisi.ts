@@ -4,6 +4,7 @@
  *   "her zaman. TR: … — EN: … — #etiket #etiket"
  * İngilizce ve etiketler olmayabilir. Biçime uymayan yazı `duz` olarak, hiç dokunulmadan döner.
  * Kural: yalnız "TR:", "EN:" işaretleri ve aradaki uzun çizgiler düşer; başka hiçbir harf kaybolmaz.
+ * Baş yazıda "Önce İngilizce" geçerse İngilizce üstte durur ve önce kopyalanır (DK Lite videoları; Kemal, 28 Aralık).
  * Saf; dosyaya yazmaz. Test: `gonderiYazisi.test.ts`.
  */
 export interface GonderiYazisi {
@@ -53,10 +54,13 @@ export function gonderiYazisiCoz(ozet: string | undefined): GonderiYazisi {
   return { ...BOS, ...basiAyir(ham.slice(0, tr.index)), tr: govde.trim(), en, etiketler };
 }
 
+export const onceIngilizce = (y: GonderiYazisi): boolean => /(^|\s)Önce İngilizce(?=$|[\s.·])/.test(y.not);
+
 export type KopyaDili = 'hepsi' | 'tr' | 'en';
 
 /** Panoya gidecek yazı: seçilen dil ve etiketler, aralarında boş satır. Zaman notu ve "TASLAK" girmez */
 export function kopyaMetni(y: GonderiYazisi, dil: KopyaDili = 'hepsi'): string {
   if (y.duz) return y.duz;
-  return [dil !== 'en' && y.tr, dil !== 'tr' && y.en, y.etiketler].filter(Boolean).join('\n\n');
+  const tr = dil !== 'en' && y.tr, en = dil !== 'tr' && y.en;
+  return [...(onceIngilizce(y) ? [en, tr] : [tr, en]), y.etiketler].filter(Boolean).join('\n\n');
 }

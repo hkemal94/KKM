@@ -10,6 +10,12 @@
 Bu belge sık değişir. Brief "bu proje nedir"i anlatır ve aylarca durur;
 burası "şu an neredeyiz"i söyler. Kısa tutulur.
 
+## 28 Aralık: DK Lite videolarında önce İngilizce (K, `once-ingilizce`)
+
+- Kemal, 28 Aralık: DK Lite videolarında ve açıklamalarında önce İngilizce, altında Türkçe.
+- İçerik'te gönderinin notunda "Önce İngilizce" yazıyorsa İngilizce yazı üstte görünür; "Yazıyı kopyala" da önce İngilizceyi kopyalar. Öbür gönderiler eskisi gibi.
+- `src/lib/gonderiYazisi.ts` → `onceIngilizce`. Kayıt değişmedi, basılacak düğme yok.
+
 ## 28 Aralık: Oyun videolarının listesinde Facebook yok (K, `oyun-videosu-facebooksuz`)
 
 - Kemal Facebook'u şimdilik istemiyor. İçerik'te Düzada Games videolarının "Nereye gidecek" listesi artık Instagram, TikTok ve YouTube.

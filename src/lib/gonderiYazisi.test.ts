@@ -1,7 +1,7 @@
 // Gönderi yazısının bölünmesi (İçerik → Paylaşıma hazır): `npm test`. Örnekler uydurma.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { gonderiYazisiCoz, kopyaMetni } from './gonderiYazisi';
+import { gonderiYazisiCoz, kopyaMetni, onceIngilizce } from './gonderiYazisi';
 
 const TAM = 'her zaman. TR: Örnek yazı. Saat 10:30\'da — belki. — EN: Sample text — maybe. — #Örnek #sample';
 
@@ -43,4 +43,12 @@ test('gonderiYazisi: kopyalanan yazı', () => {
   assert.equal(kopyaMetni(y), 'Örnek.\n\nSample.\n\n#bir #iki');
   assert.equal(kopyaMetni(y, 'tr'), 'Örnek.\n\n#bir #iki');
   assert.equal(kopyaMetni(y, 'en'), 'Sample.\n\n#bir #iki');
+});
+
+test('"Önce İngilizce": İngilizce önce kopyalanır, tek dil değişmez', () => {
+  const y = gonderiYazisiCoz('Önce İngilizce · YouTube başlığı: Sample · Örnek. TR: Örnek yazı. — EN: Sample text. — #bir #iki');
+  assert.equal(onceIngilizce(y), true);
+  assert.equal(kopyaMetni(y), 'Sample text.\n\nÖrnek yazı.\n\n#bir #iki');
+  assert.equal(kopyaMetni(y, 'tr'), 'Örnek yazı.\n\n#bir #iki');
+  assert.equal(onceIngilizce(gonderiYazisiCoz('YouTube başlığı: Örnek. TR: Örnek yazı. — EN: Sample text.')), false);
 });
