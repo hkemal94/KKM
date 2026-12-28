@@ -163,7 +163,7 @@ const AJAN_EKRANI: Partial<Record<string, string>> = {
 };
 const SEKMEYE_GECENLER = ['fanzin', 'takvim', 'yolharitasi', 'galeri', 'atolye', 'yazi', 'kitap', 'markalar', 'merch', 'sosyal', 'blog'];
 const MARKA_SEKMELERI: MarkaSekmesi[] = ['markalar', 'merch'];
-const ICERIK_SEKMELERI: IcerikSekmesi[] = ['profiller', 'sosyal', 'video', 'blog', 'fanzin', 'kitap'];
+const ICERIK_SEKMELERI: IcerikSekmesi[] = ['profiller', 'hazir', 'sosyal', 'video', 'blog', 'fanzin', 'kitap'];
 /** Eski Kitap sayfası (2 Aralık: İçerik → Yazı işleri → Kitap'a taşındı); geçmişten ya da yenilemeden gelen adres oraya açılır */
 const ESKI_KITAP = new Set(['kitap', 'yazi']);
 const markaSekmesi = (s: unknown): MarkaSekmesi => (MARKA_SEKMELERI.includes(s as MarkaSekmesi) ? s as MarkaSekmesi : 'markalar');
@@ -950,7 +950,7 @@ export default function App() {
     { grup: 'Ürünler', simge: Package, satirlar: [
       { id: 'oyun', ad: 'Oyunlar', simge: Gamepad2 },
       { id: 'marka', ad: 'Marka ve merch', alt: 'markalar, galeri, droplar, ürünler', simge: Shield },
-      { id: 'icerik', ad: 'İçerik', alt: 'profiller, sosyal medya, video, yazı işleri (blog, fanzin, kitap)', simge: Megaphone },
+      { id: 'icerik', ad: 'İçerik', alt: 'profiller, paylaşıma hazır, sosyal medya, video, yazı işleri (blog, fanzin, kitap)', simge: Megaphone },
       { id: 'pullar', ad: 'Pullar', alt: 'oyunların pul koleksiyonu', simge: Stamp },
       { id: 'ilham', ad: 'İlham ve kaynaklar', alt: 'ilham ansiklopedisi: altı bölüm, markaya ve maddeye bağla', simge: Sparkles }
     ] }
