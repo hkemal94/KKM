@@ -69,7 +69,7 @@ export interface TurKurali {
   not?: string;
 }
 
-/** Facebook şimdilik yok (Kemal, 28 Aralık) */
+/** Düzada Games'in video, gönderi, karusel ve hikâyesinde Facebook şimdilik yok (Kemal, 28 Aralık) */
 const OYUN_VIDEOSU: Hedef[] = ['instagram', `tiktok:${KEMS}`, `youtube:${KEMS}`];
 const DIK_INSTAGRAM: Olcu = { kisa: '1080×1920 (9:16)', ek: '3 sn–15 dk, MP4 ya da MOV, en çok 300 MB' };
 const LISTE_NOTU = 'Kems Company\'nin TikTok ve YouTube\'unda oyun ve marka videoları ayrı oynatma listelerinde.';
@@ -86,17 +86,17 @@ export const TURLER: Record<IcerikTuru, TurKurali> = {
     reklam: 'müzik bizimse ya da Meta\'nın ücretsiz arşivindense uygun', not: LISTE_NOTU,
   },
   gonderi: {
-    hedefler: { [KEMS]: ['instagram', 'facebook', 'pinterest'], [DUZADA]: ['instagram', 'facebook'], [EYLUL]: [] },
+    hedefler: { [KEMS]: ['instagram', 'facebook', 'pinterest'], [DUZADA]: ['instagram'], [EYLUL]: [] },
     olculer: { instagram: { kisa: '1080×1350 (4:5)', ek: 'JPG, en çok 8 MB' }, pinterest: { kisa: '1000×1500 (2:3)', ek: 'PNG ya da JPG, en çok 20 MB', ayriBoy: true } },
     reklam: 'uygun; reklam yazısı 125 harf',
   },
   karusel: {
-    hedefler: { [KEMS]: ['instagram', 'facebook', 'pinterest'], [DUZADA]: ['instagram', 'facebook'], [EYLUL]: [] },
+    hedefler: { [KEMS]: ['instagram', 'facebook', 'pinterest'], [DUZADA]: ['instagram'], [EYLUL]: [] },
     olculer: { instagram: { kisa: '1080×1350 (4:5)', ek: 'en çok 20 sayfa' }, pinterest: { kisa: '1000×1500 (2:3)', ek: '2–5 sayfa; kare de olur', ayriBoy: true } },
     reklam: 'uygun; kaydırmalı reklamın sınırları doğrulanmadı',
   },
   hikaye: {
-    hedefler: { [KEMS]: ['instagram', 'facebook'], [DUZADA]: ['instagram', 'facebook'], [EYLUL]: [] },
+    hedefler: { [KEMS]: ['instagram', 'facebook'], [DUZADA]: ['instagram'], [EYLUL]: [] },
     olculer: { instagram: { kisa: '1080×1920 (9:16)', ek: 'video 3–60 sn, en çok 100 MB; yazı üstten 250, alttan 400 piksel içeride' } },
     reklam: 'uygun; üstte %14, altta %35 boş kalır', metin: null, not: 'Yazı görselin içinde. Kol zamanlar, onay sende.',
   },

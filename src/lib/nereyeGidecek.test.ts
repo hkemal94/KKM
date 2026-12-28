@@ -51,7 +51,8 @@ test('Eylül\'ün görsel gönderisinin hedefi yok', () => assert.deepEqual(nere
 test('kayıtta farklı: açılmamış hesap fark sayılmaz, boş kayıt işaretlenmez', () => {
   const f = (profil: string, kanallar: Platform[]) => nereyeGidecek(g(profil, 'gonderi', { kanallar }), [])!.kayittaFarkli;
   assert.equal(f('duzada-games', ['instagram']), null);
-  assert.equal(f('duzada-games', ['instagram', 'facebook']), null);
+  assert.equal(f('kems-company', ['instagram', 'facebook', 'pinterest']), null);
+  assert.deepEqual(f('duzada-games', ['instagram', 'facebook']), ['instagram', 'facebook']); // Facebook listede yok (28 Aralık)
   assert.equal(f('duzada-games', []), null);
   assert.deepEqual(f('kems-company', ['instagram']), ['instagram']);
   assert.deepEqual(f('duzada-games', ['instagram', 'x']), ['instagram', 'x']);
