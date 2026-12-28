@@ -12,7 +12,7 @@ const yerler = (i: Icerik, p: Profil[] = []) => nereyeGidecek(i, p)!.hedefler.ma
 const uyari = (i: Icerik, k: Platform) => nereyeGidecek(i, [])!.hedefler.find(h => h.platform === k)!.uyarilar;
 
 test('oyun kısa videosu: kendi Instagram\'ı, TikTok ve YouTube\'da Kems Company', () => {
-  assert.deepEqual(yerler(g('duzada-games', 'short')), ['instagram @duzadagames', 'facebook Düzada Games (yok)', 'tiktok @kemscompany', 'youtube @kemscompany']);
+  assert.deepEqual(yerler(g('duzada-games', 'short')), ['instagram @duzadagames', 'tiktok @kemscompany', 'youtube @kemscompany']);
 });
 
 test('X ve Threads\'e yalnız duyuru gider; Pinterest\'e yalnız Kems Company görselleri', () => {

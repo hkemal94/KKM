@@ -69,7 +69,8 @@ export interface TurKurali {
   not?: string;
 }
 
-const OYUN_VIDEOSU: Hedef[] = ['instagram', 'facebook', `tiktok:${KEMS}`, `youtube:${KEMS}`];
+/** Facebook şimdilik yok (Kemal, 28 Aralık) */
+const OYUN_VIDEOSU: Hedef[] = ['instagram', `tiktok:${KEMS}`, `youtube:${KEMS}`];
 const DIK_INSTAGRAM: Olcu = { kisa: '1080×1920 (9:16)', ek: '3 sn–15 dk, MP4 ya da MOV, en çok 300 MB' };
 const LISTE_NOTU = 'Kems Company\'nin TikTok ve YouTube\'unda oyun ve marka videoları ayrı oynatma listelerinde.';
 

@@ -10,6 +10,12 @@
 Bu belge sık değişir. Brief "bu proje nedir"i anlatır ve aylarca durur;
 burası "şu an neredeyiz"i söyler. Kısa tutulur.
 
+## 28 Aralık: Oyun videolarının listesinde Facebook yok (K, `oyun-videosu-facebooksuz`)
+
+- Kemal Facebook'u şimdilik istemiyor. İçerik'te Düzada Games videolarının "Nereye gidecek" listesi artık Instagram, TikTok ve YouTube.
+- Görsel gönderiler, hikâyeler ve Kems Company'nin listeleri değişmedi. Tablo `src/lib/icerikEsleme.ts` → `OYUN_VIDEOSU`.
+- Kayıt değişmedi, basılacak düğme yok.
+
 ## 28 Aralık: İçerik'te "Paylaşıma hazır" kendi sekmesinde (K, `icerik-sekmeleri`)
 
 - Kemal: Profiller açılınca doğrudan profiller gelsin; Eylül'ün kartı sağda, Düzada'nın altında dursun.
