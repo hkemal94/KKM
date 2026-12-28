@@ -46,8 +46,9 @@ import { gonderiYazisiCoz } from '../../lib/gonderiYazisi';
  * özet, ajan adı ve düğmeler yalnız açık fikirde. Tür ve kanal "Süz"de; açılacak kanallar altta.
  * 8 Aralık (Kemal): büyük görünümde kartın tam bilgisi ve "Taslağı aç";
  * taslağı beklenen kartta resim yoksa küçük "Önizleme yok".
- * 24 Aralık (Kemal): en üstte paylaşıma hazır gönderiler görseli ve yazısıyla (`HazirGonderiler.tsx`), profil kartları
- * altında. Resmi KKM'de olan gönderide GitHub bağlantısı yok; telefonda pano hazır varsa Hazır'da açılır.
+ * 24 Aralık (Kemal): paylaşıma hazır gönderiler görseli ve yazısıyla (`HazirGonderiler.tsx`); 28 Aralık'tan beri kendi
+ * sekmesinde (`hazir`). İki sekme aynı okunan dosyayı kullanır; "Panoda aç" Profiller'e geçer, geri oku karta döner.
+ * Resmi KKM'de olan gönderide GitHub bağlantısı yok; telefonda pano hazır varsa Hazır'da açılır.
  * 26 Aralık (Kemal): kartta "Nereye gidecek" (`NereyeGidecek.tsx`, tablo `lib/icerikEsleme.ts`); türlere karusel, duyuru, reklam.
  */
 
@@ -111,11 +112,8 @@ const HaftalikTaslak: React.FC<{ icerikler: Icerik[]; onZamanlayici?: () => void
   );
 };
 
-/** Şirket hesapları ve Eylül'ün kanalları ayrı başlıkta (27 Aralık, Kemal) */
-const profilGruplari = (profiller: Profil[]) => [
-  { ad: 'Şirket hesapları', profiller: profiller.filter(p => p.id !== 'eylul-altunkaya') },
-  { ad: "Eylül'ün kanalları", profiller: profiller.filter(p => p.id === 'eylul-altunkaya') }
-].filter(g => g.profiller.length);
+const EYLUL = 'eylul-altunkaya';
+const GRUP_ADI = `px-1 text-[13px] font-semibold ${IKINCIL}`;
 
 /** Profil kartları; yalnız çizer, seçimi ve sayıların yazılmasını dışarı bırakır */
 export const ProfilKartlari: React.FC<{
@@ -127,13 +125,8 @@ export const ProfilKartlari: React.FC<{
   onTakvim?: (id: string) => void;
 }> = ({ veri, onSec, sayilar, sayiDurumu = 'hazir', onSayiKaydet, onZamanlayici, onTakvim }) => {
   const youtube = useYoutube();
-  return (
-  <div className="space-y-5">
-  {profilGruplari(veri.profiller).map(g => (
-  <section key={g.ad} className="space-y-2">
-  <h2 className={`px-1 text-[13px] font-semibold ${IKINCIL}`}>{g.ad}</h2>
-  <div className="grid gap-3 sm:grid-cols-2 items-start">
-    {g.profiller.map(p => {
+  const sirket = veri.profiller.filter(p => p.id !== EYLUL), eylul = veri.profiller.filter(p => p.id === EYLUL);
+  const kart = (p: Profil) => {
       const ic = veri.icerikler.filter(i => i.profil === p.id);
       return (
         <div key={p.id} className={`${KART} p-4 min-w-0 space-y-2.5 hover:ring-2 hover:ring-[#F26B6F]/40`}>
@@ -158,11 +151,20 @@ export const ProfilKartlari: React.FC<{
           onKaydet={onSayiKaydet ? (k, o) => onSayiKaydet(p, k, o) : undefined} />
         </div>
       );
-    })}
-  </div>
-  </section>
-  ))}
-  </div>
+  };
+  // Solda ilk şirket hesabı, sağda öbürleri ve altında Eylül (28 Aralık, Kemal); telefonda aynı sırayla tek sütun
+  return (
+    <div className="space-y-2">
+      <h2 className={GRUP_ADI}>Şirket hesapları</h2>
+      <div className="grid gap-3 sm:grid-cols-2 items-start">
+        {sirket.slice(0, 1).map(kart)}
+        <div className="min-w-0 space-y-3">
+          {sirket.slice(1).map(kart)}
+          {eylul.length > 0 && <h2 className={`${GRUP_ADI} pt-2`}>Eylül'ün kanalları</h2>}
+          {eylul.map(kart)}
+        </div>
+      </div>
+    </div>
   );
 };
 
@@ -189,7 +191,14 @@ const Grup: React.FC<{ g: IcerikGrubu<Icerik>; tek: boolean; ilk: boolean; /** P
   );
 };
 
-export const IcerikProfiller: React.FC<{ onAjans: () => void; onZamanlayici?: () => void }> = ({ onAjans, onZamanlayici }) => {
+export const IcerikProfiller: React.FC<{
+  /** Paylaşıma hazır sekmesi mi, Profiller mi */
+  hazir: boolean;
+  onHazir: () => void;
+  onProfiller: () => void;
+  onAjans: () => void;
+  onZamanlayici?: () => void;
+}> = ({ hazir, onHazir, onProfiller, onAjans, onZamanlayici }) => {
   const anahtar = anahtariOku();
   const [veri, setVeri] = useState<IcerikDosyasi | null>(null);
   const [profilId, setProfilId] = useState<string | null>(null);
@@ -207,11 +216,11 @@ export const IcerikProfiller: React.FC<{ onAjans: () => void; onZamanlayici?: ()
   const [suzAcik, setSuzAcik] = useState(false);
   /** Özeti ve düğmeleri görünen fikir */
   const [acikFikir, setAcikFikir] = useState<string | null>(null);
-  /** Üstteki karttan "Panoda aç" ile gelinen fikir */
+  /** Paylaşıma hazır'daki karttan "Panoda aç" ile gelinen fikir */
   const gelinen = useRef<string | null>(null);
   const profilYeri = useRef<HTMLDivElement>(null);
   const panoBasi = useRef<HTMLDivElement>(null);
-  /** Profilden dönünce ekrana gelecek kart; boşsa profil kartları */
+  /** "Panoda aç"la çıkılan kart: geri oku Paylaşıma hazır'a, o karta döner; boşsa profil kartlarına */
   const donulecek = useRef<string | null>(null);
   const [raf, setRaf] = useState<RafSecimi | null>(null);
   /** büyük görünümde açık önizleme */
@@ -230,11 +239,19 @@ export const IcerikProfiller: React.FC<{ onAjans: () => void; onZamanlayici?: ()
   // Uzun listeden profile girince sayfanın başı, dönünce bırakılan yer görünsün
   const oncekiProfil = useRef<string | null>(null);
   useEffect(() => {
+    if (hazir) {
+      const kart = donulecek.current && document.getElementById(gonderiYeri(donulecek.current));
+      // Tarayıcının geri tuşu kendi kaydırmasını yapar; kart ondan sonra ekrana gelir
+      if (kart) requestAnimationFrame(() => kart.scrollIntoView({ block: 'start' }));
+      donulecek.current = oncekiProfil.current = null;
+      setProfilId(null);
+      return;
+    }
     if (profilId && !gelinen.current) panoBasi.current?.scrollIntoView({ block: 'start' });
-    if (!profilId && oncekiProfil.current) ((donulecek.current && document.getElementById(gonderiYeri(donulecek.current))) || profilYeri.current)?.scrollIntoView({ block: 'start' });
+    if (!profilId && oncekiProfil.current) profilYeri.current?.scrollIntoView({ block: 'start' });
     if (profilId) gelinen.current = null;
     oncekiProfil.current = profilId;
-  }, [profilId]);
+  }, [profilId, hazir]);
 
   /** Yalnız "Kaydet"e basınca; hata yazısı döner, başarıda null */
   const sayiKaydet = async (p: Profil, k: Platform, o: Olcum): Promise<string | null> => {
@@ -272,34 +289,32 @@ export const IcerikProfiller: React.FC<{ onAjans: () => void; onZamanlayici?: ()
   if (!anahtar) {
     return (
       <section className={`${KART} p-4 text-[13px] ${YAZI}`}>
-        Profiller ajansın deposundan okunur; bu tarayıcıda Ajans bağlantısı yok.{' '}
+        İçerikler ajansın deposundan okunur; bu tarayıcıda Ajans bağlantısı yok.{' '}
         <button type="button" onClick={onAjans} className="underline cursor-pointer">Ajans bağlantısı</button>
       </section>
     );
   }
-  if (okumaHatasi) return <p className={`${KART} p-4 text-[13px] ${YAZI}`}>Profiller okunamadı: {okumaHatasi}. Bir şey yazılmadı; sayfayı yenileyip yeniden dene.</p>;
-  if (!veri) return <p className={`text-[13px] ${IKINCIL}`}>Profiller okunuyor…</p>;
+  if (okumaHatasi) return <p className={`${KART} p-4 text-[13px] ${YAZI}`}>İçerikler okunamadı: {okumaHatasi}. Bir şey yazılmadı; sayfayı yenileyip yeniden dene.</p>;
+  if (!veri) return <p className={`text-[13px] ${IKINCIL}`}>İçerikler okunuyor…</p>;
 
-  // ---------------------------------------------------------------- profil kartları
+  // ---------------------------------------------------------------- Paylaşıma hazır ve profil kartları
   const profilAc = (id: string, g: 'pano' | 'takvim', fikir?: Icerik) => {
     gelinen.current = donulecek.current = fikir?.id || null;
     setProfilId(id); setTur('hepsi'); setKanal('hepsi'); setGorunum(g); setSuzAcik(false); setAcikFikir(fikir?.id || null); setSilinecek(null);
     setTelefonAsama(fikir?.asama || varsayilanAsama(veri.icerikler.filter(i => i.profil === id)));
   };
   const buyukGorunum = buyuk && <OnizlemeBuyuk anahtar={anahtar} yollar={onizlemeYollari(buyuk.icerik)} baslik={buyuk.icerik.baslik} icerik={buyuk.icerik} kanallar={gorunenKanallar(buyuk.icerik, veri.profiller)} ilk={buyuk.sira} onKapat={() => setBuyuk(null)} />;
-  if (!profil) return (
+  if (hazir) return (
     <>
-    {buyukGorunum}
-    <div className="space-y-5">
-      <HazirGonderiler anahtar={anahtar} veri={veri} secim={raf || rafBaslangici(veri)} onSecim={setRaf} onAc={(i, sira) => setBuyuk({ icerik: i, sira })} onPano={i => profilAc(i.profil, 'pano', i)}
-        onProfiller={() => profilYeri.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
-      <div ref={profilYeri} className="scroll-mt-20 space-y-2.5">
-        <h2 className={`text-[18px] font-bold ${YAZI}`}>Profiller</h2>
-        <ProfilKartlari veri={veri} onSec={id => profilAc(id, 'pano')} onTakvim={id => profilAc(id, 'takvim')}
-          sayilar={sayilar} sayiDurumu={sayiDurumu} onSayiKaydet={sayiKaydet} onZamanlayici={onZamanlayici} />
-      </div>
-    </div>
+      {buyukGorunum}
+      <HazirGonderiler anahtar={anahtar} veri={veri} secim={raf || rafBaslangici(veri)} onSecim={setRaf} onAc={(i, sira) => setBuyuk({ icerik: i, sira })} onPano={i => { profilAc(i.profil, 'pano', i); onProfiller(); }} />
     </>
+  );
+  if (!profil) return (
+    <div ref={profilYeri} className="scroll-mt-20">
+      <ProfilKartlari veri={veri} onSec={id => profilAc(id, 'pano')} onTakvim={id => profilAc(id, 'takvim')}
+        sayilar={sayilar} sayiDurumu={sayiDurumu} onSayiKaydet={sayiKaydet} onZamanlayici={onZamanlayici} />
+    </div>
   );
 
   // ---------------------------------------------------------------- profil sayfası
@@ -367,7 +382,7 @@ export const IcerikProfiller: React.FC<{ onAjans: () => void; onZamanlayici?: ()
     <div ref={panoBasi} className="scroll-mt-20 space-y-3">
       <section className={`${KART} p-3.5 space-y-2.5`}>
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => setProfilId(null)} className={DUGME_BOS} aria-label="Profillere dön"><ArrowLeft className="w-3.5 h-3.5" /></button>
+          <button type="button" onClick={() => (donulecek.current ? onHazir() : setProfilId(null))} className={DUGME_BOS} aria-label={donulecek.current ? 'Paylaşıma hazır listesine dön' : 'Profillere dön'}><ArrowLeft className="w-3.5 h-3.5" /></button>
           <span className={`flex-1 text-[17px] font-bold ${YAZI}`}>{profil.ad}</span>
           <button type="button" onClick={() => setYeni({ baslik: '', tur: 'video', kanallar: turKanallari('video') })} className={DUGME_LAC}><Plus className="w-3.5 h-3.5" /> Fikir</button>
         </div>

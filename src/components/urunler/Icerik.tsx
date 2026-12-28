@@ -12,14 +12,16 @@ import { SosyalKilavuzBaglantisi } from './SosyalKilavuzBaglantisi';
  * 2 Aralık (KKM gezisi not 21, 2. adım; Kemal: "Kitap da İçerik'e"):
  * Profiller · Sosyal medya · Video · Yazı işleri. Yazı işleri içinde Blog,
  * Fanzin ve Kitap; Kitap Evren'den buraya taşındı (sayfanın içi aynı).
+ * 28 Aralık (Kemal): "Paylaşıma hazır" listesi Profiller'den çıkıp kendi sekmesi oldu.
  * Sekme değeri alt sekmeyi de taşır: 'blog' | 'fanzin' | 'kitap' = Yazı işleri.
  */
-export type IcerikSekmesi = 'profiller' | 'sosyal' | 'video' | 'blog' | 'fanzin' | 'kitap';
-type UstSekme = 'profiller' | 'sosyal' | 'video' | 'yazi';
+export type IcerikSekmesi = 'profiller' | 'hazir' | 'sosyal' | 'video' | 'blog' | 'fanzin' | 'kitap';
+type UstSekme = 'profiller' | 'hazir' | 'sosyal' | 'video' | 'yazi';
 type YaziSekmesi = 'blog' | 'fanzin' | 'kitap';
 
 const SEKMELER: Array<{ id: UstSekme; ad: string }> = [
   { id: 'profiller', ad: 'Profiller' },
+  { id: 'hazir', ad: 'Paylaşıma hazır' },
   { id: 'sosyal', ad: 'Sosyal medya' },
   { id: 'video', ad: 'Video' },
   { id: 'yazi', ad: 'Yazı işleri' }
@@ -49,7 +51,8 @@ export default function Icerik({ sekme, onSekme, sosyal, blog, fanzin, kitap, on
       <SekmeCipleri etiket="İçerik" sekmeler={SEKMELER} aktif={ust} onSec={s => onSekme(s === 'yazi' ? 'blog' : s)} />
       {ust === 'yazi' && <SekmeCipleri etiket="Yazı işleri" sekmeler={YAZI_SEKMELERI} aktif={sekme as YaziSekmesi} onSec={onSekme} />}
       {sekme === 'sosyal' && <SosyalKilavuzBaglantisi />}
-      {sekme === 'profiller' && <><IcerikProfiller onAjans={onAjans} onZamanlayici={onZamanlayici} /><SosyalKilavuzBaglantisi /></>}
+      {(sekme === 'profiller' || sekme === 'hazir') && <><IcerikProfiller hazir={sekme === 'hazir'} onHazir={() => onSekme('hazir')} onProfiller={() => onSekme('profiller')}
+        onAjans={onAjans} onZamanlayici={onZamanlayici} /><SosyalKilavuzBaglantisi /></>}
       {sekme === 'sosyal' && sosyal}
       {sekme === 'blog' && blog}
       {sekme === 'fanzin' && <GomuluSayfa.Provider value={true}>{fanzin}</GomuluSayfa.Provider>}

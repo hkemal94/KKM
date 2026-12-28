@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { ArrowDown, ArrowRight, ExternalLink } from 'lucide-react';
+import { ArrowRight, ExternalLink } from 'lucide-react';
 import { ASAMALAR, asamaAdi, varsayilanAsama, type Asama } from '../../lib/icerikAsamalari';
 import { PLATFORM_ADI, TUR_ADI, type Icerik, type IcerikDosyasi, type Profil } from '../../lib/icerikProfilleri';
 import { DIGER_GRUP, icerikGruplari } from '../../lib/icerikGruplari';
@@ -14,7 +14,8 @@ import { GonderiYazisiKutusu } from './GonderiYazisiKutusu';
 import { NereyeGidecek } from './NereyeGidecek';
 
 /**
- * İçerik → Profiller'in en üstü (24 Aralık, Kemal: "Görselleri ve postları KKM İçerik sayfasında neden
+ * İçerik → Paylaşıma hazır (24 Aralık'ta Profiller'in üstündeydi, 28 Aralık'ta Kemal'in isteğiyle kendi sekmesi;
+ * 24 Aralık, Kemal: "Görselleri ve postları KKM İçerik sayfasında neden
  * göremiyorum da ta GitHub'a gidiyorum?"): bütün profillerin gönderileri görseli ve yazısıyla. Açılışta
  * "Paylaşıma hazır"; aynı yerden öbür aşamalara ve oyuna, profile göre bakılır. Yalnız okuma: aşamayı
  * değiştirmek için "Panoda aç" (profil panosundaki düğmeler). Paylaşmaz, takvim üretmez.
@@ -56,7 +57,7 @@ const GonderiKarti: React.FC<{ anahtar: string; i: Icerik; konu: string; kisa: s
   );
 };
 
-/** Üst bölümün seçimleri; profile girip dönünce kaybolmasın diye dışarıda durur */
+/** Sekmenin seçimleri; profile girip dönünce kaybolmasın diye dışarıda durur */
 export interface RafSecimi { asama: Asama; /** 'hepsi' ya da "profil:<kimlik>" / "konu:<ad>" */ suz: string; hepsi: boolean }
 export const rafBaslangici = (veri: IcerikDosyasi): RafSecimi => ({ asama: varsayilanAsama(veri.icerikler), suz: 'hepsi', hepsi: false });
 export const gonderiYeri = (id: string) => `gonderi-${id}`;
@@ -68,9 +69,7 @@ export const HazirGonderiler: React.FC<{
   onSecim: (s: RafSecimi) => void;
   onAc: (i: Icerik, sira: number) => void;
   onPano: (i: Icerik) => void;
-  /** Aşağıdaki profil kartlarına iner */
-  onProfiller: () => void;
-}> = ({ anahtar, veri, secim, onSecim, onAc, onPano, onProfiller }) => {
+}> = ({ anahtar, veri, secim, onSecim, onAc, onPano }) => {
   const { asama, suz, hepsi } = secim;
   const { liste, profiller, konular } = useMemo(() => {
     const l = gunSirasi(veri.icerikler.filter(i => i.asama === asama));
@@ -89,10 +88,7 @@ export const HazirGonderiler: React.FC<{
 
   return (
     <section aria-label="Gönderiler" className="space-y-2.5">
-      <div className="flex items-center gap-2">
-        <h2 className={`flex-1 min-w-0 text-[18px] font-bold ${YAZI}`}>{BASLIK[asama]} <span className="tabular-nums">· {liste.length}</span></h2>
-        <button type="button" onClick={onProfiller} className={DUGME_BOS}>Profiller <ArrowDown className="w-3 h-3" /></button>
-      </div>
+      <h2 className={`text-[18px] font-bold ${YAZI}`}>{BASLIK[asama]} <span className="tabular-nums">· {liste.length}</span></h2>
       <div className={SIRA} role="group" aria-label="Aşama">
         {ASAMALAR.map(a => (
           <button key={a.id} type="button" aria-pressed={asama === a.id} onClick={() => onSecim({ asama: a.id, suz: 'hepsi', hepsi: false })} className={cip(asama === a.id)}>
