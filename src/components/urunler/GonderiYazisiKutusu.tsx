@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
-import { gonderiYazisiCoz, kopyaMetni, type KopyaDili } from '../../lib/gonderiYazisi';
+import { gonderiYazisiCoz, kopyaMetni, onceIngilizce, type KopyaDili } from '../../lib/gonderiYazisi';
 import { IKINCIL, YAZI } from '../anasayfa/stil';
 
 /**
@@ -64,8 +64,9 @@ export const GonderiYazisiKutusu: React.FC<{
       {y.not && <p className={`text-[12px] break-words ${ikincil}`}>Not: {y.not}</p>}
       {y.neZaman && <p className={`text-[12px] break-words ${ikincil}`}>Ne zaman: <b className={`font-semibold ${yazi}`}>{y.neZaman}</b></p>}
       {y.duz && <p data-govde className={`text-[13px] leading-relaxed whitespace-pre-line break-words ${kis} ${yazi}`}>{y.duz}</p>}
+      {onceIngilizce(y) && y.en && bolum('İngilizce', 'en', y.en)}
       {y.tr && bolum('Türkçe', 'tr', y.tr)}
-      {y.en && bolum('İngilizce', 'en', y.en)}
+      {!onceIngilizce(y) && y.en && bolum('İngilizce', 'en', y.en)}
       {y.etiketler && <p className={`text-[12px] leading-relaxed break-words ${ikincil}`}>{y.etiketler}</p>}
       {uzun && <button type="button" onClick={() => setAcik(a => !a)} aria-expanded={acik} className={`min-h-11 pr-3 text-[12px] font-semibold underline cursor-pointer ${yazi}`}>{acik ? 'Kısalt' : 'devamı'}</button>}
       <div className="flex flex-wrap gap-1.5">
