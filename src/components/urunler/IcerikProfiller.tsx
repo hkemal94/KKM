@@ -19,7 +19,7 @@ import { onizlemeYokGoster } from '../../lib/icerikOnizleme';
 import { icerikGruplari, type IcerikGrubu } from '../../lib/icerikGruplari';
 import { KucukOnizleme, OnizlemeBuyuk, OnizlemeSeridi } from './IcerikOnizleme';
 import { IcerikTakvimi } from './IcerikTakvimi';
-import { gonderiYeri, HazirGonderiler, rafBaslangici, type RafSecimi } from './HazirGonderiler';
+import { gonderiYeri, HazirGonderiler, rafBaslangici, rafSecimi, type RafSecimi } from './HazirGonderiler';
 import { GonderiYazisiKutusu } from './GonderiYazisiKutusu';
 import { NereyeGidecek } from './NereyeGidecek';
 import { gorunenKanallar, nereyeGidecek } from '../../lib/nereyeGidecek';
@@ -198,7 +198,10 @@ export const IcerikProfiller: React.FC<{
   onProfiller: () => void;
   onAjans: () => void;
   onZamanlayici?: () => void;
-}> = ({ hazir, onHazir, onProfiller, onAjans, onZamanlayici }) => {
+  /** Paylaşıma hazır'da kartına gidilecek içerik (Takvim'den); açılınca `onIstekAcildi` */
+  istek?: string | null;
+  onIstekAcildi?: () => void;
+}> = ({ hazir, onHazir, onProfiller, onAjans, onZamanlayici, istek, onIstekAcildi }) => {
   const anahtar = anahtariOku();
   const [veri, setVeri] = useState<IcerikDosyasi | null>(null);
   const [profilId, setProfilId] = useState<string | null>(null);
@@ -252,6 +255,20 @@ export const IcerikProfiller: React.FC<{
     if (profilId) gelinen.current = null;
     oncekiProfil.current = profilId;
   }, [profilId, hazir]);
+
+  // Takvim'den gelince: içeriğin aşaması seçilir, kartı ekrana gelir (30 Aralık)
+  const gidilecek = useRef<string | null>(null);
+  useEffect(() => {
+    if (!istek || !veri || !hazir) return;
+    const i = veri.icerikler.find(x => x.id === istek);
+    if (i) { gidilecek.current = i.id; setRaf(rafSecimi(veri, i)); }
+    onIstekAcildi?.();
+  }, [istek, veri, hazir]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!gidilecek.current) return;
+    document.getElementById(gonderiYeri(gidilecek.current))?.scrollIntoView({ block: 'start' });
+    gidilecek.current = null;
+  }, [raf]);
 
   /** Yalnız "Kaydet"e basınca; hata yazısı döner, başarıda null */
   const sayiKaydet = async (p: Profil, k: Platform, o: Olcum): Promise<string | null> => {
