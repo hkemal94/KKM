@@ -10,6 +10,12 @@
 Bu belge sık değişir. Brief "bu proje nedir"i anlatır ve aylarca durur;
 burası "şu an neredeyiz"i söyler. Kısa tutulur.
 
+## 30 Aralık: Cards Club 1992 çizimleri viki için hazır (K, `viki-cards-1992`)
+
+- On iki kişinin yeni çizimi `public/viki/cards-1992-<ad>.jpg` olarak eklendi (Kenan, Feriha Yıldız, Ali Eskibey, Nusret Demir, Müzeyyen,
+  Cemil Ataman, Hasan Ercan, Saadet Ercan, İsmail Demir, Sinan Kaya, Nebahat Özdemir, Ahmet Özdemir).
+- Portreler değişmedi; yeni resim künyede öbür görsellerin yanında durur. Sayfalara Kemal Onay bekleyenler'de "Uygula"ya basınca girer.
+
 ## 30 Aralık: Takvim'de ajansın planladığı gönderiler (K, `takvim-icerik-gunleri`)
 
 - Kemal: Takvim'de önümüzdeki 30 gün boş görünüyordu. Takvim yalnız KKM'nin kendi gönderi kayıtlarına bakıyordu.
