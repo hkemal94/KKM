@@ -60,6 +60,10 @@ const GonderiKarti: React.FC<{ anahtar: string; i: Icerik; konu: string; kisa: s
 /** Sekmenin seçimleri; profile girip dönünce kaybolmasın diye dışarıda durur */
 export interface RafSecimi { asama: Asama; /** 'hepsi' ya da "profil:<kimlik>" / "konu:<ad>" */ suz: string; hepsi: boolean }
 export const rafBaslangici = (veri: IcerikDosyasi): RafSecimi => ({ asama: varsayilanAsama(veri.icerikler), suz: 'hepsi', hepsi: false });
+/** Bu içeriğin kartını gösteren seçim (Takvim'den gelince) */
+export const rafSecimi = (veri: IcerikDosyasi, i: Icerik): RafSecimi => ({
+  asama: i.asama, suz: 'hepsi', hepsi: gunSirasi(veri.icerikler.filter(x => x.asama === i.asama)).findIndex(x => x.id === i.id) >= ILK,
+});
 export const gonderiYeri = (id: string) => `gonderi-${id}`;
 
 export const HazirGonderiler: React.FC<{

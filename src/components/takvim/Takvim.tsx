@@ -15,6 +15,8 @@ import { takvimAjanIsleri, useAjansta, type TakvimAjanIsi } from '../../lib/ajan
 import { AsamaSeridi, asamaNotu } from '../ajans/AsamaSeridi';
 import { icsUret, type IcsEtkinlik } from '../../lib/takvimIcs';
 import { GonderiKarti } from '../sosyal/GonderiKarti';
+import { planIcs, planSuz } from '../../lib/icerikPlani';
+import { PlanCipi, useIcerikPlani } from './IcerikPlani';
 import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/stil';
 
 /**
@@ -33,6 +35,9 @@ import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/s
  * anahtarı varsa ajansın dosyalarından okunur): her iş verildiği günde, açık
  * olanların hepsi ayrıca "Ajanlardaki işler"de. "Ajans" süzgeci ikisini de açar
  * kapatır. Yalnız okunur.
+ *
+ * 30 Aralık (Kemal): ajansın içerik planındaki günü yazılı gönderiler de görünür (`IcerikPlani.tsx`); "Gönderi"
+ * ve kanal süzgecine uyar, yalnız okunur, basınca İçerik'te açılır.
  */
 
 type YeniKayit = Omit<Item, 'id' | 'createdAt' | 'updatedAt' | 'userId'>;
@@ -62,6 +67,8 @@ interface Props {
   items: Item[];
   /** Drop kendi sayfasında açılır */
   onAc: (o: TakvimOlayi) => void;
+  /** Ajansın içerik satırı İçerik'te açılır */
+  onIcerikAc: (id: string) => void;
   onAddItem: (item: YeniKayit & { id?: string }) => Promise<void>;
   onUpdateItem: (item: Item) => Promise<void>;
   onDeleteItem: (id: string) => Promise<void>;
@@ -71,7 +78,7 @@ interface Props {
   acilacakId?: string | null;
 }
 
-export const Takvim: React.FC<Props> = ({ items, onAc, onAddItem, onUpdateItem, onDeleteItem, seriIstegi, acilacakId = null }) => {
+export const Takvim: React.FC<Props> = ({ items, onAc, onIcerikAc, onAddItem, onUpdateItem, onDeleteItem, seriIstegi, acilacakId = null }) => {
   const bugun = bugunTarih();
   const [secili, setSecili] = useState(bugun);
   const [acik, setAcik] = useState<Record<TakvimTuru, boolean>>({ drop: true, gonderi: true });
@@ -105,6 +112,10 @@ export const Takvim: React.FC<Props> = ({ items, onAc, onAddItem, onUpdateItem, 
     return m;
   }, [ajanIsleri]);
   const ajanGunu = (t: string) => (ajansAcik ? ajanGunleri.get(t) || [] : []);
+
+  const plan = useIcerikPlani(anahtariOku());
+  const planSatirlari = useMemo(() => (acik.gonderi ? planSuz(plan.satirlar, kanalSuz, seriSuz) : []), [plan.satirlar, acik.gonderi, kanalSuz, seriSuz]);
+  const planGunu = (t: string) => planSatirlari.filter(s => s.gun === t);
 
   const ay = useMemo(() => { const d = new Date(secili + 'T12:00'); return { y: d.getFullYear(), a: d.getMonth() }; }, [secili]);
 
@@ -148,7 +159,7 @@ export const Takvim: React.FC<Props> = ({ items, onAc, onAddItem, onUpdateItem, 
     }
     return m;
   }, [seriListesi, tum, aylar, bugun, seriSuz, kanalSuz, acik.gonderi]);
-  const doluMu = (t: string) => (olaylar.get(t)?.length || 0) + gunde(t).length + (bosYer.get(t)?.length || 0) + ajanGunu(t).length > 0;
+  const doluMu = (t: string) => (olaylar.get(t)?.length || 0) + gunde(t).length + planGunu(t).length + (bosYer.get(t)?.length || 0) + ajanGunu(t).length > 0;
 
   const yeni = (b: Partial<GonderiBilgisi>) => {
     const id = `sosyal_gonderi_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
@@ -183,7 +194,7 @@ export const Takvim: React.FC<Props> = ({ items, onAc, onAddItem, onUpdateItem, 
       const b = gonderiBilgisi(g);
       if (b.tarih) kkm.push({ uid: `kkm-gonderi-${g.id}@kkm.kems`, baslik: g.title || 'Adsız gönderi', tarih: b.tarih, saat: b.saat || undefined });
     }
-    const dosya = new Blob([icsUret([...ajansIcsEtkinlikleri(), ...kkm])], { type: 'text/calendar;charset=utf-8' });
+    const dosya = new Blob([icsUret([...ajansIcsEtkinlikleri(), ...kkm, ...planIcs(plan.satirlar)])], { type: 'text/calendar;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(dosya);
     a.download = 'kems-takvim.ics';
@@ -278,10 +289,11 @@ export const Takvim: React.FC<Props> = ({ items, onAc, onAddItem, onUpdateItem, 
   const gunIcerigi = (t: string) => {
     const liste = gunde(t);
     const bos = bosYer.get(t) || [];
+    const pl = planGunu(t);
     const ol = olaylar.get(t) || [];
     const aj = ajansAcik ? ajansGunu(t) : [];
     const ai = ajanGunu(t);
-    if (!liste.length && !bos.length && !ol.length) {
+    if (!liste.length && !bos.length && !ol.length && !pl.length) {
       return (
         <div className="space-y-1.5">
           <BosSatir yazi="Bu gün boş" onEkle={() => yeni({ tarih: t })} />
@@ -296,6 +308,7 @@ export const Takvim: React.FC<Props> = ({ items, onAc, onAddItem, onUpdateItem, 
         {ajanBlogu(ai)}
         {ol.map(o => olayCip(o))}
         {liste.map(g => gonderiCip(g))}
+        {pl.map(s => <PlanCipi key={s.id} s={s} renk={TUR.gonderi.renk} onAc={() => onIcerikAc(s.id)} />)}
         {bos.map(s => bosYerCip(s, t))}
       </div>
     );
@@ -343,8 +356,8 @@ export const Takvim: React.FC<Props> = ({ items, onAc, onAddItem, onUpdateItem, 
           const bu = t === secili;
           const turlerBu = [
             ...(olaylar.get(t) || []).map(o => TUR[o.tur].renk),
-            ...(gunde(t).length ? [TUR.gonderi.renk] : []),
-            ...((bosYer.get(t) || []).length ? ['transparent'] : []),
+            ...(gunde(t).length || planGunu(t).some(s => s.planli) ? [TUR.gonderi.renk] : []),
+            ...((bosYer.get(t) || []).length || planGunu(t).some(s => !s.planli) ? ['transparent'] : []),
             ...(ajansAcik ? [AJANS_RENGI] : [])
           ];
           return (
@@ -392,6 +405,7 @@ export const Takvim: React.FC<Props> = ({ items, onAc, onAddItem, onUpdateItem, 
             )}
             {(olaylar.get(t) || []).map(o => olayCip(o, true))}
             {gunde(t).map(g => gonderiCip(g, true))}
+            {planGunu(t).map(s => <PlanCipi key={s.id} s={s} renk={TUR.gonderi.renk} ince onAc={() => onIcerikAc(s.id)} />)}
             {(bosYer.get(t) || []).map(s => bosYerCip(s, t, true))}
           </div>
         );
@@ -404,7 +418,8 @@ export const Takvim: React.FC<Props> = ({ items, onAc, onAddItem, onUpdateItem, 
   const Yaklasanlar = (
     <section className="space-y-2">
       <BolumBasligi baslik="Yaklaşanlar · 30 gün" sayi={yaklasan.length} renk="bekliyor" />
-      {yaklasan.length === 0 && <p className={`text-[13px] ${IKINCIL}`}>Önümüzdeki 30 gün boş.</p>}
+      {acik.gonderi && plan.not ? <p className={`text-[13px] ${IKINCIL}`}>{plan.not}</p>
+        : yaklasan.length === 0 && <p className={`text-[13px] ${IKINCIL}`}>Önümüzdeki 30 gün boş.</p>}
       {yaklasan.map(t => {
         const d = new Date(t + 'T12:00');
         return (

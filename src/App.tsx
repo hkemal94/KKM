@@ -225,6 +225,8 @@ export default function App() {
   const [durumSekme, setDurumSekme] = useState<DurumSekmesi>(() => durumSekmesi(ilkEkran?.durum));
   /** İşler ve takvim'in sekmesi (2 Kasım, yol haritası 3. adım) */
   /** Yapılacaklar bu satırla açılsın (oyunun "Senden beklenen"i); açılınca boşalır */
+  /** Takvim'den basılan ajans içeriği; İçerik → Paylaşıma hazır'da kartı açılınca boşalır */
+  const [icerikIstegi, setIcerikIstegi] = useState<string | null>(null);
   const [islerSatiri, setIslerSatiri] = useState<string | null>(null);
   /** Yapılacaklar "Senin listen"le açılsın; açılınca boşalır */
   const [islerBekliyor, setIslerBekliyor] = useState(() => ilkEkran?.isler === 'sende');
@@ -705,6 +707,7 @@ export default function App() {
       case 'kitap': case 'yazi': setIcerikSekme('kitap'); setActiveTab('icerik'); break;
       case 'blog': setIcerikSekme('blog'); setActiveTab('icerik'); break;
       case 'sosyal': setIcerikSekme('sosyal'); setActiveTab('icerik'); break;
+      case 'icerikgonderisi': setIcerikIstegi(ayrinti ?? null); setIcerikSekme('hazir'); setActiveTab('icerik'); break;
       case 'video': setIcerikSekme('video'); setActiveTab('icerik'); break;
       // Markalar ve Merch birleşti: Marka ve merch
       case 'merch': setMarkaSekme('merch'); setActiveTab('marka'); break;
@@ -1178,6 +1181,7 @@ export default function App() {
                     onUpdateItem={handleUpdateItem}
                     onDeleteItem={handleDeleteItem}
                     seriIstegi={takvimSeri}
+                    onIcerikAc={id => git('icerikgonderisi', id)}
                   />
                 }
               />
@@ -1286,6 +1290,8 @@ export default function App() {
               <Icerik
                 sekme={icerikSekme}
                 onSekme={setIcerikSekme}
+                istek={icerikIstegi}
+                onIstekAcildi={() => setIcerikIstegi(null)}
                 onAjans={() => git('ajans')}
                 onZamanlayici={() => git('zamanlayici')}
                 sosyal={
