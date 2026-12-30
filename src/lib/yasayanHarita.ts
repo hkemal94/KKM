@@ -93,7 +93,7 @@ export const ESLEME: Record<string, KartEslemesi> = {
   // Görseller (6 Aralık): İllüstratör'ün gece turu çizimleri, yapay zekâ taslağı (public/viki/README.md)
   yapi_merkez_mezarligi: { ad: 'Mezarlık', gorsel: '/viki/harita-merkez-mezarlik.jpg' },
   yapi_gozetleme_kulesi: { ad: 'Yangın gözetleme kulesi', gorsel: '/viki/harita-ada-tepesi-yangin-gozetleme-kulesi.jpg' },
-  yapi_antik_surlar: { ad: 'Antik yerleşim duvarları', gorsel: '/viki/harita-ada-tepesi-antik-yerlesim-duvarlari.jpg' },
+  yapi_antik_surlar: { ad: 'Ada Tepesi Kalıntıları', gorsel: '/viki/harita-ada-tepesi-antik-yerlesim-duvarlari.jpg' },
   // 5 Aralık gece, Kemal ("öneri geçsin"): Merkez çarşısının künyedeki adsız esnafı. Ajansın önerisi:
   // mesai/harita-ajani/dirlik-kulup-ve-carsi-05-12.md (B). Vikide maddeleri yok.
   // Adlar (22 Aralık, Kemal): Derya Bakkal, Terzi Nebahat, Berber Sinan. 23 Aralık: Çınar Fırını, Çarşı Kasabı.

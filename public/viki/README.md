@@ -179,7 +179,7 @@ maddesiz yapının kartında eşleme tablosundan (`src/lib/yasayanHarita.ts`, `g
 - `harita-liman-dondurmaci-kizlar-iskelesi.jpg` → İskele (Dondurmacı Kızlar'ın önü, Liman; 960×1280'den 900×1200'e)
 - `harita-merkez-mezarlik.jpg` → Mezarlık (Merkez'in dışı)
 - `harita-ada-tepesi-yangin-gozetleme-kulesi.jpg` → Yangın gözetleme kulesi (Ada Tepesi)
-- `harita-ada-tepesi-antik-yerlesim-duvarlari.jpg` → Antik yerleşim duvarları (Ada Tepesi)
+- `harita-ada-tepesi-antik-yerlesim-duvarlari.jpg` → Ada Tepesi Kalıntıları (antik yerleşim duvarları; adı Kemal, 28 Aralık)
 - `harita-merkez-carsi-dukkanlari.jpg` → Bakkal (Merkez çarşısı; 960×1280'den 900×1200'e; Kemal, 6 Aralık: yalnız Bakkal kartı)
 - `harita-iskele-otel-iskelesi.jpg` → İskele (The Imperial'in iskelesi, `iskele_imperial`; 960×1280'den 900×1200'e; 7 Aralık)
 - `harita-iskele-eski-feribot-iskelesi.jpg` → İskele (eski feribot iskelesi, `iskele_eski_feribot`; 7 Aralık)
