@@ -48,7 +48,7 @@ test('Merkez, Stadyum, Çiftlik eşlemesi: maddesiz yerler cins adla, dokununca 
   const { ESLEME, kartMaddesi, kartAcar } = await import('./yasayanHarita');
   assert.equal(ESLEME.yapi_merkez_mezarligi.ad, 'Mezarlık');
   assert.equal(ESLEME.yapi_gozetleme_kulesi.ad, 'Yangın gözetleme kulesi');
-  assert.equal(ESLEME.yapi_antik_surlar.ad, 'Antik yerleşim duvarları');
+  assert.equal(ESLEME.yapi_antik_surlar.ad, 'Ada Tepesi Kalıntıları');
   for (const id of ['yapi_merkez_mezarligi', 'yapi_gozetleme_kulesi', 'yapi_antik_surlar', 'yapi_fener_bekci_evi']) {
     assert.equal(kartMaddesi(id, null), undefined);
     assert.ok(kartAcar({ id, vikiId: null }));

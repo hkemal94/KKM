@@ -10,6 +10,13 @@
 Bu belge sık değişir. Brief "bu proje nedir"i anlatır ve aylarca durur;
 burası "şu an neredeyiz"i söyler. Kısa tutulur.
 
+## 30 Aralık: Bilerek boş bırakılan alanlar sorulmuyor, antik duvarların adı (K, `bos-alan-ve-duvar-adi`)
+
+- Kemal'in bilerek boş bıraktığı 20 künye alanı (13 madde) artık açık soru olarak çıkmıyor, eksik sayılmıyor, ajana giden
+  istekte "boş" diye geçmiyor. Alanlar künyede duruyor, istenirse elle doldurulur. Liste: `src/lib/bosBirakilanAlanlar.ts`.
+- Haritada antik duvarlara dokununca açılan kartın adı "Ada Tepesi Kalıntıları" oldu.
+- Kayıtlara bir şey yazılmadı.
+
 ## 30 Aralık: Cards Club 1992 çizimleri viki için hazır (K, `viki-cards-1992`)
 
 - On iki kişinin yeni çizimi `public/viki/cards-1992-<ad>.jpg` olarak eklendi (Kenan, Feriha Yıldız, Ali Eskibey, Nusret Demir, Müzeyyen,

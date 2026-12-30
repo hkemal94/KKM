@@ -5,6 +5,7 @@ import { yalnizYil, yasamAyir } from '../../lib/kisiYillari';
 import { semaAlanlari, takmaAdlar } from '../../lib/alanSablonu';
 import { parseKunye } from './kunyeParser';
 import { tamAd } from '../../lib/kisiAdi';
+import { bilerekBosMu } from '../../lib/bosBirakilanAlanlar';
 import { kisiAlaniBosKalabilir, kisiAlaniGizli, kisiAlaniEksikSayilmaz } from '../../lib/kisiKunyeKurallari';
 
 /**
@@ -345,6 +346,8 @@ export const kunyeDolu = (v: string): boolean => !!v.trim() && !/^\s*bilinmiyor\
  * sayılmaz ama künyede boş görünür; onaylanan öneri yine yazılabilir (`Bosluklar.tsx` → `yazilabilirler`).
  */
 export function bosKalabilir(item: Item, alanId: string): boolean {
+  // Kemal'in bilerek boş bıraktığı alanlar (30 Aralık)
+  if (bilerekBosMu(item.id, alanId)) return true;
   if (schemaKeyFor(item.type) !== 'kisi') return false;
   const ad = semaAlanlari('kisi').find(f => f.id === alanId)?.label;
   return kisiAlaniBosKalabilir({ koken: kisiKokeni(item) }, alanId, ad);
@@ -359,8 +362,8 @@ export function eksikSayilmaz(item: Item, alanId: string): boolean {
   if (alanId === 'region' && gercekYerMi(item)) return true;
   // Kişi (1 Aralık, Kemal): erkekte Doğumdaki soyadı ve Doğduğu aile; Emekli ve Ev hanımında Çalıştığı yer;
   // anakarada yaşayanda Mahalle
-  if (schemaKeyFor(item.type) !== 'kisi') return false;
   if (bosKalabilir(item, alanId)) return true;
+  if (schemaKeyFor(item.type) !== 'kisi') return false;
   if (alanId === 'workplace') return kisiAlaniEksikSayilmaz({ rol: kisiRolu(item) }, alanId);
   if (alanId === 'region') return kisiAlaniEksikSayilmaz({ koken: kisiKokeni(item) }, alanId);
   return kisiAlaniEksikSayilmaz({ cinsiyet: kisiCinsiyeti(item) }, alanId);
