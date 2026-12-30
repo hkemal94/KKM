@@ -210,3 +210,10 @@ Kemal'in "Vikideki herkese portre" isteği: Cards Club 1992 için Antigravity'ni
 
 `portre-kenan.jpg`, `portre-sinan-kaya.jpg`, `portre-nebahat-ozdemir.jpg`, `portre-muzeyyen.jpg`,
 `portre-cemil-ataman.jpg` (maddelere ajansın `gorselEkle` kararıyla girer).
+
+## 30 Aralık 2026 (Cards Club 1992: on iki kişi)
+
+`cards-1992-<ad>.jpg` (on iki dosya, 900×990): Cards Club 1992'nin on iki kişisi, tek elden, 1992'deki hâlleri ve meslek eşyalarıyla.
+Yapay zekâ taslağı (Antigravity, 27 Aralık), kanon değil; Kemal 28 ve 30 Aralık'ta viki sayfalarına almayı onayladı.
+Adı `portre-` ile başlamaz: kişinin portresi künyede ilk görsel kalır, bu resim öbür görsellerin yanına gelir.
+Maddeye ajansın `gorselEkle` kararıyla, Kemal "Uygula"ya basınca girer.
