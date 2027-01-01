@@ -18,8 +18,8 @@ export const AsamaSeridi: React.FC<{ durum: AsamaBilgisi }> = ({ durum }) => {
           : 'border-[#CFC5B4] dark:border-[#3A3A3A] text-[#6A5E4C] dark:text-[#B8B6B2]';
         return (
           <li key={a.id} className="flex items-center gap-1" aria-current={n === sira ? 'step' : undefined}>
-            {n > 0 && <span className={`text-[10px] ${IKINCIL}`} aria-hidden>→</span>}
-            <span className={`px-2 py-0.5 rounded-full border text-[10px] font-semibold ${renk}`}>{ad}</span>
+            {n > 0 && <span className={`text-[13px] ${IKINCIL}`} aria-hidden>→</span>}
+            <span className={`px-2 py-0.5 rounded-full border text-[13px] font-semibold ${renk}`}>{ad}</span>
           </li>
         );
       })}
@@ -43,12 +43,12 @@ export function asamaNotu(s: Pick<TakipSatiri, 'durum' | 'gitti'>): string {
 export const TakipGovdesi: React.FC<{ s: TakipSatiri; notGizle?: boolean }> = ({ s, notGizle }) => (
   <div className="space-y-1.5">
     <AsamaSeridi durum={s.durum} />
-    <p className={`text-[11px] ${IKINCIL}`}>{asamaNotu(s)}</p>
+    <p className={`text-[13px] ${IKINCIL}`}>{asamaNotu(s)}</p>
     {s.tur === 'istek' && (s.ekran || s.ajan) && (
-      <p className={`text-[11px] ${IKINCIL}`}>{[s.ekran, s.ajan ? kimdeAdi(s.ajan) : ''].filter(Boolean).join(' · ')}</p>
+      <p className={`text-[13px] ${IKINCIL}`}>{[s.ekran, s.ajan ? kimdeAdi(s.ajan) : ''].filter(Boolean).join(' · ')}</p>
     )}
-    {s.tur === 'duzenle' && s.not && !notGizle && <p className={`text-[11px] ${IKINCIL}`}><b className={YAZI}>Notun:</b> {s.not}</p>}
-    {s.durum.is?.not && <p className={`text-[11px] whitespace-pre-line ${IKINCIL}`}><b className={YAZI}>Ajansın notu:</b> {s.durum.is.not}</p>}
-    {s.durum.is?.guncellendi && <p className={`text-[10px] ${IKINCIL}`}>İş listesi güncellendi {neZaman(Date.parse(s.durum.is.guncellendi))}</p>}
+    {s.tur === 'duzenle' && s.not && !notGizle && <p className={`text-[13px] ${IKINCIL}`}><b className={YAZI}>Notun:</b> {s.not}</p>}
+    {s.durum.is?.not && <p className={`text-[13px] whitespace-pre-line ${IKINCIL}`}><b className={YAZI}>Ajansın notu:</b> {s.durum.is.not}</p>}
+    {s.durum.is?.guncellendi && <p className={`text-[13px] ${IKINCIL}`}>İş listesi güncellendi {neZaman(Date.parse(s.durum.is.guncellendi))}</p>}
   </div>
 );

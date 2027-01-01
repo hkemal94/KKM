@@ -130,7 +130,6 @@ import { OnayBekleyenler } from './components/ajans/OnayBekleyenler';
 import { Zil } from './components/kabuk/Zil';
 import { YeniSurumSeridi } from './components/kabuk/YeniSurumSeridi';
 import { bildirimToplami, onayBildirimleri } from './lib/onaySayisi';
-import { bekleyenDugmeler } from './lib/bekleyenIsler';
 import { useBildirimler, KANON_YOKSAY, type Bildirim, type KanonSatiri } from './lib/bildirimler';
 import { girisHatasiMetni, YONLENDIRME_BOS_METNI } from './lib/girisHatasi';
 import GirisEkrani from './components/GirisEkrani';
@@ -226,8 +225,6 @@ export default function App() {
   /** Takvim'den basılan ajans içeriği; Stüdyo'da ayrıntısı açılınca boşalır */
   const [icerikIstegi, setIcerikIstegi] = useState<string | null>(null);
   const [islerSatiri, setIslerSatiri] = useState<string | null>(null);
-  /** Yapılacaklar "Senin listen"le açılsın; açılınca boşalır */
-  const [islerBekliyor, setIslerBekliyor] = useState(() => ilkEkran?.isler === 'sende');
   const [islerSekme, setIslerSekme] = useState<IslerSekmesi>(() => islerSekmesi(ilkEkran?.isler));
   /** Ajanlar ve otomasyonlar'ın sekmesi (2 Kasım, yol haritası 4. adım) */
   const [ajanlarSekme, setAjanlarSekme] = useState<AjanlarSekmesi>(() => ajanlarSekmesi(ilkEkran?.ajanlar));
@@ -684,7 +681,6 @@ export default function App() {
   /** Yapılacaklar'da cevabı beklenenler; onaylarla birlikte "Senden ne bekleniyor" (28 Aralık, Kemal: ikisi tek liste) */
   const senden = useSendenBekleyen();
   const bekleyenSayisi = onaySayisi + (senden.satirlar?.length ?? 0);
-  const bekleyenDugmeListesi = useMemo(() => bekleyenDugmeler(items), [items]);
 
   /**
    * Tek gezinme kapısı (Paket 4): menü, "Diğer" listesi, yüzde şeridi,
@@ -719,10 +715,12 @@ export default function App() {
       // 2 Kasım: Takvim İşler ve takvim'de; Yol haritası 23 Aralık'ta kalktı (alınmamış eski iş varsa kartı açılır)
       case 'takvim': setIslerSekme('takvim'); setActiveTab('isler'); break;
       case 'yolharitasi': setIslerSekme('yolharitasi'); setActiveTab('isler'); break;
-      case 'isler': setIslerSatiri(ayrinti ?? null); setIslerBekliyor(false); setIslerSekme('yapilacaklar'); setActiveTab('isler'); break;
-      // 22 Aralık: "senden bekleyen: N" satırları → Yapılacaklar, "Senin listen"
+      case 'isler':
+        // Kemal'i bekleyen satırın yeri Onay bekleyenler (1 Ocak 2027)
+        if (ayrinti && senden.satirlar?.some(s => s.code === ayrinti)) { setOnayAcik(`satir:${ayrinti}`); setActiveTab('onay'); break; }
+        setIslerSatiri(ayrinti ?? null); setIslerSekme('yapilacaklar'); setActiveTab('isler'); break;
       case 'kimde': setIslerSekme('kimde'); setActiveTab('isler'); break;
-      case 'sendenbeklenen': setIslerSatiri(null); setIslerBekliyor(true); setIslerSekme('yapilacaklar'); setActiveTab('isler'); break;
+      case 'onay': case 'sendenbeklenen': setOnayAcik(ayrinti ?? null); setActiveTab('onay'); break;
       // 2 Kasım: Durum → Ajans, Ajanlar ve otomasyonlar → Ajans bağlantısı oldu
       case 'ajans': setAjanlarSekme('baglanti'); setActiveTab('ajanlar'); break;
       case 'ajanlar': setAjanlarSekme('ajanlar'); setActiveTab('ajanlar'); break;
@@ -1046,7 +1044,7 @@ export default function App() {
                 toplam={bekleyenSayisi}
                 onGit={(h, a) => git(h, a)}
                 onBildirim={b => bildirimSec(b)}
-                onIsAc={k => { setOnayAcik(k); git('onay'); }}
+                onIsAc={k => git('onay', k)}
                 onAddItem={handleAddItem}
                 onUpdateItem={handleUpdateItem}
                 onMaddeAc={maddeyiAc}
@@ -1057,14 +1055,12 @@ export default function App() {
               <OnayBekleyenler
                 items={items}
                 studyo={studyoIslemleri}
-                dugmeler={bekleyenDugmeListesi}
                 onUpdateItem={handleUpdateItem}
                 onAddItem={handleAddItem}
                 onDeleteItem={handleDeleteItem}
                 onAlanSil={handleAlanSil}
-                onEksikler={x => git('eksikler', x)}
                 onAjans={() => git('ajans')}
-                onYapilacaklar={() => git('sendenbeklenen')}
+                onYapilacaklar={kod => git('isler', kod)}
                 ilkAcik={onayAcik}
               />
             )}
@@ -1119,8 +1115,7 @@ export default function App() {
                 sekme={islerSekme}
                 onSekme={setIslerSekme}
                 satir={islerSatiri}
-                bekliyor={islerBekliyor}
-                onSatirAcildi={() => { setIslerSatiri(null); setIslerBekliyor(false); }}
+                onSatirAcildi={() => setIslerSatiri(null)}
                 onBekliyor={() => git('sendenbeklenen')}
                 onSatirAc={kod => git('isler', kod)}
                 onAjans={() => git('ajans')}
@@ -1192,6 +1187,7 @@ export default function App() {
                 onAddItem={handleAddItem}
                 istek={duzadaIstek}
                 onAtolye={yapi => git('harita', yapi)}
+                onEksikler={x => git('eksikler', x)}
                 onSoyAgaci={aileId => git('soyagaci', aileId)}
               />
             )}

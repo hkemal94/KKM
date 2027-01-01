@@ -248,6 +248,11 @@ yalnız üst çubukta yazar. Görünüm "ferah koyu": yumuşak kutular, en küç
 Yazı işleri), `components/urunler/Studyo*.tsx`, mantığı `lib/icerikMasasi.ts`. Yeni içerik işi bir sekmenin içine girer, altıncı
 sekme açılmaz. Gün ve aşama yalnız Kemal basınca yazılır (`kkm/icerik.json`); hiçbir şey paylaşılmaz.
 
+**Onay bekleyenler** (1 Ocak 2027, Kemal örneği onayladı): Kemal'den beklenen her şeyin tek yeri; Yapılacaklar'da cevabı beklenen
+satırlar ve bütün onaylar tek listede (`components/ajans/OnayBekleyenler.tsx`, parçaları `ajans/onay/`). Dört sekme: Senden
+beklenen, Ajansta, Beklettiğin, Geçmiş. Listede yalnız Kemal'in cevaplayacağı satır durur; ajansın çözeceği iş Ajansta'dadır.
+Kemal'i bekleyen satır başka sayfada listelenmez, oraya bağlantı verilir. Vikinin eksikleri onay değildir: Düzada → Eksikler.
+
 **Bu deponun işi DEĞİL:** oyun. Ayrı depo, ayrı oturum.
 
 **Veri alanı:** Kayıtlar Google hesabının alanında. Ortak alan kalktı

@@ -10,7 +10,7 @@ import { tablo } from './tablo';
 export const resimAdresi = async (ad: string) => tablo.yerelResim(ad) || gorselAdresi(anahtariOku(), YAPILACAKLAR_DALI, `${GORSEL_KLASORU}/${ad}`);
 
 /** Satırın büyütülebilen bütün görselleri, ekrandaki sırayla: ajansın çıktıları, sonra eklenen resimler */
-function satirGorselleri(s: YapilacakSatiri): Array<BuyukOge & { ad: string }> {
+export function satirGorselleri(s: YapilacakSatiri): Array<BuyukOge & { ad: string; adres: () => Promise<string | Blob> }> {
   return [
     ...satirCiktilari(s).filter(c => c.tur === 'gorsel').map(c => ({
       ad: c.ad, baslik: `${s.code} · ${c.baslik?.trim() || c.ad}`, adres: () => ciktiyiIndir(anahtariOku(), c, () => undefined, new AbortController().signal)

@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  ajanKonusu, ajanOnerisiKonusu, kararKonulari, kararTuruKonusu, kitapBasligiMi, konuSayilari, sekmeOku, sekmeYaz
+  ajanKonusu, ajanOnerisiKonusu, kararKonulari, kararTuruKonusu, kitapBasligiMi
 } from './onayKonusu';
 import { oebekle, type AjansIsi } from './isler';
 
@@ -43,30 +43,6 @@ test('karar dosyasının konuları sekme sırasıyla, tekrarsız', () => {
   assert.deepEqual(kararKonulari(['bolumYaz', 'kitapBolumu', 'oyunKarti', 'bolumSil']), ['oyun', 'viki', 'kitap']);
   assert.deepEqual(kararKonulari(['ilhamEkle']), ['merch']);
   assert.deepEqual(kararKonulari([]), ['diger']);
-});
-
-test('sekme sayıları: çok konulu satır her konusunda bir kez', () => {
-  const s = konuSayilari([{ konular: ['viki', 'kitap'] }, { konular: ['viki', 'viki'] }, { konular: ['oyun'] }]);
-  assert.deepEqual(s, { oyun: 1, merch: 0, sosyal: 0, viki: 2, kitap: 1, diger: 0 });
-});
-
-test('seçili sekme: tarayıcı deposu yoksa ya da bozuksa sessizce geçer', () => {
-  const g = globalThis as { localStorage?: unknown };
-  const eski = g.localStorage;
-  try {
-    delete g.localStorage;
-    assert.equal(sekmeOku(['hepsi', 'oyun'] as const), null);
-    sekmeYaz('oyun'); // hata atmaz
-    const depo = new Map<string, string>();
-    g.localStorage = { getItem: (k: string) => depo.get(k) ?? null, setItem: (k: string, v: string) => { depo.set(k, v); } };
-    sekmeYaz('oyun');
-    assert.equal(sekmeOku(['hepsi', 'oyun'] as const), 'oyun');
-    sekmeYaz('eski-sekme');
-    assert.equal(sekmeOku(['hepsi', 'oyun'] as const), null);
-    g.localStorage = { getItem: () => { throw new Error('kapalı'); }, setItem: () => { throw new Error('kapalı'); } };
-    assert.equal(sekmeOku(['hepsi'] as const), null);
-    sekmeYaz('hepsi');
-  } finally { if (eski === undefined) delete g.localStorage; else g.localStorage = eski; }
 });
 
 test('İşler: Kemal yazan açık iş gösterilmez, ajansın işleri ve bitenler ayrı', () => {

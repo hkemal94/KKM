@@ -1,17 +1,20 @@
-import React, { useState, useEffect, lazy, Suspense } from 'react';
+import React, { useMemo, useState, useEffect, lazy, Suspense } from 'react';
 import { Item } from '../types';
 import { SayfaBasi } from './kabuk/SayfaBasi';
 import { WikiShell } from './wiki/WikiShell';
 import { useHaritaMaddesi } from './duzada/HaritaMaddesi';
+import { EksikOzeti } from './anasayfa/EksikOzeti';
+import { eksikleriCikar } from '../lib/eksikler';
 import { SayfaRayi, type RayBolumu } from './SayfaRayi';
 
 /**
- * Düzada'nın iki yüzü — Viki ve Evren Raporu. Harita 4. gecede
+ * Düzada'nın üç yüzü: Viki, Evren Raporu ve vikinin eksikleri (1 Ocak 2027: onay değiller, Onay bekleyenler'den buraya). Harita 4. gecede
  * (7 Ekim) Atölye'ye taşındı.
  */
 const RAY_BOLUMLERI: RayBolumu[] = [
   { id: 'wiki', label: 'Düzada Wiki' },
-  { id: 'rapor', label: 'Evren Raporu' }
+  { id: 'rapor', label: 'Evren Raporu' },
+  { id: 'eksik', label: 'Eksikler' }
 ];
 
 // Rapor sekmesi açılınca yüklenir (sayfa açılışı hafif kalsın diye)
@@ -19,7 +22,7 @@ const DuzadaRaporu = lazy(() =>
   import('./duzada/DuzadaRaporu').then(m => ({ default: m.DuzadaRaporu }))
 );
 
-export type DuzadaSekmesi = 'wiki' | 'rapor';
+export type DuzadaSekmesi = 'wiki' | 'rapor' | 'eksik';
 
 interface DuzadaProps {
   items: Item[];
@@ -32,6 +35,8 @@ interface DuzadaProps {
   istek?: { sekme: DuzadaSekmesi; n: number } | null;
   /** "Haritada gör": Harita; yapı verilirse o yapıya odaklı açılır (2 Aralık, not 11) */
   onAtolye: (yapi?: string) => void;
+  /** Eksikler sayfası; başlık verilirse o liste açık */
+  onEksikler: (anahtar: string | null) => void;
   /** Aile maddesinden "Soy ağacında aç" (6. gece) */
   onSoyAgaci?: (aileId: string) => void;
 }
@@ -45,10 +50,13 @@ export default function Duzada({
   onAddItem,
   istek = null,
   onAtolye,
+  onEksikler,
   onSoyAgaci
 }: DuzadaProps) {
   const [activeTab, setActiveTab] = useState<DuzadaSekmesi>(istek?.sekme ?? 'wiki');
   useEffect(() => { if (istek) setActiveTab(istek.sekme); }, [istek?.n]);
+
+  const eksikler = useMemo(() => (activeTab === 'eksik' ? eksikleriCikar(items) : []), [items, activeTab]);
 
   // Raporda haritadaki bir yapıya basınca maddesi vikide açılır
   const haritaMaddesi = useHaritaMaddesi({
@@ -96,6 +104,8 @@ export default function Duzada({
           />
         </Suspense>
       )}
+
+      {activeTab === 'eksik' && <EksikOzeti eksikler={eksikler} onAc={onEksikler} />}
 
       {haritaMaddesi.kutu}
     </div>

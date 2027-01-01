@@ -18,13 +18,6 @@ import { KKM_AYAR_TURU, kkmKaydi } from './kkmAyari';
  * → `onaylar`); ajans notlara göre revize eder.
  */
 
-/**
- * GEÇİCİ (22 Aralık, Kemal: "işler bitene kadar Yapılacaklar ve Onaylar birleşsin"): ajanların soruları
- * şimdilik Yapılacaklar tablosunda. `false` olunca Onay bekleyenler'deki yönlendirme satırı kalkar, sayfa eski
- * hâline döner. Listede kalan öneriler ve ajansın kararları her iki hâlde de görünür ve sayılır.
- */
-export const ONAYLAR_TABLODA = true;
-
 export type OnayDurumu = 'bekle' | 'arsiv' | 'duzenle' | 'silindi';
 
 export interface OnayKaydi {
@@ -41,9 +34,6 @@ export interface OnayKaydi {
 
 /** ajansta: Düzenle notuyla ajansa geri verildi (3 Kasım); yeni hâli gelene kadar listede değil */
 export type Gorunum = 'liste' | 'bekletilen' | 'arsiv' | 'ajansta' | 'gizli';
-
-/** Düzenle'deki hazır seçenekler */
-export const HAZIR_SECENEKLER = ['Daha kısa', 'Daha sade', 'Kanona daha sadık', 'Başka seçenekler getir', 'Yeniden dene'] as const;
 
 /**
  * "Ajansa yolla" (3 Kasım, Kemal): not yazmadan "olduğu gibi yeniden yap".

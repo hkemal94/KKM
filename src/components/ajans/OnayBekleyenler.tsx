@@ -1,26 +1,23 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { SendenBekleyen } from './SendenBekleyen';
-import { Archive, Check, ChevronDown, ChevronRight, Clock, ExternalLink, MoreHorizontal, Pencil, RefreshCw, Send, Trash2, Undo2 } from 'lucide-react';
+import { Check, ExternalLink, RefreshCw, X } from 'lucide-react';
 import type { Item } from '../../types';
 import { bekleyenAdaylar } from '../../lib/adaylar';
-import { eksikleriCikar } from '../../lib/eksikler';
 import { anahtariOku } from '../../lib/oyunAyarlari';
 import { okumaHatasiYazisi } from '../../lib/okumaHatasi';
 import {
-  TUR_ETIKETI, ajanAnahtari, kararYaz, kararlariOku, onayKaydinaCevir, onerileriOku, prBirlestir,
+  ajanAnahtari, kararYaz, kararlariOku, onayKaydinaCevir, onerileriOku, prBirlestir,
   type AjanOnerisi, type OneriKarari
 } from '../../lib/ajanOnerileri';
 import { disAracAdi, kimdeAdi } from '../../lib/isler';
 import { tepsiDosyasi, tepsiyiGonder } from '../../lib/tepsiAjansa';
 import {
-  AJANSA_YOLLA_NOTU, HAZIR_SECENEKLER, ONAYLAR_TABLODA, bugun, gorunum, gunEkle, onayKayitlari, onaylariYaz, oneriAnahtari, tarihYaz,
+  AJANSA_YOLLA_NOTU, bugun, gorunum, gunEkle, onayKayitlari, onaylariYaz, oneriAnahtari, tarihYaz,
   type Gorunum, type OnayKaydi
 } from '../../lib/onaylar';
-import { isAnahtari, kararAnahtari, onaySayimi } from '../../lib/onaySayisi';
+import { isAnahtari, kararAnahtari } from '../../lib/onaySayisi';
 import { onayVerisiOkundu } from '../../lib/bildirimler';
 import { AjanIsiIcerigi, KucukResim } from './AjanIsiIcerigi';
 import { useBekleyenIsler } from '../anasayfa/useBekleyenIsler';
-import { EksikOzeti } from '../anasayfa/EksikOzeti';
 import { CakismaKutusu, ISLEM_ADI, useAjansKararlari } from '../anasayfa/AjansKararlariKarti';
 import { kitapBolumuOnizleme, maddeTuru, oyunKarariOnizleme, vikiKarariOnizleme, baslikKarariOnizleme } from '../../lib/ajansKararlari';
 import { ilhamKarariOnizleme } from '../../lib/ilhamKarari';
@@ -29,93 +26,67 @@ import { donemOnizleme } from '../../lib/donemKarari';
 import { bolumTasiOnizleme, kitapBirlestirOnizleme } from '../../lib/kitapBirlestir';
 import { kitapBolumuSilOnizleme } from '../../lib/ajansKararlari';
 import { TYPE_LABELS } from '../wiki/wikiSchema';
-import { oneriTuru, useOneriIslemleri } from '../studyo/OneriTepsisi';
+import { useOneriIslemleri } from '../studyo/OneriTepsisi';
 import type { StudyoIslemleri } from '../studyo/StudyoBaglami';
-import { DUGME_BOS, DUGME_LAC, ETIKET, IKINCIL, KART, YAZI, neZaman } from '../anasayfa/stil';
+import { DUGME_ANA, DUGME_SADE, IC_KUTU, IKINCIL, KUTU as KART, YAZI, neZaman } from '../anasayfa/stil';
 import { ASAMALAR, takipListesi, useAjansta, type TakipSatiri } from '../../lib/ajansta';
 import { TakipGovdesi } from './AsamaSeridi';
 import { ajansOnbelleginiTemizle } from '../../lib/ajansOkuma';
-import { KONU_ADI, KONU_SIRASI, ajanOnerisiKonusu, kararKonulari, konuSayilari, sekmeOku, sekmeYaz, type OnayKonusu } from '../../lib/onayKonusu';
+import { KONU_ADI, ajanOnerisiKonusu, kararKonulari, type OnayKonusu } from '../../lib/onayKonusu';
+import { sonDokunus } from '../../lib/anaSayfa';
+import {
+  BOLUM_ADLARI, bekletiliyorMu, durumDegisikligi, geriAlDegisikligi, gonderiKovasi, haftayaHatirlat, kumeler, satirKimligi, satirYeri, sendenBekliyorMu, tersi, ustlenenAdi, yalnizAdimMi,
+  type SatirDegisikligi, type YapilacakSatiri
+} from '../../lib/yapilacaklar';
+import { tablo, useTablo } from './yapilacaklar/tablo';
+import { useYapilacakSatirlari } from './yapilacaklar/useSatirlar';
+import { GorselEki } from './yapilacaklar/GorselEki';
+import { CevapDugmeleri, NotKutusu } from './onay/CevapAlani';
+import { IkiSutun, type Oge } from './onay/IkiSutun';
+import { SatirGorseli, TabloAyrintisi, gorseliVarMi, tabloTuru } from './onay/TabloAyrintisi';
 
 /**
- * Ajans → Onay bekleyenler (2 Kasım, Kemal'in yeni yerleşimi).
- * KKM'nin açılış ekranı. Kemal'in kararını bekleyen her şey tek listede:
- * tek seferlik işler, öneri tepsisi ve ajansın kararları; en yeni üstte.
+ * Onay bekleyenler (1 Ocak 2027, Kemal örneği onayladı): Kemal'in kararını ya da cevabını bekleyen her şey tek listede.
+ * Yapılacaklar'da cevabı beklenen satırlar ("Senin listen") ile onaylar (tek seferlik işler, öneri tepsisi, ajanların
+ * işleri, ajansın kararları) yan yana; solda liste, sağda açık satır, telefonda önce liste. Cevaplanan satır ajansa gider,
+ * sıradaki açılır, altta "Geri al" durur. Ajansın çözeceği çakışma Kemal'i beklemez, Ajansta'dadır.
  *
- * 3. adım (2 Kasım): her satırda ortak düğmeler — Uygula · Düzenle ·
- * Arşivle · Sil — ve tarihe kadar Beklet. Birkaç satır seçilip toplu
- * uygulanır ya da arşivlenir. Bekletilen ve arşivdekiler kendi
- * süzgecinde; oradan listeye geri alınır. Arşiv / bekletme / not bilgisi
- * `kkm_ayar` kaydında (`lib/onaylar.ts`), yalnız düğmeye basınca yazılır.
- * Düzenleme notu "Tepsiyi ajansa gönder"le ajansa gider; ajans revize eder.
- * Eksikler listede değil, altta kendi özetinde (onay değil, yapılacak iş).
- *
- * 5. adım (2 Kasım, onaylı yazma): ajanların işleri (`kkm/oneriler.json`,
- * `lib/ajanOnerileri.ts`) de aynı düğmelerle burada. Onların kararı
- * `kkm_ayar`'a değil ajansın deposuna (`kkm/oneri-kararlari.json`) yazılır;
- * Kems okur. PR olan işte Uygula, sorduktan sonra PR'ı birleştirir.
- *
- * Ajansta (3 Kasım, Kemal): Düzenle denen satır listeden kalkar, "Ajansta"
- * süzgecine geçer; orada aşaması görünür (Sırada → Kems aldı → Ajanda →
- * Onayına düştü, `lib/ajansta.ts`). Yeni hâli ajansın dosyasına `kaynak`ıyla
- * gelince eski satır kapanır. Kemal'in ajan düğmesiyle verdiği istekler de
- * aynı süzgeçte, yalnız okunur. KKM ajansın dosyalarına bunun için yazmaz.
- *
- * Onay ayarları (3 Kasım, Kemal'in soru turu): en yeni üstte; arşiv süresiz
- * (kendiliğinden silinmez, Kemal siler); "Hepsini uygula" ve "Seçilenleri
- * uygula" her türde, her satırda o türün kendi Uygula'sı çalışır (PR'larda
- * tek "emin misin"); kapalı satırda başlığın altında kısa özet ve varsa
- * küçük görsel, tam içerik satır açılınca.
- *
- * Ajansa yolla (3 Kasım, Kemal): not yazmadan "olduğu gibi yeniden yap".
- * Düzenle'nin kaydının aynısı hazır notla yazılır (`AJANSA_YOLLA_NOTU`), satır
- * Ajansta'ya geçer. Ajansın yeniden yapabileceği satırlarda var: öneri tepsisi,
- * ajanların işleri ("yapamadım" türü hariç) ve ajansın kararları; tek seferlik
- * işlerde yok (KKM'nin kendi düğmeleri, ajans yapmıyor).
+ * Kim nereye yazar: Yapılacaklar satırı ajansın tablosuna (`tablo.satir`), ajanların işinin kararı `kkm/oneri-kararlari.json`'a,
+ * öbürleri `kkm_ayar` kaydına (`lib/onaylar.ts`). Hepsi yalnız Kemal basınca. PR'da Uygula önce sorar, sonra birleştirir.
+ * "Artık gerekmiyor" öneri tepsisinde arşivdir (Geçmiş'ten geri alınır ya da kalıcı silinir), öbürlerinde ajansa
+ * "istemiyorum" diye gider.
  */
-
-/**
- * 8 Aralık (Kemal'in soru turu: "Onay bekleyenler kalabalık"): sekmeler konuya göre
- * (Hepsi · Oyun · Merch · Sosyal · Viki · Kitap · Diğer; `lib/onayKonusu.ts`); kaynağa
- * göre süzgeçler (tek seferlik işler, öneriler, ajanların işleri, kararlar) kalktı.
- * Ajansta, Bekletilen, Arşiv ve Eksikler ikinci sırada. Seçili sekme tarayıcıda hatırlanır.
- */
-type DurumSuzgeci = 'ajansta' | 'bekletilen' | 'arsiv' | 'eksikler';
-type Suzgec = 'hepsi' | OnayKonusu | DurumSuzgeci;
-const DURUM_SUZGECLERI: readonly DurumSuzgeci[] = ['ajansta', 'bekletilen', 'arsiv', 'eksikler'];
-const TUM_SUZGECLER: readonly Suzgec[] = ['hepsi', ...KONU_SIRASI, ...DURUM_SUZGECLERI];
-const durumSuzgeciMi = (s: Suzgec): s is DurumSuzgeci => (DURUM_SUZGECLERI as readonly string[]).includes(s);
+type Sekme = 'senden' | 'ajansta' | 'bekleyen' | 'gecmis';
+/** Geçmiş'te görünen kapanmış Yapılacaklar satırı; hepsi Yapılacaklar → Kapandı'da */
+const GECMIS_SAYISI = 20;
+const SEKMELER: Array<{ id: Sekme; ad: string }> = [
+  { id: 'senden', ad: 'Senden beklenen' }, { id: 'ajansta', ad: 'Ajansta' }, { id: 'bekleyen', ad: 'Beklettiğin' }, { id: 'gecmis', ad: 'Geçmiş' }
+];
+const tabloAnahtari = (s: YapilacakSatiri) => `satir:${s.code}`;
 type Kaynak = 'is' | 'oneri' | 'ajan' | 'karar';
 
 interface Satir {
   anahtar: string;
   kaynak: Kaynak;
-  etiket: string;
-  /** Ajans dışı aracın adı (Antigravity, Gemini, Pomelli, Flow): kaynak rozeti (9 Aralık) */
+  /** Ajans dışı aracın adı (Antigravity, Gemini, Pomelli, Flow) */
   rozet?: string;
   baslik: string;
-  /** Konu sekmeleri (8 Aralık); karar dosyası birden çok konuda olabilir */
-  konular: OnayKonusu[];
+  konu: OnayKonusu;
   /** Sıralama için (ms); tek seferlik işlerde şimdi */
   zaman: number;
   zamanYazi?: string;
-  /** Kapalı satırda başlığın altındaki 1-2 satırlık özet */
-  ozet?: string;
   /** Kapalı satırdaki küçük önizleme görseli */
   gorsel?: string;
   govde: React.ReactNode;
-  /** Uygula; seçim gerektiren öneride null (seçim gövdede). `soruldu`: toplu uygulamada "emin misin" bir kez soruldu */
-  uygula: { ad: string; calistir: (soruldu?: boolean) => Promise<void> } | null;
-  /** Uygula bir PR birleştirecek mi (toplu uygulamada tek soru için) */
-  pr?: boolean;
-  /** Sil: öneride kaydı siler; işte ve kararda satırı listeden kalıcı kaldırır */
-  sil: () => Promise<void>;
-  silAciklama: string;
+  /** Uygula; seçim gerektiren öneride null (seçim gövdede) */
+  uygula: { ad: string; calistir: () => Promise<void> } | null;
+  /** Yalnız öneri tepsisi: Geçmiş'teki "Kalıcı sil" kaydı siler, geri gelmez */
+  kaliciSil?: () => Promise<void>;
   /** "Ajansa yolla" var mı: ajansın yeniden yapabileceği satır */
   yolla?: boolean;
   /**
    * Çakışma · çözüm bekliyor (3 Aralık): ajansın kararlarının hepsi bugün uygulanamıyor. Uygula düğmesi yok,
-   * "Ajans çözecek" yazar; Onay bekleyenler sayısına, "Hepsini uygula"ya girmez
+   * satır Ajansta'da durur, sayıya girmez
    */
   cozumBekliyor?: boolean;
 }
@@ -123,60 +94,45 @@ interface Satir {
 interface Props {
   items: Item[];
   studyo: StudyoIslemleri;
-  /** Bekleyen tek seferlik düğmelerin adları (zildeki liste) */
-  dugmeler: string[];
   onUpdateItem: (item: Item) => Promise<void>;
   onAddItem: (item: Omit<Item, 'id' | 'createdAt' | 'updatedAt' | 'userId'> & { id?: string }) => Promise<void>;
   onDeleteItem: (id: string) => Promise<void>;
   onAlanSil?: (id: string, yollar: string[]) => Promise<void>;
-  /** Eksikler sayfasını açar (başlık verilirse o liste açık gelir) */
-  onEksikler: (anahtar: string | null) => void;
   /** Durum → Ajans (GitHub anahtarı orada girilir) */
   onAjans: () => void;
-  /** İşler ve takvim → Yapılacaklar (geçici yönlendirme, `ONAYLAR_TABLODA`) */
-  onYapilacaklar: () => void;
-  /** Ana sayfadaki tepsiden gelinince açık gelecek iş (ör. "ajan:<id>") */
+  /** İşler ve takvim → Yapılacaklar; kod verilirse o satır açık */
+  onYapilacaklar: (kod?: string) => void;
+  /** Ana sayfadaki tepsiden gelinince açık gelecek iş (ör. "ajan:<id>", "satir:<kod>") */
   ilkAcik?: string | null;
 }
 
-/** Yeni açılan pano ekranın altında (telefonda alt menünün arkasında) kalmasın: "… beklet" düğmesi görünsün */
-const gorunureKaydir = (e: HTMLElement | null) => e?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-
-/** Satır başlığındaki aşama adı (Ajanda'da ajanın adı) */
+/** Listedeki aşama adı (Ajanda'da ajanın adı) */
 const asamaAdi = (t: TakipSatiri) => (t.durum.asama === 'ajanda' && t.durum.kimde ? kimdeAdi(t.durum.kimde) : ASAMALAR.find(a => a.id === t.durum.asama)?.ad || '');
 const hataYazi = (e: unknown) => (e instanceof Error ? e.message : String(e));
 /** Bağlantı doğrudan bir görsel mi (önizleme için) */
 const GORSEL_ADRESI = /\.(png|jpe?g|webp|gif|avif)(\?.*)?$/i;
-const KUTU = `rounded-lg bg-white dark:bg-[#2F2F2F] border border-[#CFC5B4] dark:border-[#3A3A3A] p-2.5 text-[12px] leading-relaxed ${YAZI}`;
-const CIP_KUCUK = (aktif: boolean) => `shrink-0 min-h-8 px-2.5 rounded-full text-[11px] font-semibold flex items-center gap-1 cursor-pointer border ${aktif ? 'bg-[#0E1C4F] dark:bg-[#525252] border-transparent text-[#F3EFE8]' : 'border-transparent text-[#6A5E4C] dark:text-[#B8B6B2] hover:border-[#CFC5B4]'}`;
-const CIP = (aktif: boolean) => `shrink-0 min-h-9 px-3 rounded-full text-[12px] font-semibold flex items-center gap-1.5 cursor-pointer border ${aktif ? 'bg-[#0E1C4F] dark:bg-[#525252] border-transparent text-[#F3EFE8]' : 'border-[#CFC5B4] dark:border-[#3A3A3A] text-[#0E1C4F] dark:text-[#ECECEA] hover:border-[#F26B6F]'}`;
+const KUTU = `rounded-[13px] ${IC_KUTU} px-4 py-3 text-[14px] leading-relaxed ${YAZI}`;
+const SESSIZ = `min-h-11 text-[13px] ${IKINCIL} hover:text-[#0E1C4F] dark:hover:text-white disabled:opacity-40 cursor-pointer`;
 
 export const OnayBekleyenler: React.FC<Props> = ({
-  items, studyo, dugmeler, onUpdateItem, onAddItem, onDeleteItem, onAlanSil, onEksikler, onAjans, onYapilacaklar, ilkAcik
+  items, studyo, onUpdateItem, onAddItem, onDeleteItem, onAlanSil, onAjans, onYapilacaklar, ilkAcik
 }) => {
-  const [suzgec, setSuzgecDurumu] = useState<Suzgec>(() => (ilkAcik ? null : sekmeOku(TUM_SUZGECLER)) ?? 'hepsi');
-  /** Sekme değişince tarayıcıda hatırlanır (yalnız bu tarayıcı; kayda yazılmaz) */
-  const setSuzgec = (s: Suzgec) => { setSuzgecDurumu(s); sekmeYaz(s); };
+  const [sekme, setSekme] = useState<Sekme>('senden');
   /** "Yenile": ajansın kararları depodan yeniden okunur */
   const [tur, setTur] = useState(0);
   const [acik, setAcik] = useState<string | null>(ilkAcik ?? null);
-  useEffect(() => {
-    if (!ilkAcik) return;
-    setAcik(ilkAcik);
-    setSuzgecDurumu('hepsi'); // açılacak satır her konuda görünsün; hatırlanan sekme değişmez
-    const z = setTimeout(() => document.getElementById(`onay-${ilkAcik}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 400);
-    return () => clearTimeout(z);
-  }, [ilkAcik]);
-  const [secili, setSecili] = useState<Set<string>>(new Set());
-  /** Açık alt pano: düzenle / beklet / sil onayı */
-  const [panel, setPanel] = useState<{ anahtar: string; tur: 'duzenle' | 'beklet' | 'sil' } | null>(null);
-  const [not, setNot] = useState('');
-  /** "Diğer" açık olan satır (13 Kasım, Kemal: düğmeler kompakt; Onayla ve Yorum yaz önde) */
-  const [digerAcik, setDigerAcik] = useState<string | null>(null);
-  const [secenekler, setSecenekler] = useState<string[]>([]);
-  const [bekletGun, setBekletGun] = useState(() => gunEkle(bugun(), 7));
+  useEffect(() => { if (ilkAcik) { setAcik(ilkAcik); setSekme('senden'); } }, [ilkAcik]);
+  const [silSor, setSilSor] = useState<string | null>(null);
   const [calisan, setCalisan] = useState<string | null>(null);
-  const [mesaj, setMesaj] = useState<string | null>(null);
+  const [mesaj, setMesaj] = useState<{ metin: string; geri?: () => void } | null>(null);
+  // "Geri al" bir süre durur; hata yazısı kapatılana kadar kalır
+  useEffect(() => {
+    if (!mesaj?.geri) return;
+    const z = setTimeout(() => setMesaj(null), 12_000);
+    return () => clearTimeout(z);
+  }, [mesaj]);
+  const t = useTablo();
+  const okunan = useYapilacakSatirlari(tur);
 
   const anahtar = anahtariOku();
   const isler = useBekleyenIsler({ items, onUpdateItem, onDeleteItem, onAlanSil });
@@ -219,8 +175,6 @@ export const OnayBekleyenler: React.FC<Props> = ({
   const takipBul = useMemo(() => new Map(takip.map(t => [t.kaynak, t])), [takip]);
   const takipIstekler = takip.filter(t => t.tur === 'istek');
   const adaylar = useMemo(() => bekleyenAdaylar(items), [items]);
-  const eksikler = useMemo(() => eksikleriCikar(items), [items]);
-  const eksikSayisi = eksikler.reduce((t, e) => t + e.sayi, 0);
   const gun = bugun();
 
   // ---------------------------------------------------------------- onay bilgisi yazma
@@ -268,25 +222,21 @@ export const OnayBekleyenler: React.FC<Props> = ({
 
     for (const is of isler.bekleyen) {
       liste.push({
-        anahtar: isAnahtari(is), kaynak: 'is', etiket: 'İŞ', baslik: is.ad, konular: ['diger'], zaman: simdi,
-        ozet: isler.raporlar[is.id] ?? is.aciklama,
-        govde: <p className={`text-[12px] leading-snug ${IKINCIL}`}>{isler.raporlar[is.id] ?? is.aciklama}</p>,
-        uygula: { ad: 'Yap', calistir: async () => { await isler.calistir(is); } },
-        sil: async () => { await yaz({ [isAnahtari(is)]: { durum: 'silindi', zaman: Date.now() } }); },
-        silAciklama: 'İş listeden kalkar; iş değişirse (sayısı artarsa) yeniden görünür. Kayıtlara dokunulmaz.'
+        anahtar: isAnahtari(is), kaynak: 'is', baslik: is.ad, konu: 'diger', zaman: simdi,
+        govde: <p className={`text-[14px] leading-relaxed ${IKINCIL}`}>{isler.raporlar[is.id] ?? is.aciklama}</p>,
+        uygula: { ad: 'Yap', calistir: async () => { await isler.calistir(is); } }
       });
     }
 
     for (const a of adaylar) {
       const oz = oneri.ozet(a);
       liste.push({
-        anahtar: oneriAnahtari(a.id), kaynak: 'oneri', etiket: oneriTuru(a), baslik: a.title, konular: ['viki'],
+        anahtar: oneriAnahtari(a.id), kaynak: 'oneri', baslik: a.title, konu: 'viki',
         zaman: a.createdAt, zamanYazi: neZaman(a.createdAt),
-        ozet: oz.metin || undefined, gorsel: oz.gorsel,
+        gorsel: oz.gorsel,
         govde: oneri.govde(a, true),
         uygula: oneri.uygula(a), yolla: true,
-        sil: async () => { await oneri.sil(a); },
-        silAciklama: 'Öneri silinir, geri gelmez. Hiçbir maddeye dokunulmaz.'
+        kaliciSil: async () => { await oneri.sil(a); }
       });
     }
 
@@ -296,16 +246,13 @@ export const OnayBekleyenler: React.FC<Props> = ({
       if (karar?.durum === 'uygula') continue;
       const zaman = Date.parse(o.tarih) || simdi;
       liste.push({
-        anahtar: k, kaynak: 'ajan', etiket: TUR_ETIKETI[o.tur], rozet: disAracAdi(o.ajan) || undefined, baslik: o.baslik, konular: [ajanOnerisiKonusu(o)], zaman, zamanYazi: neZaman(zaman),
-        // 9 Aralık: dış araçta ad rozette; özet yalnız ajanın özeti (telefonda başlığa yer kalsın)
-        ozet: disAracAdi(o.ajan) ? o.ozet || undefined : `${kimdeAdi(o.ajan)}${o.ozet ? ` · ${o.ozet}` : ''}`,
+        anahtar: k, kaynak: 'ajan', rozet: disAracAdi(o.ajan) || undefined, baslik: o.baslik, konu: ajanOnerisiKonusu(o), zaman, zamanYazi: neZaman(zaman),
         gorsel: o.baglanti && GORSEL_ADRESI.test(o.baglanti) ? o.baglanti : undefined,
-        pr: o.tur === 'pr' && !!o.baglanti,
         // "Yapamadım" diyen işte yeniden yap anlamsız: eksik yetenek gelmeden aynı sonuç çıkar
         yolla: o.tur !== 'eksik',
         govde: (
           <>
-            <p className={`text-[12px] leading-snug ${IKINCIL}`}>
+            <p className={`text-[14px] leading-relaxed ${IKINCIL}`}>
               <b className={YAZI}>{kimdeAdi(o.ajan)}</b>{o.ozet ? ` · ${o.ozet}` : ''}
             </p>
             {/* 13 Kasım: işin metni, görseli ve soruları burada; GitHub'a gitmeden */}
@@ -315,27 +262,25 @@ export const OnayBekleyenler: React.FC<Props> = ({
             }} />
             {o.baglanti && (
               <a href={o.baglanti} target="_blank" rel="noreferrer"
-                className={o.tur === 'pr' || o.tur === 'drive' ? DUGME_BOS : `inline-flex items-center gap-1 text-[11px] ${IKINCIL} underline hover:text-[#F26B6F]`}>
+                className={o.tur === 'pr' || o.tur === 'drive' ? DUGME_SADE : `inline-flex items-center gap-1 text-[13px] ${IKINCIL} underline hover:text-[#F26B6F]`}>
                 <ExternalLink className="w-3 h-3" /> {o.tur === 'pr' ? 'PR\'ı aç' : o.tur === 'drive' ? 'Belgeyi aç' : 'GitHub\'da aç'}
               </a>
             )}
-            {o.tur === 'pr' && <p className={`text-[11px] ${IKINCIL}`}>Uygula bu PR'ı birleştirir (önce sorar).</p>}
-            {o.tur === 'eksik' && <p className={`text-[11px] ${IKINCIL}`}>Ajan bunu yapamadı; hazırlığı yaptı. "Gördüm" deyince listeden kalkar, ajanın kartında durmaya devam eder.</p>}
+            {o.tur === 'pr' && <p className={`text-[13px] ${IKINCIL}`}>Uygula bu PR'ı birleştirir (önce sorar).</p>}
+            {o.tur === 'eksik' && <p className={`text-[13px] ${IKINCIL}`}>Ajan bunu yapamadı; hazırlığı yaptı. "Gördüm" deyince listeden kalkar, ajanın kartında durmaya devam eder.</p>}
           </>
         ),
         uygula: {
           ad: o.tur === 'pr' ? 'Birleştir' : o.tur === 'eksik' ? 'Gördüm' : 'Onayla',
-          calistir: async (soruldu?: boolean) => {
+          calistir: async () => {
             let sonuc: string | undefined;
             if (o.tur === 'pr' && o.baglanti) {
-              if (!soruldu && !window.confirm(`"${o.baslik}" PR'ı birleştirilsin mi? Bu geri alınamaz.`)) throw new Error('vazgeçildi');
+              if (!window.confirm(`"${o.baslik}" PR'ı birleştirilsin mi? Bu geri alınamaz.`)) throw new Error('vazgeçildi');
               sonuc = await prBirlestir(anahtar || '', o.baglanti);
             }
             await ajanaYaz({ [o.id]: { durum: 'uygula', zaman: Date.now(), ...(sonuc ? { sonuc } : {}) } });
           }
-        },
-        sil: async () => { await ajanaYaz({ [o.id]: { durum: 'silindi', zaman: Date.now() } }); },
-        silAciklama: 'Ajansa "istemiyorum" diye gider; Kems işi kapatır. Hiçbir kayda, PR\'a ya da dosyaya dokunulmaz.'
+        }
       });
     }
 
@@ -346,14 +291,11 @@ export const OnayBekleyenler: React.FC<Props> = ({
       const k = kararAnahtari(d);
       const zaman = Date.parse(d.olusturuldu) || simdi;
       liste.push({
-        anahtar: k, kaynak: 'karar', etiket: 'KARAR', zaman, zamanYazi: neZaman(zaman), cozumBekliyor: true,
-        konular: kararKonulari(cakismali.map(c => c.islem.tur)),
+        anahtar: k, kaynak: 'karar', zaman, zamanYazi: neZaman(zaman), cozumBekliyor: true,
+        konu: kararKonulari(cakismali.map(c => c.islem.tur))[0],
         baslik: `Ajansın kararları: ${cakismali.length} çakışma, ajans çözecek`,
-        ozet: `Çakışma · çözüm bekliyor · ${cakismali.slice(0, 2).map(c => c.neden).join(' · ')}`,
         govde: <CakismaKutusu cakismali={cakismali} tek />,
-        uygula: null,
-        sil: async () => { await yaz({ [k]: { durum: 'silindi', zaman: Date.now() } }); },
-        silAciklama: 'Bu karar dosyası listeden kalkar ve ajansa "istemiyorum" diye gider. Kayıtlara dokunulmaz; ajans yeni dosya yazarsa yeniden görünür.'
+        uygula: null
       });
     }
     if (anahtar && d && typeof d === 'object' && 'islemler' in d && kararlar.islemler.length && !kararlar.sonuc) {
@@ -361,17 +303,12 @@ export const OnayBekleyenler: React.FC<Props> = ({
       const zaman = Date.parse(d.olusturuldu) || simdi;
       const { silSayisi, yazSayisi, kitapSayisi, oyunSayisi, donemSayisi, ilhamSayisi } = kararlar;
       liste.push({
-        anahtar: k, kaynak: 'karar', etiket: 'KARAR', zaman, zamanYazi: neZaman(zaman),
-        konular: kararKonulari([...kararlar.islemler, ...cakismali.map(c => c.islem)].map(i => i.tur)),
+        anahtar: k, kaynak: 'karar', zaman, zamanYazi: neZaman(zaman),
+        konu: kararKonulari([...kararlar.islemler, ...cakismali.map(c => c.islem)].map(i => i.tur))[0],
         baslik: `Ajansın kararları: ${kararlar.islemler.length} iş`,
-        ozet: [
-          [silSayisi ? `${silSayisi} öneri silinecek` : '', yazSayisi ? `${yazSayisi} düzeltme vikiye` : '', kitapSayisi ? `${kitapSayisi} bölüm Kitap'a` : '', oyunSayisi ? `${oyunSayisi} yazı Oyunlar'a` : '', donemSayisi ? `${donemSayisi} dönem zaman çizgisine` : '', ilhamSayisi ? `${ilhamSayisi} ilham İlham ve kaynaklar'a` : ''].filter(Boolean).join(', '),
-          cakismali.length ? `${cakismali.length} çakışma, çözüm bekliyor` : '',
-          kararlar.islemler.slice(0, 3).map(i => i.baslik).join(' · ')
-        ].filter(Boolean).join(' · '),
         govde: (
           <>
-            <p className={`text-[12px] ${IKINCIL}`}>
+            <p className={`text-[14px] ${IKINCIL}`}>
               {[silSayisi ? `${silSayisi} öneri tepsiden silinecek` : '', yazSayisi ? `${yazSayisi} düzeltme vikiye işlenecek` : '', kitapSayisi ? `${kitapSayisi} bölüm Kitap'a yazılacak` : '', oyunSayisi ? `${oyunSayisi} yazı Oyunlar'a işlenecek` : '', donemSayisi ? `${donemSayisi} dönem zaman çizgisine işlenecek` : '', ilhamSayisi ? `${ilhamSayisi} kayıt İlham ve kaynaklar'a eklenecek` : ''].filter(Boolean).join(', ')}.
               {' '}{cakismali.length
                 ? `Uygula bu ${kararlar.islemler.length} kararı işler; çakışmalı ${cakismali.length} karar atlanır. Makbuz ajansın deposuna düşer.`
@@ -398,16 +335,14 @@ export const OnayBekleyenler: React.FC<Props> = ({
                   {i.tur === 'bolumTasi' && <> → <b>{bolumTasiOnizleme(items, i)}</b></>}
                   {i.tur === 'kitapBolumuSil' && <> → <b>{kitapBolumuSilOnizleme(items, i)}</b></>}
                   {i.tur === 'ilhamEkle' && <> → <b>{ilhamKarariOnizleme(items, i)}</b></>}
-                  <span className={`block text-[11px] ${IKINCIL}`}>{i.neden}</span>
+                  <span className={`block text-[13px] ${IKINCIL}`}>{i.neden}</span>
                 </li>
               ))}
             </ul>
             {cakismali.length > 0 && <CakismaKutusu cakismali={cakismali} />}
           </>
         ),
-        uygula: { ad: 'Uygula', calistir: () => kararlar.uygula() }, yolla: true,
-        sil: async () => { await yaz({ [k]: { durum: 'silindi', zaman: Date.now() } }); },
-        silAciklama: 'Bu karar dosyası listeden kalkar ve ajansa "istemiyorum" diye gider. Kayıtlara dokunulmaz; ajans yeni dosya yazarsa yeniden görünür.'
+        uygula: { ad: 'Uygula', calistir: () => kararlar.uygula() }, yolla: true
       });
     }
 
@@ -415,97 +350,76 @@ export const OnayBekleyenler: React.FC<Props> = ({
   })();
 
   const nerede = (s: Satir): Gorunum => gorunum(kayitlar[s.anahtar], gun);
-  const listede = satirlar.filter(s => nerede(s) === 'liste');
+  const listede = satirlar.filter(s => nerede(s) === 'liste' && !s.cozumBekliyor);
   const bekletilen = satirlar.filter(s => nerede(s) === 'bekletilen');
-  const arsivde = satirlar.filter(s => nerede(s) === 'arsiv');
+  const gecmis = satirlar.filter(s => nerede(s) === 'arsiv' || nerede(s) === 'gizli');
   // Yeni hâli onaya düşmüş olan eski satır hiçbir yerde görünmez (takip listesinde yok)
-  const ajanstaki = satirlar.filter(s => nerede(s) === 'ajansta' && takipBul.has(s.anahtar));
-  const ajanstaSayisi = ajanstaki.length + takipIstekler.length;
-  /** Sayılar tek yerden (`lib/onaySayisi.ts`): rozet, zil ve Ana sayfa da bunu okur. Ajansın çözeceği çakışma sayılmaz (3 Aralık) */
-  const sayim = onaySayimi({
-    items, oneriler: ajan?.oneriler ?? [], kararlar: ajan?.kararlar ?? {},
-    kararDosyasi: kararlar.dosya && typeof kararlar.dosya === 'object' && 'islemler' in kararlar.dosya && kararlar.islemler.length ? kararlar.dosya : null
-  });
-  const sayilanlar = new Set([...sayim.is, ...sayim.oneri, ...sayim.ajan, ...sayim.karar]);
-  const sayilan = listede.filter(s => sayilanlar.has(s.anahtar));
-  const konuSayisi = konuSayilari(sayilan);
+  const ajanstaki = satirlar.filter(s => (nerede(s) === 'ajansta' && takipBul.has(s.anahtar)) || (s.cozumBekliyor && nerede(s) === 'liste'));
 
-  const gorunen = suzgec === 'bekletilen' ? bekletilen
-    : suzgec === 'arsiv' ? arsivde
-    : suzgec === 'ajansta' ? ajanstaki
-    : suzgec === 'eksikler' ? []
-    : suzgec === 'hepsi' ? listede
-    : listede.filter(s => s.konular.includes(suzgec));
-  const listeGorunumu = suzgec !== 'bekletilen' && suzgec !== 'arsiv' && suzgec !== 'ajansta';
-  const seciliSatirlar = gorunen.filter(s => secili.has(s.anahtar));
+  // ---------------------------------------------------------------- Yapılacaklar'dan gelenler
 
-  const KONU_SEKMELERI: Array<{ id: Suzgec; ad: string; sayi?: number }> = [
-    { id: 'hepsi', ad: 'Hepsi', sayi: sayilan.length || undefined },
-    ...KONU_SIRASI.map(k => ({ id: k, ad: KONU_ADI[k], sayi: konuSayisi[k] || undefined }))
-  ];
-  const DURUM_SEKMELERI: Array<{ id: Suzgec; ad: string; sayi?: number }> = [
-    { id: 'ajansta', ad: 'Ajansta', sayi: ajanstaSayisi || undefined },
-    { id: 'bekletilen', ad: 'Bekletilen', sayi: bekletilen.length || undefined },
-    { id: 'arsiv', ad: 'Arşiv', sayi: arsivde.length || undefined },
-    { id: 'eksikler', ad: 'Eksikler', sayi: eksikSayisi || undefined }
-  ];
+  const tabloda = useMemo(() => {
+    const l = okunan.satirlar ?? [];
+    return {
+      senden: l.filter(s => sendenBekliyorMu(s)),
+      bekleyen: l.filter(s => bekletiliyorMu(s)),
+      // Yalnız Kemal'in gönderdikleri; ajansın bütün işleri Yapılacaklar'da
+      ajansta: l.filter(s => s.sent && satirYeri(s) === 'gonder' && gonderiKovasi(s) !== 'park'),
+      gecmis: (kumeler(l, 'kapandi', { ara: '', durum: '', faz: '', bolum: '' })[0]?.satirlar ?? []).slice(0, GECMIS_SAYISI)
+    };
+  }, [okunan.satirlar]);
 
   // ---------------------------------------------------------------- düğmeler
 
-  const calistir = async (ad: string, is: () => Promise<string | void>) => {
+  const calistir = async (ad: string, is: () => Promise<{ metin: string; geri?: () => void } | void>) => {
     setCalisan(ad);
     setMesaj(null);
     try {
       const m = await is();
       if (m) setMesaj(m);
     } catch (e) {
-      setMesaj(hataYazi(e) === 'vazgeçildi' ? 'Vazgeçildi; hiçbir şey değişmedi.' : `Olmadı: ${hataYazi(e)}. Tekrar basabilirsin.`);
+      setMesaj({ metin: hataYazi(e) === 'vazgeçildi' ? 'Vazgeçildi; hiçbir şey değişmedi.' : `Olmadı: ${hataYazi(e)}. Tekrar basabilirsin.` });
     } finally { setCalisan(null); }
   };
 
-  const panelAc = (s: Satir, t: 'duzenle' | 'beklet' | 'sil') => {
-    if (panel?.anahtar === s.anahtar && panel.tur === t) { setPanel(null); return; }
-    const k = kayitlar[s.anahtar];
-    setNot(k?.durum === 'duzenle' ? k.not || '' : '');
-    setSecenekler(k?.durum === 'duzenle' ? k.secenekler || [] : []);
-    setBekletGun(gunEkle(gun, 7));
-    setPanel({ anahtar: s.anahtar, tur: t });
+  /** Cevaplanan satırdan sonra açılacak olan; kalmadıysa liste */
+  const sonrakiniAc = (anahtar: string) => {
+    const i = ogeler.findIndex(o => o.anahtar === anahtar);
+    setAcik((ogeler[i + 1] ?? ogeler[i - 1])?.anahtar ?? null);
   };
 
-  const uygula = (s: Satir) => calistir(s.anahtar, async () => {
+  const geriAl = (s: Satir) => void calistir(s.anahtar, async () => {
+    await yaz({ [s.anahtar]: null });
+    setSekme('senden');
+    setAcik(s.anahtar);
+    return { metin: `"${s.baslik}" listeye döndü.` };
+  });
+
+  const uygula = (s: Satir) => void calistir(s.anahtar, async () => {
     if (!s.uygula) return;
     await s.uygula.calistir();
     if (s.kaynak !== 'ajan' && kayitlar[s.anahtar]) await yaz({ [s.anahtar]: null });
-    setPanel(null);
-    return s.kaynak === 'oneri' ? undefined : s.kaynak === 'ajan' ? `"${s.baslik}" onaylandı; Kems gereğini yapar.` : `${s.baslik}: yapıldı.`;
+    sonrakiniAc(s.anahtar);
+    return s.kaynak === 'oneri' ? undefined : { metin: s.kaynak === 'ajan' ? `"${s.baslik}" onaylandı; Kems gereğini yapar.` : `${s.baslik}: yapıldı.` };
   });
 
-  const arsivle = (liste: Satir[]) => calistir('arsiv', async () => {
-    const z = Date.now();
-    await yaz(Object.fromEntries(liste.map(s => [s.anahtar, { durum: 'arsiv' as const, zaman: z }])));
-    setSecili(new Set());
-    setPanel(null);
-    return liste.length > 1 ? `${liste.length} satır arşive kalktı.` : `"${liste[0].baslik}" arşive kalktı.`;
+  /** Kayda yazılan karar; geri alınabilir */
+  const karar = (s: Satir, k: OnayKaydi, metin: string) => void calistir(s.anahtar, async () => {
+    await yaz({ [s.anahtar]: k });
+    sonrakiniAc(s.anahtar);
+    return { metin, geri: () => geriAl(s) };
   });
+  const gerekmiyor = (s: Satir) => karar(s, { durum: s.kaynak === 'oneri' ? 'arsiv' : 'silindi', zaman: Date.now() }, `"${s.baslik}" listeden kalktı.`);
+  const haftaya = (s: Satir) => {
+    const tarih = gunEkle(gun, 7);
+    karar(s, { durum: 'bekle', tarih, zaman: Date.now() }, `"${s.baslik}" ${tarihYaz(tarih)} günü yeniden gelecek.`);
+  };
 
-  const beklet = (s: Satir) => calistir(s.anahtar, async () => {
-    if (!bekletGun || bekletGun <= gun) throw new Error('bugünden sonraki bir gün seç');
-    await yaz({ [s.anahtar]: { durum: 'bekle', tarih: bekletGun, zaman: Date.now() } });
-    setPanel(null);
-    return `"${s.baslik}" ${tarihYaz(bekletGun)} gününe kadar bekliyor; o gün listeye döner.`;
-  });
-
-  const geriAl = (s: Satir) => calistir(s.anahtar, async () => {
-    await yaz({ [s.anahtar]: null });
-    return `"${s.baslik}" listeye döndü.`;
-  });
-
-  const sil = (s: Satir) => calistir(s.anahtar, async () => {
-    await s.sil();
-    if (s.kaynak === 'oneri' && kayitlar[s.anahtar]) await yaz({ [s.anahtar]: null });
-    setPanel(null);
-    setSecili(x => { const y = new Set(x); y.delete(s.anahtar); return y; });
-    return `"${s.baslik}" silindi.`;
+  const kaliciSil = (s: Satir) => void calistir(s.anahtar, async () => {
+    await s.kaliciSil?.();
+    if (kayitlar[s.anahtar]) await yaz({ [s.anahtar]: null });
+    setSilSor(null);
+    return { metin: `"${s.baslik}" silindi.` };
   });
 
   /**
@@ -523,397 +437,180 @@ export const OnayBekleyenler: React.FC<Props> = ({
     }
   };
 
-  const duzenle = (s: Satir) => calistir(s.anahtar, async () => {
-    if (!not.trim() && !secenekler.length) throw new Error('bir not yaz ya da bir seçenek seç');
-    const r = await yaz({ [s.anahtar]: { durum: 'duzenle', not, secenekler, zaman: Date.now() } });
-    setPanel(null);
-    setAcik(null);
-    if (s.kaynak === 'ajan') return 'Not ajansa gitti; iş "Ajansta" süzgecine geçti. Kems işi notunla ilgili ajana geri verir; yeni hâli buraya gelir.';
-    return `Not kaydedildi; iş "Ajansta" süzgecine geçti. ${await tepsiyleGonder(r)}`;
+  /** Not ya da "olduğu gibi yeniden yap": iş ajansa döner, yeni hâli buraya gelir */
+  const ajansaVer = (s: Satir, not: string) => void calistir(s.anahtar, async () => {
+    const r = await yaz({ [s.anahtar]: { durum: 'duzenle', not, zaman: Date.now() } });
+    sonrakiniAc(s.anahtar);
+    const gitti = s.kaynak === 'ajan' ? 'Yeni hâli buraya gelecek.' : await tepsiyleGonder(r);
+    return { metin: `Notun ajansa yazıldı. ${gitti}`, geri: () => geriAl(s) };
   });
 
-  /** Ajansa yolla: not yazmadan "olduğu gibi yeniden yap"; Düzenle'nin kaydı, hazır notla */
-  const ajansaYolla = (liste: Satir[]) => calistir(liste.length === 1 ? `yolla:${liste[0].anahtar}` : 'yolla', async () => {
-    const yollanan = liste.filter(s => s.yolla);
-    if (!yollanan.length) throw new Error('seçilenlerin hiçbiri ajansa yollanamıyor');
-    const z = Date.now();
-    const r = await yaz(Object.fromEntries(yollanan.map(s => [s.anahtar, { durum: 'duzenle' as const, not: AJANSA_YOLLA_NOTU, zaman: z }])));
-    setSecili(new Set());
-    setPanel(null);
-    setAcik(null);
-    const atlanan = liste.length - yollanan.length;
-    const ne = yollanan.length > 1 ? `${yollanan.length} satır ajansa yollandı` : `"${yollanan[0].baslik}" ajansa yollandı`;
-    const parcalar = [`${ne}; "Ajansta" süzgecine geçti. Ajans olduğu gibi yeniden yapar, yeni hâli buraya gelir.`];
-    if (yollanan.some(s => s.kaynak !== 'ajan')) parcalar.push(await tepsiyleGonder(r));
-    if (atlanan) parcalar.push(`${atlanan} satır ajansa yollanamadığı için atlandı.`);
-    return parcalar.join(' ');
-  });
-
-  /**
-   * Toplu uygula (3 Kasım: her türde). Her satırda o türün kendi Uygula'sı
-   * çalışır; PR birleştirecekse ya da "Hepsini uygula"ysa önce tek soru.
-   */
-  const topluUygula = (tumu: Satir[], hepsi = false) => calistir('toplu', async () => {
-    // Çözüm bekleyen karar satırının Uygula'sı yok; "seçim istiyor" diye de sayılmaz
-    const liste = tumu.filter(s => !s.cozumBekliyor);
-    let oldu = 0, olmadi = 0;
-    const secimli = liste.filter(s => !s.uygula).length;
-    const prSayisi = liste.filter(s => s.uygula && s.pr).length;
-    if (hepsi || prSayisi) {
-      const uygulanacak = liste.length - secimli;
-      const soru = `${uygulanacak} satır uygulansın mı?${prSayisi ? ` Bunların ${prSayisi} tanesi PR; birleştirilir, geri alınamaz.` : ''}`;
-      if (!window.confirm(soru)) throw new Error('vazgeçildi');
-    }
-    const temizle: Record<string, null> = {};
-    for (const s of liste) {
-      if (!s.uygula) continue;
-      try {
-        await s.uygula.calistir(true);
-        oldu++;
-        if (s.kaynak !== 'ajan' && kayitlar[s.anahtar]) temizle[s.anahtar] = null;
-      } catch { olmadi++; }
-    }
-    if (Object.keys(temizle).length) await yaz(temizle);
-    setSecili(new Set());
-    return [`${oldu} satır uygulandı`, olmadi ? `${olmadi} olmadı (tek tek dene)` : '', secimli ? `${secimli} öneri seçim istediği için atlandı (açıp içinden seç)` : '']
-      .filter(Boolean).join(', ') + '.';
-  });
-
-  const sec = (k: string) => setSecili(x => { const y = new Set(x); if (y.has(k)) y.delete(k); else y.add(k); return y; });
-  /** "Hepsini uygula"nın sayısı: seçim isteyen öneriler hariç */
-  const uygulanabilir = gorunen.filter(s => s.uygula).length;
-  const hepsiSecili = gorunen.length > 0 && gorunen.every(s => secili.has(s.anahtar));
+  const tabloIslem = (s: YapilacakSatiri, d: SatirDegisikligi, metin: string) => {
+    const kimlik = satirKimligi(s);
+    const simdiki = tablo.durum().tablo?.satirlar.find(x => satirKimligi(x) === kimlik) || s;
+    const geri = tersi(simdiki, d);
+    sonrakiniAc(tabloAnahtari(s));
+    tablo.satir(kimlik, d, true);
+    setMesaj({ metin, geri: () => { tablo.satir(kimlik, geri, true); setMesaj(null); setSekme('senden'); setAcik(tabloAnahtari(s)); } });
+  };
 
   // ---------------------------------------------------------------- görünüm
 
-  const satirGoster = (s: Satir) => {
-    const buAcik = acik === s.anahtar;
+  const mesgul = !!calisan;
+  const altSatir = (dugmeler: React.ReactNode) => <div className="mt-5 pt-2 flex flex-wrap gap-x-5 border-t border-[#CFC5B4]/60 dark:border-[#3A3A3A]">{dugmeler}</div>;
+
+  const onayOgesi = (s: Satir, yer: Sekme): Oge => {
     const k = kayitlar[s.anahtar];
-    const bu = calisan === s.anahtar;
-    const mesgul = !!calisan;
-    const p = panel?.anahtar === s.anahtar ? panel.tur : null;
-    const t = suzgec === 'ajansta' ? takipBul.get(s.anahtar) : undefined;
-    return (
-      <li key={s.anahtar} id={`onay-${s.anahtar}`} className="scroll-mt-20 border-t border-[#CFC5B4]/70 dark:border-[#3A3A3A]">
-        <div className="flex items-center gap-2">
-          {listeGorunumu && (
-            <input
-              type="checkbox" checked={secili.has(s.anahtar)} onChange={() => sec(s.anahtar)}
-              aria-label={`${s.baslik} seç`} className="w-4 h-4 shrink-0 accent-[#F26B6F] cursor-pointer"
-            />
-          )}
-          <button type="button" onClick={() => setAcik(buAcik ? null : s.anahtar)} className="flex-1 min-w-0 min-h-11 flex items-center gap-2.5 py-2 text-left cursor-pointer">
-            <i className="not-italic shrink-0 px-1.5 py-0.5 rounded bg-[#F3EFE8] dark:bg-[#2F2F2F] text-[9px] font-mono font-bold tracking-wider text-[#6A5E4C] dark:text-[#B8B6B2]">{s.etiket}</i>
-            <span className="flex-1 min-w-0">
-              <span className={`block truncate text-[13px] ${YAZI}`}>{s.baslik}</span>
-              {/* 9 Aralık: ajans dışı aracın kaynak rozeti başlığın altında (telefonda başlığa yer kalsın) */}
-              {s.rozet && <i className="not-italic inline-block mt-0.5 mr-1.5 px-1.5 py-px rounded border border-[#F26B6F] text-[9px] font-semibold tracking-wide text-[#F26B6F] align-middle" title="Kaynak: ajans dışı araç">{s.rozet}</i>}
-              {!buAcik && s.ozet && <span className={`${s.rozet ? 'inline align-middle' : 'block'} text-[11px] leading-snug line-clamp-2 ${IKINCIL}`}>{s.ozet}</span>}
-            </span>
-            {!buAcik && s.gorsel && <KucukResim adres={s.gorsel} anahtar={anahtar || ''} className="w-10 h-10 shrink-0 rounded-md object-cover border border-[#CFC5B4] dark:border-[#3A3A3A]" />}
-            {s.cozumBekliyor && <span className="shrink-0 px-1.5 py-0.5 rounded bg-[#F26B6F] text-white text-[9px] font-semibold tracking-wide">Çakışma</span>}
-            {k?.durum === 'duzenle' && <Pencil className="w-3.5 h-3.5 shrink-0 text-[#F26B6F]" aria-label="Düzenleme notu var" />}
-            {suzgec === 'bekletilen' && k?.tarih && <span className={`shrink-0 text-[10px] ${IKINCIL}`}>{tarihYaz(k.tarih)}</span>}
-            {suzgec === 'ajansta' && t && <span className={`shrink-0 text-[10px] font-semibold text-[#F26B6F]`}>{asamaAdi(t)}</span>}
-            {suzgec !== 'bekletilen' && suzgec !== 'ajansta' && s.zamanYazi && <span className={`shrink-0 text-[10px] ${IKINCIL}`}>{s.zamanYazi}</span>}
-            {buAcik ? <ChevronDown className="w-4 h-4 text-[#F26B6F] shrink-0" /> : <ChevronRight className="w-4 h-4 text-[#CFC5B4] shrink-0" />}
-          </button>
-        </div>
-
-        {buAcik && (
-          <div className="pb-3 space-y-2">
-            {t && <TakipGovdesi s={t} notGizle />}
-            {s.govde}
-
-            {k?.durum === 'duzenle' && (
-              <p className={`text-[11px] ${IKINCIL}`}>
-                <b className={YAZI}>{s.kaynak === 'ajan' ? 'Yorumun:' : 'Düzenleme notun:'}</b> {[...(k.secenekler || []), k.not].filter(Boolean).join(' · ')}
-              </p>
+    const asama = takipBul.get(s.anahtar);
+    const alt = [KONU_ADI[s.konu], yer === 'ajansta' ? (asama ? asamaAdi(asama) : 'ajans çözecek') : yer === 'bekleyen' && k?.tarih ? tarihYaz(k.tarih) : yer === 'gecmis' ? 'gerekmedi' : 'onay'].join(', ');
+    return {
+      anahtar: s.anahtar, baslik: s.baslik, alt, ust: [alt, s.rozet, s.zamanYazi].filter(Boolean).join(', '),
+      resim: s.gorsel && <KucukResim adres={s.gorsel} anahtar={anahtar || ''} className="w-14 h-14 shrink-0 rounded-xl object-cover" />,
+      ayrinti: () => (
+        <>
+          <div className="space-y-4">
+            {asama && yer === 'ajansta' && <TakipGovdesi s={asama} />}
+            <div className="space-y-3">{s.govde}</div>
+            {k?.durum === 'duzenle' && !asama && <p className={KUTU}><span className={`block text-[13px] ${IKINCIL}`}>Notun</span>{[...(k.secenekler || []), k.not].filter(Boolean).join(' · ')}</p>}
+            {yer === 'senden' && (
+              <>
+                {s.uygula && <button type="button" disabled={mesgul} onClick={() => uygula(s)} className={`${DUGME_ANA} max-sm:w-full`}>{calisan === s.anahtar ? 'Yapılıyor…' : s.uygula.ad}</button>}
+                <NotKutusu sade yer="Ne değişsin, yaz" etiket={`${s.baslik}: notun`} mesgul={mesgul} onGonder={n => ajansaVer(s, n)} />
+              </>
             )}
-
-            {listeGorunumu ? (
-              <div className="flex flex-wrap gap-2">
-                {s.cozumBekliyor ? (
-                  <span className={`self-center text-[12px] font-semibold ${YAZI}`}>Ajans çözecek</span>
-                ) : (
-                <button type="button" disabled={mesgul || !s.uygula} onClick={() => void uygula(s)} className={DUGME_LAC}
-                  title={s.uygula ? s.uygula.ad : 'Bu öneride seçim var: yukarıdan seç'}>
-                  <Check className="w-3.5 h-3.5" /> {bu ? 'Yapılıyor…' : s.uygula?.ad || 'Uygula'}
-                </button>
-                )}
-                <button type="button" disabled={mesgul} onClick={() => panelAc(s, 'duzenle')} className={DUGME_BOS} aria-pressed={p === 'duzenle'}>
-                  <Pencil className="w-3.5 h-3.5" /> {s.kaynak === 'ajan' ? 'Yorum yaz' : 'Düzenle'}
-                </button>
-                {digerAcik !== s.anahtar && p !== 'sil' && p !== 'beklet' && (
-                  <button type="button" disabled={mesgul} onClick={() => setDigerAcik(s.anahtar)} className={DUGME_BOS} aria-label="Diğer seçenekler">
-                    <MoreHorizontal className="w-3.5 h-3.5" /> Diğer
-                  </button>
-                )}
-                {(digerAcik === s.anahtar || p === 'sil' || p === 'beklet') && (
-                  <>
-                {s.yolla && (
-                  <button type="button" disabled={mesgul} onClick={() => void ajansaYolla([s])} className={DUGME_BOS} title="Not yazmadan ajansa geri yollar: olduğu gibi yeniden yap">
-                    <Send className="w-3.5 h-3.5" /> {calisan === `yolla:${s.anahtar}` ? 'Yollanıyor…' : 'Ajansa yolla'}
-                  </button>
-                )}
-                <button type="button" disabled={mesgul} onClick={() => void arsivle([s])} className={DUGME_BOS}>
-                  <Archive className="w-3.5 h-3.5" /> Arşivle
-                </button>
-                <button type="button" disabled={mesgul} onClick={() => panelAc(s, 'sil')} className={DUGME_BOS} aria-pressed={p === 'sil'}>
-                  <Trash2 className="w-3.5 h-3.5" /> Sil
-                </button>
-                <button type="button" disabled={mesgul} onClick={() => panelAc(s, 'beklet')} className={DUGME_BOS} aria-pressed={p === 'beklet'}>
-                  <Clock className="w-3.5 h-3.5" /> Beklet
-                </button>
-                  </>
-                )}
-              </div>
-            ) : (
-              <div className="flex flex-wrap gap-2">
-                <button type="button" disabled={mesgul} onClick={() => void geriAl(s)} className={DUGME_LAC}>
-                  <Undo2 className="w-3.5 h-3.5" /> Listeye geri al
-                </button>
-                <button type="button" disabled={mesgul} onClick={() => panelAc(s, 'sil')} className={DUGME_BOS} aria-pressed={p === 'sil'}>
-                  <Trash2 className="w-3.5 h-3.5" /> Sil
-                </button>
-              </div>
-            )}
-
-            {p === 'duzenle' && (
-              <div className={`${KUTU} space-y-2`}>
-                <p className={IKINCIL}>{s.kaynak === 'ajan'
-                  ? 'Yorumun ne? Yaz ya da hazır seçeneklerden seç (ikisi birden olur). Yorumun ajana gider; ajan ona göre yeniden yapar, yeni hâli buraya gelir.'
-                  : 'Ne değişsin? Not yaz ya da hazır seçeneklerden seç (ikisi birden olur). Ajans notuna göre yeniden hazırlar; yeni hâli buraya gelir.'}</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {HAZIR_SECENEKLER.map(h => {
-                    const on = secenekler.includes(h);
-                    return (
-                      <button key={h} type="button" aria-pressed={on} onClick={() => setSecenekler(x => (on ? x.filter(y => y !== h) : [...x, h]))}
-                        className={`min-h-9 px-2.5 rounded-full text-[11px] font-semibold border cursor-pointer ${on ? 'bg-[#F26B6F] border-transparent text-white' : 'border-[#CFC5B4] dark:border-[#3A3A3A] hover:border-[#F26B6F]'}`}>
-                        {h}
-                      </button>
-                    );
-                  })}
-                </div>
-                <textarea
-                  rows={3} value={not} onChange={e => setNot(e.target.value)} placeholder={s.kaynak === 'ajan' ? 'Örnek: renkler daha soğuk olsun, tekneler daha küçük' : 'Örnek: ikinci paragrafı çıkar, daha sade anlat'}
-                  className={`w-full text-[13px] bg-[#FAF8F5] dark:bg-[#262626] ${YAZI} border border-[#CFC5B4] dark:border-[#3A3A3A] rounded-lg p-2 focus:outline-hidden focus:border-[#F26B6F]`}
-                />
-                <div className="flex flex-wrap gap-2">
-                  <button type="button" disabled={mesgul} onClick={() => void duzenle(s)} className={DUGME_LAC}>
-                    {bu ? 'Kaydediliyor…' : s.kaynak === 'ajan' ? 'Yorumu ajana gönder' : anahtar ? 'Kaydet ve ajansa gönder' : 'Kaydet'}
-                  </button>
-                  <button type="button" onClick={() => setPanel(null)} className={DUGME_BOS}>Vazgeç</button>
-                </div>
-              </div>
-            )}
-
-            {p === 'beklet' && (
-              <div ref={gorunureKaydir} className={`${KUTU} space-y-2 scroll-mb-24`}>
-                <p className={IKINCIL}>Seçtiğin güne kadar listeden kalkar, o gün kendiliğinden geri gelir. Hiçbir şey çalışmaz, limit harcanmaz.</p>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {[{ ad: 'Yarın', n: 1 }, { ad: '1 hafta', n: 7 }, { ad: '1 ay', n: 30 }].map(x => {
-                    const g = gunEkle(gun, x.n);
-                    return (
-                      <button key={x.ad} type="button" aria-pressed={bekletGun === g} onClick={() => setBekletGun(g)}
-                        className={`min-h-9 px-2.5 rounded-full text-[11px] font-semibold border cursor-pointer ${bekletGun === g ? 'bg-[#F26B6F] border-transparent text-white' : 'border-[#CFC5B4] dark:border-[#3A3A3A] hover:border-[#F26B6F]'}`}>
-                        {x.ad}
-                      </button>
-                    );
-                  })}
-                  <input type="date" value={bekletGun} min={gunEkle(gun, 1)} onChange={e => setBekletGun(e.target.value)}
-                    aria-label="Hangi güne kadar"
-                    className={`min-h-9 px-2 rounded-lg text-[12px] bg-[#FAF8F5] dark:bg-[#262626] ${YAZI} border border-[#CFC5B4] dark:border-[#3A3A3A]`} />
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <button type="button" disabled={mesgul} onClick={() => void beklet(s)} className={DUGME_LAC}>
-                    {bu ? 'Bekletiliyor…' : bekletGun > gun ? `${tarihYaz(bekletGun)} gününe kadar beklet` : 'Beklet'}
-                  </button>
-                  <button type="button" onClick={() => setPanel(null)} className={DUGME_BOS}>Vazgeç</button>
-                </div>
-              </div>
-            )}
-
-            {p === 'sil' && (
-              <div className={`${KUTU} space-y-2`}>
-                <p className={IKINCIL}>{s.silAciklama}</p>
-                <div className="flex flex-wrap gap-2">
-                  <button type="button" disabled={mesgul} onClick={() => void sil(s)} className="min-h-11 lg:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-[#F26B6F] text-white disabled:opacity-40 cursor-pointer">
-                    <Trash2 className="w-3.5 h-3.5" /> {bu ? 'Siliniyor…' : 'Evet, sil'}
-                  </button>
-                  <button type="button" onClick={() => setPanel(null)} className={DUGME_BOS}>Vazgeç</button>
-                </div>
-              </div>
-            )}
+            {yer !== 'senden' && !s.cozumBekliyor && <button type="button" disabled={mesgul} onClick={() => geriAl(s)} className={DUGME_SADE}>Listeye geri al</button>}
           </div>
-        )}
-      </li>
-    );
+          {yer === 'senden' && altSatir(
+            <>
+              <button type="button" disabled={mesgul} onClick={() => haftaya(s)} className={SESSIZ}>Haftaya hatırlat</button>
+              {s.yolla && <button type="button" disabled={mesgul} onClick={() => ajansaVer(s, AJANSA_YOLLA_NOTU)} className={SESSIZ}>Yeniden yapılsın</button>}
+              <button type="button" disabled={mesgul} onClick={() => gerekmiyor(s)} className={SESSIZ}>Artık gerekmiyor</button>
+            </>
+          )}
+          {yer === 'gecmis' && s.kaliciSil && altSatir(silSor === s.anahtar
+            ? <><button type="button" disabled={mesgul} onClick={() => kaliciSil(s)} className={`${SESSIZ} !text-[#D6484C] dark:!text-[#F26B6F] font-semibold`}>Evet, sil; geri gelmez</button><button type="button" onClick={() => setSilSor(null)} className={SESSIZ}>Vazgeç</button></>
+            : <button type="button" disabled={mesgul} onClick={() => setSilSor(s.anahtar)} className={SESSIZ}>Kalıcı sil</button>)}
+        </>
+      )
+    };
   };
 
-  const istekGoster = (t: TakipSatiri) => {
-    const buAcik = acik === `takip:${t.kaynak}`;
-    return (
-      <li key={t.kaynak} className="border-t border-[#CFC5B4]/70 dark:border-[#3A3A3A]">
-        <button type="button" onClick={() => setAcik(buAcik ? null : `takip:${t.kaynak}`)} className="w-full min-h-11 flex items-center gap-2.5 py-2 text-left cursor-pointer">
-          <i className="not-italic shrink-0 px-1.5 py-0.5 rounded bg-[#F3EFE8] dark:bg-[#2F2F2F] text-[9px] font-mono font-bold tracking-wider text-[#6A5E4C] dark:text-[#B8B6B2]">İSTEK</i>
-          <span className={`flex-1 min-w-0 text-[13px] leading-snug line-clamp-2 ${YAZI}`}>{t.baslik}</span>
-          <span className="shrink-0 text-[10px] font-semibold text-[#F26B6F]">{asamaAdi(t)}</span>
-          {buAcik ? <ChevronDown className="w-4 h-4 text-[#F26B6F] shrink-0" /> : <ChevronRight className="w-4 h-4 text-[#CFC5B4] shrink-0" />}
-        </button>
-        {buAcik && <div className="pb-3"><TakipGovdesi s={t} /></div>}
-      </li>
-    );
+  const tabloOgesi = (s: YapilacakSatiri, yer: Sekme): Oge => {
+    const konu = s.cat !== 'W' && BOLUM_ADLARI[s.cat] || 'Kems Company';
+    const alt = `${konu}, ${yer === 'senden' ? tabloTuru(s) : yer === 'bekleyen' ? tarihYaz(s.hatirlat!) : yer === 'ajansta' ? (s.takenBy ? `${ustlenenAdi(s.takenBy)} aldı` : 'sırada') : 'kapandı'}`;
+    return {
+      anahtar: tabloAnahtari(s), baslik: s.title, alt, ust: `${alt}, ${s.code}`,
+      resim: yer === 'senden' && gorseliVarMi(s) && <SatirGorseli s={s} className="w-14 h-14 shrink-0 rounded-xl object-cover" />,
+      ayrinti: () => (
+        <>
+          <TabloAyrintisi s={s}>
+            {yer === 'senden' && (
+              <>
+                {yalnizAdimMi(s) && <button type="button" onClick={() => tabloIslem(s, durumDegisikligi(s, 'bitti', new Date()), 'Yaptın; iş ajansa döndü.')} className={`${DUGME_ANA} max-sm:w-full`}>Yaptım</button>}
+                <CevapDugmeleri s={s} onIslem={d => tabloIslem(s, d, 'Cevabın ajansa gitti.')} />
+                <div className="yt onay-ek"><GorselEki satir={s} yuklenen={t.gorseller.filter(g => g.kimlik === satirKimligi(s))} /></div>
+              </>
+            )}
+            {yer === 'bekleyen' && <button type="button" onClick={() => tabloIslem(s, { hatirlat: '' }, 'Listene döndü.')} className={DUGME_SADE}>Listeye geri al</button>}
+            {yer === 'ajansta' && <button type="button" onClick={() => tabloIslem(s, { ...geriAlDegisikligi(), bucket: 'kemal' }, 'Listene döndü.')} className={DUGME_SADE}>Cevabımı geri al</button>}
+            {yer === 'gecmis' && <button type="button" onClick={() => onYapilacaklar(s.code)} className={DUGME_SADE}>Yapılacaklar'da aç</button>}
+          </TabloAyrintisi>
+          {yer === 'senden' && altSatir(
+            <>
+              <button type="button" onClick={() => tabloIslem(s, haftayaHatirlat(new Date()), 'Haftaya yeniden gelecek.')} className={SESSIZ}>Haftaya hatırlat</button>
+              <button type="button" onClick={() => tabloIslem(s, durumDegisikligi(s, 'sil', new Date()), 'Listeden kalktı.')} className={SESSIZ}>Artık gerekmiyor</button>
+            </>
+          )}
+        </>
+      )
+    };
   };
 
-  const kararlarGorunur = !durumSuzgeciMi(suzgec);
-  const sekmeDugmesi = (s: { id: Suzgec; ad: string; sayi?: number }, kucukMu = false) => {
-    const aktif = suzgec === s.id;
-    return (
-      <button key={s.id} type="button" role={kucukMu ? undefined : 'tab'} aria-selected={kucukMu ? undefined : aktif} aria-pressed={kucukMu ? aktif : undefined}
-        onClick={() => { setSuzgec(s.id); setSecili(new Set()); setPanel(null); }}
-        className={kucukMu ? CIP_KUCUK(aktif) : CIP(aktif)}>
-        {s.ad}
-        {s.sayi ? <span className={`px-1.5 rounded-full text-[10px] font-bold ${aktif ? 'bg-[#F26B6F] text-white' : 'bg-[#F3EFE8] dark:bg-[#1C1C1C]'}`}>{s.sayi}</span> : null}
-      </button>
-    );
+  /** En yenisi üstte; yaşı bilinmeyen satır en altta */
+  const karistir = (l: Satir[], t: YapilacakSatiri[], yer: Sekme): Oge[] => [
+    ...l.map(s => ({ an: s.zaman, o: onayOgesi(s, yer) })), ...t.map(s => ({ an: sonDokunus(s) ?? 0, o: tabloOgesi(s, yer) }))
+  ].sort((a, b) => b.an - a.an).map(x => x.o);
+  const istekOgesi = (i: TakipSatiri): Oge => ({ anahtar: `takip:${i.kaynak}`, baslik: i.baslik, alt: `İsteğin, ${asamaAdi(i)}`, ayrinti: () => <TakipGovdesi s={i} /> });
+
+  const liste: Record<Sekme, Oge[]> = {
+    senden: karistir(listede, tabloda.senden, 'senden'),
+    ajansta: [...karistir(ajanstaki, tabloda.ajansta, 'ajansta'), ...takipIstekler.map(istekOgesi)],
+    bekleyen: karistir(bekletilen, tabloda.bekleyen, 'bekleyen'),
+    gecmis: karistir(gecmis, tabloda.gecmis, 'gecmis')
   };
+  const ogeler = liste[sekme];
+
   const d = kararlar.dosya;
   /**
    * Ajansın dosyaları okunamadıysa (3 Aralık, Kemal: liste boş görünüyordu, GitHub okuma sınırı ya da izin):
-   * her süzgeçte listenin üstünde tek satır; boş liste "bekleyen yok" demez
+   * her sekmede listenin üstünde tek satır; boş liste "hepsi tamam" demez
    */
-  const okumaHatasi = anahtar ? okumaHatasiYazisi(ajan?.hata, d && typeof d === 'object' && 'hata' in d ? d.hata : undefined) : null;
-  const okunuyor = !!anahtar && (ajanOkunuyor || ajan === null || d === 'yukleniyor');
+  const ajansHatasi = anahtar ? okumaHatasiYazisi(ajan?.hata || ajansta.hata, d && typeof d === 'object' && 'hata' in d ? d.hata : undefined) : null;
+  const tabloHatasi = anahtar && (okunan.eski || (!okunan.satirlar && !okunan.neden?.includes('okunuyor') ? okunan.neden : undefined));
+  const okumaHatasi = [ajansHatasi && `Ajansın dosyaları okunamadı: ${ajansHatasi}.`, tabloHatasi].filter(Boolean).join(' ');
+  const okunuyor = !!anahtar && (ajanOkunuyor || ajan === null || d === 'yukleniyor' || (!okunan.satirlar && !tabloHatasi));
+  const yenile = () => { ajansOnbelleginiTemizle(); setTur(n => n + 1); };
+  const bildirim = t.kayit === 'hata' ? { metin: `Cevabın gönderilemedi: ${t.kayitHatasi}. Bu tarayıcıda duruyor.` } : mesaj ?? (oneri.rapor ? { metin: oneri.rapor } : null);
+  const mesajiKapat = () => { setMesaj(null); oneri.setRapor(null); };
 
   return (
-    <div className="space-y-3 lg:space-y-4 animate-in fade-in duration-300">
-      <div className="flex items-center justify-between gap-3">
-        <p className={`min-w-0 text-[13px] leading-relaxed ${IKINCIL}`}>Kararını bekleyen her şey burada. Sen basmadan hiçbir kayıt değişmez.</p>
-        <button type="button" onClick={() => { ajansOnbelleginiTemizle(); setTur(t => t + 1); }} className={`${DUGME_BOS} shrink-0`} title="Ajansın kararlarını ve ajanların işlerini yeniden oku">
-          <RefreshCw className="w-3.5 h-3.5" /> Yenile
-        </button>
+    <div className="space-y-4 lg:space-y-5 max-w-[1180px] mx-auto animate-in fade-in duration-300">
+      <div className="flex items-end border-b border-[#CFC5B4] dark:border-[#3A3A3A]">
+        <div role="tablist" aria-label="Onay bekleyenler" className="flex-1 min-w-0 flex gap-5 lg:gap-7 overflow-x-auto [scrollbar-width:none]">
+          {SEKMELER.map(x => (
+            <button key={x.id} type="button" role="tab" aria-selected={sekme === x.id} onClick={() => { setSekme(x.id); setAcik(null); setSilSor(null); }}
+              className={`shrink-0 min-h-12 text-[15px] font-medium whitespace-nowrap border-b-[3px] cursor-pointer ${sekme === x.id ? `border-[#F26B6F] ${YAZI}` : `border-transparent ${IKINCIL} hover:text-[#0E1C4F] dark:hover:text-white`}`}>
+              {x.ad}{x.id !== 'gecmis' && liste[x.id].length > 0 && <span className={`ml-2 tabular-nums ${IKINCIL}`}>{liste[x.id].length}</span>}
+            </button>
+          ))}
+        </div>
+        <button type="button" onClick={yenile} disabled={okunuyor} aria-label="Yenile" title="Yenile" className={`w-11 h-12 shrink-0 grid place-items-center cursor-pointer ${IKINCIL}`}><RefreshCw className={`w-4 h-4 ${okunuyor ? 'animate-spin' : ''}`} /></button>
       </div>
 
-      {ONAYLAR_TABLODA && (
-        <section className={`${KART} px-4 py-1`}><SendenBekleyen onAc={onYapilacaklar} /></section>
-      )}
-
-      {/* Konu sekmeleri: telefonda yana kayar; altında durum süzgeçleri (küçük) */}
-      <div className="space-y-2">
-        <div role="tablist" aria-label="Konuya göre" className="-mx-4 px-4 lg:mx-0 lg:px-0 flex gap-2 overflow-x-auto [scrollbar-width:none]">
-          {KONU_SEKMELERI.map(s => sekmeDugmesi(s))}
+      {/* Telefonda listenin üstünde yer açar (hiçbir düğmeyi örtmez), bilgisayarda listenin altında durur */}
+      {bildirim && (
+        <div role="status" className="lg:fixed z-30 lg:bottom-6 lg:left-[272px] lg:w-[340px] flex items-center gap-4 pl-4 pr-3 py-1 rounded-[13px] bg-[#0E1C4F] dark:bg-[#ECECEA] text-[#F3EFE8] dark:text-[#1C1C1C] text-[14px] leading-snug shadow-lg">
+          <span className="flex-1 min-w-0 py-2 break-words">{bildirim.metin}</span>
+          {t.kayit === 'hata' ? <button type="button" onClick={() => void tablo.yaz()} className="shrink-0 min-h-11 font-semibold cursor-pointer">Yeniden dene</button>
+            : 'geri' in bildirim && bildirim.geri ? <button type="button" disabled={mesgul} onClick={bildirim.geri} className="shrink-0 min-h-11 font-semibold cursor-pointer">Geri al</button> : null}
+          {t.kayit !== 'hata' && <button type="button" onClick={mesajiKapat} aria-label="Kapat" className="shrink-0 w-9 h-11 grid place-items-center cursor-pointer"><X className="w-4 h-4" /></button>}
         </div>
-        <div className="-mx-4 px-4 lg:mx-0 lg:px-0 flex gap-1.5 overflow-x-auto [scrollbar-width:none]">
-          {DURUM_SEKMELERI.map(s => sekmeDugmesi(s, true))}
-        </div>
-      </div>
-
-      {/* 22 Aralık: sonuç yazısı kaydırılmış sayfada da üst çubuğun altında durur; uzun satırda "olmadı" yazısı ekranın dışında kalıyordu */}
-      {(mesaj || oneri.rapor) && (
-        <p role="status" className={`sticky top-[calc(4rem+env(safe-area-inset-top))] z-20 shadow-md px-3 py-2 rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] bg-[#F3EFE8] dark:bg-[#2F2F2F] text-[12px] ${YAZI}`}>
-          {mesaj || oneri.rapor}{' '}
-          <button type="button" onClick={() => { setMesaj(null); oneri.setRapor(null); }} className="underline cursor-pointer">tamam</button>
-        </p>
       )}
 
       {okumaHatasi && (
-        <p role="alert" className="px-3 py-2 rounded-lg border border-[#F26B6F] bg-[#F26B6F]/10 text-[12px] leading-snug text-[#0E1C4F] dark:text-[#ECECEA] flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="min-w-0 flex-1 basis-60"><b>Ajansın dosyaları okunamadı:</b> {okumaHatasi}. Liste eksik görünüyor olabilir.</span>
-          <span className="flex shrink-0 gap-3">
-            <button type="button" disabled={okunuyor} onClick={() => { ajansOnbelleginiTemizle(); setTur(t => t + 1); }} className="underline font-semibold cursor-pointer disabled:opacity-60">{okunuyor ? 'Okunuyor…' : 'Yeniden dene'}</button>
-            <button type="button" onClick={onAjans} className="underline cursor-pointer">Ajans bağlantısı</button>
-          </span>
-        </p>
+        <div role="alert" className={`flex flex-wrap items-center gap-x-5 px-4 py-2 rounded-[13px] text-[14px] leading-snug ${IC_KUTU} ${YAZI}`}>
+          <span className="flex-1 min-w-0 basis-60 py-1">{okumaHatasi} Liste eksik olabilir.</span>
+          <button type="button" disabled={okunuyor} onClick={yenile} className="min-h-11 font-semibold cursor-pointer disabled:opacity-60">{okunuyor ? 'Okunuyor…' : 'Yeniden dene'}</button>
+          <button type="button" onClick={onAjans} className="min-h-11 cursor-pointer">Ajans bağlantısı</button>
+        </div>
       )}
-
-      {/* Ajansın kararları: anahtar yoksa ya da yeni uygulandıysa */}
-      {kararlarGorunur && (
-        !anahtar ? (
-          <section className={`${KART} p-4 space-y-2`}>
-            <p className={`text-[13px] font-semibold ${YAZI}`}>Ajansın kararları</p>
-            <p className={`text-[12px] ${IKINCIL}`}>Bu tarayıcıda GitHub anahtarı yok; ajansın kararları ve ajanların işleri okunamıyor. Anahtar Ajanlar ve otomasyonlar → Ajans bağlantısı'nda bir kez girilir.</p>
-            <button type="button" onClick={onAjans} className={DUGME_BOS}>Ajans bağlantısı</button>
-          </section>
-        ) : kararlar.sonuc ? (
-          <section className={`${KART} p-4 space-y-2`}>
-            <p className={`text-[13px] ${YAZI}`}>
-              <Check className="inline w-4 h-4 text-[#F26B6F]" /> Ajansın kararları: {kararlar.sonuc.u.uygulanan.length} işlendi
-              {kararlar.sonuc.u.atlanan.length ? `, ${kararlar.sonuc.u.atlanan.length} atlandı (${[...new Set(kararlar.sonuc.u.atlanan.map(a => a.neden))].join('; ')})` : ''}.
-            </p>
-            {kararlar.sonuc.makbuz && <a href={kararlar.sonuc.makbuz} target="_blank" rel="noreferrer" className={DUGME_BOS}><ExternalLink className="w-3.5 h-3.5" /> Makbuz</a>}
-            {kararlar.sonuc.makbuzHata && <p className={`text-[12px] ${YAZI}`}>Makbuz yazılamadı ({kararlar.sonuc.makbuzHata}); ajansa "uyguladım" diye haber ver.</p>}
-          </section>
-        ) : suzgec !== 'hepsi' && d === 'yukleniyor' ? (
-          <p className={`${KART} p-4 text-[12px] ${IKINCIL}`}>Ajansın kararları okunuyor…</p>
-        ) : null
+      {!anahtar && (
+        <section className={`${KART} space-y-3`}>
+          <p className={`text-[14px] leading-relaxed ${YAZI}`}>Bu tarayıcıda Ajans bağlantısı yok; sorular ve ajanların işleri okunamıyor. Bir kez girilir.</p>
+          <button type="button" onClick={onAjans} className={DUGME_SADE}>Ajans bağlantısı</button>
+        </section>
       )}
-
-      {suzgec !== 'eksikler' && (
-        <section className={`${KART} p-4`}>
-          {listeGorunumu && gorunen.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2 pb-2">
-              <label className={`flex items-center gap-2 text-[12px] ${IKINCIL} cursor-pointer`}>
-                <input type="checkbox" checked={hepsiSecili} onChange={() => setSecili(hepsiSecili ? new Set() : new Set(gorunen.map(s => s.anahtar)))} className="w-4 h-4 accent-[#F26B6F] cursor-pointer" />
-                {seciliSatirlar.length ? `${seciliSatirlar.length} seçili` : 'Hepsini seç'}
-              </label>
-              {seciliSatirlar.length === 0 && uygulanabilir > 0 && (
-                <button type="button" disabled={!!calisan} onClick={() => void topluUygula(gorunen, true)} className={`ml-auto ${DUGME_BOS}`}
-                  title="Listedeki her satırın kendi Uygula'sı çalışır; önce bir kez sorar">
-                  <Check className="w-3.5 h-3.5" /> {calisan === 'toplu' ? 'Uygulanıyor…' : `Hepsini uygula (${uygulanabilir})`}
-                </button>
-              )}
-              {seciliSatirlar.length > 0 && (
-                <span className="ml-auto flex flex-wrap gap-2">
-                  <button type="button" disabled={!!calisan} onClick={() => void topluUygula(seciliSatirlar)} className={DUGME_LAC}>
-                    <Check className="w-3.5 h-3.5" /> {calisan === 'toplu' ? 'Uygulanıyor…' : 'Seçilenleri uygula'}
-                  </button>
-                  {seciliSatirlar.some(s => s.yolla) && (
-                    <button type="button" disabled={!!calisan} onClick={() => void ajansaYolla(seciliSatirlar)} className={DUGME_BOS}
-                      title="Not yazmadan ajansa geri yollar: olduğu gibi yeniden yap (tek seferlik işler ve 'yapamadım' işleri atlanır)">
-                      <Send className="w-3.5 h-3.5" /> {calisan === 'yolla' ? 'Yollanıyor…' : 'Seçilenleri ajansa yolla'}
-                    </button>
-                  )}
-                  <button type="button" disabled={!!calisan} onClick={() => void arsivle(seciliSatirlar)} className={DUGME_BOS}>
-                    <Archive className="w-3.5 h-3.5" /> Seçilenleri arşivle
-                  </button>
-                </span>
-              )}
-            </div>
-          )}
-          {suzgec === 'bekletilen' && <p className={`pb-2 text-[12px] ${IKINCIL}`}>Tarihi gelen kendiliğinden listeye döner.</p>}
-          {suzgec === 'arsiv' && <p className={`pb-2 text-[12px] ${IKINCIL}`}>Arşiv süresiz: sen silmeden hiçbir şey kendiliğinden kalkmaz. "Listeye geri al" deyince yeniden onayına gelir.</p>}
-          {suzgec === 'ajansta' && <p className={`pb-2 text-[12px] ${IKINCIL}`}>Düzenle ya da Ajansa yolla dediğin işler ajansta. Yeni hâli gelince buradan kalkar, listeye yeni satır olarak düşer. "Listeye geri al" notu geri çeker.</p>}
-          {gorunen.length ? <ul>{gorunen.map(satirGoster)}</ul> : (
-            <p className={`text-[12px] ${IKINCIL}`}>
-              {okumaHatasi ? 'Ajansın dosyaları okunamadığı için burada gösterilecek bir şey bulunamadı; yukarıdaki uyarıya bak.'
-                : okunuyor ? 'Ajansın dosyaları okunuyor…'
-                : suzgec === 'bekletilen' ? 'Bekletilen yok.' : suzgec === 'arsiv' ? 'Arşiv boş.' : suzgec === 'ajansta' ? 'Ajansa geri verdiğin bir iş yok.' : 'Onayını bekleyen bir şey yok.'}
-            </p>
-          )}
-          {/* Bu açılışta biten tek seferlik işler */}
-          {listeGorunumu && isler.raporSatirlari.map(([id, r]) => (
-            <p key={id} className={`mt-2 flex items-center gap-2 text-[12px] ${IKINCIL}`}>
-              <Check className="w-3.5 h-3.5 text-[#2F7A45] dark:text-[#9FD3A9]" /> {r}
-            </p>
-          ))}
+      {/* Ajansın kararları yeni uygulandıysa sonucu */}
+      {sekme === 'senden' && kararlar.sonuc && (
+        <section className={`${KART} space-y-3`}>
+          <p className={`text-[14px] leading-relaxed ${YAZI}`}>
+            <Check className="inline w-4 h-4 text-[#2F7A45] dark:text-[#9FD3A9]" /> Ajansın kararları: {kararlar.sonuc.u.uygulanan.length} işlendi
+            {kararlar.sonuc.u.atlanan.length ? `, ${kararlar.sonuc.u.atlanan.length} atlandı (${[...new Set(kararlar.sonuc.u.atlanan.map(a => a.neden))].join('; ')})` : ''}.
+          </p>
+          {kararlar.sonuc.makbuz && <a href={kararlar.sonuc.makbuz} target="_blank" rel="noreferrer" className={`${DUGME_SADE} gap-1.5`}><ExternalLink className="w-4 h-4" /> Makbuz</a>}
+          {kararlar.sonuc.makbuzHata && <p className={`text-[14px] ${YAZI}`}>Makbuz yazılamadı ({kararlar.sonuc.makbuzHata}); ajansa "uyguladım" diye haber ver.</p>}
         </section>
       )}
 
-      {/* Ajansta: Kemal'in ajan düğmesiyle verdikleri (yalnız okunur) */}
-      {suzgec === 'ajansta' && (
-        <section className={`${KART} p-4`}>
-          <div className={ETIKET}>Ajana verdiklerin · {takipIstekler.length}</div>
-          {ajansta.hata && <p className={`mt-2 text-[12px] ${YAZI}`}>Ajansın iş listesi okunamadı ({ajansta.hata}); aşamalar "Sırada" görünür.</p>}
-          {!anahtar ? <p className={`mt-2 text-[12px] ${IKINCIL}`}>Bu tarayıcıda GitHub anahtarı yok; istekler okunamıyor.</p>
-            : takipIstekler.length ? <ul className="mt-1">{takipIstekler.map(t => istekGoster(t))}</ul>
-            : <p className={`mt-2 text-[12px] ${IKINCIL}`}>Ajansta bekleyen isteğin yok.</p>}
-        </section>
+      {ogeler.length ? <IkiSutun key={sekme} ogeler={ogeler} acik={acik} onAc={k => { setAcik(k); setSilSor(null); }} /> : anahtar && (
+        <div className={`${KART} !py-16 text-center`}>
+          {okunuyor || okumaHatasi ? <p className={`text-[15px] ${IKINCIL}`}>{okunuyor ? 'Okunuyor…' : 'Gösterilecek satır bulunamadı.'}</p>
+            : sekme === 'senden' ? <><h2 className={`text-[22px] font-semibold ${YAZI}`}>Hepsi tamam</h2><p className={`mt-1 text-[15px] ${IKINCIL}`}>Senden beklenen bir şey kalmadı.</p></>
+            : <p className={`text-[15px] ${IKINCIL}`}>{sekme === 'ajansta' ? 'Ajansta bekleyen işin yok.' : sekme === 'bekleyen' ? 'Beklettiğin bir şey yok.' : 'Geçmiş boş.'}</p>}
+        </div>
       )}
-
-      {/* Galeri görselleri: indirip eklemesi kendi kartında (görselleri tek tek çeker) */}
-
-      {(suzgec === 'hepsi' || suzgec === 'eksikler') && <EksikOzeti eksikler={eksikler} dugmeler={dugmeler} onAc={onEksikler} />}
+      {sekme === 'senden' && isler.raporSatirlari.map(([id, r]) => <p key={id} className={`px-1 text-[13px] ${IKINCIL}`}>{r}</p>)}
+      {sekme === 'gecmis' && anahtar && <button type="button" onClick={() => onYapilacaklar()} className={SESSIZ}>Daha eskisi Yapılacaklar'da</button>}
     </div>
   );
 };
