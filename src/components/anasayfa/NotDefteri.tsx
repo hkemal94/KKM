@@ -136,12 +136,12 @@ export const NotDefteri: React.FC<Props> = ({ items, onAddItem, onUpdateItem, uz
             value={secili?.id ?? ''}
             onChange={e => { void sec(e.target.value); }}
             aria-label="Sayfa"
-            className={`min-w-0 flex-1 bg-transparent text-[13px] font-semibold ${YAZI} focus:outline-hidden cursor-pointer truncate`}
+            className={`min-w-0 flex-1 bg-transparent min-h-11 text-[15px] font-semibold ${YAZI} focus:outline-hidden cursor-pointer truncate`}
           >
             {!sayfalar.length && <option value="">Defter boş</option>}
             {sayfalar.map(s => <option key={s.id} value={s.id}>{s.title || 'Adsız sayfa'}</option>)}
           </select>
-          <button type="button" onClick={yeniSayfa} aria-label="Yeni sayfa" title="Yeni sayfa" className="shrink-0 p-1 rounded-full text-[#D6484C] dark:text-[#F26B6F] hover:bg-[#F26B6F]/10 cursor-pointer">
+          <button type="button" onClick={yeniSayfa} aria-label="Yeni sayfa" title="Yeni sayfa" className="shrink-0 w-11 h-11 grid place-items-center rounded-full text-[#D6484C] dark:text-[#F26B6F] hover:bg-[#F26B6F]/10 cursor-pointer">
             <Plus className="w-4 h-4" />
           </button>
         </div>
@@ -152,12 +152,12 @@ export const NotDefteri: React.FC<Props> = ({ items, onAddItem, onUpdateItem, uz
             onChange={e => { setMetin(e.target.value); degisti({ notes: e.target.value }); }}
             placeholder="Yaz; yazdıkça kaydolur."
             style={cizgili}
-            className={`mt-1 w-full resize-y bg-transparent text-[14px] lg:text-[13px] ${YAZI} placeholder:text-[#6A5E4C]/70 dark:placeholder:text-[#B8B6B2]/70 focus:outline-hidden min-h-[156px]`}
+            className={`mt-1 w-full resize-y bg-transparent text-[16px] lg:text-[15px] ${YAZI} placeholder:text-[#6A5E4C]/70 dark:placeholder:text-[#B8B6B2]/70 focus:outline-hidden min-h-[156px]`}
           />
         ) : (
-          <button type="button" onClick={yeniSayfa} className={`mt-2 w-full text-left text-[12px] ${IKINCIL} cursor-pointer hover:underline`}>Defter boş. İlk sayfayı aç.</button>
+          <button type="button" onClick={yeniSayfa} className={`mt-2 w-full text-left min-h-11 text-[15px] ${IKINCIL} cursor-pointer hover:underline`}>Defter boş. İlk sayfayı aç.</button>
         )}
-        <div className={`text-[10px] font-mono text-right ${IKINCIL}`}>{durumYazisi}</div>
+        <div className={`mt-1 text-[13px] text-right ${IKINCIL}`}>{durumYazisi}</div>
       </div>
     );
   }

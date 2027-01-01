@@ -6,8 +6,8 @@ import type { Bildirim, BildirimTuru } from './bildirimler';
 import { bugun, gorunum, onayKayitlari, oneriAnahtari } from './onaylar';
 
 /**
- * Onay sayısı (23 Aralık): tek kaynak. Ana sayfadaki kart, alt menüdeki rozet, menü noktası, zildeki satır, Ajans
- * bağlantısı ve Onay bekleyenler'in "Hepsi" sekmesi yalnız bunu okur.
+ * Onay sayısı (23 Aralık): tek kaynak. Ana sayfa, zildeki satır, Ajans bağlantısı ve Onay bekleyenler'in "Hepsi" sekmesi yalnız bunu okur. Menüdeki rozet ve Ana sayfadaki
+ * büyük sayı buna Yapılacaklar'da cevabı beklenenleri ekler (1 Ocak 2027).
  *
  * Sayılan: Onay bekleyenler listesinde düğmesi çalışan satırlar; tek seferlik işler, öneriler, ajanların işleri ve
  * ajansın kararları (uygulanabilir kararı varsa bir satır). Bekletilen, arşivdeki, ajanstaki, silinen ve ajansın çözeceği

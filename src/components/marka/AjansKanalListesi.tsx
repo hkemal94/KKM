@@ -7,8 +7,8 @@ import { ETIKET, IKINCIL, YAZI } from '../anasayfa/stil';
 
 /**
  * Markalar → Kems Company → Kanallar'ın üstünde ajansın kanal listesi
- * (21 Aralık, Kemal: "Kanallar da İçerik → Profiller'deki listeyi göstersin").
- * İçerik → Profiller'in okuduğu `kkm/icerik.json`'u aynı yolla (`icerikOku`)
+ * (21 Aralık, Kemal: "Kanallar da Stüdyo → Profiller'deki listeyi göstersin").
+ * Stüdyo → Profiller'in okuduğu `kkm/icerik.json`'u aynı yolla (`icerikOku`)
  * okur; salt okunur, kayda yazmaz. Kemal'in kendi kanal kayıtları altta durur.
  * 21 Aralık (Kemal): Facebook ve WhatsApp kanal türü; Düzada Games kendi marka
  * sayfasında (profil adı markanın adıyla eşlenir, `markaninProfili`). Kems
@@ -70,12 +70,12 @@ export const AjansKanalListesi: React.FC<{
   else {
     govde = profil && profil.kanallar.length
       ? <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">{profil.kanallar.map((k, i) => <Satir key={`${k.platform}-${i}`} k={k} />)}</ul>
-      : <p className={`text-xs ${IKINCIL}`}>İçerik → Profiller'de bu markaya bağlı kanal yok.</p>;
+      : <p className={`text-xs ${IKINCIL}`}>Stüdyo → Profiller'de bu markaya bağlı kanal yok.</p>;
   }
 
   const liste = (
     <div className="rounded-xl border border-[#CFC5B4] dark:border-[#3A3A3A] bg-white/50 dark:bg-[#1C1C1C]/40 p-3 space-y-2">
-      <div className={ETIKET}>Ajansın kanal listesi (İçerik → Profiller)</div>
+      <div className={ETIKET}>Ajansın kanal listesi (Stüdyo → Profiller)</div>
       {govde}
     </div>
   );

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ExternalLink } from 'lucide-react';
 import {
-  anahtarUyarisi, bitisYazisi, kisaTarih, SOSYAL_ADI, SOSYAL_ADI_DAN, profilPlatformlari, sayiYaz, VARSAYILAN_SOSYAL_PROFIL, yanlisHesapUyarisi,
+  anahtarUyarisi, bitisYazisi, kisaTarih, SOSYAL_ADI, SOSYAL_ADI_DAN, profilPlatformlari, sayiYaz, yanlisHesapUyarisi,
   type SosyalCevap, type SosyalGonderi, type SosyalPlatform, type SosyalProfil
 } from '../../lib/sosyalIstatistik';
 import { kapiYazisi, sahipliIstek } from '../../lib/sahipliIstek';
@@ -14,7 +14,6 @@ import { IKINCIL, YAZI } from '../anasayfa/stil';
  * yazılmaz. Uç yalnız sahibe açık (24 Aralık). Gelmeyen sayı "veri yok".
  *
  *   sosyalSatiri, SosyalGonderiler — İçerik → Profiller'de kartın tek sayı tablosu ve altındaki gönderiler (27 Aralık)
- *   SosyalOzeti            — Ana sayfadaki küçük kutunun içi (Kems Company)
  */
 
 /** undefined: okunuyor · yazı: okunamadı, sebebi (giriş yok, sahip ayarı yok, sunucuya ulaşılamadı) */
@@ -119,41 +118,5 @@ export const SosyalGonderiler: React.FC<{ p: SosyalPlatform; d: SosyalDurum }> =
       </button>
       {acik && <ul className="divide-y divide-[#CFC5B4]/60 dark:divide-[#3A3A3A]">{gonderiler.map(g => <GonderiSatiri key={g.id} p={p} g={g} />)}</ul>}
     </div>
-  );
-};
-
-/** Ana sayfa kutusu: Kems Company'nin iki hesabının takipçisi ve son gönderisi */
-export const SosyalOzeti: React.FC = () => {
-  const durum = useSosyalIstatistik(VARSAYILAN_SOSYAL_PROFIL);
-  return (
-    <ul className="space-y-2">
-      {profilPlatformlari(VARSAYILAN_SOSYAL_PROFIL).map(p => {
-        const d = durum[p];
-        const yazi = durumYazisi(p, d);
-        const c = typeof d === 'object' ? d : null;
-        const son = c?.gonderiler[0];
-        const uyari = c ? yanlisHesapUyarisi(p, c) ?? anahtarUyarisi(p, c) : null;
-        return (
-          <li key={p} className="min-w-0 text-[12.5px] leading-snug">
-            <div className="flex items-baseline gap-2 min-w-0">
-              <b className={`shrink-0 ${YAZI}`}>{SOSYAL_ADI[p]}</b>
-              {yazi ? <span className={`min-w-0 truncate ${IKINCIL}`}>{yazi}</span> : (
-                <span className={`min-w-0 truncate ${c?.hesap?.takipci === undefined ? IKINCIL : YAZI}`}>
-                  <span className="tabular-nums">{sayiYaz(c?.hesap?.takipci)}</span>{c?.hesap?.takipci !== undefined ? ' takipçi' : ' (takipçi)'}
-                </span>
-              )}
-            </div>
-            {uyari && <span className="block text-[11px] text-[#D6484C] dark:text-[#F26B6F]">{uyari}</span>}
-            {c?.bagli && c.hata && <span className={`block text-[11px] ${IKINCIL} line-clamp-1`}>{c.hata}</span>}
-            {son && (
-              <span className={`block text-[11px] ${IKINCIL} line-clamp-2`}>
-                Son: {kisaTarih(son.tarih)} · <span className={YAZI}>{son.metinBasi || 'yazı yok'}</span>
-                {' · '}{sayiYaz(son.begeni)}{son.begeni !== undefined ? ' beğeni' : ' (beğeni)'}
-              </span>
-            )}
-          </li>
-        );
-      })}
-    </ul>
   );
 };

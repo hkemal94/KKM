@@ -238,6 +238,12 @@ Hakkında, İletişim, "sitede göster") KKM'den kalktı. Notlar Yaz tuşundan
 kendi sayfasında açılır. Site ileride ayrı ele alınır; Kemal istemeden geri
 getirilmez. Eski Tuval ve site kayıtları Temizlik kartında silinir.
 
+**Menü ve ana sayfa** (28 Aralık, Kemal; yapıldı 1 Ocak 2027): dokuz alan (Ana sayfa, Onay bekleyenler, Stüdyo,
+Oyunlar, Düzada, Marka ve merch, Kütüphane, Ajans, Ayarlar), tek listesi `App.tsx` → `ALANLAR`. Bilgisayarda solda hep
+açık ve yazılı, telefonda alt çubuk ve "Menü". Yeni sayfa bir alanın sekmesi olur, menüye satır eklenmez. Sayfanın adı
+yalnız üst çubukta yazar. Görünüm "ferah koyu": yumuşak kutular, en küçük yazı 13 px (alt çubuk 12), dolu düğme
+`#D6484C` üstünde beyaz; sınıfları `components/anasayfa/stil.ts`. Eski sayfaların içi bu dile sırayla geçer.
+
 **Bu deponun işi DEĞİL:** oyun. Ayrı depo, ayrı oturum.
 
 **Veri alanı:** Kayıtlar Google hesabının alanında. Ortak alan kalktı
