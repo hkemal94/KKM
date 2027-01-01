@@ -1,5 +1,5 @@
 import {
-  anahtarDurumu, GONDERI_SAYISI, gonderiListesi, instagramGonderisi, instagramHesabi, istanbulBugun, metaHatasi,
+  anahtarDurumu, GONDERI_SAYISI, GORUNTULENME_GUNU, gonderiListesi, instagramGonderisi, instagramHesabi, istanbulBugun, metaHatasi,
   threadsGonderisi, threadsHesabi, type SosyalCevap, type SosyalPlatform
 } from './sosyalIstatistik';
 
@@ -55,6 +55,8 @@ export interface CekmeAyari {
   /** Anahtarın alındığı gün, YYYY-AA-GG */
   tarih?: string;
   bugun?: string;
+  /** Şu an (ms); deneme için */
+  simdi?: number;
   getir?: Getirici;
   /** Beklenen hesap, ör. "kemscompany"; yeni yolun anahtarı birden çok hesap görebilir, okunacak olan adıyla bulunur */
   hesapAdi?: string;
@@ -100,8 +102,15 @@ export async function instagramOku(a: CekmeAyari): Promise<SosyalCevap> {
   if (!medya.ok) return { bagli: true, hesap: instagramHesabi(hesap.veri), gonderiler: [], anahtar: durum, hata: metaHatasi('instagram', medya.veri, anahtar) };
 
   const liste = gonderiListesi(medya.veri);
-  const olculer = await Promise.all(liste.map(g => olculeriOku(getir, k, String(g.id), ['reach', 'saved'], anahtar)));
-  return { bagli: true, hesap: instagramHesabi(hesap.veri), gonderiler: liste.map((g, i) => instagramGonderisi(g, olculer[i])), anahtar: durum };
+  // Hesabın görüntülenmesi ayrı uçtan, son 28 gün (Meta bir seferde en çok 30 gün verir); gelmezse yalnız o "veri yok"
+  const bitis = Math.floor((a.simdi ?? Date.now()) / 1000);
+  const [olculer, goruntulenme] = await Promise.all([
+    Promise.all(liste.map(g => olculeriOku(getir, k, String(g.id), ['reach', 'saved'], anahtar))),
+    oku(getir, k, `${kim}/insights`, {
+      metric: 'views', period: 'day', metric_type: 'total_value', since: String(bitis - GORUNTULENME_GUNU * 86_400), until: String(bitis)
+    }, anahtar)
+  ]);
+  return { bagli: true, hesap: instagramHesabi(hesap.veri, goruntulenme.ok ? goruntulenme.veri : undefined), gonderiler: liste.map((g, i) => instagramGonderisi(g, olculer[i])), anahtar: durum };
 }
 
 export async function threadsOku(a: CekmeAyari): Promise<SosyalCevap> {

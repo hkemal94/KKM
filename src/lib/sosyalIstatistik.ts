@@ -33,12 +33,16 @@ export const ANAHTAR_OMRU_GUN = 60;
 export const UYARI_ESIGI_GUN = 10;
 /** Kaç gönderi okunur */
 export const GONDERI_SAYISI = 12;
+/** Hesabın görüntülenmesi son kaç gün için okunur */
+export const GORUNTULENME_GUNU = 28;
 
 export interface SosyalHesap {
   kullaniciAdi?: string;
   takipci?: number;
   /** Yalnız Instagram */
   gonderiSayisi?: number;
+  /** Hesabın son GORUNTULENME_GUNU gündeki görüntülenmesi (Instagram) */
+  goruntulenme?: number;
 }
 
 export interface SosyalGonderi {
@@ -188,10 +192,10 @@ export function instagramTuru(mediaType: unknown, urunTuru?: unknown): string | 
 type Ham = Record<string, unknown>;
 const nesne = (v: unknown): Ham => (v && typeof v === 'object' ? v as Ham : {});
 
-/** Instagram: /me cevabı → hesap */
-export function instagramHesabi(ham: unknown): SosyalHesap {
-  const h = nesne(ham);
-  return { kullaniciAdi: yaziAl(h.username), takipci: sayiAl(h.followers_count), gonderiSayisi: sayiAl(h.media_count) };
+/** Instagram: /me cevabı ve hesabın görüntülenme ölçüsü → hesap */
+export function instagramHesabi(ham: unknown, olculer?: unknown): SosyalHesap {
+  const h = nesne(ham), goruntulenme = olcuDegeri(olculer, 'views');
+  return { kullaniciAdi: yaziAl(h.username), takipci: sayiAl(h.followers_count), gonderiSayisi: sayiAl(h.media_count), ...(goruntulenme !== undefined ? { goruntulenme } : {}) };
 }
 
 /** Instagram: /me/media'daki bir gönderi + insights cevabı → gönderi */

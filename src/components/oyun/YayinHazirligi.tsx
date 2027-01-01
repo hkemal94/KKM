@@ -15,9 +15,9 @@ import {
 
 /**
  * Yayın sekmesi (15 Aralık, Kemal; eski "Çıkışa hazırlık" bununla birleşti):
- * bütün oyunların ortak 30 maddesi (`lib/yayinHazirligi.ts`), durumu oyunun
+ * bütün oyunların ortak 40 maddesi (`lib/yayinHazirligi.ts`), durumu oyunun
  * deposundaki `docs/cikis-hazirlik.json`'dan. Her satırda durum, kim, kanıt.
- * 22 Aralık (Kemal, Oyunlar planı 3. adım): üstte sayı ve yalnız Kemal'in bitmemiş payı; 30 maddenin tamamı,
+ * 22 Aralık (Kemal, Oyunlar planı 3. adım): üstte sayı ve yalnız Kemal'in bitmemiş payı; 40 maddenin tamamı,
  * mağaza rehberi ve oyun belgeleri altta kapalı.
  * "Yaptım" ajansa istek düşer (`kkm/istekler.json`); kayda ve depoya bir şey
  * yazılmaz, madde ajans dosyayı güncelleyince değişir.
@@ -182,7 +182,7 @@ const SeninPayin: React.FC<{ l: YayinMaddesi[]; depo: string; oyun: string; onGi
   );
 };
 
-/** 30 maddenin tamamı, grup grup; altında eski liste ve oyunun topladığı veri */
+/** 40 maddenin tamamı, grup grup; altında eski liste ve oyunun topladığı veri */
 const ButunListe: React.FC<{ veri: YayinHazirligi; depo: string; oyun: string; onGitti: () => void; onYenile: () => void }> = ({ veri, depo, oyun, onGitti, onYenile }) => (
   <div className="space-y-3">
     <div className="flex flex-wrap items-center gap-2">

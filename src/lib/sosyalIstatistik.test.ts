@@ -112,6 +112,19 @@ test('Instagram: bir ölçü hata verirse yalnız o alan boş, kart çökmez', a
   assert.deepEqual(c.anahtar, { bitis: '2027-01-30', kalanGun: 55 });
 });
 
+test('Instagram: hesabın son 28 günlük görüntülenmesi okunur; gelmezse alan hiç yok', async () => {
+  const istek: string[] = [];
+  const getir: Getirici = adres => {
+    const u = new URL(adres);
+    if (u.pathname === '/me') return cevap({ username: 'kemscompany', followers_count: 20 });
+    if (u.pathname !== '/me/insights') return cevap({ data: [] });
+    istek.push(['metric', 'period', 'metric_type', 'since', 'until'].map(k => u.searchParams.get(k)).join(' '));
+    return cevap({ data: [{ name: 'views', total_value: { value: 412 } }] });
+  };
+  assert.equal((await instagramOku({ anahtar: 'A', getir, simdi: 28 * 86_400_000 })).hesap?.goruntulenme, 412);
+  assert.deepEqual(istek, ['views day total_value 0 2419200']);
+});
+
 test('Threads: anahtar geçersizse hata yazısı, anahtar sızmaz', async () => {
   const getir: Getirici = () => cevap({ error: { code: 190, message: 'Invalid OAuth access token GIZLI' } }, false);
   const c = await threadsOku({ anahtar: 'GIZLI', getir });
