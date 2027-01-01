@@ -24,29 +24,27 @@ import { gorselUidAyarla, bagliGorselleriYukle, gorselSil } from './lib/gorselDe
 import { basvurulari } from './lib/gorselBasvuru';
 import { useGorselSurumu } from './lib/gorselOnbellek';
 import {
-  Share2,
-  Compass,
-  Shield,
-  Gamepad2,
-  ListChecks,
-  CalendarDays,
-  Bot,
+  Home,
   Inbox,
-  Briefcase,
-  Package,
-  Map as HaritaSimgesi,
+  Clapperboard,
+  Gamepad2,
+  Map as DuzadaSimgesi,
+  Shirt,
+  LibraryBig,
+  Users,
+  Settings2,
   KeyRound,
   LogOut,
-  Megaphone,
-  Stamp,
-  Images,
-  Sparkles,
 } from 'lucide-react';
 import { SAYFA_RAYI_YUVASI } from './components/SayfaRayi';
 import type { StudyoIslemleri } from './components/studyo/StudyoBaglami';
 import HizliFikir from './components/HizliFikir';
 import ArtiMenu from './components/kabuk/ArtiMenu';
-import { TelefonMenusu, type MenuGrubu } from './components/kabuk/TelefonMenusu';
+import { TelefonMenusu } from './components/kabuk/TelefonMenusu';
+import { SOL_SATIR, SolMenu } from './components/kabuk/SolMenu';
+import { AlanSekmeleri } from './components/kabuk/AlanSekmeleri';
+import type { Alan } from './components/kabuk/alanlar';
+import { useSendenBekleyen } from './components/ajans/yapilacaklar/useSatirlar';
 import { UstCubuk } from './components/kabuk/UstCubuk';
 import HesapMenusu from './components/kabuk/HesapMenusu';
 import { HataKapsayici } from './components/kabuk/HataKapsayici';
@@ -159,7 +157,7 @@ const durumSekmesi = (s: unknown): DurumSekmesi => (DURUM_SEKMELERI.includes(s a
  */
 /** Ajan düğmesi olan sayfalar ve ajanlardaki ekran adı (2 Kasım, yol haritası 7. adım; Kemal, Tur 6) */
 const AJAN_EKRANI: Partial<Record<string, string>> = {
-  duzada: 'Viki', harita: 'Harita', icerik: 'İçerik', marka: 'Marka ve merch', oyun: 'Oyunlar'
+  duzada: 'Viki', harita: 'Harita', icerik: 'Stüdyo', marka: 'Marka ve merch', oyun: 'Oyunlar'
 };
 const SEKMEYE_GECENLER = ['fanzin', 'takvim', 'yolharitasi', 'galeri', 'atolye', 'yazi', 'kitap', 'markalar', 'merch', 'sosyal', 'blog'];
 const MARKA_SEKMELERI: MarkaSekmesi[] = ['markalar', 'merch'];
@@ -235,8 +233,7 @@ export default function App() {
   const [ajanlarSekme, setAjanlarSekme] = useState<AjanlarSekmesi>(() => ajanlarSekmesi(ilkEkran?.ajanlar));
   /** Markalar'da Galeri sekmesi açık mı (7 Ekim: Galeri Markalar'ın sekmesi) */
   const [markaGaleri, setMarkaGaleri] = useState(() => !!ilkEkran?.galeri);
-  /** Telefonda "Diğer" listesi */
-  /** Telefonda açık menü grubu (Ajans · Evren · Ürünler); kapalıysa null */
+  /** Telefonda açık "Menü" ('menu'); kapalıysa null */
   const [acikGrup, setAcikGrup] = useState<string | null>(null);
   /** "+" ile gelen yeni not sayfası isteği */
   const [yeniNotBekliyor, setYeniNotBekliyor] = useState(false);
@@ -682,8 +679,11 @@ export default function App() {
   /** Menüdeki kırmızı noktalar ve zil (Paket 4) */
   const bildirimler = useBildirimler(items);
   const bildirimVar = (t: Bildirim['tur']) => bildirimler.some(b => b.tur === t);
-  /** Onay sayısı (`lib/onaySayisi.ts`): alt menüdeki rozet, Ana sayfa, zil, Ajans bağlantısı ve Onay bekleyenler aynı sayıyı gösterir */
+  /** Onay sayısı (`lib/onaySayisi.ts`): zil, Ajans bağlantısı ve Onay bekleyenler aynı sayıyı gösterir */
   const onaySayisi = bildirimToplami(onayBildirimleri(bildirimler));
+  /** Yapılacaklar'da cevabı beklenenler; onaylarla birlikte "Senden ne bekleniyor" (28 Aralık, Kemal: ikisi tek liste) */
+  const senden = useSendenBekleyen();
+  const bekleyenSayisi = onaySayisi + (senden.satirlar?.length ?? 0);
   const bekleyenDugmeListesi = useMemo(() => bekleyenDugmeler(items), [items]);
 
   /**
@@ -920,54 +920,34 @@ export default function App() {
   const hasKemsLogo = !!(kemsLogo && (kemsLogo.startsWith('http') || kemsLogo.startsWith('data:') || kemsLogo.startsWith('/'))) && logoHatasi !== kemsLogo;
 
   /**
-   * Menü (2 Kasım, Kemal'in yeni yerleşimi): üç başlık, Ajans · Evren ·
-   * Ürünler. Masaüstünde sol çubukta gruplar; kapalıyken yalnız simgeler,
-   * üstüne gelince adlar görünür. Telefonda altta Ana sayfa · Onay · Evren ·
-   * Ürünler · Daha fazla (9 Aralık, Kemal: öneri A); gruba dokununca o grubun
-   * sayfaları açılır, "Daha fazla" Ajans'ın öbür sayfalarını ve ayarları açar.
-   * Arama, zil ve karanlık / aydınlık her sayfada üst çubukta; telefonda Yaz
-   * tuşu da orada, aramanın yanında (9 Aralık).
-   * Yol haritası 1. adım (2 Kasım): Ana sayfa ve Site kalktı; Notlar Yaz
-   * tuşundan açılır.
+   * Menü (28 Aralık, Kemal; 1 Ocak 2027'de yapıldı): dokuz alan. Bilgisayarda solda hep açık ve yazılı, telefonda alt
+   * çubuk ve "Menü". Alanın birden çok sayfası varsa üstte sekme olur. Stüdyo, Kütüphane ve tek Düzada sayfasının yeni
+   * düzeni sıradaki adımlar; şimdilik bugünkü sayfalar yeni yerlerinde durur.
    */
   const notlariAc = () => git('notlar');
   const arti = (ek?: Partial<React.ComponentProps<typeof ArtiMenu>>) => (
     <ArtiMenu onNot={yeniNot} onFikir={() => setFikirAcik(true)} onNotlar={notlariAc} fikirSayisi={bekleyenFikir} {...ek} />
   );
 
-  const RAY: Array<MenuGrubu<Sayfa>> = [
-    { grup: 'Ajans', simge: Briefcase, satirlar: [
-      // Ana sayfa burada yok (15 Kasım, Kemal): telefonda alt menüde, masaüstünde logoda
-      { id: 'onay', ad: 'Onay bekleyenler', alt: 'öneriler, kararlar, tek seferlik işler', simge: Inbox, nokta: onaySayisi > 0 },
-      { id: 'isler', ad: 'İşler ve takvim', alt: 'yapılacaklar, kimde ne var, takvim, özel günler', simge: CalendarDays },
-      { id: 'ajanlar', ad: 'Ajanlar ve otomasyonlar', alt: 'ajan kartları, zamanlayıcı, iş akışı, ajans bağlantısı', simge: Bot },
-      // 5 Aralık, Kemal: gece turu ve Mesai Modu görselleri tarihe göre
-      { id: 'gorselarsivi', ad: 'Görsel arşivi', alt: 'gece turu ve Mesai Modu görselleri, tarihe göre', simge: Images },
-      { id: 'durum', ad: 'Eksikler ve ayarlar', alt: 'eksikler, boşluklar, boyut ve hız', simge: ListChecks, nokta: bildirimVar('dugme') }
-    ] },
-    { grup: 'Evren', simge: Compass, satirlar: [
-      { id: 'duzada', ad: 'Viki', alt: 'Düzada vikisi ve Evren Raporu', simge: Compass, nokta: bildirimVar('kanon') },
-      { id: 'harita', ad: 'Harita', alt: 'tek harita', simge: HaritaSimgesi },
-      { id: 'gorunumler', ad: 'Görünümler', alt: 'soy ağacı, zaman çizgisi, bağ ağı', simge: Share2 }
-    ] },
-    { grup: 'Ürünler', simge: Package, satirlar: [
-      { id: 'oyun', ad: 'Oyunlar', simge: Gamepad2 },
-      { id: 'marka', ad: 'Marka ve merch', alt: 'markalar, galeri, droplar, ürünler', simge: Shield },
-      { id: 'icerik', ad: 'İçerik', alt: 'profiller, paylaşıma hazır, sosyal medya, video, yazı işleri (blog, fanzin, kitap)', simge: Megaphone },
-      { id: 'pullar', ad: 'Pullar', alt: 'oyunların pul koleksiyonu', simge: Stamp },
-      { id: 'ilham', ad: 'İlham ve kaynaklar', alt: 'ilham ansiklopedisi: altı bölüm, markaya ve maddeye bağla', simge: Sparkles }
-    ] }
+  const ALANLAR: Array<Alan<Sayfa>> = [
+    { id: 'ana', ad: 'Ana sayfa', simge: Home, altta: true, sayfalar: [{ id: 'ana', ad: 'Ana sayfa' }] },
+    { id: 'onay', ad: 'Onay bekleyenler', kisa: 'Onaylar', simge: Inbox, altta: true, sayi: bekleyenSayisi, sayfalar: [{ id: 'onay', ad: 'Onay bekleyenler' }] },
+    { id: 'studyo', ad: 'Stüdyo', simge: Clapperboard, altta: true, sayfalar: [{ id: 'icerik', ad: 'Stüdyo' }] },
+    { id: 'oyunlar', ad: 'Oyunlar', simge: Gamepad2, altta: true, sayfalar: [{ id: 'oyun', ad: 'Oyunlar' }, { id: 'pullar', ad: 'Pullar' }] },
+    { id: 'duzada', ad: 'Düzada', simge: DuzadaSimgesi, sayfalar: [{ id: 'duzada', ad: 'Viki', nokta: bildirimVar('kanon') }, { id: 'harita', ad: 'Harita' }, { id: 'gorunumler', ad: 'Görünümler' }] },
+    { id: 'merch', ad: 'Marka ve merch', simge: Shirt, sayfalar: [{ id: 'marka', ad: 'Marka ve merch' }] },
+    { id: 'kutuphane', ad: 'Kütüphane', simge: LibraryBig, sayfalar: [{ id: 'gorselarsivi', ad: 'Görsel arşivi' }, { id: 'ilham', ad: 'İlham ve kaynaklar' }] },
+    { id: 'ajans', ad: 'Ajans', simge: Users, sayfalar: [{ id: 'isler', ad: 'İşler ve takvim' }, { id: 'ajanlar', ad: 'Ajanlar ve otomasyonlar' }] },
+    { id: 'ayar', ad: 'Ayarlar', simge: Settings2, sonda: true, sayfalar: [{ id: 'durum', ad: 'Eksikler ve ayarlar', nokta: bildirimVar('dugme') }] }
   ];
-  /** Açık sayfanın grubu (Notlar hiçbir grupta değil; Yaz tuşundan açılır) */
-  const aktifGrup = RAY.find(g => g.satirlar.some(r => r.id === activeTab))?.grup ?? null;
-
-  /** Menü açılınca görünen yazılar (kapalıyken gizli, yer kaplamaz) */
-  const RAY_ADI = 'min-w-0 whitespace-nowrap opacity-0 group-hover/ray:opacity-100 group-has-[:focus-visible]/ray:opacity-100 transition-opacity duration-150';
+  /** Açık sayfanın alanı (Notlar hiçbir alanda değil; Yaz tuşundan ve ana sayfadan açılır) */
+  const aktifAlan = ALANLAR.find(a => a.sayfalar.some(s => s.id === activeTab));
+  const alanaGit = (a: Alan<Sayfa>) => git(a.sayfalar[0].id);
 
   const SAYFA_ADI: Record<Sayfa, string> = {
-    ana: 'Ana sayfa', onay: 'Onay bekleyenler', notlar: 'Notlar', isler: 'İşler ve takvim', ajanlar: 'Ajanlar ve otomasyonlar', gorselarsivi: 'Görsel arşivi', duzada: 'Viki',
+    ana: new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }) + ', ' + new Date().toLocaleDateString('tr-TR', { weekday: 'long' }), onay: 'Onay bekleyenler', notlar: 'Notlar', isler: 'İşler ve takvim', ajanlar: 'Ajanlar ve otomasyonlar', gorselarsivi: 'Görsel arşivi', duzada: 'Viki',
     harita: 'Harita', gorunumler: 'Görünümler',
-    oyun: 'Oyunlar', marka: 'Marka ve merch', icerik: 'İçerik', pullar: 'Pullar', ilham: 'İlham ve kaynaklar', durum: 'Eksikler ve ayarlar'
+    oyun: 'Oyunlar', marka: 'Marka ve merch', icerik: 'Stüdyo', pullar: 'Pullar', ilham: 'İlham ve kaynaklar', durum: 'Eksikler ve ayarlar'
   };
 
   const logo = hasKemsLogo ? (
@@ -997,76 +977,46 @@ export default function App() {
 
       <YeniSurumSeridi />
 
-      {/* MASAÜSTÜ: ince simge çubuğu; üstüne gelince açılır, adlar görünür */}
-      <nav className="group/ray hidden lg:flex fixed inset-y-0 left-0 z-40 w-16 hover:w-60 has-[:focus-visible]:w-60 hover:delay-150 transition-[width,box-shadow] duration-200 hover:shadow-2xl flex-col py-3 overflow-x-hidden overflow-y-auto [scrollbar-width:none] bg-[#0E1C4F] dark:bg-[#161616]">
-        <button type="button" onClick={() => git('ana')} aria-label="Ana sayfa" className="mx-3 mb-2 flex items-center gap-3 cursor-pointer">
-          {logo}
-          <span className={RAY_ADI}><b className="block text-[13px] text-white">Kems Komuta</b><span className="block text-[10px] text-[#A6B0C9] dark:text-[#B8B6B2]">Merkezi</span></span>
-        </button>
-        {RAY.map(g => (
-          <div key={g.grup} className="relative mt-3 pt-2 border-t border-white/10 mx-2.5">
-            {/* Grup adı çizginin üstünde; kapalıyken yer kaplamaz */}
-            {g.grup && <div className={`${RAY_ADI} absolute -top-[7px] left-2 px-1.5 bg-[#0E1C4F] dark:bg-[#161616] text-[9px] leading-[14px] font-bold uppercase tracking-[0.18em] text-[#6F7BA0] dark:text-[#9E9C98]`}>{g.grup}</div>}
-            {g.satirlar.map(r => {
-              const Simge = r.simge;
-              const aktif = activeTab === r.id;
-              return (
-                <button
-                  key={r.id}
-                  type="button"
-                  onClick={() => git(r.id)}
-                  aria-label={r.ad}
-                  className={`relative w-full min-h-11 py-1.5 rounded-xl flex items-center gap-3 px-3 cursor-pointer transition-colors ${aktif ? 'bg-[#F26B6F] text-white' : 'text-[#A6B0C9] dark:text-[#B8B6B2] hover:text-white hover:bg-white/10'}`}
-                >
-                  <Simge className="w-[18px] h-[18px] shrink-0" />
-                  <span className={`${RAY_ADI} text-left leading-tight`}>
-                    <span className="block text-[13px] font-semibold">{r.ad}</span>
-                    {/* Açıklama açık menünün genişliğinde alt satıra sarar (3 Aralık, Kemal: taşıyordu); genişlik
-                        sabit, böylece menü kapalıyken de satır yüksekliği aynı kalır */}
-                    {r.alt && <span className={`block w-[10.25rem] whitespace-normal text-[10px] leading-snug ${aktif ? 'text-white/80' : 'text-[#6F7BA0] dark:text-[#9E9C98]'}`}>{r.alt}</span>}
-                  </span>
-                  {r.nokta && <span className="absolute top-2 left-7 w-2 h-2 rounded-full bg-[#F26B6F] ring-2 ring-[#0E1C4F] dark:ring-[#161616]" />}
-                </button>
-              );
-            })}
-          </div>
-        ))}
-        <div className="mt-auto pt-2 mx-2.5 flex flex-col gap-1">
-          {arti({
-            yon: 'sag',
-            tetikSinifi: 'w-full h-11 rounded-xl flex items-center gap-3 px-3 bg-[#F26B6F] text-white hover:opacity-90 cursor-pointer',
-            etiket: <span className={`${RAY_ADI} text-[13px] font-semibold`}>Yaz</span>
-          })}
+      <SolMenu
+        alanlar={ALANLAR}
+        aktif={aktifAlan?.id}
+        logo={logo}
+        onAna={() => git('ana')}
+        onGit={alanaGit}
+        alt={<>
           {user && (
             <Yedekleme
               items={items}
               settings={settings}
               onKayit={async kayit => { await saveItem(user.uid, kayit); }}
-              etiket={<span className={`${RAY_ADI} text-[13px] font-semibold`}>Yedek</span>}
-              tetikSinifi="relative w-full h-11 rounded-xl flex items-center gap-3 px-3 text-[#A6B0C9] dark:text-[#B8B6B2] hover:text-white hover:bg-white/10 cursor-pointer"
+              etiket="Yedek"
+              tetikSinifi={SOL_SATIR}
             />
           )}
           <HesapMenusu
             girisli={girisli}
             eposta={user?.email}
             foto={user?.photoURL}
-            yaziSinifi={RAY_ADI}
             onBaglan={googleIleBaglan}
             onCikis={() => void cikisYap()}
             onDriveIzni={() => void driveIzni()}
           />
-        </div>
-      </nav>
+          {arti({
+            yon: 'sag',
+            tetikSinifi: 'mt-2 w-full h-12 rounded-[13px] flex items-center justify-center gap-2.5 px-3 bg-[#D6484C] text-white text-[15px] font-semibold hover:opacity-90 cursor-pointer',
+            etiket: 'Yaz'
+          })}
+        </>}
+      />
 
       {/* Telefon yan çevrilince çentiğin altına yazı girmesin (güvenli alan) */}
-      <div className="pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] lg:pl-16 lg:pr-0">
+      <div className="pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] lg:pl-64 lg:pr-0">
         {/* Üst çubuk (2 Kasım): her sayfada; telefonda geri oku, logo ve Yaz da burada */}
         <UstCubuk
           geriVar={activeTab !== 'ana'}
           onGeri={geriGit}
           onAnaSayfa={() => git('ana')}
           logo={logo}
-          grupAdi={aktifGrup ?? 'Komuta Merkezi'}
           sayfaAdi={SAYFA_ADI[activeTab]}
           onAra={() => setIsSearchOpen(true)}
           yaz={arti({ kapsayiciSinifi: 'shrink-0' })}
@@ -1075,13 +1025,15 @@ export default function App() {
           onTema={handleToggleTheme}
         />
 
-        <div className="max-w-[1500px] mx-auto w-full px-4 lg:px-6 pt-4 lg:pt-6 pb-[calc(7rem+env(safe-area-inset-bottom))] lg:pb-12 flex flex-col lg:flex-row gap-3 lg:gap-6">
+        <AlanSekmeleri alan={aktifAlan} aktif={activeTab} onGit={git} />
+
+        <div className="max-w-[1500px] mx-auto w-full px-4 lg:px-9 pt-3 lg:pt-3 pb-[calc(7rem+env(safe-area-inset-bottom))] lg:pb-14 flex flex-col xl:flex-row gap-3 xl:gap-6">
           {/*
             Sayfanın kendi rayı (SayfaRayi portal ile buraya basar). Masaüstünde
             menünün yanında dar bir sütun, telefonda sayfanın üstünde yana
             kayan bir şerit. Sayfanın rayı yoksa yer kaplamaz.
           */}
-          <div id={SAYFA_RAYI_YUVASI} className="lg:w-48 lg:shrink-0 lg:sticky lg:top-6 lg:self-start empty:hidden min-w-0" />
+          <div id={SAYFA_RAYI_YUVASI} className="xl:w-48 xl:shrink-0 xl:sticky xl:top-28 xl:self-start empty:hidden min-w-0" />
 
           <main className="flex-1 min-w-0 overflow-x-clip">
             {/* Google girişi şimdilik kapatıldı */}
@@ -1090,7 +1042,9 @@ export default function App() {
               <AnaSayfa
                 items={items}
                 bildirimler={bildirimler}
-                onGit={h => git(h)}
+                senden={senden}
+                toplam={bekleyenSayisi}
+                onGit={(h, a) => git(h, a)}
                 onBildirim={b => bildirimSec(b)}
                 onIsAc={k => { setOnayAcik(k); git('onay'); }}
                 onAddItem={handleAddItem}
@@ -1110,7 +1064,7 @@ export default function App() {
                 onAlanSil={handleAlanSil}
                 onEksikler={x => git('eksikler', x)}
                 onAjans={() => git('ajans')}
-                onYapilacaklar={() => git('isler')}
+                onYapilacaklar={() => git('sendenbeklenen')}
                 ilkAcik={onayAcik}
               />
             )}
@@ -1352,16 +1306,14 @@ export default function App() {
         </div>
       </div>
 
-      {/* TELEFON: alt menü ve açık grubun sayfaları (9 Aralık, Kemal'in seçimi A) */}
+      {/* TELEFON: alt çubuk ve "Menü" */}
       <TelefonMenusu
-        gruplar={RAY}
-        activeTab={activeTab}
-        aktifGrup={aktifGrup}
-        acikGrup={acikGrup}
-        onaySayisi={onaySayisi}
-        onGit={id => git(id)}
-        onGrupAc={setAcikGrup}
-        onGrupKapat={grubuKapat}
+        alanlar={ALANLAR}
+        aktif={aktifAlan?.id}
+        acik={!!acikGrup}
+        onGit={alanaGit}
+        onAc={() => setAcikGrup('menu')}
+        onKapat={grubuKapat}
         ayarlar={<>
           <div className="flex gap-2 pt-1">
             {user && (
@@ -1370,20 +1322,20 @@ export default function App() {
                 settings={settings}
                 onKayit={async kayit => { await saveItem(user.uid, kayit); }}
                 etiket="Yedek"
-                tetikSinifi="relative flex-1 min-h-11 flex items-center justify-center gap-2 py-3 rounded-xl border border-[#CFC5B4] dark:border-[#3A3A3A] text-[12px] text-[#0E1C4F] dark:text-[#ECECEA] cursor-pointer"
+                tetikSinifi="relative flex-1 min-h-11 flex items-center justify-center gap-2 py-3 rounded-xl border border-[#CFC5B4] dark:border-[#3A3A3A] text-[13px] text-[#0E1C4F] dark:text-[#ECECEA] cursor-pointer"
               />
             )}
-            <button type="button" onClick={() => void driveIzni()} className="flex-1 min-h-11 flex items-center justify-center gap-2 py-3 rounded-xl border border-[#CFC5B4] dark:border-[#3A3A3A] text-[12px] text-[#0E1C4F] dark:text-[#ECECEA] cursor-pointer">
+            <button type="button" onClick={() => void driveIzni()} className="flex-1 min-h-11 flex items-center justify-center gap-2 py-3 rounded-xl border border-[#CFC5B4] dark:border-[#3A3A3A] text-[13px] text-[#0E1C4F] dark:text-[#ECECEA] cursor-pointer">
               <KeyRound className="w-4 h-4" /> Drive izni
             </button>
-            <button type="button" onClick={() => void cikisYap()} className="flex-1 min-h-11 flex items-center justify-center gap-2 py-3 rounded-xl border border-[#CFC5B4] dark:border-[#3A3A3A] text-[12px] text-[#B23A40] dark:text-[#F26B6F] cursor-pointer">
+            <button type="button" onClick={() => void cikisYap()} className="flex-1 min-h-11 flex items-center justify-center gap-2 py-3 rounded-xl border border-[#CFC5B4] dark:border-[#3A3A3A] text-[13px] text-[#B23A40] dark:text-[#F26B6F] cursor-pointer">
               <LogOut className="w-4 h-4" /> Çıkış
             </button>
           </div>
-          <p className="text-center text-[10px] font-mono text-[#6A5E4C] dark:text-[#B8B6B2]">
+          <p className="text-center text-[13px] text-[#6A5E4C] dark:text-[#B8B6B2]">
             {varlikSayisi} kayıtlı varlık · Google: {user?.email || ''}
           </p>
-          <p className="text-center text-[10px] font-mono text-[#6A5E4C] dark:text-[#B8B6B2]">
+          <p className="text-center text-[13px] text-[#6A5E4C] dark:text-[#B8B6B2]">
             Sürüm: {import.meta.env.VITE_SURUM || 'bilinmiyor'}
           </p>
         </>}

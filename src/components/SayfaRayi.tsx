@@ -117,14 +117,14 @@ export const SayfaRayi: React.FC<SayfaRayiProps> = ({
 
   return createPortal(
     /*
-     * Paket 4: yuva artık menünün yanında dar bir sütun (masaüstü) ya da
-     * sayfanın üstünde yana kayan bir şerit (telefon).
+     * Paket 4: yuva artık menünün yanında dar bir sütun (geniş ekran) ya da
+     * sayfanın üstünde yana kayan bir şerit (telefon ve dar masaüstü; 1 Ocak 2027, menü hep açık).
      */
-    <div className="-mx-4 px-4 lg:mx-0 lg:px-0">
-      <span className="hidden lg:block text-[10px] font-mono uppercase tracking-wider text-[#6A5E4C] dark:text-[#9E9C98] font-bold px-1 mb-1.5">
+    <div className="-mx-4 px-4 xl:mx-0 xl:px-0">
+      <span className="hidden xl:block text-[13px] text-[#6A5E4C] dark:text-[#B8B6B2] font-semibold px-1 mb-1.5">
         {baslik ?? 'Bu sayfada'}
       </span>
-      <nav className="flex lg:flex-col gap-1.5 lg:gap-0.5 overflow-x-auto [scrollbar-width:none] lg:overflow-visible text-[13px] lg:font-mono lg:text-[11px] pb-1 lg:pb-0">
+      <nav className="flex xl:flex-col gap-1.5 xl:gap-0.5 overflow-x-auto [scrollbar-width:none] xl:overflow-visible text-[13px] xl:text-[13px] pb-1 xl:pb-0">
         {bolumler.map(b => {
           const bu = secili === b.id;
           return (
@@ -133,18 +133,18 @@ export const SayfaRayi: React.FC<SayfaRayiProps> = ({
               type="button"
               onClick={() => git(b.id)}
               /* Telefonda 44 px çip, seçili olan dolu lacivert (1 Ekim, iskelet) */
-              className={`shrink-0 lg:w-full text-left min-h-11 lg:min-h-0 px-4 lg:px-3 lg:py-1.5 rounded-full lg:rounded-lg flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap border lg:border-0 font-semibold lg:font-normal ${
+              className={`shrink-0 xl:w-full text-left min-h-11 xl:min-h-0 px-4 xl:px-3 xl:py-2 rounded-full xl:rounded-lg flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap border xl:border-0 font-semibold xl:font-normal ${
                 bu
-                  ? 'bg-[#0E1C4F] dark:bg-[#525252] text-[#F3EFE8] border-transparent lg:text-[#0E1C4F] lg:dark:text-[#ECECEA] lg:font-bold lg:bg-[#FAF8F5] lg:dark:bg-[#2F2F2F] lg:shadow-sm'
-                  : 'bg-[#FAF8F5] dark:bg-[#262626] lg:bg-transparent lg:dark:bg-transparent text-[#6A5E4C] dark:text-[#B8B6B2] hover:bg-[#F6F1E7] dark:hover:bg-[#2F2F2F] border-[#CFC5B4]/70 dark:border-[#3A3A3A]'
+                  ? 'bg-[#0E1C4F] dark:bg-[#525252] text-[#F3EFE8] border-transparent xl:text-[#0E1C4F] xl:dark:text-[#ECECEA] xl:font-bold xl:bg-[#FAF8F5] xl:dark:bg-[#2F2F2F] xl:shadow-sm'
+                  : 'bg-[#FAF8F5] dark:bg-[#262626] xl:bg-transparent xl:dark:bg-transparent text-[#6A5E4C] dark:text-[#B8B6B2] hover:bg-[#F6F1E7] dark:hover:bg-[#2F2F2F] border-[#CFC5B4]/70 dark:border-[#3A3A3A]'
               }`}
             >
               <span
-                className={`hidden lg:block w-1 h-3.5 rounded-full shrink-0 ${
+                className={`hidden xl:block w-1 h-3.5 rounded-full shrink-0 ${
                   bu ? 'bg-[#F26B6F]' : 'bg-[#CFC5B4]/60 dark:bg-[#3A3A3A]'
                 }`}
               />
-              <span className="lg:truncate">{b.label}</span>
+              <span className="xl:truncate">{b.label}</span>
             </button>
           );
         })}

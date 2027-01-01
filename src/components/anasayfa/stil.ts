@@ -21,3 +21,11 @@ export function neZaman(ms: number): string {
   const gun = Math.floor(sa / 24);
   return gun === 1 ? 'dün' : `${gun} gün önce`;
 }
+
+/** Ferah koyu (1 Ocak 2027, Kemal): ana sayfanın yumuşak kutusu, başlığı ve düğmeleri. En küçük yazı 13 px. */
+export const KUTU = 'rounded-[22px] bg-[#FAF8F5] dark:bg-[#262626] border border-[#CFC5B4]/60 dark:border-transparent p-[18px] lg:p-6 min-w-0';
+export const KUTU_BASLIK = `flex-1 min-w-0 text-[17px] lg:text-[19px] font-semibold leading-snug ${YAZI}`;
+export const IC_KUTU = 'bg-[#F3EFE8] dark:bg-[#303030]';
+export const DUGME_ANA = 'min-h-11 inline-flex items-center justify-center px-4 rounded-[13px] text-[14px] font-semibold bg-[#D6484C] text-white hover:opacity-90 disabled:opacity-40 cursor-pointer';
+export const DUGME_SADE = `min-h-11 inline-flex items-center justify-center px-4 rounded-[13px] text-[14px] font-semibold ${IC_KUTU} ${YAZI} hover:bg-[#E4DCCD] dark:hover:bg-[#3A3A3A] disabled:opacity-40 cursor-pointer`;
+export const BAGLANTI = `shrink-0 min-h-11 -my-2 text-[13px] ${IKINCIL} hover:text-[#0E1C4F] dark:hover:text-white cursor-pointer`;

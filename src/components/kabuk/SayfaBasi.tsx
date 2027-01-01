@@ -11,16 +11,15 @@ export const useGomulu = () => useContext(GomuluSayfa);
 /**
  * Sade sayfa başı (1 Ekim, K-2; Kemal: "başlıklar menüdeki adlarla aynı
  * olsun"). Tek satır: solda menüdeki ad, sağda o sayfanın düğmeleri.
- * Telefonda ad üst çubukta zaten yazdığı için burada gizlenir; yalnız
- * düğmeler kalır. Düğme yoksa telefonda hiç yer kaplamaz.
+ * Ad 1 Ocak 2027'den beri her ekranda yalnız üst çubukta yazar (başlık iki kez
+ * görünüyordu); burada sayfanın düğmeleri kalır. Düğme yoksa yer kaplamaz.
  */
-export const SayfaBasi: React.FC<{ baslik: string; children?: React.ReactNode; className?: string; yalnizMasada?: boolean }> = ({ baslik, children, className = '', yalnizMasada }) => {
+export const SayfaBasi: React.FC<{ baslik: string; children?: React.ReactNode; className?: string; yalnizMasada?: boolean }> = ({ children, className = '', yalnizMasada }) => {
   const gomulu = useGomulu();
-  if (gomulu && !children) return null;
+  if (!children) return null;
   return (
-    <div className={`${children && !yalnizMasada ? 'flex' : 'hidden lg:flex'} flex-wrap items-center gap-2 ${className}`}>
-      {!gomulu && <h1 className="hidden lg:block text-[24px] font-bold tracking-tight text-[#0E1C4F] dark:text-[#ECECEA]">{baslik}</h1>}
-      {children && <div className={`flex flex-wrap items-center gap-1.5 ${gomulu ? '' : 'lg:ml-auto'}`}>{children}</div>}
+    <div className={`${yalnizMasada ? 'hidden lg:flex' : 'flex'} flex-wrap items-center gap-2 ${className}`}>
+      <div className={`flex flex-wrap items-center gap-1.5 ${gomulu ? '' : 'lg:ml-auto'}`}>{children}</div>
     </div>
   );
 };

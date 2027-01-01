@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Archive, ArrowRight, Check, ChevronDown, ChevronRight, Clock, ExternalLink, ListChecks, MoreHorizontal, Pencil, RefreshCw, Send, Trash2, Undo2 } from 'lucide-react';
+import { SendenBekleyen } from './SendenBekleyen';
+import { Archive, Check, ChevronDown, ChevronRight, Clock, ExternalLink, MoreHorizontal, Pencil, RefreshCw, Send, Trash2, Undo2 } from 'lucide-react';
 import type { Item } from '../../types';
 import { bekleyenAdaylar } from '../../lib/adaylar';
 import { eksikleriCikar } from '../../lib/eksikler';
@@ -787,22 +788,15 @@ export const OnayBekleyenler: React.FC<Props> = ({
 
   return (
     <div className="space-y-3 lg:space-y-4 animate-in fade-in duration-300">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className={`font-bold tracking-tight leading-tight text-[20px] lg:text-[28px] ${YAZI}`}>Onay bekleyenler</h1>
-          <p className={`mt-1 text-[13px] ${IKINCIL}`}>Kararını bekleyen her şey burada. Sen basmadan hiçbir kayıt değişmez.</p>
-        </div>
+      <div className="flex items-center justify-between gap-3">
+        <p className={`min-w-0 text-[13px] leading-relaxed ${IKINCIL}`}>Kararını bekleyen her şey burada. Sen basmadan hiçbir kayıt değişmez.</p>
         <button type="button" onClick={() => { ajansOnbelleginiTemizle(); setTur(t => t + 1); }} className={`${DUGME_BOS} shrink-0`} title="Ajansın kararlarını ve ajanların işlerini yeniden oku">
           <RefreshCw className="w-3.5 h-3.5" /> Yenile
         </button>
       </div>
 
       {ONAYLAR_TABLODA && (
-        <section className={`${KART} px-4 py-2.5 flex items-center gap-3`}>
-          <ListChecks className="w-4 h-4 shrink-0 text-[#F26B6F]" />
-          <p className={`flex-1 min-w-0 text-[13px] font-semibold leading-snug ${YAZI}`}>Ajanların soruları Yapılacaklar'da</p>
-          <button type="button" onClick={onYapilacaklar} className={`${DUGME_LAC} shrink-0`}>Yapılacaklar'a git <ArrowRight className="w-3.5 h-3.5" /></button>
-        </section>
+        <section className={`${KART} px-4 py-1`}><SendenBekleyen onAc={onYapilacaklar} /></section>
       )}
 
       {/* Konu sekmeleri: telefonda yana kayar; altında durum süzgeçleri (küçük) */}

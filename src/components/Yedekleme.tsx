@@ -45,7 +45,7 @@ export interface YedeklemeProps {
   /** Düğmenin görünüşü: raydaki simge ya da "Diğer" listesindeki satır */
   tetikSinifi?: string;
   /** Verilirse simgenin yanında yazı çıkar */
-  etiket?: React.ReactNode;
+  etiket?: string;
 }
 
 type YedekDosyasi = TamYedekDosyasi;
@@ -292,9 +292,9 @@ export const Yedekleme: React.FC<YedeklemeProps> = ({ items, settings, onKayit, 
                    rounded-lg hover:text-[#F26B6F] transition-colors cursor-pointer`}
       >
         <Archive className="w-4 h-4 shrink-0" />
-        {etiket && (typeof etiket === 'string' ? <span>{etiket}</span> : etiket)}
+        {etiket && <span>{etiket}</span>}
         {eski && (
-          <span className={`absolute w-2 h-2 rounded-full bg-[#F26B6F] ${etiket && typeof etiket !== 'string' ? 'top-2 left-7' : '-top-0.5 -right-0.5'}`} />
+          <span className={`absolute w-2 h-2 rounded-full bg-[#F26B6F] ${etiket ? 'right-3 top-1/2 -translate-y-1/2' : '-top-0.5 -right-0.5'}`} />
         )}
       </button>
 

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { SOL_SATIR } from './SolMenu';
 import { LogOut, KeyRound, UserRound } from 'lucide-react';
 
 /**
@@ -10,12 +11,10 @@ export const HesapMenusu: React.FC<{
   girisli: boolean;
   eposta?: string | null;
   foto?: string | null;
-  /** Kapalı çubukta gizlenen yazıların sınıfı */
-  yaziSinifi: string;
   onBaglan: () => void;
   onCikis: () => void;
   onDriveIzni: () => void;
-}> = ({ girisli, eposta, foto, yaziSinifi, onBaglan, onCikis, onDriveIzni }) => {
+}> = ({ girisli, eposta, foto, onBaglan, onCikis, onDriveIzni }) => {
   const [acik, setAcik] = useState(false);
   const kutu = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
@@ -36,15 +35,15 @@ export const HesapMenusu: React.FC<{
         onClick={() => (girisli ? setAcik(a => !a) : onBaglan())}
         aria-expanded={girisli ? acik : undefined}
         title={girisli ? `Google hesabı: ${eposta || ''}` : 'Açık Erişim'}
-        className={`relative w-full h-11 rounded-xl flex items-center gap-3 px-3 cursor-pointer hover:bg-white/10 ${girisli ? 'text-[#A6B0C9] dark:text-[#B8B6B2] hover:text-white' : 'text-[#A6B0C9] dark:text-[#B8B6B2]'}`}
+        className={SOL_SATIR}
       >
         {girisli && foto
-          ? <img src={foto} alt="" referrerPolicy="no-referrer" className="w-7 h-7 -ml-[5px] rounded-full shrink-0" />
+          ? <img src={foto} alt="" referrerPolicy="no-referrer" className="w-6 h-6 -mx-0.5 rounded-full shrink-0" />
           : <UserRound className="w-[18px] h-[18px] shrink-0" />}
-        <span className={`${yaziSinifi} text-[13px] font-semibold`}>{girisli ? 'Google hesabı' : 'Açık Erişim'}</span>
+        <span>{girisli ? 'Google hesabı' : 'Açık Erişim'}</span>
       </button>
       {acik && (
-        <div className="fixed left-60 bottom-4 z-50 w-64 p-1.5 rounded-xl bg-[#FAF8F5] dark:bg-[#262626] border border-[#CFC5B4] dark:border-[#3A3A3A] shadow-xl">
+        <div className="fixed left-[264px] bottom-4 z-50 w-64 p-1.5 rounded-xl bg-[#FAF8F5] dark:bg-[#262626] border border-[#CFC5B4] dark:border-[#3A3A3A] shadow-xl">
           {eposta && <div className="px-3 py-2 text-[12px] text-[#6A5E4C] dark:text-[#B8B6B2] truncate">{eposta}</div>}
           <button type="button" onClick={() => { setAcik(false); onDriveIzni(); }} className={SATIR}>
             <KeyRound className="w-4 h-4 text-[#6A5E4C] dark:text-[#B8B6B2]" /> Drive iznini yenile

@@ -483,7 +483,7 @@ export default function Blog({
                   onClick={() => {
                     const books = items.filter(i => i.area === 'kitap' && i.type === 'kitap_proje' && !i.archived);
                     if (books.length === 0) {
-                      alert("Henüz kitap yok. Önce İçerik → Kitap'ta bir kitap oluştur.");
+                      alert("Henüz kitap yok. Önce Stüdyo → Kitap'ta bir kitap oluştur.");
                       return;
                     }
                     setSendToBookSelectedBookId(books[0].id);

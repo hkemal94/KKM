@@ -20,7 +20,12 @@ export interface ProjeKaydi {
   guncelleme: string;
   /** Kaydın yazıldığı an (ISO); ekrandaki saat buradan. Eski kayıtta olmayabilir */
   guncellendi?: string;
+  /** Yayın yolundaki yeri: 1 yapım, 2 deneme, 3 kapalı test, 4 yayın; 0 parkta. Yazılmamışsa yok, tahmin edilmez */
+  basamak?: number;
 }
+/** Yayın yolunun basamakları (1 Ocak 2027); ana sayfadaki dört parçalı çizgi */
+export const BASAMAKLAR = ['Yapım', 'Deneme', 'Kapalı test', 'Yayın'];
+export const basamakAdi = (b: number) => (b === 0 ? 'Parkta' : BASAMAKLAR[b - 1]);
 export interface ProjeKarti {
   simdi: string; siradaki: string;
   /** Kaydın günü, YYYY-AA-GG; bilinmiyorsa boş */
@@ -31,6 +36,7 @@ export interface ProjeKarti {
   eski: string;
   /** Yazı oyunun yol haritasından geldi (dosyada kaydı yok) */
   yedek: boolean;
+  basamak?: number;
 }
 
 /** Bu kadar günden eski kayıt güncel sayılmaz */
@@ -48,6 +54,7 @@ export function projeDurumunuCoz(ham: string): ProjeKaydi[] {
     return [{
       depo: yazi(p.depo), simdi: yazi(p.simdi), siradaki: yazi(p.siradaki), guncelleme: yazi(p.guncelleme),
       ...(yazi(p.guncellendi) ? { guncellendi: yazi(p.guncellendi) } : {}),
+      ...(Number.isInteger(p.basamak) && (p.basamak as number) >= 0 && (p.basamak as number) <= 4 ? { basamak: p.basamak as number } : {}),
     }];
   });
 }
@@ -80,7 +87,7 @@ const okunurGun = (gun: string, simdi: Date) => {
 /** Oyunun kartı: önce ajansın kaydı, yoksa yol haritasının başı; ikisi de yoksa null */
 export function projeKarti(kayit: ProjeKaydi | undefined, ozet: DurumOzeti | null | undefined, simdi: Date): ProjeKarti | null {
   if (kayit) {
-    return { simdi: kayit.simdi, siradaki: kayit.siradaki, gun: kayit.guncelleme, tarih: okunurAn(kayit, simdi), eski: tarihEskisi(kayit.guncelleme, simdi), yedek: false };
+    return { simdi: kayit.simdi, siradaki: kayit.siradaki, gun: kayit.guncelleme, tarih: okunurAn(kayit, simdi), eski: tarihEskisi(kayit.guncelleme, simdi), yedek: false, ...(kayit.basamak === undefined ? {} : { basamak: kayit.basamak }) };
   }
   if (!ozet?.kisaca && !ozet?.sirada) return null;
   const n = tarihleriBul(ozet.guncelleme || '', Number(bugunGunu(simdi).slice(0, 4)))[0];

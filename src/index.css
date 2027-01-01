@@ -177,3 +177,8 @@ html:not(.dark) :is(div, section, article, aside, details, li, form)[class~="bor
   outline-offset: -6px;
 }
 .dark .giris-cerceve { border-color: #525252; outline-color: #525252; }
+
+/* --- Senden ne bekleniyor sayısı (1 Ocak 2027): yalnız sayı değişince kıpırdar ------- */
+@keyframes sayi-degisti { from { transform: translateY(-14px); opacity: 0; } }
+.sayi-degisti { animation: sayi-degisti .35s ease-out; }
+@media (prefers-reduced-motion: reduce) { .sayi-degisti { animation: none; } }
