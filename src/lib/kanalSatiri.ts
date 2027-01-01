@@ -9,8 +9,10 @@ import { gunFarki, type Olcum } from './profilSayilari';
 export interface CanliSayi {
   takipci?: number;
   takipciGizli?: boolean;
-  /** Kanalın toplam görüntülenmesi (yalnız YouTube verir) */
+  /** YouTube kanalın toplamını, Instagram son günlerinkini verir (`goruntulenmeGunu`) */
   goruntulenme?: number;
+  /** Görüntülenme toplam değilse kaç günün olduğu */
+  goruntulenmeGunu?: number;
   /** Satırın altında görünecek durum: bağlı değil, okunuyor, hata, anahtar uyarısı */
   not?: string;
   /** Kemal'in bir şey yapması gerekiyor (yanlış hesap, biten anahtar): not vurgulu yazılır */
@@ -21,6 +23,7 @@ export interface KanalSatiri {
   takipci?: number;
   takipciGizli?: boolean;
   goruntulenme?: number;
+  goruntulenmeGunu?: number;
   /** Elle girilen sayı erişimdir, görüntülenme değil; satırda adıyla yazılır */
   erisim?: number;
   /** Takipçinin son 7 gündeki değişimi */
@@ -52,13 +55,21 @@ export function kanalSatiri(olcumler: Olcum[] | undefined, canli: CanliSayi | un
   return {
     ...(takipci !== undefined ? { takipci } : {}),
     ...(canli?.takipciGizli ? { takipciGizli: true } : {}),
-    ...(canli?.goruntulenme !== undefined ? { goruntulenme: canli.goruntulenme } : {}),
+    ...(canli?.goruntulenme !== undefined ? { goruntulenme: canli.goruntulenme, ...(canli.goruntulenmeGunu ? { goruntulenmeGunu: canli.goruntulenmeGunu } : {}) } : {}),
     ...(erisim !== undefined ? { erisim } : {}),
     ...(hafta !== undefined ? { hafta } : {}),
     ...(!canliVar && elle ? { olcumGunu: elle.tarih } : {}),
     ...(canli?.not ? { not: canli.not } : {}),
     ...(canli?.uyari ? { uyari: true as const } : {})
   };
+}
+
+/**
+ * Canlı okunan takipçilerden bugün henüz kaydedilmemiş olanlar. "7 gün" geçen haftanın sayısını ister; Kemal haftada bir
+ * "Bugünkü sayıları kaydet"e basınca oluşur.
+ */
+export function kaydedilecekler<K extends string>(l: Array<{ kanal: K; canli?: CanliSayi; olcumler?: Olcum[] }>, bugun: string): Array<{ kanal: K; takipci: number }> {
+  return l.flatMap(({ kanal, canli, olcumler }) => (canli?.takipci === undefined || olcumler?.some(o => o.tarih === bugun && o.takipci !== undefined) ? [] : [{ kanal, takipci: canli.takipci }]));
 }
 
 /** 1.234 · 12,3 B · 1,2 Mn. On binin altı tam yazılır; tam sayı ekranda üstüne gelince görünür */

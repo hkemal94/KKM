@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ExternalLink } from 'lucide-react';
 import {
-  anahtarUyarisi, bitisYazisi, kisaTarih, SOSYAL_ADI, SOSYAL_ADI_DAN, profilPlatformlari, sayiYaz, yanlisHesapUyarisi,
+  anahtarUyarisi, bitisYazisi, GORUNTULENME_GUNU, kisaTarih, SOSYAL_ADI, SOSYAL_ADI_DAN, profilPlatformlari, sayiYaz, yanlisHesapUyarisi,
   type SosyalCevap, type SosyalGonderi, type SosyalPlatform, type SosyalProfil
 } from '../../lib/sosyalIstatistik';
 import { kapiYazisi, sahipliIstek } from '../../lib/sahipliIstek';
@@ -103,7 +103,7 @@ export function sosyalSatiri(p: SosyalPlatform, d: SosyalDurum): CanliSayi {
   const uyari = anahtarUyarisi(p, d);
   const yanlis = yanlisHesapUyarisi(p, d);
   const not = [yanlis, uyari && (bitis ? `${uyari} (${bitis})` : uyari), d.hata].filter(Boolean).join(' · ');
-  return { ...(d.yanlisHesap ? {} : { takipci: d.hesap?.takipci }), ...(not ? { not } : {}), ...(yanlis || uyari ? { uyari: true as const } : {}) };
+  return { ...(d.yanlisHesap ? {} : { takipci: d.hesap?.takipci, ...(d.hesap?.goruntulenme !== undefined ? { goruntulenme: d.hesap.goruntulenme, goruntulenmeGunu: GORUNTULENME_GUNU } : {}) }), ...(not ? { not } : {}), ...(yanlis || uyari ? { uyari: true as const } : {}) };
 }
 
 /** Hesabın son gönderileri; kapalı gelir, düğmeyle açılır (sayı tablosunun altında) */

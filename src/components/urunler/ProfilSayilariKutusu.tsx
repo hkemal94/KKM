@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import { PLATFORM_ADI, type Kanal, type Platform, type Profil } from '../../lib/icerikProfilleri';
 import { bugunGunu, farkYazisi, olcumGunuYazisi, sayiOku, sayiYazisi, type Olcum } from '../../lib/profilSayilari';
-import { kanalSatiri, kisaSayi, type CanliSayi } from '../../lib/kanalSatiri';
+import { kanalSatiri, kaydedilecekler, kisaSayi, type CanliSayi } from '../../lib/kanalSatiri';
 import { profilPlatformlari, sosyalProfilMi, type SosyalPlatform } from '../../lib/sosyalIstatistik';
 import { SosyalGonderiler, sosyalSatiri, useSosyalIstatistik } from './SosyalIstatistik';
 import { youtubeSatiri, type YoutubeDurumu } from './youtubeSayisi';
@@ -11,7 +11,7 @@ import { DUGME_ANA, DUGME_SADE, IKINCIL, YAZI } from '../anasayfa/stil';
 /**
  * Profil kartının tek sayı tablosu (27 Aralık, Kemal: "iki kere YouTube falan yazmasın"): kanal başına bir satır; takipçi,
  * görüntülenme, son 7 günün değişimi. YouTube, Instagram ve Threads canlı okunur (yalnız okuma); öbürlerini Kemal ya da Kol
- * "Sayı gir" ile yazar. Yazma yalnız "Kaydet"e basınca (`lib/profilSayilariDeposu.ts`).
+ * "Sayı gir" ile yazar. Yazma yalnız "Kaydet"e ya da "Bugünkü sayıları kaydet"e basınca (`lib/profilSayilariDeposu.ts`).
  */
 
 export type SayiDurumu = 'okunuyor' | 'hata' | 'hazir';
@@ -57,6 +57,9 @@ export const ProfilSayilariKutusu: React.FC<{
   const canli = (p: Platform): CanliSayi | undefined => (p === 'youtube' ? youtubeSatiri(youtube, profil.id) : okunan.includes(p as SosyalPlatform) ? sosyalSatiri(p as SosyalPlatform, sosyal[p as SosyalPlatform]) : undefined);
   const satirlar = kanallar.map(k => ({ k, s: kanalSatiri(olcumler?.[k.platform], canli(k.platform), bugunGunu()) }));
 
+  const yeniler = kaydedilecekler(kanallar.map(k => ({ kanal: k.platform, canli: canli(k.platform), olcumler: olcumler?.[k.platform] })), bugunGunu());
+  const haftasiEksik = satirlar.some(({ s }) => s.takipci !== undefined && !s.olcumGunu && s.hafta === undefined);
+
   const takipci = form ? sayiOku(form.takipci) : undefined;
   const erisim = form ? sayiOku(form.erisim) : undefined;
   const gecersiz = takipci === null || erisim === null;
@@ -70,16 +73,27 @@ export const ProfilSayilariKutusu: React.FC<{
     if (hata) setMesaj(`Yazılamadı: ${hata}`); else { setForm(null); setMesaj('Kaydedildi.'); }
   };
 
+  /** Canlı okunan takipçileri bugünün ölçümü olarak yazar; biri yazılamazsa durur */
+  const bugunuKaydet = async () => {
+    if (!onKaydet) return;
+    setMesgul(true); setMesaj(null);
+    let hata: string | null = null;
+    for (const y of yeniler) { hata = await onKaydet(y.kanal, { tarih: bugunGunu(), takipci: y.takipci }); if (hata) break; }
+    setMesgul(false);
+    setMesaj(hata ? `Yazılamadı: ${hata}` : 'Bugünkü sayılar kaydedildi.');
+  };
+
   const kutu = `min-w-0 w-full min-h-11 px-2.5 rounded-lg text-[13px] tabular-nums bg-[#F3EFE8] dark:bg-[#1C1C1C] ${YAZI} focus:outline-hidden`;
 
   return (
     <div className="space-y-2">
-      <div className="flex items-center gap-2 empty:hidden">
+      <div className="flex flex-wrap items-center gap-2 empty:hidden">
         {durum === 'hazir' && onKaydet && !form && (
           <button type="button" onClick={() => { setForm({ kanal: kanallar[0].platform, takipci: '', erisim: '' }); setMesaj(null); }} className={`${DUGME_SADE} gap-1.5`}>
             <Plus className="w-3 h-3" /> Sayı gir
           </button>
         )}
+        {durum === 'hazir' && onKaydet && !form && yeniler.length > 0 && <button type="button" disabled={mesgul} onClick={() => void bugunuKaydet()} className={DUGME_SADE}>{mesgul ? 'Kaydediliyor…' : 'Bugünkü sayıları kaydet'}</button>}
       </div>
       {durum === 'okunuyor' && <p className={`text-[13px] ${IKINCIL}`}>Elle girilen sayılar okunuyor…</p>}
       {durum === 'hata' && <p className={`text-[13px] ${IKINCIL}`}>Elle girilen sayılar okunamadı; bir şey yazılmaz. Sayfayı yenileyip yeniden dene.</p>}
@@ -96,7 +110,7 @@ export const ProfilSayilariKutusu: React.FC<{
               <tr className="border-t border-[#CFC5B4]/50 dark:border-[#3A3A3A]">
                 <th scope="row" className="py-2 pr-1 text-left align-top"><KanalAdi k={k} /></th>
                 <Hucre n={s.takipci} yazi={s.takipciGizli ? 'gizli' : undefined} altYazi={s.olcumGunu && kisaGun(s.olcumGunu)} kalin />
-                <Hucre n={s.goruntulenme ?? s.erisim} altYazi={s.erisim !== undefined ? 'erişim' : undefined} />
+                <Hucre n={s.goruntulenme ?? s.erisim} altYazi={s.erisim !== undefined ? 'erişim' : s.goruntulenmeGunu ? `son ${s.goruntulenmeGunu} gün` : undefined} />
                 <Hucre n={s.hafta} yazi={s.hafta !== undefined ? farkYazisi(s.hafta) : undefined} />
               </tr>
               {s.not && <tr><td colSpan={4} className={`pb-2 text-[13px] leading-snug break-words ${s.uyari ? 'font-semibold text-[#D6484C] dark:text-[#F26B6F]' : IKINCIL}`}>{s.not}</td></tr>}
@@ -104,7 +118,7 @@ export const ProfilSayilariKutusu: React.FC<{
           ))}
         </tbody>
       </table>
-      <p className={`text-[13px] leading-snug ${IKINCIL}`}>– veri yok{acilacaklar.length > 0 && ` · Açılacak: ${acilacaklar.map(k => PLATFORM_ADI[k.platform]).join(', ')}`}</p>
+      <p className={`text-[13px] leading-snug ${IKINCIL}`}>– veri yok{acilacaklar.length > 0 && ` · Açılacak: ${acilacaklar.map(k => PLATFORM_ADI[k.platform]).join(', ')}`}{haftasiEksik && ' · "7 gün" geçen haftanın kaydıyla hesaplanır: haftada bir "Bugünkü sayıları kaydet"e bas.'}</p>
       {okunan.map(p => <SosyalGonderiler key={p} p={p} d={sosyal[p]} />)}
       {form && (
         <form className="rounded-xl bg-[#F3EFE8]/60 dark:bg-[#1C1C1C]/60 p-2 space-y-1.5" onSubmit={e => { e.preventDefault(); void kaydet(); }}>

@@ -6,7 +6,7 @@ import { CIKIS_YOLU, cikisiCoz, type CikisDenetimi, type CikisDurumu, type Cikis
 
 /**
  * Yayın hazırlığı (15 Aralık, Kemal onayladı; plan: ajansın
- * `oneriler/2026-12-15-kkm-yayin-hazirligi-plani.md`). Bütün oyunlar aynı 30
+ * `oneriler/2026-12-15-kkm-yayin-hazirligi-plani.md`). Bütün oyunlar aynı 40
  * maddeyi görür; maddelerin adı, sırası, grubu ve kimin işi olduğu yalnız
  * burada yazılır. Her oyunun durumu kendi deposunda, bugünkü çıkış dosyasının
  * (`docs/cikis-hazirlik.json`) içinde, `yayin` alanında durur; ajans öneri
@@ -54,7 +54,7 @@ export const YAYIN_GRUPLARI: { id: string; ad: string }[] = [
 
 const t = (no: number, id: string, grup: string, ad: string, kim: string, kanitIpucu: string): YayinTanimi => ({ id, no, grup, ad, kim, kanitIpucu });
 
-/** Ortak 25 madde (plan, 2. bölüm) ve 24 Aralık'ta eklenen 26–30. Numara ve kimlikler değişmez; ajans dosyada bu kimlikleri yazar. */
+/** Ortak 25 madde (plan, 2. bölüm) ve 24 Aralık'ta eklenen 26–30, 1 Ocak'ta eklenen 31–40. Numara ve kimlikler değişmez; ajans dosyada bu kimlikleri yazar. */
 export const YAYIN_MADDELERI: YayinTanimi[] = [
   t(1, 'play-hesabi', 'hesaplar', 'Play geliştirici hesabı onaylı', 'Kemal', 'uygulama oluşturulabiliyor'),
   t(2, 'tacir-beyani', 'hesaplar', 'Tacir (satıcı) beyanı', 'Kemal', 'kapali-test.md'),
@@ -63,9 +63,12 @@ export const YAYIN_MADDELERI: YayinTanimi[] = [
   t(5, 'oyun-ici', 'oyun', 'Oyun içi hazırlık (menü, ses, dil, kayıt…)', 'Ajans', 'cikis-hazirlik.json'),
   t(6, 'reklam-oyunda', 'oyun', 'Reklam oyunun içinde', 'Ajans', 'birleşen öneri'),
   t(7, 'reklam-onay-formu', 'oyun', 'Reklam onay formu (Avrupa)', 'Ajans', 'birleşen öneri'),
+  // 31–40: Kemal'in yayın kuralları (28 Aralık); listede karşılığı olmayan on tanesi
+  t(32, 'reklam-karari', 'oyun', 'Reklam yalnız isteğe bağlı ve ödüllü; kişisel reklam ve kumar kapalı', 'Ajans + Kemal', ''),
   t(8, 'hukuki-sayfalar', 'hukuki', 'Gizlilik, koşullar, KVKK yayında', 'Ajans yazar, Kemal onaylar', 'herkese açık adres'),
   t(9, 'lisanslar', 'hukuki', 'Lisanslar ve emeği geçenler', 'Ajans + Kemal', 'oyunda Hakkında'),
   t(10, 'app-ads', 'hukuki', 'app-ads.txt sitede', 'Ajans', 'kems.company/app-ads.txt'),
+  t(31, 'ad-ve-kimlik', 'magaza', 'Mağaza adı ve uygulama kimliği kesin', 'Ajans + Kemal', ''),
   t(11, 'magaza-metni', 'magaza', 'Ad, kısa ve uzun açıklama (TR, EN, PT)', 'Ajans taslak, Kemal onay', 'aciklama-taslak.md'),
   t(12, 'ikon', 'magaza', 'İkon 512', 'Ajans', 'public/ikon'),
   t(13, 'ekran-goruntuleri', 'magaza', 'Ekran görüntüleri', 'Ajans', 'magaza/gorseller'),
@@ -76,8 +79,10 @@ export const YAYIN_MADDELERI: YayinTanimi[] = [
   t(18, 'yas-derecelendirmesi', 'formlar', 'Yaş derecelendirmesi', 'Ajans taslak', 'yas-derecelendirmesi.md'),
   t(19, 'icerik-beyanlari', 'formlar', 'Uygulama içeriği beyanları', 'Ajans taslak', 'play-console-beyanlari.md'),
   t(20, 'android-paketi', 'paket', 'Android paketi üretiliyor', 'Ajans', 'android-paketi.md'),
+  t(33, 'surum-numarasi', 'paket', 'Sürüm numarası tek yerden geliyor', 'Ajans', ''),
   // Kemal, 24 Aralık: simülatör yeşil olmadan imzalı paket üretilmez, hiçbir paket testçiye gitmez.
   t(26, 'acilis-denemesi', 'paket', 'Simülatör açılış denemesi (Android 13–16)', 'Ajans', '"Android paketi" iş akışı'),
+  t(34, 'bilinen-hatalar', 'paket', 'Geri tuşu, çift satın alma, saat geri alma ve takılan reklam denendi', 'Ajans', ''),
   t(21, 'yukleme-anahtari', 'paket', 'Yükleme anahtarı ve sırlar', 'Kemal', 'paket özeti "İmzalı"'),
   t(22, 'play-uygulama', 'yayin', 'Uygulama Play\'de oluşturuldu, bilgiler girildi', 'Kemal', ''),
   // Kemal, 24 Aralık: her oyunda kapalı test başlamadan önce bu dördü hazır olur (DK Lite'tan ders).
@@ -85,15 +90,21 @@ export const YAYIN_MADDELERI: YayinTanimi[] = [
   t(28, 'testci-listesi', 'yayin', 'Testçi listesi: Google grubu kanala bağlı', 'Kemal', ''),
   t(29, 'testci-siparisi', 'yayin', 'Testers Community siparişi (ücretli)', 'Kemal', ''),
   t(30, 'kemal-telefonu', 'yayin', 'Aynı paket dahili paylaşımla Kemal\'in telefonunda açıldı', 'Ajans + Kemal', ''),
+  t(35, 'inceleme-onayi', 'yayin', 'İncelemeye gönderme: Kemal açıkça onayladı', 'Kemal', ''),
   t(23, 'kapali-test', 'yayin', 'Kapalı test: en az 12 kişi, 14 gün', 'Kemal', ''),
+  t(36, 'arama-kelimesi', 'yayin', 'Testin ilk günü arama kelimesi girildi (erişimi yüksek olan)', 'Kemal', ''),
+  t(37, 'lansman-raporu', 'yayin', 'Her yüklemeden sonra lansman öncesi rapora ve çökmelere bakıldı', 'Ajans + Kemal', ''),
+  t(38, 'test-raporlari', 'yayin', 'Testçilerin raporları okundu', 'Ajans', ''),
   t(24, 'acik-yayin', 'yayin', 'Herkese açık yayın başvurusu', 'Kemal', ''),
-  t(25, 'magaza-baglantisi', 'yayin', 'Mağaza bağlantısı ve app-ads doğrulaması', 'Ajans', '')
+  t(39, 'on-kayit', 'yayin', 'Ön kayıt açık, profil bağlantıları oraya gidiyor', 'Ajans + Kemal', ''),
+  t(25, 'magaza-baglantisi', 'yayin', 'Mağaza bağlantısı ve app-ads doğrulaması', 'Ajans', ''),
+  t(40, 'tanitim-kurali', 'yayin', 'Tanıtım: oyun çıkmadan gönderi yok, yazı ve ekran aynı dilde', 'Ajans + Kemal', '')
 ];
 /**
- * Kapalı testten önce hazır olacak dört iş. Oyunun dosyasında henüz yazmıyorsa "bilinmiyor" görünür ama "Senin payın"a
- * düşmez: ajans yazana kadar Kemal'den bir şey beklenmez.
+ * Sonradan eklenen maddeler (26 dışında): oyunun dosyasında henüz yazmıyorsa "bilinmiyor" görünür ama "Senin payın"a
+ * düşmez; ajans yazana kadar Kemal'den bir şey beklenmez.
  */
-export const TEST_ONCESI: ReadonlySet<string> = new Set(['admob-test-modu', 'testci-listesi', 'testci-siparisi', 'kemal-telefonu']);
+export const SONRADAN_EKLENEN: ReadonlySet<string> = new Set(YAYIN_MADDELERI.filter(m => m.no > 26).map(m => m.id));
 export const YAYIN_TOPLAM = YAYIN_MADDELERI.length;
 
 export interface YayinMaddesi extends YayinTanimi {
@@ -145,7 +156,7 @@ const sirayiCoz = (v: unknown): YayinSirasi | undefined => SIRALAR[yazi(v).toLoc
 
 /** Kemal'in şu an yapabileceği iş mi: dosyada sıra yazıyorsa o, yazmıyorsa sahibi arasında Kemal varsa evet */
 export const kemalinSirasi = (m: Pick<YayinMaddesi, 'id' | 'durum' | 'kim' | 'sira'>) =>
-  m.durum !== 'yapildi' && m.durum !== 'gerekmiyor' && !(m.durum === 'bilinmiyor' && !m.sira && TEST_ONCESI.has(m.id)) && (m.sira ? m.sira === 'Kemal' : /Kemal/.test(m.kim));
+  m.durum !== 'yapildi' && m.durum !== 'gerekmiyor' && !(m.durum === 'bilinmiyor' && !m.sira && SONRADAN_EKLENEN.has(m.id)) && (m.sira ? m.sira === 'Kemal' : /Kemal/.test(m.kim));
 
 const eskidenDurum = (d: CikisDurumu): YayinDurumu => (d === 'var' ? 'yapildi' : d === 'yarim' ? 'taslak' : 'yapilmadi');
 
@@ -204,7 +215,7 @@ function yeniMaddeler(yayin: unknown): Map<string, Record<string, unknown>> {
 }
 
 /**
- * Ham JSON'u 30 maddelik yayın hazırlığına çevirir. Ne `yayin` ne `gruplar`
+ * Ham JSON'u 40 maddelik yayın hazırlığına çevirir. Ne `yayin` ne `gruplar`
  * varsa null. Dosyada olmayan madde "bilinmiyor"dur; taslak hiçbir zaman
  * "yapıldı" sayılmaz.
  */

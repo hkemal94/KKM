@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { haftalikFark, kanalSatiri, kisaSayi } from './kanalSatiri';
+import { haftalikFark, kanalSatiri, kaydedilecekler, kisaSayi } from './kanalSatiri';
 
 test('kanalSatiri: kısa sayı', () => {
   assert.deepEqual([0, 90, 1234, 9999, 10_000, 12_345, 999_999, 1_250_000].map(kisaSayi), ['0', '90', '1.234', '9.999', '10 B', '12,3 B', '999,9 B', '1,2 Mn']);
@@ -22,4 +22,11 @@ test('kanalSatiri: 7 gün değişimi yalnız 7–13 gün eski ölçümle', () =>
   assert.equal(haftalikFark(o('2026-12-21'), 12, '2026-12-27'), undefined);
   assert.equal(haftalikFark(o('2026-12-13'), 12, '2026-12-27'), undefined);
   assert.equal(haftalikFark(o('2026-12-20'), undefined, '2026-12-27'), undefined);
+});
+
+test('bugünkü sayıları kaydet: yalnız canlı okunan ve bugün yazılmamış takipçi; görüntülenmenin günü satıra geçer', () => {
+  const l = [{ kanal: 'instagram', canli: { takipci: 20 }, olcumler: [{ tarih: '2026-12-25', takipci: 15 }] }, { kanal: 'youtube', canli: { takipci: 9 }, olcumler: [{ tarih: '2027-01-01', takipci: 9 }] }, { kanal: 'x' }];
+  assert.deepEqual(kaydedilecekler(l, '2027-01-01'), [{ kanal: 'instagram', takipci: 20 }]);
+  const s = kanalSatiri(l[0].olcumler, { takipci: 20, goruntulenme: 412, goruntulenmeGunu: 28 }, '2027-01-01');
+  assert.deepEqual([s.hafta, s.goruntulenme, s.goruntulenmeGunu], [5, 412, 28]);
 });
