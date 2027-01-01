@@ -244,6 +244,10 @@ açık ve yazılı, telefonda alt çubuk ve "Menü". Yeni sayfa bir alanın sekm
 yalnız üst çubukta yazar. Görünüm "ferah koyu": yumuşak kutular, en küçük yazı 13 px (alt çubuk 12), dolu düğme
 `#D6484C` üstünde beyaz; sınıfları `components/anasayfa/stil.ts`. Eski sayfaların içi bu dile sırayla geçer.
 
+**Stüdyo** (1 Ocak 2027, Kemal örneği onayladı): hesap seçici ve beş sekme (Akış ve takvim, Üretim masası, Fikir masası, Sayılar,
+Yazı işleri), `components/urunler/Studyo*.tsx`, mantığı `lib/icerikMasasi.ts`. Yeni içerik işi bir sekmenin içine girer, altıncı
+sekme açılmaz. Gün ve aşama yalnız Kemal basınca yazılır (`kkm/icerik.json`); hiçbir şey paylaşılmaz.
+
 **Bu deponun işi DEĞİL:** oyun. Ayrı depo, ayrı oturum.
 
 **Veri alanı:** Kayıtlar Google hesabının alanında. Ortak alan kalktı

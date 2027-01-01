@@ -6,7 +6,7 @@ import { ASAMA_RENGI } from '../../lib/sosyal';
 import { IKINCIL, YAZI } from '../anasayfa/stil';
 
 /**
- * Takvim'de ajansın içerik planı (30 Aralık). Dosya İçerik → Profiller'deki okuyucuyla okunur
+ * Takvim'de ajansın içerik planı (30 Aralık). Dosya Stüdyo'deki okuyucuyla okunur
  * (`icerikOku`); yalnız gösterilir, sürüklenmez, hiçbir yere yazılmaz. Mantık `lib/icerikPlani.ts`.
  */
 

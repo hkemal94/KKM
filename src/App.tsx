@@ -96,13 +96,13 @@ const Duzada = lazyYukle(() => import('./components/Duzada'));
 import type { DuzadaSekmesi } from './components/Duzada';
 import type { AtolyeSekmesi } from './components/Atolye';
 import type { MarkaSekmesi } from './components/urunler/MarkaVeMerch';
-import type { IcerikSekmesi } from './components/urunler/Icerik';
+import type { StudyoSekmesi } from './components/urunler/Studyo';
 const Merch = lazyYukle(() => import('./components/Merch'));
 const Atolye = lazyYukle(() => import('./components/Atolye'));
 const KitapSayfasi = lazyYukle(() => import('./components/KitapSayfasi'));
 const Blog = lazyYukle(() => import('./components/Blog'));
 const MarkaVeMerch = lazyYukle(() => import('./components/urunler/MarkaVeMerch'));
-const Icerik = lazyYukle(() => import('./components/urunler/Icerik'));
+const Studyo = lazyYukle(() => import('./components/urunler/Studyo'));
 const IlhamVeKaynaklar = lazyYukle(() => import('./components/urunler/IlhamVeKaynaklar'));
 const Pullar = lazyYukle(() => import('./components/urunler/Pullar'));
 const GorselArsivi = lazyYukle(() => import('./components/ajans/GorselArsivi'));
@@ -161,11 +161,11 @@ const AJAN_EKRANI: Partial<Record<string, string>> = {
 };
 const SEKMEYE_GECENLER = ['fanzin', 'takvim', 'yolharitasi', 'galeri', 'atolye', 'yazi', 'kitap', 'markalar', 'merch', 'sosyal', 'blog'];
 const MARKA_SEKMELERI: MarkaSekmesi[] = ['markalar', 'merch'];
-const ICERIK_SEKMELERI: IcerikSekmesi[] = ['profiller', 'hazir', 'sosyal', 'video', 'blog', 'fanzin', 'kitap'];
-/** Eski Kitap sayfası (2 Aralık: İçerik → Yazı işleri → Kitap'a taşındı); geçmişten ya da yenilemeden gelen adres oraya açılır */
+const STUDYO_SEKMELERI: StudyoSekmesi[] = ['takvim', 'masa', 'fikir', 'sayi', 'yazi', 'video', 'sosyal', 'blog', 'fanzin', 'kitap'];
+/** Eski Kitap sayfası (2 Aralık: Stüdyo → Yazı işleri → Kitap'a taşındı); geçmişten ya da yenilemeden gelen adres oraya açılır */
 const ESKI_KITAP = new Set(['kitap', 'yazi']);
 const markaSekmesi = (s: unknown): MarkaSekmesi => (MARKA_SEKMELERI.includes(s as MarkaSekmesi) ? s as MarkaSekmesi : 'markalar');
-const icerikSekmesi = (s: unknown): IcerikSekmesi => (ICERIK_SEKMELERI.includes(s as IcerikSekmesi) ? s as IcerikSekmesi : 'profiller');
+const icerikSekmesi = (s: unknown): StudyoSekmesi => (STUDYO_SEKMELERI.includes(s as StudyoSekmesi) ? s as StudyoSekmesi : 'takvim');
 
 export interface WorkspaceUser {
   uid: string;
@@ -216,14 +216,14 @@ export default function App() {
   const [atolyeIstek, setAtolyeIstek] = useState<{ sekme: AtolyeSekmesi; n: number; aile?: string; yapi?: string } | null>(null);
   /** Marka ve merch ile İçerik'in sekmesi (2 Kasım, yol haritası 6. adım) */
   const [markaSekme, setMarkaSekme] = useState<MarkaSekmesi>(() => markaSekmesi(ilkEkran?.marka));
-  const [icerikSekme, setIcerikSekme] = useState<IcerikSekmesi>(() => (ESKI_KITAP.has(ilkEkran?.tab) ? 'kitap' : icerikSekmesi(ilkEkran?.icerik)));
+  const [icerikSekme, setIcerikSekme] = useState<StudyoSekmesi>(() => (ESKI_KITAP.has(ilkEkran?.tab) ? 'kitap' : icerikSekmesi(ilkEkran?.icerik)));
   /** Neyin Eksik sayfası açılırken açık gelecek başlık */
   const [eksikAcik, setEksikAcik] = useState<string | null>(null);
   /** Durum'un sekmesi (1 Ekim: Neyin Eksik Durum'a katıldı) */
   const [durumSekme, setDurumSekme] = useState<DurumSekmesi>(() => durumSekmesi(ilkEkran?.durum));
   /** İşler ve takvim'in sekmesi (2 Kasım, yol haritası 3. adım) */
   /** Yapılacaklar bu satırla açılsın (oyunun "Senden beklenen"i); açılınca boşalır */
-  /** Takvim'den basılan ajans içeriği; İçerik → Paylaşıma hazır'da kartı açılınca boşalır */
+  /** Takvim'den basılan ajans içeriği; Stüdyo'da ayrıntısı açılınca boşalır */
   const [icerikIstegi, setIcerikIstegi] = useState<string | null>(null);
   const [islerSatiri, setIslerSatiri] = useState<string | null>(null);
   /** Yapılacaklar "Senin listen"le açılsın; açılınca boşalır */
@@ -703,11 +703,11 @@ export default function App() {
       case 'zaman': setAtolyeIstek({ sekme: 'zaman', n }); setActiveTab('gorunumler'); break;
       case 'soyagaci': setAtolyeIstek({ sekme: 'soy', n, ...(ayrinti ? { aile: ayrinti } : {}) }); setActiveTab('gorunumler'); break;
       case 'viki': case 'kunye': case 'duzada': setDuzadaIstek({ sekme: 'wiki', n }); setActiveTab('duzada'); break;
-      // Blog, fanzin, sosyal medya İçerik'te; Kitap 2 Aralık'tan beri İçerik → Yazı işleri'nde
+      // Blog, fanzin, sosyal medya İçerik'te; Kitap 2 Aralık'tan beri Stüdyo → Yazı işleri'nde
       case 'kitap': case 'yazi': setIcerikSekme('kitap'); setActiveTab('icerik'); break;
       case 'blog': setIcerikSekme('blog'); setActiveTab('icerik'); break;
       case 'sosyal': setIcerikSekme('sosyal'); setActiveTab('icerik'); break;
-      case 'icerikgonderisi': setIcerikIstegi(ayrinti ?? null); setIcerikSekme('hazir'); setActiveTab('icerik'); break;
+      case 'icerikgonderisi': setIcerikIstegi(ayrinti ?? null); setIcerikSekme('takvim'); setActiveTab('icerik'); break;
       case 'video': setIcerikSekme('video'); setActiveTab('icerik'); break;
       // Markalar ve Merch birleşti: Marka ve merch
       case 'merch': setMarkaSekme('merch'); setActiveTab('marka'); break;
@@ -729,7 +729,7 @@ export default function App() {
       case 'zamanlayici': setAjanlarSekme('zamanlayici'); setActiveTab('ajanlar'); break;
       // 13 Kasım: İş akışı sekmesi ve akıştaki ekran kutularının gittiği yerler
       case 'isakisi': setAjanlarSekme('isakisi'); setActiveTab('ajanlar'); break;
-      case 'profiller': setIcerikSekme('profiller'); setActiveTab('icerik'); break;
+      case 'profiller': setIcerikSekme('takvim'); setActiveTab('icerik'); break;
       case 'boyut': setDurumSekme('boyut'); setActiveTab('durum'); break;
       case 'galeri': setMarkaGaleri(true); setMarkaSekme('markalar'); setActiveTab('marka'); break;
       case 'markalar': setMarkaGaleri(false); setMarkaSekme('markalar'); setActiveTab('marka'); break;
@@ -840,7 +840,7 @@ export default function App() {
   };
 
   const handleSelectArea = (area: AreaType, itemId?: string) => {
-    // Blog, fanzin ve kitap İçerik → Yazı işleri'nde (2 Aralık)
+    // Blog, fanzin ve kitap Stüdyo → Yazı işleri'nde (2 Aralık)
     // Boşluklar artık Durum sayfasının içinde (29 Eylül)
     if (area === 'bosluklar') { git('bosluklar'); return; }
     const sekme: string = area;
@@ -1241,13 +1241,12 @@ export default function App() {
 
 
             {activeTab === 'icerik' && (
-              <Icerik
+              <Studyo
                 sekme={icerikSekme}
                 onSekme={setIcerikSekme}
                 istek={icerikIstegi}
                 onIstekAcildi={() => setIcerikIstegi(null)}
                 onAjans={() => git('ajans')}
-                onZamanlayici={() => git('zamanlayici')}
                 sosyal={
                   <Sosyal
                     items={items}

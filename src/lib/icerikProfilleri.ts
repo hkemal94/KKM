@@ -5,10 +5,10 @@ import { istekEkle } from './kemalIstekleri';
 import { asamaYaz, type Asama } from './icerikAsamalari';
 import { gorunenKanallar } from './nereyeGidecek';
 
-export { ASAMALAR, AKIS, akisKomsulari, asamaAdi, beklemeyeAlinabilir, varsayilanAsama, videoListeleri, type Asama } from './icerikAsamalari';
+export { AKIS, asamaAdi, type Asama } from './icerikAsamalari';
 
 /**
- * İçerik → Profiller (12 Kasım, Kemal: "kanallar öncesi markalar veya profil
+ * Stüdyo (12 Kasım, Kemal: "kanallar öncesi markalar veya profil
  * olması gerekmez mi; Eylül Altunkaya'ya basınca videolar, insta gönderileri
  * kategorize edilebilir"). İş akışı planıyla aynı sıra: profil → kanallar →
  * Fikir · Taslak · Hazır · Paylaşıldı panosu (Benim ekranlarım: "İçerik aşama
@@ -43,9 +43,11 @@ export interface Icerik {
   baglanti?: string;
   tarih: string;
   guncellendi?: string;
+  /** Serinin adı; bekleyenler Fikir masası'nda buna göre dizilir (ajans yazar) */
+  seri?: string;
   /** ISO hafta, "2026-W50" (6 Aralık; ajans yazar, takvim ve haftalık sayaç okur) */
   hafta?: string;
-  /** Paylaşılması planlanan gün, "2027-01-01" (ajans yazar); `tarih` satırın açıldığı gündür */
+  /** Paylaşılması planlanan gün, "2027-01-01" (ajans ya da Kemal yazar); `tarih` satırın açıldığı gündür */
   gun?: string;
   /** ajans deposunda resim yolu, ör. "icerik-onizleme/ic-abc.jpg" (6 Aralık) */
   onizleme?: string;
@@ -99,7 +101,7 @@ export async function icerikOku(anahtar: string, secenek?: OkumaSecenegi): Promi
 
 function yaz(anahtar: string, d: IcerikDosyasi, mesaj: string) {
   const dosya = {
-    _aciklama: "İçerik profilleri ve aşama panosu (KKM → İçerik → Profiller). Ajan yeni fikri 'fikir' aşamasında ekler; Kemal KKM'den aşamayı değiştirir ya da siler. Aşamalar: fikir · beklemede · taslak · hazir · paylasildi (beklemede: bekletilen fikir; Kemal 'Sıraya al' deyince yeniden fikir olur). İsteğe bağlı alanlar: hafta (ISO hafta, '2026-W50'), onizleme (ajans deposunda resim yolu, ör. 'icerik-onizleme/<id>.jpg'; önce gece-turu-gorseller dalında, yoksa ana dalda aranır), onizlemeler (çok sayfalı gönderide yolların dizisi).",
+    _aciklama: "İçerik profilleri ve aşama panosu (KKM → Stüdyo). Ajan yeni fikri 'fikir' aşamasında ekler; Kemal KKM'den aşamayı değiştirir ya da siler. Aşamalar: fikir · beklemede · taslak · hazir · paylasildi (beklemede: bekletilen fikir; Kemal 'Fikirlere al' deyince yeniden fikir olur). İsteğe bağlı alanlar: hafta (ISO hafta, '2026-W50'), onizleme (ajans deposunda resim yolu, ör. 'icerik-onizleme/<id>.jpg'; önce gece-turu-gorseller dalında, yoksa ana dalda aranır), onizlemeler (çok sayfalı gönderide yolların dizisi).",
     guncellendi: new Date().toISOString(),
     ...d,
   };
@@ -125,7 +127,7 @@ export async function asamaDegistir(anahtar: string, ic: Icerik, asama: Asama, p
   if (asama === 'taslak' && ic.asama === 'fikir') {
     const ajan = ic.tur === 'video' || ic.tur === 'short' ? 'video-yapimcisi' : 'sosyal-medya-yapimcisi';
     await istekEkle(anahtar, {
-      tur: 'istek', ekran: 'İçerik', ajan,
+      tur: 'istek', ekran: 'Stüdyo', ajan,
       metin: `${profilAdi} · ${TUR_ADI[ic.tur]} (${gorunenKanallar(ic, d.profiller).map(k => PLATFORM_ADI[k]).join(', ')}): "${ic.baslik}" taslağa alındı. Taslağını hazırla (video için senaryo iskeleti, başlık, kapak yazısı; gönderi için görsel ve metin). İçerik kimliği: ${ic.id}`,
     });
   }

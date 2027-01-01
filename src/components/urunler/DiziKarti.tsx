@@ -5,7 +5,7 @@ import { ajansDosyaAdresi, type Dizi } from '../../lib/diziler';
 import { DUGME_BOS, ETIKET, IKINCIL, KART, YAZI } from '../anasayfa/stil';
 
 /**
- * İçerik → Video → dizi kartı (6 Kasım, Kemal: "Video sekmesinde dizi kartı").
+ * Stüdyo → Çekimler ve diziler → dizi kartı (6 Kasım, Kemal: "Video sekmesinde dizi kartı").
  * Ajansın `kkm/diziler.json`'daki bir dizisi: ad, taslak etiketi, özet, durum,
  * bölümler, karakterler, Canva ve senaryo bağlantısı. Yalnız gösterir.
  */
