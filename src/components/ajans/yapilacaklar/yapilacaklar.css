@@ -164,3 +164,12 @@
   .yt-yukle { display: flex; align-items: center; gap: 4px; min-height: 44px; white-space: nowrap; }
   .yt-ara select { padding-inline: 8px 2px; }
 }
+
+/* Onay bekleyenler'de satırın çıktıları ve görsel ekleme (1 Ocak 2027): tablonun parçaları, sayfanın yazı boyuyla */
+.yt.onay-ciktilar, .yt.onay-ek { background: none; padding: 0; margin: 0; min-height: 0; }
+.onay-ciktilar .yt-dugme { min-height: 44px; padding-inline: 14px; border-radius: 13px; font-size: 14px; }
+.onay-ciktilar .yt-ciktiserit > span, .onay-ek :is(.yt-yukle, .yt-yukle input, .yt-kucuk) { font-size: 13px; }
+.onay-ek .yt-yukle { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; }
+.onay-ek .yt-yukle:hover { color: var(--yt-yazi); }
+.onay-ek .yt-yukle:focus-within { outline: 2px solid var(--yt-vurgu); outline-offset: 2px; border-radius: 6px; }
+.onay-ek .yt-yukle input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

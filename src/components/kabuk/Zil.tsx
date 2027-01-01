@@ -28,7 +28,7 @@ export const Zil: React.FC<Props> = ({ bildirimler: gelen, onSec, yon = 'asagi',
   const bekleyen = satirlar ?? [];
   const okunamadi = !satirlar && !okunuyor;
   const bildirimler: Bildirim[] = bekleyen.length
-    ? [{ tur: 'tablo', sayi: bekleyen.length, baslik: `Yapılacaklar'da senden bekleyen${eski ? ' (son bilinen)' : ''}`, ayrinti: bekleyen.map(s => s.title).join(' · ') }, ...zilSatirlari(gelen)] : zilSatirlari(gelen);
+    ? [{ tur: 'tablo', sayi: bekleyen.length, baslik: `Cevabını bekleyen${eski ? ' (son bilinen)' : ''}`, ayrinti: bekleyen.map(s => s.title).join(' · ') }, ...zilSatirlari(gelen)] : zilSatirlari(gelen);
   const toplam = bildirimToplami(bildirimler);
   const kutu = useRef<HTMLDivElement | null>(null);
 
@@ -70,7 +70,7 @@ export const Zil: React.FC<Props> = ({ bildirimler: gelen, onSec, yon = 'asagi',
             <button type="button" onClick={() => sec({ tur: 'tablo', sayi: 0, baslik: '', ayrinti: '' })} className="w-full flex items-start gap-2.5 px-2 py-2 text-left rounded-lg hover:bg-[#F3EFE8] dark:hover:bg-[#2F2F2F] cursor-pointer">
               <b className="w-6 shrink-0 font-mono text-[14px] text-[#6A5E4C] dark:text-[#B8B6B2]">—</b>
               <span className="min-w-0">
-                <span className="block text-[13px] text-[#0E1C4F] dark:text-[#ECECEA]">Yapılacaklar'da senden bekleyen</span>
+                <span className="block text-[13px] text-[#0E1C4F] dark:text-[#ECECEA]">Cevabını bekleyen</span>
                 <span className="block text-[11px] leading-snug text-[#6A5E4C] dark:text-[#B8B6B2]">{neden}</span>
               </span>
             </button>

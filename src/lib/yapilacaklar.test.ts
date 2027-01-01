@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   birlestir, bosBekleyen, DURUM_ADLARI, durumDegisikligi, enYeniUstte, ESKI_ONEK, eskiIslerdenSatirlar, fazAdi, FAZLAR, geriAlDegisikligi, gonderDegisikligi, gonderiKovasi, KOVA_ADLARI, kumeler, listeyeAlDegisikligi, notlariAyir, resimEkle,
-  satirDegistir, satirDurumu, satirKimligi, satirYeri, sayaclar, sendenBekliyorMu, sendenOku, siradakiKod, siradakiler, sonHareketler, tabloMetni, tabloyuCoz, tersi, yazilaniCikar, yeniSatir, yerleriAl, yerleriTut,
+  bekletiliyorMu, haftayaHatirlat, satirDegistir, satirDurumu, satirKimligi, satirYeri, sayaclar, sendenBekliyorMu, sendenOku, siradakiKod, siradakiler, sonHareketler, tabloMetni, tabloyuCoz, tersi, yazilaniCikar, yeniSatir, yerleriAl, yerleriTut,
   type Bekleyen, type YapilacakSatiri, type YapilacaklarDosyasi
 } from './yapilacaklar';
 
@@ -163,7 +163,7 @@ test('şerit tutar: Senin listen + Ajansta + Sırada + Park + Kapandı = Toplam'
   assert.equal(s.toplam, 11 * 7 * 5 * 3 * 3);
   assert.deepEqual([s.yer.liste + topla(s.kova) + s.yer.kapandi, topla(s.yer), topla(s.kova)], [s.toplam, s.toplam, s.yer.gonder]);
   assert.deepEqual(Object.values(KOVA_ADLARI), ['Ajansta', 'Sırada', 'Park']);
-  assert.equal(BILESIMLER.filter(sendenBekliyorMu).length + s.taslak, s.yer.liste);
+  assert.equal(BILESIMLER.filter(x => sendenBekliyorMu(x)).length + s.taslak, s.yer.liste);
   assert.ok([...Object.values(s.yer), ...Object.values(s.kova)].every(n => n > 0));
   // Şeritten bir gruba basınca yalnız o grubun satırları gelir
   for (const [kova, n] of Object.entries(s.kova) as Array<[keyof typeof s.kova, number]>)
@@ -354,4 +354,16 @@ test('Sırada tek anlam: henüz üstlenen yok; şeritteki sayıyla aynı, fazı 
 test('faz adında ay ya da hafta yazmaz; satırdaki değerler değişmedi', () => {
   assert.deepEqual(FAZLAR.map(f => f[0]), ['1', '2', '3', 'park']);
   assert.deepEqual(FAZLAR.map(f => fazAdi(f[0])), ['1 · Şimdi', '2 · Temel', '3 · Büyüme', 'Park']);
+});
+
+test('Haftaya hatırlat: satır yedi gün senden beklenenlerde sayılmaz, günü gelince döner, cevaplanınca bekletme boşalır', () => {
+  const s = satir('A01', { bucket: 'kemal' }), d = haftayaHatirlat(new Date(2027, 0, 28)), b = uygula(s, d);
+  assert.deepEqual(d, { hatirlat: '2027-02-04' });
+  assert.deepEqual([sendenBekliyorMu(b, new Date(2027, 1, 3, 23)), bekletiliyorMu(b, new Date(2027, 1, 3, 23))], [false, true]);
+  assert.deepEqual([sendenBekliyorMu(b, new Date(2027, 1, 4)), bekletiliyorMu(b, new Date(2027, 1, 4))], [true, false]);
+  assert.equal(sendenBekliyorMu(uygula(b, tersi(s, d)), new Date(2027, 0, 28)), true);
+  assert.equal(uygula(b, gonderDegisikligi(T('10:00'), b)).hatirlat, '');
+  // Bekletilen satır "göndermedin" sayılmaz; şerit yine tutar
+  const ileri = uygula(s, { hatirlat: '2999-01-01' }), n = sayaclar([ileri, satir('A02')]);
+  assert.deepEqual([n.yer.liste, n.taslak, n.bekletilen], [2, 1, 1]);
 });

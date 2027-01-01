@@ -11,7 +11,7 @@ import { fazAdi, gonderiKovasi, sendenBekliyorMu, type YapilacakSatiri } from '.
  *   (`yapilacaklar.ts` → `siradakiler`). Sıralaması: işte `oncelik` (1 acil, 2 sırada, 3 sonra), tabloda satırın fazı (1–3); önce 1, 2, 3, önceliksiz; eşitse eskisi.
  * - Aynı iş iki yerdeyse bir kez görünür. Yalnız kesin bağ sayılır (`isinSatiri`); emin olunamayan ayrı kalır. `kaynak`ı satırın
  *   kodu olan açık iş varsa satır ayrıca yazılmaz, tabloda üstlenen boş olsa da Sırada sayılmaz (`isliSatirlar`; 24 Aralık).
- * - Kemal'i bekleyen iş burada yok; tek yeri tablodaki "Senin listen". Kemal'in göndermediği ve Park'taki satırlar da girmez.
+ * - Kemal'i bekleyen iş burada yok; tek yeri Onay bekleyenler. Kemal'in göndermediği ve Park'taki satırlar da girmez.
  */
 export type Oncelik = 1 | 2 | 3;
 /** Kadro: iş olmasa da görünenler (`Kems`, ajan dosyaları, Antigravity, `Kol`) */

@@ -102,7 +102,7 @@ export function useOneriIslemleri({ items, onUpdateItem, onAddItem, onDeleteItem
     const arac = aracBul(o.arac);
     const ad = uygulamaAdi(o);
     const is = calisan === a.id;
-    const kutu = `rounded-lg bg-white dark:bg-[#2F2F2F] border border-[#CFC5B4] dark:border-[#3A3A3A] p-2.5 text-[12px] leading-relaxed ${YAZI}`;
+    const kutu = `rounded-lg bg-white dark:bg-[#2F2F2F] border border-[#CFC5B4] dark:border-[#3A3A3A] p-2.5 text-[14px] leading-relaxed ${YAZI}`;
     return (
       <>
         {o.metin && <p className={`${kutu} whitespace-pre-line max-h-64 overflow-y-auto`}>{o.metin}</p>}
@@ -110,21 +110,21 @@ export function useOneriIslemleri({ items, onUpdateItem, onAddItem, onDeleteItem
           <div className="space-y-1.5">
             {o.liste.map(l => (
               <button key={l} type="button" disabled={is} onClick={() => ekle(a, o, l)} className={`block w-full text-left ${kutu} hover:border-[#F26B6F] cursor-pointer`}>
-                {l} <span className={`text-[10px] ${IKINCIL}`}>· başlık yap</span>
+                {l} <span className={`text-[13px] ${IKINCIL}`}>· başlık yap</span>
               </button>
             ))}
           </div>
         )}
         {o.arac === 'gece-oneri' && !o.hedefId && ['viki', 'wikipedia', 'depo'].includes(geceTuru(o) || '') && (
-          <p className={`text-[11px] ${IKINCIL}`}>Bu öneri hiçbir maddeye bağlanmamış (eski gece önerisi). Okuyup silebilirsin; yeni gece önerileri maddesine bağlı gelir.</p>
+          <p className={`text-[13px] ${IKINCIL}`}>Bu öneri hiçbir maddeye bağlanmamış (eski gece önerisi). Okuyup silebilirsin; yeni gece önerileri maddesine bağlı gelir.</p>
         )}
         {o.kaynak && (
-          <p className={`text-[11px] ${IKINCIL}`}>Kaynak: <a href={o.kaynak.adres} target="_blank" rel="noreferrer" className="underline">{o.kaynak.ad}</a> · yalnız örnek, kopyalanmadı</p>
+          <p className={`text-[13px] ${IKINCIL}`}>Kaynak: <a href={o.kaynak.adres} target="_blank" rel="noreferrer" className="underline">{o.kaynak.ad}</a> · yalnız örnek, kopyalanmadı</p>
         )}
         {o.gorseller && o.gorseller.length > 0 && (
           <div className="flex flex-wrap gap-2">
             {o.gorseller.map(g => <img key={g} src={g} alt="Oyun deposundan taslak görsel" loading="lazy" className="h-20 rounded-lg border border-[#CFC5B4] dark:border-[#3A3A3A] object-cover" />)}
-            <span className={`basis-full text-[10px] ${IKINCIL}`}>Oyunun deposundan taslak görsel; kanon değil, kayda eklenmez.</span>
+            <span className={`basis-full text-[13px] ${IKINCIL}`}>Oyunun deposundan taslak görsel; kanon değil, kayda eklenmez.</span>
           </div>
         )}
         {o.bolumler && (
@@ -138,10 +138,10 @@ export function useOneriIslemleri({ items, onUpdateItem, onAddItem, onDeleteItem
             .filter(b => b.status === 'öneri' && String(b.content || '').trim());
           return (
             <div className={`${kutu} space-y-1`}>
-              <b className="text-[11px]">Ekle deyince yerine geçtiği {giden.length} öneri bölümü</b>
-              {giden.length ? giden.map((b, n) => <p key={n} className={`text-[11px] ${IKINCIL} line-clamp-2`}><b>{b.title}</b> · {b.content}</p>)
-                : <p className={`text-[11px] ${IKINCIL}`}>Maddede öneri bölümü kalmamış.</p>}
-              <p className={`text-[10px] ${IKINCIL}`}>Resmî bölümler olduğu gibi kalır.</p>
+              <b className="text-[13px]">Ekle deyince yerine geçtiği {giden.length} öneri bölümü</b>
+              {giden.length ? giden.map((b, n) => <p key={n} className={`text-[13px] ${IKINCIL} line-clamp-2`}><b>{b.title}</b> · {b.content}</p>)
+                : <p className={`text-[13px] ${IKINCIL}`}>Maddede öneri bölümü kalmamış.</p>}
+              <p className={`text-[13px] ${IKINCIL}`}>Resmî bölümler olduğu gibi kalır.</p>
             </div>
           );
         })()}
@@ -153,7 +153,7 @@ export function useOneriIslemleri({ items, onUpdateItem, onAddItem, onDeleteItem
         {o.renkler && (
           <div className="flex flex-wrap gap-2">
             {o.renkler.map(r => (
-              <span key={r.hex} className={`inline-flex items-center gap-1.5 text-[11px] ${YAZI}`}>
+              <span key={r.hex} className={`inline-flex items-center gap-1.5 text-[13px] ${YAZI}`}>
                 <i className="w-5 h-5 rounded border border-[#CFC5B4]" style={{ background: r.hex }} />{r.hex}{r.name ? ` · ${r.name}` : ''}
               </span>
             ))}
@@ -165,13 +165,13 @@ export function useOneriIslemleri({ items, onUpdateItem, onAddItem, onDeleteItem
               <div key={u.title} className={kutu}>
                 <b>{u.title}</b>
                 <p className="mt-1 line-clamp-5">{u.description}</p>
-                {u.slogan && <p className={`mt-1 text-[11px] ${IKINCIL}`}>“{u.slogan}”</p>}
+                {u.slogan && <p className={`mt-1 text-[13px] ${IKINCIL}`}>“{u.slogan}”</p>}
                 <button type="button" disabled={is} onClick={() => ekle(a, o, n)} className={`mt-2 ${DUGME_LAC}`}>Drop'a ekle</button>
               </div>
             ))}
           </div>
         )}
-        {arac?.kurgu && <p className={`text-[10px] ${IKINCIL}`}>Bu metni yapay zekâ yazdı; eklersen senin metnin olur, istediğin gibi düzeltirsin.</p>}
+        {arac?.kurgu && <p className={`text-[13px] ${IKINCIL}`}>Bu metni yapay zekâ yazdı; eklersen senin metnin olur, istediğin gibi düzeltirsin.</p>}
         <div className="flex flex-wrap gap-2">
           {ad && !ortak && <button type="button" disabled={is} onClick={() => ekle(a, o)} className={DUGME_LAC}>{ad}</button>}
           {o.metin && <button type="button" onClick={() => kopyala(o.metin!)} className={`${DUGME_BOS} inline-flex items-center gap-1`}><Copy className="w-3 h-3" /> Kopyala</button>}
@@ -187,7 +187,7 @@ export function useOneriIslemleri({ items, onUpdateItem, onAddItem, onDeleteItem
     if (!b) return null;
     return (
       <>
-        <p className={`text-[11px] ${IKINCIL}`}>{b.soru}</p>
+        <p className={`text-[13px] ${IKINCIL}`}>{b.soru}</p>
         <textarea
           rows={2}
           value={duzenleme[a.id] ?? b.cevap}

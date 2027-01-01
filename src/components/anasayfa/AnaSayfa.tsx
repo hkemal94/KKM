@@ -29,7 +29,7 @@ import { BAGLANTI, IKINCIL } from './stil';
  * Kayda ve depoya yalnız Kemal'in bastığı düğme yazar (satıra cevap, Hatırlat, not).
  */
 
-type Hedef = 'onay' | 'notlar' | 'sendenbeklenen' | 'ajanlar' | 'oyun' | 'takvim' | 'isler' | 'icerikgonderisi';
+type Hedef = 'onay' | 'notlar' | 'ajanlar' | 'oyun' | 'takvim' | 'isler' | 'icerikgonderisi';
 
 interface Props {
   items: Item[];
@@ -72,7 +72,7 @@ export const AnaSayfa: React.FC<Props> = ({ items, bildirimler, senden, toplam, 
   return (
     <div className="grid gap-3.5 lg:gap-[18px] max-w-[1180px] mx-auto animate-in fade-in duration-300">
       <SendenBeklenen onay={onayBildirimleri(bildirimler)} senden={senden} toplam={toplam} anahtarVar={!!anahtar}
-        onBildirim={onBildirim} onSatir={kod => onGit('isler', kod)} onHepsi={onGit} />
+        onBildirim={onBildirim} onSatir={kod => onGit('isler', kod)} onHepsi={() => onGit('onay')} />
       {/* Onay olmayan uyarılar (kanon, yedek, Eksikler) sayıya girmez; zilde de durur */}
       {baska.length > 0 && (
         <p className={`flex flex-wrap items-center gap-x-5 px-1 text-[13px] ${IKINCIL}`}>

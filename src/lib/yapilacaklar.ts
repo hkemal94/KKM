@@ -34,13 +34,15 @@ export interface YapilacakSatiri {
   takenBy?: string; bucket?: string; changedAt?: string; log?: KonusmaSatiri[];
   /** İsteğe bağlı: iş ajansın üstünde ama Kemal'in yapacağı bir adım var; adımın kısa cümlesi. Yazan Kems, boşaltan Kemal'in Gönder'i. */
   kemalAdimi?: string;
+  /** Kemal "Haftaya hatırlat" dedi: bu güne (YYYY-AA-GG) kadar senden beklenenlerde görünmez ve sayılmaz; yazan KKM, boşaltan Gönder */
+  hatirlat?: string;
 }
 export interface GenelNot { id: string; text: string; when?: string; at?: string; done?: boolean }
 export interface YapilacaklarDosyasi { surum: number; guncellendi: string; satirlar: YapilacakSatiri[]; notlar: GenelNot[] }
 
 /** KKM'nin satırda değiştirebildiği alanlar */
 export type SatirDegisikligi = Partial<Pick<YapilacakSatiri,
-  'status' | 'changedAt' | 'phase' | 'comment' | 'sent' | 'sentAt' | 'handled' | 'takenBy' | 'bucket' | 'kemalAdimi'>>;
+  'status' | 'changedAt' | 'phase' | 'comment' | 'sent' | 'sentAt' | 'handled' | 'takenBy' | 'bucket' | 'kemalAdimi' | 'hatirlat'>>;
 
 /** Kol'un bir satırdaki yazılmamış işi. `gorulen`: düğmeye basıldığında satırın hâli; dosyada başkaysa yazılmaz. */
 export interface KolIsi {
@@ -82,7 +84,7 @@ export const FAZLAR: Array<[string, string]> = [['1', '1 · Şimdi'], ['2', '2 �
 export const fazAdi = (faz: string) => FAZLAR.find(f => f[0] === faz)?.[1] || faz;
 /** Satırın sekmesi; ekrandaki sırayla */
 export type Gorunum = 'liste' | 'gonder' | 'kapandi';
-export const YER_ADLARI: Record<Gorunum, string> = { liste: 'Senin listen', gonder: 'Ajansın işleri', kapandi: 'Kapandı' };
+export const YER_ADLARI: Record<Gorunum, string> = { liste: 'Senden beklenen', gonder: 'Ajansın işleri', kapandi: 'Kapandı' };
 /** Ajansın işleri'ndeki satırın yeri; şeritteki sırayla */
 export type GonderiKovasi = 'ajansta' | 'sirada' | 'park';
 export const KOVA_ADLARI: Record<GonderiKovasi, string> = { ajansta: 'Ajansta', sirada: 'Sırada', park: 'Park' };
@@ -159,7 +161,7 @@ const kapali = (d?: string) => d === 'bitti' || d === 'sil';
 const gonderimiBosalt = { sent: false, handled: false, takenBy: '', bucket: '' };
 /** Satırdaki Kemal adımının cümlesi; yoksa boş */
 export const kemalAdimi = (s: YapilacakSatiri) => (typeof s.kemalAdimi === 'string' ? s.kemalAdimi.trim() : '');
-const adimiBosalt = (s?: YapilacakSatiri): SatirDegisikligi => (s?.kemalAdimi ? { kemalAdimi: '' } : {});
+const adimiBosalt = (s?: YapilacakSatiri): SatirDegisikligi => ({ ...(s?.kemalAdimi ? { kemalAdimi: '' } : {}), ...(s?.hatirlat ? { hatirlat: '' } : {}) });
 /** İş ajansın, yalnız bir adımı Kemal'in (cevabı beklenen satır değil) */
 export const yalnizAdimMi = (s: YapilacakSatiri) => s.bucket !== 'kemal' && !!kemalAdimi(s);
 /**
@@ -169,8 +171,8 @@ export const yalnizAdimMi = (s: YapilacakSatiri) => s.bucket !== 'kemal' && !!ke
  */
 export const durumDegisikligi = (s: YapilacakSatiri, d: YapilacakDurumu, simdi: Date): SatirDegisikligi => {
   const status = (s.status || 'acik') === d ? 'acik' : d;
-  if (kapali(status) && yalnizAdimMi(s) && sendenBekliyorMu(s)) return { status, changedAt: simdi.toISOString(), ...gonderDegisikligi(simdi, s) };
-  return { status, changedAt: simdi.toISOString(), ...(s.handled && !kapali(status) ? { ...gonderimiBosalt, ...adimiBosalt(s) } : sendenBekliyorMu(s) && s.sent && kapali(status) ? { sent: false } : {}) };
+  if (kapali(status) && yalnizAdimMi(s) && kemaldeMi(s)) return { status, changedAt: simdi.toISOString(), ...gonderDegisikligi(simdi, s) };
+  return { status, changedAt: simdi.toISOString(), ...(s.handled && !kapali(status) ? { ...gonderimiBosalt, ...adimiBosalt(s) } : kemaldeMi(s) && s.sent && kapali(status) ? { sent: false } : {}) };
 };
 /** Yeniden göndermek de budur: eski grup, üstlenen ve kapanış boşalır, satır Sırada'ya girer. Kemal'in adımı varsa o da kalkar. */
 export const gonderDegisikligi = (simdi: Date, s?: YapilacakSatiri): SatirDegisikligi =>
@@ -306,7 +308,7 @@ export function birlestir(dosya: YapilacaklarDosyasi, b: Bekleyen): { dosya: Yap
     const s = satirlar[i];
     const degisen = { ...d };
     // Bu gönderim dosyaya zaten girdiyse Kems'in bu arada üstlenmesi (takenBy, handled) geri alınmaz
-    if (d.sent && s.sentAt === d.sentAt) { delete degisen.sent; delete degisen.handled; delete degisen.takenBy; delete degisen.bucket; delete degisen.kemalAdimi; }
+    if (d.sent && s.sentAt === d.sentAt) { delete degisen.sent; delete degisen.handled; delete degisen.takenBy; delete degisen.bucket; delete degisen.kemalAdimi; delete degisen.hatirlat; }
     satirlar[i] = { ...s, ...degisen };
   }
   for (const [kimlik, adlar] of Object.entries(b.resimler)) {
@@ -338,7 +340,7 @@ export function yazilaniCikar(b: Bekleyen, yazilan: Bekleyen): Bekleyen {
     const eski = (yazilan.alanlar[kimlik] || {}) as Record<string, unknown>;
     // Gönder ya da "Geri al" yazma sürerken geldiyse yanındaki alanlar da kalır (Kems arada üstlenmiş olabilir)
     const gonderim = 'sent' in d && (d.sent !== eski.sent || (d.sent && d.sentAt !== eski.sentAt));
-    const kalan = Object.entries(d).filter(([a, v]) => eski[a] !== v || (gonderim && ['sent', 'handled', 'takenBy', 'bucket', 'kemalAdimi'].includes(a)));
+    const kalan = Object.entries(d).filter(([a, v]) => eski[a] !== v || (gonderim && ['sent', 'handled', 'takenBy', 'bucket', 'kemalAdimi', 'hatirlat'].includes(a)));
     if (kalan.length) alanlar[kimlik] = Object.fromEntries(kalan) as SatirDegisikligi;
   }
   const resimler: Bekleyen['resimler'] = {};
@@ -383,7 +385,7 @@ const sirala = (a: YapilacakSatiri, b: YapilacakSatiri) => (a.order ?? 0) - (b.o
 export const satirDurumu = (s: YapilacakSatiri): YapilacakDurumu => (s.status && Object.hasOwn(DURUM_ADLARI, s.status) ? s.status : 'acik');
 /**
  * Satırın tek yeri (22 Aralık, Kemal: "Bitti yapılanlar veya cevap verilenler hâlâ listede durmasın"; 23 Aralık: "Benden
- * beklenmiyorsa listemde durmasın"). Senin listen: cevabı beklenen satırlar (`bucket` kemal; `sent` ne olursa olsun) ve
+ * beklenmiyorsa listemde durmasın"). Kemal'den beklenenler: cevabı beklenen satırlar (`bucket` kemal; `sent` ne olursa olsun) ve
  * Kemal'in açıp henüz göndermediği satırlar. 24 Aralık: `kemalAdimi` yazılı satır da listededir, iş kimin üstünde olursa olsun. Ajansın üstündeki satır, onu ajans açmış olsa da (`sent` yok), listeye girmez.
  * Kemal "Bitti" deyip not yazarak gönderebilir; notu işlenene kadar satır Ajansın işleri'nde durur.
  */
@@ -395,10 +397,16 @@ export function satirYeri(s: YapilacakSatiri): Gorunum {
 }
 /**
  * Kemal'in cevabı ya da eylemi beklenen satır mı. KKM'nin her yerindeki "senden bekleyen / senden beklenen" yalnız bununla
- * sayılır (tek kaynak): Senin listen, gönderilmemiş satırlar hariç.
+ * sayılır (tek kaynak): satır Kemal'de ve "Haftaya hatırlat"la bekletilmiyor. Gönderilmemiş satırlar girmez.
  */
-export const sendenBekliyorMu = (s: YapilacakSatiri) => satirYeri(s) === 'liste' && (s.bucket === 'kemal' || !!kemalAdimi(s));
-export const sendenBekleyenler = (satirlar: YapilacakSatiri[]) => satirlar.filter(sendenBekliyorMu);
+export const sendenBekliyorMu = (s: YapilacakSatiri, simdi = new Date()) => kemaldeMi(s) && !bekletiliyorMu(s, simdi);
+/** Satır Kemal'de: cevabı ya da adımı beklenir, bekletilmiş olsa da */
+export const kemaldeMi = (s: YapilacakSatiri) => satirYeri(s) === 'liste' && (s.bucket === 'kemal' || !!kemalAdimi(s));
+const gunYazisi = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+/** "Haftaya hatırlat" denmiş ve günü gelmemiş; o gün kendiliğinden listeye döner (satır değişmez) */
+export const bekletiliyorMu = (s: YapilacakSatiri, simdi = new Date()) => kemaldeMi(s) && typeof s.hatirlat === 'string' && s.hatirlat > gunYazisi(simdi);
+export const haftayaHatirlat = (simdi: Date): SatirDegisikligi => ({ hatirlat: gunYazisi(new Date(simdi.getFullYear(), simdi.getMonth(), simdi.getDate() + 7)) });
+export const sendenBekleyenler = (satirlar: YapilacakSatiri[]) => satirlar.filter(s => sendenBekliyorMu(s));
 /** Tablonun okunuşu: `satirlar` null ise `neden`; `eski` son okuma olmadı, satırlar tarayıcıda kalan hâl (sebebi yazar) */
 export interface SatirOkumasi { satirlar: YapilacakSatiri[] | null; neden?: string; ajans?: boolean; eski?: string }
 export interface SendenOkumasi { satirlar: YapilacakSatiri[] | null; neden?: string; eski: boolean; okunuyor: boolean }
@@ -424,11 +432,11 @@ export const siradakiler = (satirlar: YapilacakSatiri[]) =>
 /** `toplam`: süzgeç olmadan gruptaki satır sayısı (şeritteki sayı); `alt`: Ajansta'da kimde olduğu */
 export interface Kume { anahtar: string; baslik: string; aciklama?: string; satirlar: YapilacakSatiri[]; toplam?: number; alt?: Kume[] }
 
-/** Senin listen'in grupları: önce cevabı beklenenler */
+/** Kemal'den beklenenlerin grupları: önce cevabı beklenenler */
 const LISTE_GRUPLARI: Array<[string, string, string, (s: YapilacakSatiri) => boolean]> = [
-  ['bekliyor', 'Cevabını bekleyenler', "Cevabını satırın notuna yaz, Gönder'e bas; satır listenden çıkar.", s => sendenBekliyorMu(s) && !yalnizAdimMi(s)],
-  ['adim', 'Senin adımın olanlar', "İş ajansın, bir adımı senin. Adımı yapınca Gönder'e bas; iş ajansa döner.", s => sendenBekliyorMu(s) && yalnizAdimMi(s)],
-  ['taslak', 'Göndermediklerin', "Senin açtığın ya da geri aldığın satırlar. Gönder'e basana kadar ajans başlamaz.", s => !sendenBekliyorMu(s)]
+  ['bekliyor', 'Cevabını bekleyenler', "Cevabını satırın notuna yaz, Gönder'e bas; satır listenden çıkar.", s => kemaldeMi(s) && !yalnizAdimMi(s)],
+  ['adim', 'Senin adımın olanlar', "İş ajansın, bir adımı senin. Adımı yapınca Gönder'e bas; iş ajansa döner.", s => kemaldeMi(s) && yalnizAdimMi(s)],
+  ['taslak', 'Göndermediklerin', "Senin açtığın ya da geri aldığın satırlar. Gönder'e basana kadar ajans başlamaz.", s => !kemaldeMi(s)]
 ];
 
 const kapanisZamani = (s: YapilacakSatiri) => (s.handled ? s.handledAt : s.changedAt) || '';
@@ -451,14 +459,15 @@ export function kumeler(tum: YapilacakSatiri[], g: Gorunum, f: Suzgec): Kume[] {
   return LISTE_GRUPLARI.map(([anahtar, baslik, aciklama, onda]) => ({ anahtar, baslik, aciklama, satirlar: l.filter(onda), toplam: yerdeki.filter(onda).length })).filter(k => k.satirlar.length);
 }
 
-/** `taslak`: Senin listen'deki gönderilmemiş satırlar; listeden çıkınca kalan, "senden bekleyen" sayısıdır */
-export interface Sayaclar { toplam: number; taslak: number; yer: Record<Gorunum, number>; kova: Record<GonderiKovasi, number> }
+/** `taslak`: gönderilmemiş satırlar; `bekletilen`: haftaya hatırlatılacaklar. İkisi de `yer.liste`den çıkınca kalan, "senden beklenen" sayısıdır */
+export interface Sayaclar { toplam: number; taslak: number; bekletilen: number; yer: Record<Gorunum, number>; kova: Record<GonderiKovasi, number> }
 /** Şeridin ve sekmelerin sayıları: liste + üç kova + kapandı = toplam (testte). Genel notlar satır değildir, sayılmaz. */
 export function sayaclar(tum: YapilacakSatiri[]): Sayaclar {
-  const s: Sayaclar = { toplam: tum.length, taslak: 0, yer: { liste: 0, gonder: 0, kapandi: 0 }, kova: { ajansta: 0, sirada: 0, park: 0 } };
+  const s: Sayaclar = { toplam: tum.length, taslak: 0, bekletilen: 0, yer: { liste: 0, gonder: 0, kapandi: 0 }, kova: { ajansta: 0, sirada: 0, park: 0 } };
   for (const x of tum) {
     s.yer[satirYeri(x)]++;
-    if (satirYeri(x) === 'liste' && !sendenBekliyorMu(x)) s.taslak++;
+    if (satirYeri(x) === 'liste' && !kemaldeMi(x)) s.taslak++;
+    if (bekletiliyorMu(x)) s.bekletilen++;
     const k = gonderiKovasi(x);
     if (k) s.kova[k]++;
   }

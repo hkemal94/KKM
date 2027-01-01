@@ -2,7 +2,7 @@ import React, { useCallback, useDeferredValue, useEffect, useMemo, useRef, useSt
 import { ExternalLink, RefreshCw, Undo2, X } from 'lucide-react';
 import { anahtariOku } from '../../../lib/oyunAyarlari';
 import {
-  DURUM_ADLARI, FAZLAR, gonderiKovasi, KOVA_ADLARI, kumeler, notlariAyir, satirKimligi, satirYeri, sayaclar, tersi,
+  DURUM_ADLARI, FAZLAR, gonderiKovasi, kemaldeMi, KOVA_ADLARI, kumeler, notlariAyir, satirKimligi, satirYeri, sayaclar, tersi,
   YER_ADLARI, yerleriAl, yerleriTut, type GonderiKovasi, type Gorunum, type Kume, type SatirDegisikligi, type Sayaclar, type YapilacakSatiri, type Yerler
 } from '../../../lib/yapilacaklar';
 import { OKUMA_ARALIGI_MS } from '../../../lib/yapilacaklarDurumu';
@@ -19,7 +19,7 @@ import './yapilacaklar.css';
  * İşler ve takvim → Yapılacaklar (22 Aralık, Kemal: "Bu tabloyu KKM'ye entegre edebilecek miyiz?
  * Edebilirsek yap."). Kemal'in işlerinin tek yeri. Veri ajansın gizli deposunda (`yapilacaklar` dalı);
  * kayda (Firestore) hiçbir şey yazılmaz. Kemal işaretler, not yazar, "Gönder"e basar; Kol ve Kems
- * üstlenip sonucu satırın altına yazar. Senin listen'de yalnız Kemal'in cevabı beklenen ve henüz göndermediği satırlar durur; ajansın üstündeki Ajansın işleri'nde, biten Kapandı'da. Düzen eski tablonun birebiri (`yapilacaklar.css`). Kol, Kemal'in tarayıcısından yazarken "Kol olarak yaz"ı açar.
+ * üstlenip sonucu satırın altına yazar. Kemal'den beklenen satırlar Onay bekleyenler'de (1 Ocak 2027); burada ajansın üstündekiler, bitenler ve Kemal'in göndermedikleri. "Kol olarak yaz" açıkken Kol hepsini burada görür. Düzen eski tablonun birebiri (`yapilacaklar.css`). Kol, Kemal'in tarayıcısından yazarken "Kol olarak yaz"ı açar.
  */
 const ESKI_TABLO = 'https://claude.ai/artifact/9oR8vLEh4N8Rd2gdWqCZq7';
 const saat = (ms: number) => new Date(ms).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
@@ -83,12 +83,12 @@ interface Bilgi { metin: string; geriAl?: () => void }
 type SeritGrubu = 'liste' | GonderiKovasi | 'kapandi';
 const GRUP_ADLARI: Record<SeritGrubu, string> = { liste: YER_ADLARI.liste, ...KOVA_ADLARI, kapandi: YER_ADLARI.kapandi };
 /** Üst şerit: her satır tek grupta. Sayıya basınca grup açılır, açık gruba yeniden basınca süzgeç kalkar. */
-const Serit: React.FC<{ sayi: Sayaclar; acik: SeritGrubu | ''; onSec: (g: SeritGrubu) => void; onKimde?: () => void }> = ({ sayi, acik, onSec, onKimde }) => {
-  const n: Record<SeritGrubu, number> = { liste: sayi.yer.liste, ...sayi.kova, kapandi: sayi.yer.kapandi };
+const Serit: React.FC<{ sayi: Sayaclar; acik: SeritGrubu | ''; kol: boolean; /** Onay bekleyenler'i açar */ onOnay: () => void; onSec: (g: SeritGrubu) => void; onKimde?: () => void }> = ({ sayi, acik, kol, onSec, onOnay, onKimde }) => {
+  const n: Record<SeritGrubu, number> = { liste: sayi.yer.liste - sayi.taslak - sayi.bekletilen, ...sayi.kova, kapandi: sayi.yer.kapandi };
   return (
     <div className="yt-serit" role="group" aria-label="Satırların yeri">
       {(Object.keys(GRUP_ADLARI) as SeritGrubu[]).map(g => (
-        <button key={g} type="button" aria-pressed={acik === g} onClick={() => onSec(g)}>{GRUP_ADLARI[g]} <b>{n[g]}</b>{g === 'liste' && sayi.taslak > 0 && ` (${sayi.taslak} göndermedin)`}</button>
+        <button key={g} type="button" aria-pressed={g === 'liste' && !kol ? undefined : acik === g} onClick={() => (g === 'liste' && !kol ? onOnay() : onSec(g))}>{GRUP_ADLARI[g]} <b>{n[g]}</b>{g === 'liste' && sayi.bekletilen > 0 && ` (${sayi.bekletilen} beklettin)`}{g === 'liste' && sayi.taslak > 0 && ` (${sayi.taslak} göndermedin)`}</button>
       ))}
       <span>Toplam <b>{sayi.toplam}</b></span>
       {onKimde && <button type="button" onClick={onKimde} className="yt-kimde">Kimde ne var →</button>}
@@ -99,10 +99,10 @@ const Serit: React.FC<{ sayi: Sayaclar; acik: SeritGrubu | ''; onSec: (g: SeritG
 /** Başlıktaki sayı şerittekiyle aynı; süzgeç açıkken "3 / 12 satır" */
 const satirSayisi = (k: Kume) => `${k.toplam !== undefined && k.toplam !== k.satirlar.length ? `${k.satirlar.length} / ${k.toplam}` : k.satirlar.length} satır`;
 
-const Sekmeler: React.FC<{ secili: Gorunum; onSec: (g: Gorunum) => void; yer: Sayaclar['yer'] }> = ({ secili, onSec, yer }) => (
+const Sekmeler: React.FC<{ secili: Gorunum; onSec: (g: Gorunum) => void; sayi: Sayaclar; kol: boolean }> = ({ secili, onSec, sayi, kol }) => (
   <div role="tablist" aria-label="Tablo görünümü" className="yt-sekmeler">
-    {(Object.keys(YER_ADLARI) as Gorunum[]).map(g => (
-      <button key={g} type="button" role="tab" aria-selected={secili === g} onClick={() => onSec(g)} className={g === 'kapandi' ? 'yt-mini' : ''}>{YER_ADLARI[g]}<span> ({yer[g]})</span></button>
+    {(Object.keys(YER_ADLARI) as Gorunum[]).filter(g => g !== 'liste' || kol || sayi.taslak > 0).map(g => (
+      <button key={g} type="button" role="tab" aria-selected={secili === g} onClick={() => onSec(g)} className={g === 'kapandi' ? 'yt-mini' : ''}>{g === 'liste' && !kol ? 'Göndermediklerin' : YER_ADLARI[g]}<span> ({g === 'liste' && !kol ? sayi.taslak : sayi.yer[g]})</span></button>
     ))}
   </div>
 );
@@ -153,17 +153,17 @@ export const Yapilacaklar: React.FC<{
   onAjans: () => void;
   /** Bu kodla açılır: satırın sekmesi seçili, aramada kodu yazılı (oyunun "Senden beklenen"inden, 22 Aralık) */
   satir?: string | null; onSatirAcildi?: () => void;
-  /** "Senin listen" açılır, oraya kayılır ("senden bekleyen: N" satırlarından) */
-  bekliyor?: boolean;
+  /** Onay bekleyenler → Senden beklenen */
+  onOnay: () => void;
   /** Kimde ne var: işler ajan ajan */
   onKimde?: () => void;
-}> = ({ onAjans, satir, onSatirAcildi, bekliyor, onKimde }) => {
+}> = ({ onAjans, satir, onSatirAcildi, onOnay, onKimde }) => {
   const anahtar = anahtariOku();
   const d = useTablo();
   useCanliOkuma(!!anahtar);
   const [kol, setKol] = useKolModu();
   const [ilk] = useState(() => (satir ? d.tablo?.satirlar.find(s => s.code === satir) : undefined));
-  const [gorunum, setGorunum] = useState<Gorunum>(ilk ? satirYeri(ilk) : 'liste');
+  const [secilen, setGorunum] = useState<Gorunum>(ilk ? satirYeri(ilk) : 'gonder');
   const [ara, setAra] = useState(ilk?.code || '');
   const [durum, setDurum] = useState('');
   const [faz, setFaz] = useState('');
@@ -178,10 +178,12 @@ export const Yapilacaklar: React.FC<{
   const kaydi = useCallback((s: YapilacakSatiri) => setBilgi({ metin: `${s.code} bu arada ${YERE[satirYeri(s)]}` }), []);
   const { satirlar, odak, odakBitti, birak } = useYerTutma(gercek, d.bekleyenSatirlar, kaydi);
   const sayi = useMemo(() => sayaclar(satirlar), [satirlar]);
+  // Kemal'de "liste" yalnız göndermedikleri; kalmayınca sekme de yok
+  const gorunum: Gorunum = secilen === 'liste' && !kol && !sayi.taslak ? 'gonder' : secilen;
   const notlar = useMemo(() => notlariAyir(d.tablo?.notlar || []), [d.tablo]);
-  const gruplar = useMemo(() => kumeler(satirlar, gorunum, { ara: gecAra, durum, faz, bolum, kova }), [satirlar, gorunum, gecAra, durum, faz, bolum, kova]);
+  const gruplar = useMemo(() => kumeler(satirlar, gorunum, { ara: gecAra, durum, faz, bolum, kova }).filter(k => kol || gorunum !== 'liste' || k.anahtar === 'taslak'), [satirlar, gorunum, gecAra, durum, faz, bolum, kova, kol]);
   /** Açık sekmedeki (ve seçili gruptaki) satırlar: Bölümler ve fazlar bunları sayar */
-  const yerdeki = useMemo(() => satirlar.filter(s => satirYeri(s) === gorunum && (!kova || gonderiKovasi(s) === kova)), [satirlar, gorunum, kova]);
+  const yerdeki = useMemo(() => satirlar.filter(s => satirYeri(s) === gorunum && (kol || gorunum !== 'liste' || !kemaldeMi(s)) && (!kova || gonderiKovasi(s) === kova)), [satirlar, gorunum, kova, kol]);
   const yuklenenler = useMemo(() => new Map(d.gorseller.map(g => [g.kimlik, d.gorseller.filter(x => x.kimlik === g.kimlik)])), [d.gorseller]);
 
   const tabloVar = !!d.tablo;
@@ -197,10 +199,10 @@ export const Yapilacaklar: React.FC<{
   const sekmeSec = (g: Gorunum, d: { durum?: string; kova?: GonderiKovasi } = {}) => { birak(); setGorunum(g); setDurum(d.durum || ''); setKova(d.kova || ''); };
   const sekmeler = useRef<HTMLDivElement>(null);
   // Telefonda satır not kutusunun altında kalır; oraya kayılır
-  useEffect(() => { if (satir || bekliyor) { if (ilk || bekliyor) requestAnimationFrame(() => sekmeler.current?.scrollIntoView()); onSatirAcildi?.(); } }, [satir, ilk, bekliyor, onSatirAcildi]);
+  useEffect(() => { if (satir) { if (ilk) requestAnimationFrame(() => sekmeler.current?.scrollIntoView()); onSatirAcildi?.(); } }, [satir, ilk, onSatirAcildi]);
   const acikGrup = gorunum === 'gonder' ? kova : gorunum;
   const grupSec = (g: SeritGrubu) => {
-    if (g === 'liste' || g === 'kapandi') sekmeSec(g === acikGrup ? 'liste' : g);
+    if (g === 'liste' || g === 'kapandi') sekmeSec(g === acikGrup ? 'gonder' : g);
     else sekmeSec('gonder', { kova: g === acikGrup ? undefined : g });
     setAra(''); setBolum(''); // şeritteki sayı kadar satır gelsin
     // Telefonda liste not kutusunun ve bölümlerin altında; basınca görünsün
@@ -254,11 +256,11 @@ export const Yapilacaklar: React.FC<{
   return (
     <div className={`yt ${kol ? 'yt-kol' : ''}`}>
       {kol && <KolSeridi uyari={d.uyari} onKapat={() => setKol(false)} />}
-      <Serit sayi={sayi} acik={acikGrup} onSec={grupSec} onKimde={onKimde} />
+      <Serit sayi={sayi} acik={acikGrup} kol={kol} onSec={grupSec} onOnay={onOnay} onKimde={onKimde} />
 
       <div className="yt-govde">
         <div onFocus={odak} onBlur={odakBitti}>
-          <div ref={sekmeler} className="yt-sekmeyeri"><Sekmeler secili={gorunum} onSec={g => sekmeSec(g)} yer={sayi.yer} /></div>
+          <div ref={sekmeler} className="yt-sekmeyeri"><Sekmeler secili={gorunum} onSec={g => sekmeSec(g)} sayi={sayi} kol={kol} /></div>
           <div className="yt-ara">
             <input type="search" value={ara} onChange={e => setAra(e.target.value)} placeholder="Ara: kod, başlık, not…" aria-label="Ara" />
             {gorunum !== 'gonder' && (

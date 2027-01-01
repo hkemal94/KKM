@@ -1,6 +1,6 @@
 import type { Item } from '../types';
 import { maddeGorseli, portreMi, siluetMi, vikiGorseliMi } from './maddeGorseli';
-import { satirYeri, sendenBekliyorMu, type YapilacakSatiri } from './yapilacaklar';
+import { kemaldeMi, satirYeri, type YapilacakSatiri } from './yapilacaklar';
 
 /**
  * Ana sayfanın saf işleri (1 Ocak 2027, Kemal'in onayladığı örnek ekran). Ağ yok, hiçbir yere yazmaz.
@@ -57,7 +57,7 @@ export function pazartesi(simdi: Date): Date {
 export function unutulanlar(satirlar: YapilacakSatiri[], simdi: Date): Array<{ satir: YapilacakSatiri; gun: number }> {
   const sinir = pazartesi(simdi).getTime() - UNUTMA_GUNU * GUN_MS;
   return satirlar
-    .filter(s => satirYeri(s) !== 'kapandi' && s.bucket !== 'park' && s.phase !== 'park' && s.kind !== 'kural' && !sendenBekliyorMu(s))
+    .filter(s => satirYeri(s) !== 'kapandi' && s.bucket !== 'park' && s.phase !== 'park' && s.kind !== 'kural' && !kemaldeMi(s))
     .flatMap(satir => { const an = sonDokunus(satir); return an !== null && an <= sinir ? [{ satir, an }] : []; })
     .sort((a, b) => a.an - b.an).slice(0, UNUTULAN_SAYISI)
     .map(({ satir, an }) => ({ satir, gun: Math.floor((simdi.getTime() - an) / GUN_MS) }));

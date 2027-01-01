@@ -1,19 +1,18 @@
 /**
- * Onay bekleyenler'in konu sekmeleri (8 Aralık, Kemal'in soru turu: "Onay bekleyenler
- * kalabalık"). Satırın konusu var olan alanlardan çıkar; kayda hiçbir şey yazılmaz.
+ * Onay bekleyenler'de satırın konusu (8 Aralık; 1 Ocak 2027'den beri sekme değil, satırın altında yazar). Satırın konusu var olan alanlardan çıkar; kayda hiçbir şey yazılmaz.
  *
  * - Ajanların işleri: ajan dosyasının adından (oyun-* → Oyun, merch-* → Merch,
  *   sosyal-* ve video-* → Sosyal, viki / lore / kanon → Viki). Başlığında "kitap"
  *   geçen iş, ajanı kim olursa olsun Kitap.
  * - Ajansın kararları: dosyadaki her kararın türünden. Bir dosyada birden çok konu
- *   olabilir; satır o konuların hepsinin sekmesinde görünür ("Hepsi"de bir kez).
+ *   olabilir; satırda ilki yazar.
  * - Öneri tepsisi (boş künye alanına cevap) Viki; KKM'nin tek seferlik işleri Diğer.
  */
 
 export type OnayKonusu = 'oyun' | 'merch' | 'sosyal' | 'viki' | 'kitap' | 'diger';
 
-/** Sekme sırası ("Hepsi"den sonra) */
-export const KONU_SIRASI: OnayKonusu[] = ['oyun', 'merch', 'sosyal', 'viki', 'kitap', 'diger'];
+/** Birden çok konu varsa öncelik sırası */
+const KONU_SIRASI: OnayKonusu[] = ['oyun', 'merch', 'sosyal', 'viki', 'kitap', 'diger'];
 
 export const KONU_ADI: Record<OnayKonusu, string> = {
   oyun: 'Oyun', merch: 'Merch', sosyal: 'Sosyal', viki: 'Viki', kitap: 'Kitap', diger: 'Diğer'
@@ -58,28 +57,4 @@ export function kararKonulari(turler: string[]): OnayKonusu[] {
   const var_ = new Set(turler.map(kararTuruKonusu));
   const l = KONU_SIRASI.filter(k => var_.has(k));
   return l.length ? l : ['diger'];
-}
-
-/** Sayılar: her konuda kaç satır (bir satır birden çok konuda sayılabilir) */
-export function konuSayilari(satirlar: Array<{ konular: OnayKonusu[] }>): Record<OnayKonusu, number> {
-  const s = Object.fromEntries(KONU_SIRASI.map(k => [k, 0])) as Record<OnayKonusu, number>;
-  for (const r of satirlar) for (const k of new Set(r.konular)) s[k]++;
-  return s;
-}
-
-// ---------------------------------------------------------------- seçili sekme (tarayıcıda)
-
-const SEKME_ANAHTARI = 'kkm.onayBekleyenler.sekme';
-
-/** Tarayıcıda hatırlanan sekme; yoksa, okunamazsa ya da `gecerli` değilse null */
-export function sekmeOku<T extends string>(gecerli: readonly T[]): T | null {
-  try {
-    const v = globalThis.localStorage?.getItem(SEKME_ANAHTARI);
-    return v && (gecerli as readonly string[]).includes(v) ? (v as T) : null;
-  } catch { return null; }
-}
-
-/** Seçilen sekmeyi tarayıcıya yazar (yalnız bu tarayıcı; kayda değil). Yazılamazsa sessizce geçer. */
-export function sekmeYaz(sekme: string): void {
-  try { globalThis.localStorage?.setItem(SEKME_ANAHTARI, sekme); } catch { /* gizli pencere ya da kapalı depo */ }
 }
