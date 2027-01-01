@@ -1,4 +1,4 @@
-// Gönderi yazısının bölünmesi (İçerik → Paylaşıma hazır): `npm test`. Örnekler uydurma.
+// Gönderi yazısının bölünmesi (Stüdyo): `npm test`. Örnekler uydurma.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { gonderiYazisiCoz, kopyaMetni, onceIngilizce } from './gonderiYazisi';

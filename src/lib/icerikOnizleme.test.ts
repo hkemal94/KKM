@@ -1,4 +1,4 @@
-// İçerik kartlarının taslak önizlemesi (İçerik → Profiller): `npm test`
+// İçerik kartlarının taslak önizlemesi (Stüdyo): `npm test`
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { onizlemeAdimi, onizlemeAdimiMi, onizlemeYokGoster, sayfaGec, sayfaSirasi } from './icerikOnizleme';

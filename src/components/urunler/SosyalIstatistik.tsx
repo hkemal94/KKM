@@ -13,7 +13,7 @@ import { IKINCIL, YAZI } from '../anasayfa/stil';
  * Sayfa açılınca sunucudan canlı okunur (`/api/sosyal/…`); hiçbir kayda
  * yazılmaz. Uç yalnız sahibe açık (24 Aralık). Gelmeyen sayı "veri yok".
  *
- *   sosyalSatiri, SosyalGonderiler — İçerik → Profiller'de kartın tek sayı tablosu ve altındaki gönderiler (27 Aralık)
+ *   sosyalSatiri, SosyalGonderiler — Stüdyo'de kartın tek sayı tablosu ve altındaki gönderiler (27 Aralık)
  */
 
 /** undefined: okunuyor · yazı: okunamadı, sebebi (giriş yok, sahip ayarı yok, sunucuya ulaşılamadı) */

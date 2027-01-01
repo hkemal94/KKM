@@ -4,7 +4,7 @@ import { kapiYazisi, sahipliIstek } from '../../lib/sahipliIstek';
 import type { CanliSayi } from '../../lib/kanalSatiri';
 
 /**
- * İçerik → Profiller → profil kartında YouTube'un bugünkü sayıları (22 Aralık, Kemal). Sayfa açılınca sunucudan okunur
+ * Stüdyo → Sayılar'da YouTube'un bugünkü sayıları (22 Aralık, Kemal). Sayfa açılınca sunucudan okunur
  * (`/api/youtube`); hiçbir yere yazılmaz. Gelmeyen sayı "veri yok".
  */
 /** undefined: okunuyor · yazı: okunamadı, sebebi */

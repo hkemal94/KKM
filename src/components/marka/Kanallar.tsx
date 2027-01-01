@@ -9,7 +9,7 @@ import { AjansKanalListesi } from './AjansKanalListesi';
  * 29 Eylül: Durum sayfası sadeleşti (Kemal: "yüzdeler güzel, alttakiler
  * artık gereksiz"); kanallar oradan Markalar → Kems Company sayfasına
  * taşındı. Kanal yokken gösterilen uydurma örnek bağlantılar kaldırıldı.
- * 21 Aralık (Kemal): üstte ajansın kanal listesi (İçerik → Profiller), salt
+ * 21 Aralık (Kemal): üstte ajansın kanal listesi (Stüdyo), salt
  * okunur; Kemal'in kendi kayıtları ve düğmeleri altta, olduğu gibi.
  */
 

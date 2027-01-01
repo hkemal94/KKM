@@ -26,7 +26,7 @@ export async function profilSayilariOku(anahtar: string, secenek?: OkumaSecenegi
 export async function olcumKaydet(anahtar: string, profilId: string, kanal: string, o: Olcum, mesaj: string): Promise<SayiDosyasi> {
   const yeni = olcumEkle(await profilSayilariOku(anahtar, { taze: true }), profilId, kanal, o);
   const dosya = {
-    _aciklama: 'Profil kanallarının takipçi ve erişim sayıları (KKM → İçerik → Profiller). Sayıları Kemal KKM\'den elle girer; ajans uydurma sayı yazmaz. Her kanalda ölçüm geçmişi tutulur: { tarih: YYYY-AA-GG, takipci?, erisim? }.',
+    _aciklama: 'Profil kanallarının takipçi ve erişim sayıları (KKM → Stüdyo → Sayılar). Sayıları Kemal KKM\'den elle girer; ajans uydurma sayı yazmaz. Her kanalda ölçüm geçmişi tutulur: { tarih: YYYY-AA-GG, takipci?, erisim? }.',
     guncellendi: new Date().toISOString(),
     profiller: yeni.profiller,
   };

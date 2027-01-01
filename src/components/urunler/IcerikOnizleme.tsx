@@ -60,7 +60,7 @@ const ZEMIN = 'w-full h-full flex items-center justify-center bg-[#F3EFE8] dark:
 const Donen = () => <span className="w-4 h-4 rounded-full border-2 border-current border-t-transparent animate-spin" aria-label="Resim yükleniyor" />;
 
 /** Küçük kare; resim ekrana yaklaşınca iner */
-const Resim: React.FC<{ anahtar: string; yol: string; alt: string }> = ({ anahtar, yol, alt }) => {
+export const OnizlemeResmi: React.FC<{ anahtar: string; yol: string; alt: string }> = ({ anahtar, yol, alt }) => {
   const kutu = useRef<HTMLSpanElement>(null);
   const { adres, hata } = useAjansResmi(anahtar, onizlemeKaynaklari(yol), useGorunur(kutu));
   if (adres) return <img src={adres} alt={alt} loading="lazy" className="w-full h-full object-cover" />;
@@ -138,7 +138,7 @@ export const OnizlemeSeridi: React.FC<{ anahtar: string; icerik: Icerik; onAc: (
 export const KucukOnizleme: React.FC<{ anahtar: string; yollar: string[]; baslik: string; onAc: () => void; boy?: string }> = ({ anahtar, yollar, baslik, onAc, boy = 'w-16 h-16' }) => (
   <button type="button" onClick={onAc} aria-label={`${baslik}: resmi büyüt`}
     className={`relative shrink-0 ${boy} rounded-lg overflow-hidden border border-[#CFC5B4]/80 dark:border-[#3A3A3A] cursor-zoom-in`}>
-    <Resim anahtar={anahtar} yol={yollar[0]} alt={baslik} />
+    <OnizlemeResmi anahtar={anahtar} yol={yollar[0]} alt={baslik} />
     {yollar.length > 1 && <span className="absolute bottom-0.5 right-0.5 px-1 rounded bg-[#0E1C4F]/80 dark:bg-[#1C1C1C]/80 text-[#F3EFE8] text-[10px] font-semibold tabular-nums">+{yollar.length - 1}</span>}
   </button>
 );
