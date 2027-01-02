@@ -93,6 +93,9 @@ export interface OyunStudyoProps {
   onDeleteItem?: (id: string) => Promise<void>;
   /** Başka sayfaya geçiş (Yapılacaklar'daki satır, Ajans bağlantısı) */
   onGit?: (hedef: string, ayrinti?: string) => void;
+  /** Aramadan seçilen oyun ya da oyunun kaydı (fikir notu, eski iş, tasarım adımı); açılınca haber verilir */
+  acilacak?: string | null;
+  onAcildi?: () => void;
 }
 
 /** Fikir notu penceresi: başlık, kategori, not */
@@ -251,12 +254,26 @@ export const OyunStudyo: React.FC<OyunStudyoProps> = (p) => {
     });
     return () => { iptal = true; };
   }, [depolar]);
+  /** Aramadan gelen kayıt: fikir notu penceresiyle, iş ve adım Dosyalar'daki eski süreçte açılır */
+  const [ilkKayit, setIlkKayit] = useState<Item | undefined>(undefined);
+  /** Aynı kayıt yeniden istenince oyun o kayıtla baştan açılsın */
+  const [acilis, setAcilis] = useState(0);
+  useEffect(() => {
+    const k = p.acilacak ? items.find(i => i.id === p.acilacak) : undefined;
+    const id = k && (k.type === 'oyun_tanitim' ? k.id : oyunKimligi(k));
+    if (!k || !liste.some(o => o.id === id)) return;
+    setOrtakAcik(false); setIlkGorsel(undefined);
+    setIlkKayit(k.type === 'oyun_tanitim' ? undefined : k);
+    setAcilis(n => n + 1);
+    setOyunId(id!);
+    p.onAcildi?.();
+  }, [p.acilacak]); // eslint-disable-line react-hooks/exhaustive-deps
   const secili = oyunId ? liste.find(o => o.id === oyunId) : undefined;
   /** Minigolf oyunu (OyunEkrani'ndaki "Planlar ve çizimler" bölümüyle aynı tanıma) */
   const minigolf = liste.find(o => minigolfDeposuBul(o.kayit));
   const dirlikMaddesi = items.some(i => i.id === DIRLIK_MADDESI && !i.archived);
 
-  if (secili) return <OyunEkrani key={secili.id} {...p} oyunId={secili.id} ilkGorsel={ilkGorsel} onGeri={() => { if (!ayrilmayaIzinVar()) return; setOyunId(null); setIlkGorsel(undefined); window.scrollTo({ top: 0 }); }} />;
+  if (secili) return <OyunEkrani key={`${secili.id}:${ilkKayit ? acilis : ''}`} {...p} oyunId={secili.id} ilkGorsel={ilkGorsel} ilkKayit={ilkKayit} onGeri={() => { if (!ayrilmayaIzinVar()) return; setOyunId(null); setIlkGorsel(undefined); setIlkKayit(undefined); window.scrollTo({ top: 0 }); }} />;
 
   // Ortak assetler (2 Kasım): birden fazla oyunda ve haritada kullanılanlar
   if (ortakAcik) return (
@@ -347,7 +364,7 @@ const minigolfDeposuBul = (kayit?: Item): string => {
   return /minigolf/i.test(depo) ? depo : (/golf/i.test(oyunAdi(kayit) || '') ? 'hkemal94/minigolf' : '');
 };
 
-const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => void; ilkGorsel?: GorselAlt }> = ({ items, onAddItem, onUpdateItem, onDeleteItem, onGit, oyunId, onGeri, ilkGorsel }) => {
+const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => void; ilkGorsel?: GorselAlt; ilkKayit?: Item }> = ({ items, onAddItem, onUpdateItem, onDeleteItem, onGit, oyunId, onGeri, ilkGorsel, ilkKayit }) => {
   const isler = useMemo(() => oyunIsleri(items, oyunId), [items, oyunId]);
   const suAn = useMemo(() => projeAsamasi(items, oyunId), [items, oyunId]);
   const belgeler = useMemo(() => gddBolumleri(items, oyunId), [items, oyunId]);
@@ -390,10 +407,10 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
   /** Düzada Cards Club (8 Aralık): "Kozmetik ve ödüller", oyun deposundaki src/oyun/kozmetikler.json'dan */
   const kartDeposu = kartDeposuBul(depo, oyunAdi(oyunKaydi) || '');
 
-  const [sekme, setSekme] = useState<Sekme>(ilkGorsel ? 'gorsel' : 'bugun');
+  const [sekme, setSekme] = useState<Sekme>(ilkGorsel ? 'gorsel' : ilkKayit ? 'dosya' : 'bugun');
   const [gorselAlt, setGorselAlt] = useState<GorselAlt | null>(ilkGorsel ?? null);
   /** Dosyalar'da açık olan; null: liste */
-  const [dosya, setDosya] = useState<Dosya | null>(null);
+  const [dosya, setDosya] = useState<Dosya | null>(ilkKayit ? (ilkKayit.type === 'oyun_fikir' ? 'fikir' : 'surec') : null);
   const oyunBelgeleri = useOyunBelgeleri();
   const baglantilar = useBaglantilar(depo, oyunKaydi);
   const [dahaAcik, setDahaAcik] = useState(false);
@@ -410,7 +427,7 @@ const OyunEkrani: React.FC<OyunStudyoProps & { oyunId: string; onGeri: () => voi
   const [belgeYaziliyor, setBelgeYaziliyor] = useState<string | null>(null);
   /** Süreçte elle seçilen adım; yoksa sıradaki boş adım */
   const [seciliAdim, setSeciliAdim] = useState<string | null>(null);
-  const [fikirPenceresi, setFikirPenceresi] = useState<Item | 'yeni' | null>(null);
+  const [fikirPenceresi, setFikirPenceresi] = useState<Item | 'yeni' | null>(ilkKayit?.type === 'oyun_fikir' ? ilkKayit : null);
   const [katSuz, setKatSuz] = useState('');
 
   const kayitBul = (id: string) => belgeler.find(k => (k.metadata as any)?.bolumId === id);

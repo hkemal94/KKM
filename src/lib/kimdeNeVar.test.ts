@@ -10,9 +10,11 @@ const is = (id: string, kimde: string, d: Partial<AjansIsi> = {}): AjansIsi => (
 const satir = (code: string, d: Partial<YapilacakSatiri> = {}): YapilacakSatiri => ({ code, cat: code[0], title: `Uydurma satır ${code}`, status: 'acik', sent: true, ...d });
 const kol = { takenBy: 'Kol', bucket: 'kol' }, kems = { takenBy: 'Kems', bucket: 'kems' };
 const surer = (saat: string, d: Partial<AjansIsi> = {}): Partial<AjansIsi> => ({ durum: 'calisiyor', basladi: `2027-01-02T${saat}:00Z`, ...d });
+/** Sabit an: sonuç testin koştuğu saate bağlı olmasın (uzun süredir ses gelmeyen iş çalışıyor sayılmaz) */
+const SIMDI = Date.parse('2027-01-02T11:00:00Z');
 const izle = (isler: AjansIsi[], satirlar: YapilacakSatiri[] = [], takip: TakipSatiri[] = []) => {
   const o = oebekle(isler, new Set());
-  const l = ajanIzleme(o.ajansta, o.biten, satirlar, takip);
+  const l = ajanIzleme(o.ajansta, o.biten, satirlar, takip, SIMDI);
   return { ...l, kart: (kim: string) => l.ajanlar.find(k => k.kim === kim)! };
 };
 const kimlikler = (l: Array<{ is?: AjansIsi; satir?: YapilacakSatiri }>) => l.map(i => i.is?.id || i.satir!.code);
@@ -29,7 +31,7 @@ test('şu an: yalnız başlama anı yazılı çalışan iş; aynı ajanın iki i
   assert.deepEqual([l.kart('illustrator').suan.length, kimlikler(l.kart('illustrator').ustlendi)], [0, ['c', 'd']]);
   assert.deepEqual([l.kart('viki-editoru').suan.length, l.kart('Kems').suan.length], [0, 0]); // başlamamış iş, tablodaki "sürüyor"
   assert.equal(l.calisan, 2);
-  assert.equal(calisanAjanSayisi(isler), 2);
+  assert.equal(calisanAjanSayisi(isler, SIMDI), 2);
 });
 
 test('kartların sırası: çalışanlar, işi olanlar, boştakiler; kadronun hepsi görünür', () => {

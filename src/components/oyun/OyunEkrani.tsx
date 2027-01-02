@@ -19,6 +19,9 @@ export interface OyunEkraniProps {
   /** Sayfa ve ayrıntısı (Yapılacaklar'da satırın kodu) */
   onGit?: (hedef: string, ayrinti?: string) => void;
   onSelectArea?: (area: AreaType, itemId?: string) => void;
+  /** Aramadan seçilen oyun ya da oyunun kaydı */
+  acilacak?: string | null;
+  onAcildi?: () => void;
 }
 
 export const OyunEkrani: React.FC<OyunEkraniProps> = (p) => (
@@ -29,6 +32,8 @@ export const OyunEkrani: React.FC<OyunEkraniProps> = (p) => (
     onSelectArea={p.onSelectArea}
     onDeleteItem={p.onDeleteItem}
     onGit={p.onGit}
+    acilacak={p.acilacak}
+    onAcildi={p.onAcildi}
   />
 );
 

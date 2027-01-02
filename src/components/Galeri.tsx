@@ -72,10 +72,13 @@ export interface GaleriProps {
   onUpdateItem: (item: Item) => Promise<void>;
   onDeleteItem?: (id: string) => Promise<void>;
   onSelectItem?: (id: string) => void;
+  /** Aramadan seçilen görsel büyük açılır */
+  acilacak?: string | null;
+  onAcildi?: () => void;
 }
 
 export const Galeri: React.FC<GaleriProps> = ({
-  items, onAddItem, onUpdateItem, onDeleteItem, onSelectItem
+  items, onAddItem, onUpdateItem, onDeleteItem, onSelectItem, acilacak, onAcildi
 }) => {
   const girdi = useRef<HTMLInputElement | null>(null);
   const [yukleniyor, setYukleniyor] = useState(false);
@@ -105,6 +108,13 @@ export const Galeri: React.FC<GaleriProps> = ({
       .sort((a, b) => b.updatedAt - a.updatedAt),
     [items]
   );
+
+  useEffect(() => {
+    const g = acilacak ? gorseller.find(x => x.id === acilacak) : undefined;
+    if (!g) return;
+    setBuyuk(g);
+    onAcildi?.();
+  }, [acilacak]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Hiçbir kayda bağlı olmayan görseller (2 Aralık, KKM gezisi not 20) */
   const bagsizlar = useMemo(() => {

@@ -1,5 +1,6 @@
 import { YazimPaneli } from '../wiki/YazimPaneli';
 import { nottakiMaddeler } from '../../lib/notBaglari';
+import { DEFTER_ETIKETI } from '../../lib/aramaKayitlari';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
 import type { Item } from '../../types';
@@ -15,8 +16,6 @@ import { ETIKET, IKINCIL, KART, YAZI, neZaman } from './stil';
  * arşive kalkar.
  */
 
-export const DEFTER_ETIKETI = 'gunluk-not';
-
 interface Props {
   items: Item[];
   onAddItem: (item: Omit<Item, 'id' | 'createdAt' | 'updatedAt' | 'userId'> & { id?: string }) => Promise<void>;
@@ -26,6 +25,9 @@ interface Props {
   /** "+" düğmesiyle gelinince yeni sayfa açılır; açılınca haber verilir */
   yeniSayfaBekliyor?: boolean;
   onYeniSayfaAcildi?: () => void;
+  /** Açılacak sayfa (arama); açılınca haber verilir */
+  acilacak?: string | null;
+  onAcildi?: () => void;
   /** #madde bağına basınca maddeyi açar */
   onMaddeAc?: (item: Item) => void;
   /** Ana sayfa (13 Kasım, Kemal: "notlar basit olmalı"): çerçevesiz, sayfa seçimi tek açılır liste,
@@ -35,7 +37,7 @@ interface Props {
 
 const bugunAdi = () => new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
 
-export const NotDefteri: React.FC<Props> = ({ items, onAddItem, onUpdateItem, uzun = false, sade = false, yeniSayfaBekliyor = false, onYeniSayfaAcildi, onMaddeAc }) => {
+export const NotDefteri: React.FC<Props> = ({ items, onAddItem, onUpdateItem, uzun = false, sade = false, yeniSayfaBekliyor = false, onYeniSayfaAcildi, acilacak, onAcildi, onMaddeAc }) => {
   const sayfalar = useMemo(
     () => items.filter(i => !i.archived && (i.tags || []).includes(DEFTER_ETIKETI)).sort((a, b) => b.updatedAt - a.updatedAt),
     [items]
@@ -111,6 +113,12 @@ export const NotDefteri: React.FC<Props> = ({ items, onAddItem, onUpdateItem, uz
     onYeniSayfaAcildi?.();
     void yeniSayfa();
   }, [yeniSayfaBekliyor]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!acilacak || !sayfalar.some(s => s.id === acilacak)) return;
+    void sec(acilacak);
+    onAcildi?.();
+  }, [acilacak]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const kaldir = async () => {
     if (!secili) return;

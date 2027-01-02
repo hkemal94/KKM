@@ -47,6 +47,9 @@ interface MarkalarProps {
   galeri?: React.ReactNode;
   galeriAcik?: boolean;
   onGaleri?: (acik: boolean) => void;
+  /** Aramadan seçilen kayıt; markaysa sayfası açılır */
+  acilacak?: string | null;
+  onAcildi?: () => void;
 }
 
 /**
@@ -127,7 +130,9 @@ export default function Markalar({
   onSelectArea,
   galeri,
   galeriAcik = false,
-  onGaleri
+  onGaleri,
+  acilacak,
+  onAcildi
 }: MarkalarProps) {
   useGorselSurumu(); // galeri görselleri çözülünce yenilenir (21 Ekim)
   const [selectedBrandId, setSelectedBrandId] = useState<string | null>(null);
@@ -239,6 +244,11 @@ export default function Markalar({
     setIsEditingBrand(false);
     window.scrollTo({ top: 0 });
   };
+  useEffect(() => {
+    if (!acilacak || !brands.some(b => b.id === acilacak)) return;
+    markaAc(acilacak, null);
+    onAcildi?.();
+  }, [acilacak]); // eslint-disable-line react-hooks/exhaustive-deps
   /** Açık markanın kit klasörü: karttan gelen klasör, yoksa kaydın adıyla */
   const acikKit = kitDurumu.durum !== 'hazir' || isUnassignedSelected ? null
     : (acikKlasor && kitDurumu.kit.markalar.find(m => m.klasor === acikKlasor)) || (activeBrand ? markaIcinKit(kitDurumu.kit, activeBrand.title) : null);

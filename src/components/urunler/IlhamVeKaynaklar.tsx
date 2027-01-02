@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRightLeft, BookOpen, Bot, ExternalLink, Send, Image as ImageIcon, Link2, Plus, Save, Trash2, Upload, X } from 'lucide-react';
 import type { Item } from '../../types';
 import { SayfaBasi } from '../kabuk/SayfaBasi';
@@ -303,9 +303,12 @@ export interface IlhamVeKaynaklarProps {
   onDeleteItem: (id: string) => Promise<void>;
   /** Bağlı kaydı açar (marka, madde, drop, ürün) */
   onMaddeAc?: (id: string) => void;
+  /** Aramadan seçilen ilham */
+  acilacak?: string | null;
+  onAcildi?: () => void;
 }
 
-export default function IlhamVeKaynaklar({ items, onAddItem, onUpdateItem, onDeleteItem, onMaddeAc }: IlhamVeKaynaklarProps) {
+export default function IlhamVeKaynaklar({ items, onAddItem, onUpdateItem, onDeleteItem, onMaddeAc, acilacak, onAcildi }: IlhamVeKaynaklarProps) {
   const [ekleAcik, setEkleAcik] = useState(false);
   const [seciliId, setSeciliId] = useState<string | null>(null);
   const [kaydediliyor, setKaydediliyor] = useState(false);
@@ -322,6 +325,11 @@ export default function IlhamVeKaynaklar({ items, onAddItem, onUpdateItem, onDel
   const hepsi = useMemo(() => ilhamlariAl(items), [items]);
   const hedefler = useMemo(() => bagHedefleri(items), [items]);
   const secili = seciliId ? hepsi.find(i => i.id === seciliId) ?? null : null;
+  useEffect(() => {
+    if (!acilacak || !hepsi.some(i => i.id === acilacak)) return;
+    setSeciliId(acilacak);
+    onAcildi?.();
+  }, [acilacak]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const etiketler = useMemo(() => {
     const say = new Map<string, number>();

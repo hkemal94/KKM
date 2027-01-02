@@ -1,5 +1,6 @@
 import { kayitBoyutu } from './lib/buyukKayitlar';
-import React, { useState, useEffect, useRef, useMemo, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback, lazy, Suspense } from 'react';
+import { flushSync } from 'react-dom';
 import { sablonuOku, sablonuUygula } from './lib/alanSablonu';
 import { isaretle } from './lib/olcumler';
 import { 
@@ -122,6 +123,8 @@ const SayfaYukleniyor = () => (
 import { Yedekleme } from './components/Yedekleme';
 import HizliNotModal from './components/HizliNotModal';
 import AramaModal from './components/AramaModal';
+import type { AramaHedefi } from './lib/arama';
+import { defterNotuMu, sayfaKayitlari } from './lib/aramaKayitlari';
 import { NotlarSayfasi } from './components/anasayfa/NotlarSayfasi';
 import { AnaSayfa } from './components/anasayfa/AnaSayfa';
 import { IslerVeTakvim, type IslerSekmesi } from './components/ajans/IslerVeTakvim';
@@ -208,6 +211,8 @@ export default function App() {
   });
   /** Ana sayfadaki tepsiden açılan iş (13 Kasım) */
   const [onayAcik, setOnayAcik] = useState<string | null>(null);
+  /** İsteğin anı: aynı iş ikinci kez istenince de açılsın (arama) */
+  const [onayAni, setOnayAni] = useState(0);
   const [activeTab, setActiveTab] = useState<Sayfa>(() => (ESKI_KITAP.has(ilkEkran?.tab) ? 'icerik' : ilkEkran?.tab && !KALKAN_SAYFALAR.has(ilkEkran.tab) ? ilkEkran.tab as Sayfa : 'ana'));
   /** Paket 4: alt sekmeye doğrudan gitme istekleri (telefonda Harita, Kitap) */
   const [duzadaIstek, setDuzadaIstek] = useState<{ sekme: DuzadaSekmesi; n: number } | null>(() =>
@@ -291,6 +296,9 @@ export default function App() {
   };
   const [activeItemId, setActiveItemId] = useState<string | null>(() => (typeof ilkEkran?.item === 'string' ? ilkEkran.item : null));
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  /** Aramadan gelen kayıt: kendi sayfası açılınca onu açar ve `aramaAcildi` der */
+  const [aramaIstegi, setAramaIstegi] = useState<string | null>(null);
+  const aramaAcildi = useCallback(() => setAramaIstegi(null), []);
   const [isHizliNotOpen, setIsHizliNotOpen] = useState(false);
   const [fikirAcik, setFikirAcik] = useState(false);
   /** Sosyal medya → Seriler → "Takvimde gör" */
@@ -413,8 +421,9 @@ export default function App() {
     const handleKeyDown = (e: KeyboardEvent) => {
       // Cmd+K or Ctrl+K for search
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        // Açıkken kapatmak aramanın kendi işi (`AramaModal`)
         e.preventDefault();
-        setIsSearchOpen(prev => !prev);
+        setIsSearchOpen(true);
       }
       // Alt+N or Cmd+J for quick note
       if ((e.altKey && e.key === 'n') || ((e.metaKey || e.ctrlKey) && e.key === 'j')) {
@@ -717,10 +726,10 @@ export default function App() {
       case 'yolharitasi': setIslerSekme('yolharitasi'); setActiveTab('isler'); break;
       case 'isler':
         // Kemal'i bekleyen satırın yeri Onay bekleyenler (1 Ocak 2027)
-        if (ayrinti && senden.satirlar?.some(s => s.code === ayrinti)) { setOnayAcik(`satir:${ayrinti}`); setActiveTab('onay'); break; }
+        if (ayrinti && senden.satirlar?.some(s => s.code === ayrinti)) { setOnayAcik(`satir:${ayrinti}`); setOnayAni(n); setActiveTab('onay'); break; }
         setIslerSatiri(ayrinti ?? null); setIslerSekme('yapilacaklar'); setActiveTab('isler'); break;
       case 'kimde': setIslerSekme('kimde'); setActiveTab('isler'); break;
-      case 'onay': case 'sendenbeklenen': setOnayAcik(ayrinti ?? null); setActiveTab('onay'); break;
+      case 'onay': case 'sendenbeklenen': setOnayAcik(ayrinti ?? null); setOnayAni(n); setActiveTab('onay'); break;
       // 2 Kasım: Durum → Ajans, Ajanlar ve otomasyonlar → Ajans bağlantısı oldu
       case 'ajans': setAjanlarSekme('baglanti'); setActiveTab('ajanlar'); break;
       case 'ajanlar': setAjanlarSekme('ajanlar'); setActiveTab('ajanlar'); break;
@@ -744,6 +753,27 @@ export default function App() {
   };
 
   const maddeyiAc = (item: Item) => { handleSelectResult(item); };
+
+  /** Tek aramadan (2 Ocak 2027) seçilen sonucu kendi yerinde açar */
+  const aramadanAc = (h: AramaHedefi) => {
+    if (h.tur === 'sayfa') { git(h.id); return; }
+    if (h.tur === 'is') { git('isler', h.kod); return; }
+    if (h.tur === 'onay') { git('onay', h.anahtar); return; }
+    if (h.tur === 'icerik') { git('icerikgonderisi', h.id); return; }
+    const item = items.find(i => i.id === h.id);
+    if (!item || !ayrilmayaIzinVar()) return;
+    setAcikGrup(null);
+    if (defterNotuMu(item)) { yonlendir('notlar'); setActiveItemId(null); setAramaIstegi(item.id); }
+    // Fikirlerin yeri fikir kutusu; sayfa değişmez
+    else if (item.type === 'fikir') { setFikirAcik(true); return; }
+    else {
+      // Kapatılmış kayıt yeniden istenince ekranı değişiklik görsün
+      if (activeItemId === item.id) flushSync(() => setActiveItemId(null));
+      handleSelectResult(item);
+      if (item.type === 'marka' || item.type === 'ilham_madde' || item.type === 'ilham_gorsel' || item.type.startsWith('oyun_') || item.type === 'gdd_bolum') setAramaIstegi(item.id);
+    }
+    try { window.scrollTo({ top: 0 }); } catch { /* yok */ }
+  };
 
   /* Sayfa açılış sayacı (22 Ekim): yalnız bu tarayıcıda, kayda yazmaz. Sayfa değişince artar. */
   const sonSayilanSayfa = useRef<string | null>(null);
@@ -1062,6 +1092,7 @@ export default function App() {
                 onAjans={() => git('ajans')}
                 onYapilacaklar={kod => git('isler', kod)}
                 ilkAcik={onayAcik}
+                ilkAni={onayAni}
               />
             )}
 
@@ -1073,6 +1104,8 @@ export default function App() {
                 onMaddeAc={maddeyiAc}
                 yeniSayfaBekliyor={yeniNotBekliyor}
                 onYeniSayfaAcildi={() => setYeniNotBekliyor(false)}
+                acilacak={aramaIstegi}
+                onAcildi={aramaAcildi}
               />
             )}
 
@@ -1149,9 +1182,13 @@ export default function App() {
                     onSelectArea={handleSelectArea}
                     galeriAcik={markaGaleri}
                     onGaleri={setMarkaGaleri}
+                    acilacak={aramaIstegi}
+                    onAcildi={aramaAcildi}
                     galeri={
                       <Galeri
                         items={items}
+                        acilacak={aramaIstegi}
+                        onAcildi={aramaAcildi}
                         onAddItem={handleAddItem}
                         onUpdateItem={handleUpdateItem}
                         onDeleteItem={handleDeleteItem}
@@ -1226,6 +1263,8 @@ export default function App() {
                 onDeleteItem={handleDeleteItem}
                 onAddItem={handleAddItem}
                 onGit={git}
+                acilacak={aramaIstegi}
+                onAcildi={aramaAcildi}
                 onSelectArea={(area, itemId) => {
                   setActiveTab(area as Sayfa);
                   setActiveItemId(itemId || null);
@@ -1287,6 +1326,8 @@ export default function App() {
             {activeTab === 'ilham' && (
               <IlhamVeKaynaklar
                 items={items}
+                acilacak={aramaIstegi}
+                onAcildi={aramaAcildi}
                 onAddItem={handleAddItem}
                 onUpdateItem={handleUpdateItem}
                 onDeleteItem={handleDeleteItem}
@@ -1346,12 +1387,15 @@ export default function App() {
         onAjansBaglantisi={() => { setFikirAcik(false); git('ajans'); }}
       />
 
-      <AramaModal
-        isOpen={isSearchOpen}
-        onClose={() => setIsSearchOpen(false)}
-        items={items}
-        onSelectResult={handleSelectResult}
-      />
+      {isSearchOpen && (
+        <AramaModal
+          items={items}
+          // Menüde olmayan sayfa (Notlar) da bulunur
+          sayfalar={sayfaKayitlari([...ALANLAR, { ad: '', sayfalar: (Object.keys(SAYFA_ADI) as Sayfa[]).filter(s => !ALANLAR.some(a => a.sayfalar.some(x => x.id === s))).map(id => ({ id, ad: SAYFA_ADI[id] })) }])}
+          onKapat={() => setIsSearchOpen(false)}
+          onSec={aramadanAc}
+        />
+      )}
 
       <HizliNotModal
         isOpen={isHizliNotOpen}
