@@ -104,6 +104,8 @@ interface Props {
   onYapilacaklar: (kod?: string) => void;
   /** Ana sayfadaki tepsiden gelinince açık gelecek iş (ör. "ajan:<id>", "satir:<kod>") */
   ilkAcik?: string | null;
+  /** İsteğin anı; aynı iş yeniden istenince değişir */
+  ilkAni?: number;
 }
 
 /** Listedeki aşama adı (Ajanda'da ajanın adı) */
@@ -115,13 +117,15 @@ const KUTU = `rounded-[13px] ${IC_KUTU} px-4 py-3 text-[14px] leading-relaxed ${
 const SESSIZ = `min-h-11 text-[13px] ${IKINCIL} hover:text-[#0E1C4F] dark:hover:text-white disabled:opacity-40 cursor-pointer`;
 
 export const OnayBekleyenler: React.FC<Props> = ({
-  items, studyo, onUpdateItem, onAddItem, onDeleteItem, onAlanSil, onAjans, onYapilacaklar, ilkAcik
+  items, studyo, onUpdateItem, onAddItem, onDeleteItem, onAlanSil, onAjans, onYapilacaklar, ilkAcik, ilkAni
 }) => {
   const [sekme, setSekme] = useState<Sekme>('senden');
   /** "Yenile": ajansın kararları depodan yeniden okunur */
   const [tur, setTur] = useState(0);
   const [acik, setAcik] = useState<string | null>(ilkAcik ?? null);
-  useEffect(() => { if (ilkAcik) { setAcik(ilkAcik); setSekme('senden'); } }, [ilkAcik]);
+  /** İstenen satır hangi sekmedeyse orası açılır (aramadan Beklettiğin, Ajansta ya da Geçmiş de gelir); veriler okunana kadar bekler */
+  const [aranan, setAranan] = useState<string | null>(null);
+  useEffect(() => { if (ilkAcik) { setAcik(ilkAcik); setSekme('senden'); setAranan(ilkAcik); } }, [ilkAcik, ilkAni]);
   const [silSor, setSilSor] = useState<string | null>(null);
   const [calisan, setCalisan] = useState<string | null>(null);
   const [mesaj, setMesaj] = useState<{ metin: string; geri?: () => void } | null>(null);
@@ -386,6 +390,7 @@ export const OnayBekleyenler: React.FC<Props> = ({
   const sonrakiniAc = (anahtar: string) => {
     const i = ogeler.findIndex(o => o.anahtar === anahtar);
     setAcik((ogeler[i + 1] ?? ogeler[i - 1])?.anahtar ?? null);
+    setAranan(null);
   };
 
   const geriAl = (s: Satir) => void calistir(s.anahtar, async () => {
@@ -539,6 +544,13 @@ export const OnayBekleyenler: React.FC<Props> = ({
     gecmis: karistir(gecmis, tabloda.gecmis, 'gecmis')
   };
   const ogeler = liste[sekme];
+  const arananYeri = aranan ? SEKMELER.find(x => liste[x.id].some(o => o.anahtar === aranan))?.id : undefined;
+  useEffect(() => {
+    if (!arananYeri) return;
+    setSekme(arananYeri);
+    setAcik(aranan);
+    setAranan(null);
+  }, [arananYeri]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const d = kararlar.dosya;
   /**
@@ -558,7 +570,7 @@ export const OnayBekleyenler: React.FC<Props> = ({
       <div className="flex items-end border-b border-[#CFC5B4] dark:border-[#3A3A3A]">
         <div role="tablist" aria-label="Onay bekleyenler" className="flex-1 min-w-0 flex gap-5 lg:gap-7 overflow-x-auto [scrollbar-width:none]">
           {SEKMELER.map(x => (
-            <button key={x.id} type="button" role="tab" aria-selected={sekme === x.id} onClick={() => { setSekme(x.id); setAcik(null); setSilSor(null); }}
+            <button key={x.id} type="button" role="tab" aria-selected={sekme === x.id} onClick={() => { setSekme(x.id); setAcik(null); setAranan(null); setSilSor(null); }}
               className={`shrink-0 min-h-12 text-[15px] font-medium whitespace-nowrap border-b-[3px] cursor-pointer ${sekme === x.id ? `border-[#F26B6F] ${YAZI}` : `border-transparent ${IKINCIL} hover:text-[#0E1C4F] dark:hover:text-white`}`}>
               {x.ad}{x.id !== 'gecmis' && liste[x.id].length > 0 && <span className={`ml-2 tabular-nums ${IKINCIL}`}>{liste[x.id].length}</span>}
             </button>
@@ -602,7 +614,7 @@ export const OnayBekleyenler: React.FC<Props> = ({
         </section>
       )}
 
-      {ogeler.length ? <IkiSutun key={sekme} ogeler={ogeler} acik={acik} onAc={k => { setAcik(k); setSilSor(null); }} /> : anahtar && (
+      {ogeler.length ? <IkiSutun key={sekme} ogeler={ogeler} acik={acik} onAc={k => { setAcik(k); setAranan(null); setSilSor(null); }} /> : anahtar && (
         <div className={`${KART} !py-16 text-center`}>
           {okunuyor || okumaHatasi ? <p className={`text-[15px] ${IKINCIL}`}>{okunuyor ? 'Okunuyor…' : 'Gösterilecek satır bulunamadı.'}</p>
             : sekme === 'senden' ? <><h2 className={`text-[22px] font-semibold ${YAZI}`}>Hepsi tamam</h2><p className={`mt-1 text-[15px] ${IKINCIL}`}>Senden beklenen bir şey kalmadı.</p></>

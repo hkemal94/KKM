@@ -24,7 +24,7 @@ export function UstCubuk({ geriVar, onGeri, onAnaSayfa, logo, sayfaAdi, onAra, y
   const TemaSimgesi = koyu ? Sun : Moon;
   const arama = (sinif: string) => (
     <button type="button" onClick={onAra} className={`items-center gap-2.5 min-h-12 px-4 rounded-[15px] bg-[#FAF8F5] dark:bg-[#262626] border border-[#CFC5B4]/60 dark:border-transparent text-[15px] text-[#6A5E4C] dark:text-[#B8B6B2] hover:text-[#0E1C4F] dark:hover:text-white cursor-pointer ${sinif}`}>
-      <Search className="w-[18px] h-[18px]" /> Ara
+      <Search className="w-[18px] h-[18px]" /> KKM'de ara
     </button>
   );
   return (

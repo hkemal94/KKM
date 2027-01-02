@@ -199,7 +199,17 @@ export const Yapilacaklar: React.FC<{
   const sekmeSec = (g: Gorunum, d: { durum?: string; kova?: GonderiKovasi } = {}) => { birak(); setGorunum(g); setDurum(d.durum || ''); setKova(d.kova || ''); };
   const sekmeler = useRef<HTMLDivElement>(null);
   // Telefonda satır not kutusunun altında kalır; oraya kayılır
-  useEffect(() => { if (satir) { if (ilk) requestAnimationFrame(() => sekmeler.current?.scrollIntoView()); onSatirAcildi?.(); } }, [satir, ilk, onSatirAcildi]);
+  // Sayfa açıkken de başka satır istenebilir (tek arama)
+  useEffect(() => {
+    if (!satir) return;
+    const s = tablo.durum().tablo?.satirlar.find(x => x.code === satir);
+    if (s) {
+      sekmeSec(satirYeri(s), { kova: gonderiKovasi(s) || undefined });
+      setAra(s.code); setFaz(''); setBolum('');
+      requestAnimationFrame(() => sekmeler.current?.scrollIntoView());
+    }
+    onSatirAcildi?.();
+  }, [satir]); // eslint-disable-line react-hooks/exhaustive-deps
   const acikGrup = gorunum === 'gonder' ? kova : gorunum;
   const grupSec = (g: SeritGrubu) => {
     if (g === 'liste' || g === 'kapandi') sekmeSec(g === acikGrup ? 'gonder' : g);

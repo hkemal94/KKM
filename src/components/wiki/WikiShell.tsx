@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { BookOpen, ChevronLeft, Eye, FileText, MapPin, Pin, Search, Settings2, Unlink } from 'lucide-react';
 import { Item, ItemType } from '../../types';
 import { isEntityUnlinked } from '../../utils/relations';
@@ -21,6 +21,8 @@ import { maddeOnerileri, reddedilenler } from '../../lib/maddeOnerileri';
 interface WikiShellProps {
   items: Item[];
   selectedId?: string | null;
+  /** Dışarıdan (arama, zil) madde istenince değişir: madde tablonun ya da önerilerin arkasında kalmasın */
+  istekAni?: number;
   onSelect?: (id: string | null) => void;
   onEdit?: (id: string) => void;
   /** W3 · maddeden haritaya geçiş */
@@ -54,6 +56,7 @@ const ALT_YERLER: ItemType[] = ['cadde', 'meydan', 'yer_adi'];
 export const WikiShell: React.FC<WikiShellProps> = ({
   items,
   selectedId: controlledId,
+  istekAni,
   onSelect,
   onEdit,
   onHaritayaGit,
@@ -92,6 +95,8 @@ export const WikiShell: React.FC<WikiShellProps> = ({
     setInternalId(id);
     onSelect?.(id);
   };
+
+  useEffect(() => { if (istekAni) { setSablonAcik(false); setOnerilerAcik(false); setTabloAcik(false); } }, [istekAni]);
 
   /**
    * Wiki'nin nüfusu. Oyun verisi buraya girmez: senaryo tipleri zaten

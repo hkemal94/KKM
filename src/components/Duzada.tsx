@@ -81,6 +81,7 @@ export default function Duzada({
         <WikiShell
           items={items}
           selectedId={activeItemId}
+          istekAni={istek?.n}
           onSelect={onSelectItem}
           onEdit={(id) => {
             setActiveTab('wiki');
